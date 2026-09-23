@@ -146,6 +146,11 @@ export const es: UI = {
   readerNext: 'Pilar siguiente',
   readerClose: 'Cerrar · esc',
   storyLens: 'Enfoque',
+  // página del método (panorama en una página)
+  viewMethod: 'Método',
+  backToMethod: 'Volver al método',
+  methodJump: 'En esta página',
+  methodPillars: 'Pilares',
   routeStory: 'Sigue un cambio',
   routeStoryHint: 'De la idea a producción, una salvaguarda a la vez',
 };

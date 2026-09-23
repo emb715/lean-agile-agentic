@@ -2,15 +2,17 @@
 
 A bilingual (English and Latin American Spanish) reference guide of 26 pillars for building software with AI agents. One content set, rendered three ways.
 
-## The three views
+## The four views
 
 - **`/plain/`**: the dense reference. No decoration, a light/dark switch.
 - **`/guide/`**: an annotated reading design covering all 26 pillars. Its hand-drawn decoration is a separate, removable layer.
 - **`/story/`**: the life of one change, from idea to production, told as twelve chapters in five zones (Frame, Build, Deliver, Learn, Grow). A pillar opens in the Story's own reading drawer; no link leaves the page. Three interchangeable looks (Night desk, Newspaper, Comic) share the same underlying structure.
 
-`/` opens whichever view you used last (Guide by default). The header switch keeps your current pillar when you change view.
+**`/method/`**, the default view, is the map above the other three: the whole method on one page, from the Lean Agile side (what agents change, Lean Agile translated, where every fact lives, the flow of one change, team visibility, the principles, the adoption tiers). Its copy is `content/data/method.yaml`; pillar names, principles and tiers come from the shared content, and every pillar chip opens that pillar in the Guide. A pillar chip there opens the pillar in the Guide, which then shows a "Back to the method" box in its top-left corner that returns the reader to the same place on the Method page. It is first in every view switch, and its Spanish copy is `content/es/data/method.yaml`.
 
-**Spanish** (Latin American) lives under `/es/plain/` and `/es/guide/`: all 26 pillars and the site text are translated, awaiting a native review. Anything untranslated falls back to English and is tagged.
+`/` opens whichever view you used last (Method by default). The header switch keeps your current pillar when you change view.
+
+**Spanish** (Latin American) lives under `/es/method/`, `/es/plain/`, `/es/guide/` and `/es/story/`: all 26 pillars, the method page, the story and the site text are translated, awaiting a native review. Anything untranslated falls back to English and is tagged.
 
 ## Quick start
 
@@ -40,7 +42,7 @@ content/                THE SOURCE OF TRUTH (edit these)
   pillars/NN-id.mdx      frontmatter + body prose
   details/NN-id.mdx      the folded detail (templates, tables, diagrams)
   pages/problem.mdx      the one prose page
-  data/*.yaml            site copy, pains, tours, checklist, principles, glance, sources, hook walkthrough, guide copy, story
+  data/*.yaml            site copy, the method page, pains, tours, checklist, principles, glance, sources, hook walkthrough, guide copy, story
   es/                     Spanish overlay: pillars/, details/, pages/, data/ (only translated fields; the rest falls back to English)
 src/
   content.config.ts       schema: every pillar is validated at build

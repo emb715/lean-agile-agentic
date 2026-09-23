@@ -68,6 +68,31 @@ export interface StoryData {
   chapters: StoryChapter[];
   end: { title: string; text: string };
 }
+type Who = 'human' | 'agent' | 'gate';
+/** The method on one page. Pillar ids link into the Guide. */
+export interface MethodData {
+  title: string; description: string;
+  hero: { eyebrow: string; title: string; lede: string; equation: { k: string; t: string; v: string }[]; jump: [string, string][] };
+  shift: { eyebrow: string; title: string; intro: string; items: { t: string; v: string; pillars: string[] }[]; callout: string };
+  translate: { eyebrow: string; title: string; intro: string; cols: string[]; rows: { idea: string; means: string; pillars: string[] }[] };
+  homes: {
+    eyebrow: string; title: string; intro: string;
+    cards: { id: string; k: string; t: string; holds: string[]; why: string; pillars: string[] }[];
+    keepout: { title: string; items: { no: string; yes: string; pillar: string }[] };
+    filing: { title: string; items: string[]; note: string };
+    thread: { title: string; items: { q: string; a: string }[]; note: string };
+  };
+  flow: { eyebrow: string; title: string; intro: string; legend: Record<Who, string>; steps: { who: Who; t: string; v: string; pillars: string[] }[] };
+  visibility: {
+    eyebrow: string; title: string; intro: string; cols: string[]; rows: { q: string; a: string; pillar: string }[];
+    board: { title: string; note: string; states: { t: string; v: string; who: Who }[] };
+  };
+  speed: { eyebrow: string; title: string; items: { t: string; v: string; pillars: string[] }[] };
+  principles: { eyebrow: string; title: string };
+  adopt: { eyebrow: string; title: string; intro: string };
+  more: { title: string; text: string; links: { view: 'plain' | 'guide' | 'story'; t: string; v: string }[] };
+}
+export const loadMethod = (locale: Locale = 'en') => read<MethodData>('method.yaml', locale);
 export const loadStory = (locale: Locale = 'en') => read<StoryData>('story.yaml', locale);
 export const loadGuide = (locale: Locale = 'en') => read<GuideCopy>('guide.yaml', locale);
 export const loadSite = (locale: Locale = 'en') => read<SiteData>('site.yaml', locale);

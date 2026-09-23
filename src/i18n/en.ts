@@ -155,6 +155,11 @@ export const en = {
   readerNext: 'Next pillar',
   readerClose: 'Close · esc',
   storyLens: 'Lens',
+  // method page (one-page overview)
+  viewMethod: 'Method',
+  backToMethod: 'Back to the method',
+  methodJump: 'On this page',
+  methodPillars: 'Pillars',
   routeStory: 'Follow one change',
   routeStoryHint: 'From idea to production, one safeguard at a time',
 } as const;

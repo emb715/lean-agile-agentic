@@ -1,0 +1,219 @@
+sourceHash: af255c0c32d6
+title: Lean Agentic Agile, en una página
+description: 'Todo el método en una sola lectura: los valores de Lean Agile, lo que los agentes cambian de ellos, dónde vive cada documento y cómo fluye un cambio de la idea a producción sin que el equipo lo pierda de vista.'
+hero:
+  eyebrow: El método en una página
+  title: Lean Agile, con una opinión sobre los agentes.
+  lede: 'Lean Agentic Agile es Lean Agile para un equipo donde los agentes escriben buena parte del código. Los valores son los mismos: lotes pequeños, trabajo visible, calidad incorporada, retroalimentación rápida. Lo que cambia es dónde se escriben las cosas y qué las hace cumplir, porque un agente empieza cada sesión sabiendo solo lo que puede cargar.'
+  equation:
+    - k: Lean Agile
+      t: Cómo fluye el trabajo
+      v: Lotes pequeños, un backlog visible, detener la línea ante un defecto, mejorar de forma continua.
+    - k: Una configuración agéntica con opinión
+      t: Dónde vive cada cosa
+      v: 'Los planes en el tracker, las decisiones y las reglas en el repo, todo lo demás se consulta cuando hace falta. Las compuertas hacen cumplir lo que la prosa solo puede pedir.'
+    - k: Velocidad que el equipo puede ver
+      t: El resultado
+      v: 'Los agentes avanzan rápido dentro de cambios pequeños, revisables y rastreables, y cualquiera puede ver qué está en curso, por qué y quién lo cierra.'
+  jump:
+    - [shift, Lo que cambian los agentes]
+    - [translate, 'Lean Agile, traducido']
+    - [homes, Dónde vive cada cosa]
+    - [flow, El flujo de un cambio]
+    - [visibility, Visibilidad del equipo]
+    - [adopt, Adóptalo]
+
+shift:
+  eyebrow: 01 · Por qué actualizarlo
+  title: Lo que los agentes cambian de Lean Agile
+  intro: 'Los agentes no rompen Lean Agile. Mueven su cuello de botella y quitan un freno del que dependía sin decirlo.'
+  items:
+    - t: Escribir se volvió barato. Leer, no.
+      v: 'Un agente escribe mil líneas en minutos; quien revisa no lee más rápido que antes. La restricción pasa de escribir código a revisarlo, y un cambio demasiado grande para leerse se revisa por encima o se aprueba sin leer.'
+    - t: Cada sesión empieza desde cero.
+      v: 'Un agente sabe solo lo que está escrito donde lo carga. Las decisiones de la semana pasada, la razón por la que una migración es irreversible, lo que el equipo ya descartó: nada de eso persiste a menos que esté archivado en algún lugar que el agente vaya a leer.'
+    - t: La prosa es un consejo, no un control.
+      v: 'Una regla en la línea 240 de un documento de dirección tarde o temprano se rompe. La propia documentación de Claude Code dice que los archivos de memoria no garantizan un cumplimiento estricto, y que los archivos más largos reducen la adherencia ([how Claude remembers your project](https://code.claude.com/docs/en/memory)).'
+    - t: Los specs privados rompen la visibilidad compartida.
+      v: 'Un spec en un archivo markdown local o en una ventana de chat es invisible para el equipo, para la revisión y para la siguiente sesión. El trabajo que el equipo no puede ver es trabajo con el que el equipo no puede planificar.'
+  callout: 'La solución no es más documentación. Es menos documentación, estructuralmente difícil de ignorar, más compuertas que no dependen de que el agente decida cumplir.'
+
+translate:
+  eyebrow: 02 · La correspondencia
+  title: Lean Agile, traducido para agentes
+  intro: 'Cada idea de Lean Agile que ya usas, en qué se convierte cuando los agentes hacen buena parte de la construcción, y los pilares que la implementan. La correspondencia es un planteamiento propio de esta página; las prácticas a las que apunta tienen sus fuentes en cada pilar.'
+  cols: [Idea de Lean Agile, 'Con agentes, significa', Pilares]
+  rows:
+    - idea: Lotes pequeños
+      means: 'Un issue, una sesión, un PR. Dimensiona el issue tanto contra quien revisa como contra la ventana de contexto, y pon una compuerta al tamaño de un cambio (el valor por defecto de esta guía avisa a partir de 400 líneas cambiadas).'
+    - idea: Trabajo visible, un solo backlog
+      means: 'Los specs, los planes y la hoja de ruta viven en el tracker como issues listos para agentes, nunca como archivos en el repo ni como notas en una laptop. Humanos y agentes leen y escriben en el mismo lugar.'
+    - idea: Calidad incorporada (detener la línea)
+      means: 'Un solo comando, `validate`, ejecuta todas las compuertas. Los hooks dan retroalimentación mientras el agente trabaja; CI y la protección de branches rechazan lo que falla, sin importar quién lo escribió.'
+    - idea: Trabajo estandarizado
+      means: 'Los skills convierten las convenciones (commit, PR, issue) en acciones de un solo paso. El mismo estándar de commits, la misma plantilla de PR, el mismo camino de revisión para humanos y agentes.'
+    - idea: Eliminar el desperdicio
+      means: 'Decide una vez y regístralo como un ADR que solo se agrega, para que nada se vuelva a discutir. Carga el contexto cuando coincide, no al inicio, para que ninguna sesión pague por lo que no toca.'
+    - idea: Definición de terminado
+      means: 'Completado por el agente no es terminado. El agente mueve el trabajo a revisión; una persona o una compuerta lo cierra.'
+    - idea: Entrega continua
+      means: 'Un trunk, branches de corta duración, el trabajo sin terminar detrás de un flag. Una persona aprueba producción, y hay una forma ensayada de detener el cambio y al agente.'
+    - idea: Respeto por las personas
+      means: 'Los bots se encargan de las rondas de revisión baratas para que las personas lean solo lo que sobrevive. Cuánto puede hacer un agente por su cuenta lo define el impacto del cambio, por escrito y aplicado por debajo del agente.'
+    - idea: Kaizen (inspeccionar y adaptar)
+      means: 'Mide la tasa de correcciones posteriores, por actor, y aumenta la autonomía de los agentes solo con evidencia. Una verificación programada evita que la propia configuración se degrade.'
+
+homes:
+  eyebrow: 03 · La opinión central
+  title: Dónde vive cada cosa
+  intro: 'La mayoría de los problemas de contexto son problemas de dónde archivar. El método pone cada tipo de hecho en un único lugar, elegido según quién necesita verlo y cuánto le cuesta a un agente cargarlo.'
+  cards:
+    - id: tracker
+      k: El tracker
+      t: Qué estamos construyendo, y qué sigue
+      holds:
+        - La hoja de ruta, los proyectos y los hitos
+        - 'Issues: PRD, FRD, NFRD, spec o bug, cada uno es un issue'
+        - Criterios de aceptación y fuera de alcance
+        - El plan del agente, aprobado antes de cualquier código
+        - Estado, responsable, revisión
+      why: 'Un solo lugar compartido donde humanos y agentes leen y escriben, visible entre equipos y guardado como historial. Un agente empieza con "implementa #123" y lo lee mediante la CLI o el MCP del tracker.'
+    - id: repo
+      k: El repo
+      t: Cómo es, y las reglas que cumple
+      holds:
+        - Código, con comentarios mínimos
+        - '`AGENTS.md`: menos de 200 líneas, solo lo que el código no puede hacer cumplir'
+        - 'ADRs: solo se agregan, siempre un índice, el texto completo cuando coincide la ruta'
+        - Skills, hooks, `validate`, workflows de CI
+        - El límite de permisos y `ONBOARDING.md`
+      why: 'Versionado junto con el código que gobierna, revisado como código, y aplicado donde se pueda en lugar de solo quedar por escrito.'
+    - id: query
+      k: A demanda
+      t: Todo lo demás, consultado cuando se pide
+      holds:
+        - 'Banco de memoria: hechos fechados y con fuente que no tienen archivo'
+        - 'Grafo de código: quién llama a qué, sin leer archivos completos'
+        - La documentación de las librerías para la versión instalada
+        - El git log, el blame y la descripción de cada PR
+      why: 'Se paga por pregunta en lugar de en cada sesión. Los hechos que se repiten se promueven a un lugar propio.'
+  keepout:
+    title: Qué no va dónde
+    items:
+      - no: Un PRD, un spec o una hoja de ruta con commit en el repo
+        yes: Un issue en el tracker
+      - no: Un ID de ticket o el historial de cambios en un comentario del código
+        yes: El footer del commit y el PR
+      - no: Una regla que siempre debe cumplirse, escrita solo como prosa
+        yes: Una compuerta o un hook
+      - no: Planes, contexto o documentación de librerías en `AGENTS.md`
+        yes: El tracker, un ADR, documentación versionada
+      - no: Un skill de stack que repite la documentación de una librería
+        yes: Documentación consultada para la versión instalada
+      - no: Una decisión que vive en la cabeza de alguien
+        yes: Un ADR que solo se agrega
+  filing:
+    title: ¿No estás seguro? Haz tres preguntas.
+    items: [¿Permanente o temporal?, ¿Obligatorio o recomendado?, '¿Global, o limitado a una ruta?']
+    note: Las respuestas eligen el lugar, y el lugar decide cuánto cuesta cargar el hecho.
+  thread:
+    title: Tres preguntas sobre cualquier parte del código
+    items:
+      - q: ¿Qué hay ahí?
+        a: El código y sus comentarios mínimos.
+      - q: ¿Qué decisión nos llevó ahí?
+        a: El issue y los ADRs.
+      - q: ¿Cómo evolucionó?
+        a: El git log y los PRs.
+    note: El número de ticket en el footer del commit es lo que une la segunda con la tercera.
+
+flow:
+  eyebrow: 04 · El flujo de valor
+  title: El flujo de un cambio
+  intro: 'Todo cambio sigue el mismo camino, sin importar quién o qué lo escriba. Las personas deciden en los puntos donde importa el criterio; los agentes construyen; las compuertas sostienen la línea entre medio.'
+  legend: { human: Una persona decide, agent: El agente trabaja, gate: Una compuerta lo hace cumplir }
+  steps:
+    - t: Dar forma
+      v: 'De la hoja de ruta al proyecto, al hito y al issue. El issue está listo para agentes: un resultado, criterios verificables mecánicamente, fuera de alcance, tamaño esperado, ADRs que lo gobiernan.'
+    - t: Planificar en el issue, y detenerse
+      v: 'Archivos tocados, interfaces cambiadas, pruebas nombradas según los criterios, lo que deliberadamente no se hace. La lista de archivos es la estimación de tamaño: divide ahora, antes de que exista código. Una persona aprueba.'
+    - t: Construir
+      v: 'Una sesión nueva en un branch corto. Carga el documento de dirección y el índice de ADRs, los ADRs completos solo cuando coincide la ruta, y usa skills para commits y PRs. Los hooks dan retroalimentación sobre la marcha.'
+    - t: Validar
+      v: '`validate` en local, las mismas verificaciones en CI, cerradas ante fallas. La verificación de tamaño va primero, así un cambio demasiado grande nunca llega a quien revisa.'
+    - t: Revisar, según el impacto
+      v: 'Las rondas baratas de bots filtran primero; la persona ve lo que sobrevive. Las rutas que toca un cambio, y su tamaño, definen qué rondas se ejecutan y cuánto puede hacer el agente por su cuenta.'
+    - t: Cerrar y hacer merge
+      v: 'El agente movió el issue a revisión; una persona o una compuerta lo cierra. Se hace merge al trunk, con las porciones sin terminar detrás de un flag.'
+    - t: Lanzar
+      v: Una persona aprueba cada deploy a producción. El kill switch para el cambio y para el agente se ensaya antes de necesitarlo.
+    - t: Aprender
+      v: 'Tasa de correcciones posteriores, por actor. Un handoff lleva las decisiones a la siguiente sesión; un hecho que vuelve una y otra vez se promueve a un lugar propio.'
+
+visibility:
+  eyebrow: 05 · Visibilidad del equipo
+  title: Quién puede ver qué, y dónde
+  intro: 'La velocidad solo sirve si el equipo puede seguirla. Como cada hecho tiene un solo lugar, cada pregunta que se hace el equipo tiene un solo lugar donde buscar, y ninguna es "pregúntale a quien corrió el agente".'
+  cols: [La pregunta, Dónde buscar]
+  rows:
+    - q: ¿Qué estamos construyendo, y por qué?
+      a: La hoja de ruta y el proyecto en el tracker.
+    - q: ¿Qué está en curso, y quién es responsable?
+      a: El estado del issue en el tablero. El issue se asigna a la persona que corre el agente.
+    - q: ¿Qué está por hacer el agente?
+      a: El comentario con el plan en el issue, aprobado antes de cualquier código.
+    - q: ¿Qué tan riesgoso es este cambio?
+      a: 'El PR: su etiqueta de impacto, su tamaño y las rondas de bots que pasó.'
+    - q: ¿Por qué el código es así?
+      a: El ADR, y el issue nombrado en el footer del commit.
+    - q: ¿El agente realmente está ayudando?
+      a: 'Métricas por actor. Los agentes tienen su propia identidad, así que "los PRs del agente" es una consulta, no una suposición.'
+  board:
+    title: La vida de un issue en el tablero
+    note: 'Una ilustración de los estados que el método implica; nómbralos como mejor se adapte a tu tracker.'
+    states:
+      - t: Listo
+        v: Issue listo para agentes
+      - t: Planificado
+        v: Plan aprobado
+      - t: En curso
+        v: Una sesión, un branch
+      - t: En revisión
+        v: Completado por el agente
+      - t: Terminado
+        v: Lo cierra una persona o una compuerta
+
+speed:
+  eyebrow: 06 · De dónde viene la velocidad
+  title: Rápido, porque es seguro ir rápido
+  items:
+    - t: Los agentes trabajan en paralelo
+      v: porque cada issue es una sesión en un solo dominio, y un orquestador mantiene pequeño el contexto principal.
+    - t: Las revisiones siguen siendo rápidas
+      v: porque los cambios son pequeños por construcción y los bots filtran antes de que una persona lea.
+    - t: Las sesiones arrancan productivas
+      v: porque el documento de dirección es corto y las decisiones se cargan solo cuando una tarea las toca.
+    - t: Hacer merge seguido es seguro
+      v: porque las compuertas mantienen el trunk listo para lanzar y los flags ocultan el trabajo sin terminar.
+    - t: La autonomía crece con evidencia
+      v: porque una ruta sube de nivel solo mientras su tasa de correcciones posteriores se mantiene estable.
+
+principles:
+  eyebrow: 07 · Las reglas prácticas
+  title: Diez principios
+
+adopt:
+  eyebrow: 08 · Adóptalo
+  title: Cuatro pasos, en el orden sugerido
+  intro: 'Un piso, no una meta. Empieza por los Cimientos y luego toma los pilares que atiendan el problema real de tu equipo, no todos a la vez.'
+
+more:
+  title: Profundiza
+  text: 'Esta página es el mapa. Los mismos 26 pilares, con sus fuentes y plantillas listas para copiar, están en tres vistas de lectura.'
+  links:
+    - t: Guía
+      v: Lectura anotada, pilar por pilar.
+    - t: Simple
+      v: La referencia densa, con todas las plantillas.
+    - t: Historia
+      v: La vida de un cambio, en doce capítulos.

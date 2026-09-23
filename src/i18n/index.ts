@@ -13,6 +13,8 @@ export const ui = (locale: Locale = DEFAULT_LOCALE): UI => dict[locale];
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** English is unprefixed (/plain/), every other locale lives under its code (/es/plain/); both under the base. */
 export const prefix = (locale: Locale) => BASE + (locale === DEFAULT_LOCALE ? '' : `/${locale}`);
-export type View = 'plain' | 'guide' | 'story';
-export const VIEWS: View[] = ['plain', 'guide', 'story'];
+export type View = 'method' | 'plain' | 'guide' | 'story';
+/** Method is the one-page map of the method and the default view; the other three read the 26 pillars. */
+export const VIEWS: View[] = ['method', 'plain', 'guide', 'story'];
 export const viewHref = (locale: Locale, view: View) => `${prefix(locale)}/${view}/`;
+export const methodHref = (locale: Locale) => viewHref(locale, 'method');

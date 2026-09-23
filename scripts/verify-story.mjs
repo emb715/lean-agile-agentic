@@ -31,6 +31,18 @@ prose.forEach(([id, t]) => {
   ok(!/\d/.test(t), `${id}: prose contains a digit (the story may not introduce numbers): "${t.slice(0, 60)}…"`);
   ok((t.match(/\{[^}]*\}/g) ?? []).every((p) => ['{team}', '{Team}', '{agent}'].includes(p)), `${id}: unknown placeholder`);
 });
+// the Spanish overlay (if present) follows the same prose rules, and never adds a chapter, zone or cast member of its own
+const esFile = path.join(ROOT, 'content/es/data/story.yaml');
+if (fs.existsSync(esFile)) {
+  const es = yaml.load(fs.readFileSync(esFile, 'utf8'));
+  const esProse = [...(es.chapters ?? []).map((c) => [`es ${c.id}`, c.scene]), ...(es.zones ?? []).map((z) => [`es ${z.id}`, z.brief]), ['es lede', es.intro?.lede]].filter(([, t]) => t);
+  esProse.forEach(([id, t]) => {
+    ok(!/\d/.test(t), `${id}: prose contains a digit (the story may not introduce numbers): "${t.slice(0, 60)}…"`);
+    ok((t.match(/\{[^}]*\}/g) ?? []).every((p) => ['{team}', '{Team}', '{agent}'].includes(p)), `${id}: unknown placeholder`);
+    ok(!/\b(de|a) \{team\}/i.test(t), `${id}: "de {team}" / "a {team}" would read "de el equipo"; rephrase`);
+  });
+  ok((es.cast ?? []).length === story.cast.length && es.cast.every((c, i) => c.agent === story.cast[i].agent && /^el equipo [A-Z]\w+$/.test(c.team)), 'es cast: same agents in the same order, teams like "el equipo Kestrel"');
+}
 ok(story.cast.length >= 2 && story.cast.every((c) => /^the [A-Z]\w+ team$/.test(c.team) && /^[A-Z]\w+$/.test(c.agent)), 'cast entries must look like { team: the Kestrel team, agent: Pip }');
 console.log(`story: ${story.chapters.length} chapters, ${story.zones.length} zones, ${ids.length} pillars, ${checks} checks, ${fails.length} problems`);
 fails.slice(0, 20).forEach((f) => console.log(' ✗ ' + f));

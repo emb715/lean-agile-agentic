@@ -1,0 +1,243 @@
+---
+// The method on one page: Lean Agile, what agents change, where every fact lives, and the flow of one change.
+// Owns no pillar text: pillar names, tiers and principles come from the same content every view reads.
+import '../../styles/fonts';
+import '../../styles/fonts.method';
+import '../../styles/tokens.guide.css';
+import '../../styles/method.css';
+import { themeInit } from '../../lib/theme';
+import { ui, viewHref, methodHref, type Locale } from '../../i18n';
+import Document from '../../layouts/Document.astro';
+import { loadAll } from '../../lib/site';
+import { loadMethod, inlineMd, isTranslated } from '../../lib/data';
+import PillsBase from './Pills.astro';
+
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const S = await loadAll(locale);
+const M = loadMethod(locale);
+const copyLang = isTranslated('method.yaml', locale) ? undefined : 'en';
+const md = (s: string) => inlineMd(s);
+const who = M.flow.legend;
+---
+<Document title={`${M.title} · Lean Agentic`} description={M.description} view="method" locale={locale}>
+  <script slot="head" is:inline set:html={themeInit()} />
+  <a class="skip" href="#shift">{t.skipContent}</a>
+
+  <div class="m-wrap">
+    <div class="m-top">
+      <span class="m-brand">{t.brand}</span>
+      <div class="m-controls">
+        <nav class="seg" aria-label={t.viewLabel}>
+          <span aria-current="page">{t.viewMethod}</span>
+          {(['plain', 'guide', 'story'] as const).map((v) => <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewPlain']}</a>)}
+        </nav>
+        <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
+        <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={methodHref(l)} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
+      </div>
+    </div>
+
+    <main lang={copyLang}>
+      {copyLang && <p class="m-untr" lang={locale}>{t.untranslated}</p>}
+
+      <!-- HERO -->
+      <header class="m-hero">
+        <p class="m-eyebrow">{M.hero.eyebrow}</p>
+        <h1>{M.hero.title}</h1>
+        <p class="m-lede">{M.hero.lede}</p>
+        <ol class="m-eq">
+          {M.hero.equation.map((e, i) => (
+            <li class:list={['eq', `eq-${i}`]}>
+              <span class="k">{e.k}</span>
+              <b>{e.t}</b>
+              <span class="v" set:html={md(e.v)} />
+            </li>
+          ))}
+        </ol>
+        <nav class="m-jump" aria-label={t.methodJump}>
+          {M.hero.jump.map(([id, label], i) => <a href={`#${id}`}><span>{String(i + 1).padStart(2, '0')}</span>{label}</a>)}
+        </nav>
+      </header>
+
+      <!-- 01 WHAT AGENTS CHANGE -->
+      <section id="shift" class="m-sec">
+        <p class="m-eyebrow">{M.shift.eyebrow}</p>
+        <h2>{M.shift.title}</h2>
+        <p class="m-intro">{M.shift.intro}</p>
+        <div class="m-shift">
+          {M.shift.items.map((it) => (
+            <article>
+              <h3>{it.t}</h3>
+              <p set:html={md(it.v)} />
+              <PillsBase pillars={S.pillars} locale={locale} ids={it.pillars} />
+            </article>
+          ))}
+        </div>
+        <p class="m-callout">{M.shift.callout}</p>
+      </section>
+
+      <!-- 02 LEAN AGILE, TRANSLATED -->
+      <section id="translate" class="m-sec">
+        <p class="m-eyebrow">{M.translate.eyebrow}</p>
+        <h2>{M.translate.title}</h2>
+        <p class="m-intro">{M.translate.intro}</p>
+        <table class="m-map">
+          <thead><tr>{M.translate.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {M.translate.rows.map((r) => (
+              <tr>
+                <th scope="row">{r.idea}</th>
+                <td set:html={md(r.means)} />
+                <td><PillsBase pillars={S.pillars} locale={locale} ids={r.pillars} bare /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 03 WHERE EVERYTHING LIVES -->
+      <section id="homes" class="m-sec">
+        <p class="m-eyebrow">{M.homes.eyebrow}</p>
+        <h2>{M.homes.title}</h2>
+        <p class="m-intro">{M.homes.intro}</p>
+        <div class="m-homes">
+          {M.homes.cards.map((c) => (
+            <article class:list={['home', `home-${c.id}`]}>
+              <span class="k">{c.k}</span>
+              <h3>{c.t}</h3>
+              <ul>{c.holds.map((h) => <li set:html={md(h)} />)}</ul>
+              <p class="why" set:html={md(c.why)} />
+              <PillsBase pillars={S.pillars} locale={locale} ids={c.pillars} />
+            </article>
+          ))}
+        </div>
+
+        <div class="m-keep">
+          <h3>{M.homes.keepout.title}</h3>
+          <ul>
+            {M.homes.keepout.items.map((k) => (
+              <li>
+                <span class="no" set:html={md(k.no)} />
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="yes"><span set:html={md(k.yes)} /> <PillsBase pillars={S.pillars} locale={locale} ids={[k.pillar]} bare /></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="m-pair">
+          <div class="m-box">
+            <h3>{M.homes.filing.title}</h3>
+            <ol class="m-qs">{M.homes.filing.items.map((q) => <li>{q}</li>)}</ol>
+            <p class="note">{M.homes.filing.note} <PillsBase pillars={S.pillars} locale={locale} ids={['where']} bare /></p>
+          </div>
+          <div class="m-box">
+            <h3>{M.homes.thread.title}</h3>
+            <dl class="m-thread">{M.homes.thread.items.map((x) => <><dt>{x.q}</dt><dd>{x.a}</dd></>)}</dl>
+            <p class="note">{M.homes.thread.note} <PillsBase pillars={S.pillars} locale={locale} ids={['commits']} bare /></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 THE FLOW OF ONE CHANGE -->
+      <section id="flow" class="m-sec">
+        <p class="m-eyebrow">{M.flow.eyebrow}</p>
+        <h2>{M.flow.title}</h2>
+        <p class="m-intro">{M.flow.intro}</p>
+        <ul class="m-legend">
+          {(Object.keys(who) as (keyof typeof who)[]).map((k) => <li class={`who-${k}`}><i aria-hidden="true"></i>{who[k]}</li>)}
+        </ul>
+        <ol class="m-strip" aria-hidden="true">
+          {M.flow.steps.map((s) => <li class={`who-${s.who}`}>{s.t}</li>)}
+        </ol>
+        <ol class="m-flow">
+          {M.flow.steps.map((s, i) => (
+            <li class={`who-${s.who}`}>
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <div class="body">
+                <h3>{s.t} <span class="tag">{who[s.who]}</span></h3>
+                <p set:html={md(s.v)} />
+                <PillsBase pillars={S.pillars} locale={locale} ids={s.pillars} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- 05 TEAM VISIBILITY -->
+      <section id="visibility" class="m-sec">
+        <p class="m-eyebrow">{M.visibility.eyebrow}</p>
+        <h2>{M.visibility.title}</h2>
+        <p class="m-intro">{M.visibility.intro}</p>
+        <div class="m-board">
+          <h3>{M.visibility.board.title}</h3>
+          <ol>
+            {M.visibility.board.states.map((s) => <li class={`who-${s.who}`}><b>{s.t}</b><span>{s.v}</span></li>)}
+          </ol>
+          <p class="note">{M.visibility.board.note}</p>
+        </div>
+        <table class="m-map m-vis">
+          <thead><tr>{M.visibility.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {M.visibility.rows.map((r) => (
+              <tr><th scope="row">{r.q}</th><td><span set:html={md(r.a)} /> <PillsBase pillars={S.pillars} locale={locale} ids={[r.pillar]} bare /></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 06 WHERE THE SPEED COMES FROM -->
+      <section id="speed" class="m-sec">
+        <p class="m-eyebrow">{M.speed.eyebrow}</p>
+        <h2>{M.speed.title}</h2>
+        <ul class="m-speed">
+          {M.speed.items.map((s) => <li><b>{s.t}</b> <span>{s.v}</span> <PillsBase pillars={S.pillars} locale={locale} ids={s.pillars} bare /></li>)}
+        </ul>
+      </section>
+
+      <!-- 07 PRINCIPLES -->
+      <section id="principles" class="m-sec">
+        <p class="m-eyebrow">{M.principles.eyebrow}</p>
+        <h2>{M.principles.title}</h2>
+        <ol class="m-princ" lang={isTranslated('principles.yaml', locale) ? locale : 'en'}>
+          {S.principles.rules.map((r) => (
+            <li><b>{r.title}</b><span set:html={md(r.text)} /></li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- 08 ADOPT -->
+      <section id="adopt" class="m-sec">
+        <p class="m-eyebrow">{M.adopt.eyebrow}</p>
+        <h2>{M.adopt.title}</h2>
+        <p class="m-intro">{M.adopt.intro}</p>
+        <ol class="m-tiers" lang={isTranslated('site.yaml', locale) ? locale : 'en'}>
+          {S.byTier.map(({ tier, pillars }) => (
+            <li>
+              <span class="k">{tier.eyebrow}</span>
+              <h3>{tier.title}</h3>
+              <p>{tier.blurb}</p>
+              <PillsBase pillars={S.pillars} locale={locale} ids={pillars.map((p) => p.id)} bare />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- GO DEEPER -->
+      <footer class="m-more">
+        <h2>{M.more.title}</h2>
+        <p>{M.more.text}</p>
+        <div class="links">
+          {M.more.links.map((l) => <a href={viewHref(locale, l.view)} data-switch={l.view}><b>{l.t} →</b><span>{l.v}</span></a>)}
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    import { initTheme, initViewSwitch, initMethodReturn } from '../../scripts/common';
+    initTheme(); initViewSwitch(); initMethodReturn();
+  </script>
+</Document>
+

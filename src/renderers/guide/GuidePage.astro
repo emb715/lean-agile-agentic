@@ -39,12 +39,14 @@ const head = themeInit(FLOURISH);
   <script slot="head" is:inline set:html={head} />
   <a class="skip" href="#steering">{t.skipFirst}</a>
 
+  <a class="g-back" href={viewHref(locale, 'method')} data-back-method hidden><span class="ar" aria-hidden="true">←</span><span>{t.backToMethod}</span></a>
+
   <div class="g-wrap" data-wrap>
     <header class="g-head">
       <div class="g-top">
         <span class="g-eyebrow">{guide.eyebrow}</span>
         <div class="g-controls">
-          <nav class="seg" aria-label={t.viewLabel}><a href={viewHref(locale, 'plain')} data-switch="plain">{t.viewPlain}</a><span aria-current="page">{t.viewGuide}</span><a href={viewHref(locale, 'story')} data-switch="story">{t.viewStory}</a></nav>
+          <nav class="seg" aria-label={t.viewLabel}><a href={viewHref(locale, 'method')} data-switch="method">{t.viewMethod}</a><a href={viewHref(locale, 'plain')} data-switch="plain">{t.viewPlain}</a><span aria-current="page">{t.viewGuide}</span><a href={viewHref(locale, 'story')} data-switch="story">{t.viewStory}</a></nav>
           <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themePaper}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeNight}</button></div>
           <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'guide')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
         </div>

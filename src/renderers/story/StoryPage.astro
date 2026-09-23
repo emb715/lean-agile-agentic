@@ -58,6 +58,7 @@ const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checkl
         <span class="s-eyebrow" lang={L}>{story.intro.eyebrow}</span>
         <div class="s-controls">
           <nav class="seg" aria-label={t.viewLabel}>
+            <a href={viewHref(locale, 'method')} data-switch="method">{t.viewMethod}</a>
             <a href={viewHref(locale, 'plain')} data-switch="plain">{t.viewPlain}</a>
             <a href={viewHref(locale, 'guide')} data-switch="guide">{t.viewGuide}</a>
             <span aria-current="page">{t.viewStory}</span>

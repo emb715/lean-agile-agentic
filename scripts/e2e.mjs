@@ -361,9 +361,10 @@ for (const loc of ['', 'es/']) {
   const tag = loc ? 'es story' : 'story'; const path = `/${loc}story/`;
   const { page, log, close } = await open(`${loc}story`); await instant(page);
   ok(await page.locator('.zone').count() === 5 && await page.locator('.chapter').count() === 12, `${tag}: 5 zones and 12 chapters`);
+  ok(await page.locator('.untr').count() === 0 && await page.locator('main [lang="en"]').count() === 0, `${tag}: the story's own prose is in the page language, with no untranslated tag`);
   const ids = await page.locator('.chapter .open[data-pillar]').evaluateAll((a) => a.map((x) => x.dataset.pillar));
   ok(ids.length === 26 && new Set(ids).size === 26, `${tag}: all 26 pillars are the subject of exactly one chapter (${ids.length})`);
-  ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.getAttribute('data-switch') ?? 'story').join(',')) === 'plain,guide,story', `${tag}: view switch is Plain, Guide, Story`);
+  ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.getAttribute('data-switch') ?? 'story').join(',')) === 'method,plain,guide,story', `${tag}: view switch is Method, Plain, Guide, Story`);
   { const x = await page.evaluate(() => ['[data-switch]', '[data-theme-set]', '[data-lang]'].map((q) => document.querySelector(q).getBoundingClientRect().left)); ok(x[0] < x[1] && x[1] < x[2], `${tag}: header controls run view, theme, language (${x.map(Math.round)})`); }
   // full is the default (with the chapters showing); short hides them; the choice survives a reload; night is the default look
   ok(await page.locator('.chapter').first().isVisible() && await page.locator('.chips').first().isHidden(), `${tag}: full is the default and shows the chapters`);
@@ -491,7 +492,7 @@ for (const loc of ['', 'es/']) {
 { // the other two views point at it, and all three switches read Plain, Guide, Story
   for (const view of ['plain', 'guide']) {
     const { page, close } = await open(view);
-    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? e.textContent.trim().toLowerCase()).join(',')) === (view === 'plain' ? 'plain,guide,story' : 'plain,guide,story'), `${view}: view switch is Plain, Guide, Story`);
+    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? e.textContent.trim().toLowerCase()).join(',')) === 'method,plain,guide,story', `${view}: view switch is Method, Plain, Guide, Story`);
     ok((await page.locator(view === 'guide' ? 'a.door[href="/story/"]' : 'a.route[href="/story/"]').count()) === 1, `${view}: has a way into the story`);
     await close();
   }
@@ -599,6 +600,75 @@ for (const view of ['plain', 'guide']) {
     ok(bad.length === 0, `es ${view} ${scheme}: axe ${bad.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
     await a.close();
   }
+}
+
+// ---------------------------------------------------------------- METHOD (the one-page overview, both languages)
+{
+  const guideIds = await (async () => { const { page, close } = await open('guide'); const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id)); await close(); return new Set(ids); })();
+  for (const view of ['method', 'es/method']) {
+    const { page, log, close } = await open(view);
+    ok(await page.locator('main section.m-sec').count() === 8, `${view}: eight sections`);
+    ok(await page.locator('.m-flow > li').count() === 8 && await page.locator('.m-homes .home').count() === 3, `${view}: the flow has eight steps and there are three homes`);
+    const jumps = await page.locator('.m-jump a').evaluateAll((as) => as.map((a) => a.getAttribute('href').slice(1)).filter((id) => !document.getElementById(id)));
+    ok(jumps.length === 0, `${view}: every jump link resolves (${jumps})`);
+    const pills = await page.locator('a.pill').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    const bad = pills.filter((h) => !guideIds.has(h.split('#')[1]) || !h.includes('/guide/'));
+    ok(pills.length > 40 && bad.length === 0, `${view}: every pillar chip opens its pillar in the Guide (${pills.length} chips, bad: ${bad.slice(0, 3)})`);
+    ok(await page.locator('.m-princ li').count() === 10 && await page.locator('.m-tiers li').count() === 4, `${view}: ten principles and four tiers`);
+    await page.click('[data-theme-set="dark"]'); ok(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', `${view}: theme switch works`);
+    log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
+    const ph = await open(view, { width: 375, height: 800 });
+    ok(await ph.page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${view}: no sideways scroll at 375px`);
+    ph.log.forEach((l) => failures.push(`${view} (phone): ${l}`)); await ph.close();
+    for (const scheme of ['light', 'dark']) {
+      const a = await open(view, { scheme }); await a.page.click(`[data-theme-set="${scheme}"]`);
+      const res = await new AxeBuilder({ page: a.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const v = res.violations.filter((x) => ['serious', 'critical'].includes(x.impact));
+      ok(v.length === 0, `${view} ${scheme}: axe ${v.map((x) => `${x.id}(${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
+      await a.close();
+    }
+  }
+  for (const v of ['plain', 'guide', 'story', 'es/plain']) {
+    const { page, close } = await open(v);
+    const h = await page.locator('[data-switch="method"]').getAttribute('href');
+    ok(h.endsWith('/method/') && h.startsWith(v.startsWith('es/') ? '/es/' : '/method'), `${v}: the view switch opens the method page with no #pillar (${h})`);
+    await close();
+  }
+  { const { page, close } = await open('method');
+    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? 'method').join(',')) === 'method,plain,guide,story', 'method: view switch is Method, Plain, Guide, Story');
+    ok((await page.locator('html').getAttribute('lang')) === 'en' && await page.locator('.m-untr').count() === 0, 'method: no untranslated tag in English');
+    await close(); }
+  { const { page, close } = await open('es/method');
+    ok(await page.locator('.m-untr').count() === 0 && (await page.locator('main').getAttribute('lang')) === null && (await page.locator('h1').textContent()).startsWith('Lean Agile, con'), 'es/method: the page is translated, with no untranslated tag');
+    await close(); }
+  // a chip takes the reader to the Guide, where a box in the top-left corner brings them back to the same place
+  for (const loc of ['', 'es/']) {
+    const { page, log, close } = await open(`${loc}method`); await instant(page);
+    await page.evaluate(() => document.getElementById('flow').scrollIntoView()); await page.waitForTimeout(150);
+    const y0 = await page.evaluate(() => scrollY);
+    await Promise.all([page.waitForURL(/\/guide\/#tracker$/), page.locator('#flow a.pill[href$="#tracker"]').first().click()]);
+    await page.waitForLoadState('networkidle');
+    const back = page.locator('[data-back-method]');
+    ok(await back.isVisible(), `${loc}guide: the back-to-method box shows after a chip`);
+    const box = await back.boundingBox(); ok(box.x < 40 && box.y < 40, `${loc}guide: the box sits in the top-left corner (${Math.round(box.x)},${Math.round(box.y)})`);
+    await page.reload({ waitUntil: 'networkidle' }); ok(await back.isVisible(), `${loc}guide: the box survives a reload`);
+    await Promise.all([page.waitForURL(/\/method\/$/), back.click()]); await page.waitForLoadState('load'); await page.waitForTimeout(200);
+    const y1 = await page.evaluate(() => scrollY);
+    ok(Math.abs(y1 - y0) <= 4, `${loc}method: the box returns the reader to the same place (${y0} -> ${y1})`);
+    await page.goto(`${base}/${loc}guide/`, { waitUntil: 'networkidle' });
+    ok(await page.locator('[data-back-method]').isHidden(), `${loc}guide: no box once the trip is over`);
+    log.forEach((l) => failures.push(`${loc}method trip: ${l}`)); await close();
+  }
+  { const { page, close } = await open('guide'); ok(await page.locator('[data-back-method]').isHidden(), 'guide: no back box when the reader did not come from Method'); await close(); }
+  { const top = async (v, sel) => { const { page, close } = await open(v); const y = await page.evaluate((q) => Math.round(document.querySelector(q).getBoundingClientRect().top), sel); await close(); return y; };
+    const g = await top('guide', '.g-top'), pl = await top('plain', '.topbar');
+    ok(Math.abs(g - pl) <= 2, `guide: the header bar sits as close to the top as in Plain (${g} vs ${pl})`); }
+  // the root opens Method unless the reader chose another view
+  { const ctx = await browser.newContext(); const page = await ctx.newPage();
+    await page.goto(`${base}/`); await page.waitForURL(/\/method\/$/); ok(true, 'root: opens Method by default');
+    await page.evaluate(() => localStorage.setItem('lean-agentic-view', 'plain')); await page.goto(`${base}/`); await page.waitForURL(/\/plain\/$/); ok(true, 'root: a remembered view still wins');
+    await page.evaluate(() => localStorage.setItem('lean-agentic-view', 'method')); await page.goto(`${base}/es/`); await page.waitForURL(/\/es\/method\/$/); ok(true, 'es root: opens Method');
+    await ctx.close(); }
 }
 
 await browser.close(); server.close();

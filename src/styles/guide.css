@@ -21,11 +21,12 @@ a:hover{text-decoration:underline}
 .mono{font-family:var(--font-mono)}
 html[data-flourish="off"] [data-ink]{display:none!important}
 
-.g-wrap{position:relative;max-width:1180px;margin:0 auto;padding:clamp(26px,4vw,62px) clamp(18px,4vw,56px) 200px}
+/* the header bar sits as close to the top as in the other views (--g-top); the title keeps its old place (--g-title-at) */
+.g-wrap{--g-top:clamp(20px,3vw,38px);--g-title-at:calc(clamp(26px,4vw,62px) + clamp(10px,4vh,40px));position:relative;max-width:1180px;margin:0 auto;padding:var(--g-top) clamp(18px,4vw,56px) 200px}
 
 /* header */
-.g-head{display:flex;flex-direction:column;gap:26px;padding:clamp(10px,4vh,40px) 0 clamp(30px,6vh,64px)}
-.g-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.g-head{display:flex;flex-direction:column;gap:26px;padding:0 0 clamp(30px,6vh,64px)}
+.g-top{margin-bottom:max(0px,calc(var(--g-title-at) - var(--g-top)));display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 .g-eyebrow{font:500 11.5px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
 .g-controls{display:flex;flex-wrap:wrap;gap:10px}
 .seg{display:flex;border:1px solid var(--line2)}
@@ -154,6 +155,11 @@ details.fold>summary .open{display:none;color:var(--teal);white-space:nowrap}
 .g-mark .in{border-left:2.5px solid var(--pencil);background:var(--paper);padding:2px 0 2px 13px;display:flex;flex-direction:column;gap:5px}
 .g-mark .q{font-size:13px;line-height:1.55;color:var(--ink3);font-style:italic}
 .g-mark button{font:500 11px/1 var(--font-mono);color:var(--pencil);background:transparent;border:0;padding:0;cursor:pointer;align-self:flex-start;text-decoration:underline}
+.g-back{position:fixed;left:clamp(10px,2.5vw,26px);top:14px;z-index:60;display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;background:var(--paper);border:1.5px solid var(--teal);border-radius:4px;box-shadow:0 6px 18px var(--shadow);color:var(--teal);font:500 13px/1 var(--font-mono);text-decoration:none}
+.g-back[hidden]{display:none}
+html[data-trip] .g-wrap{--g-top:70px}
+.g-back .ar{display:grid;place-items:center;width:26px;height:26px;border-radius:3px;background:var(--teal);color:var(--paper);font-size:15px}
+.g-back:hover{background:var(--tealbg)}
 .g-map{position:fixed;left:clamp(10px,2.5vw,26px);bottom:18px;z-index:55;width:min(288px,calc(100vw - 20px))}
 .g-map .open{border:1.5px solid var(--teal);background:var(--paper);box-shadow:0 12px 30px var(--shadow);padding:14px 15px 15px;display:flex;flex-direction:column;gap:12px;max-height:min(62vh,460px);overflow-y:auto;animation:fadeUp .22s ease-out}
 .g-map .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}

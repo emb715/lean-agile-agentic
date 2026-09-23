@@ -1,0 +1,81 @@
+sourceHash: 2f688ba7a7aa
+intro:
+  eyebrow: Historia
+  title: La vida de un cambio
+  lede: Sigue un cambio, hecho por un agente, desde la idea hasta producción, y mira qué salvaguarda responde a cada forma en que podría salir mal.
+  note: El equipo y el agente son ilustrativos, no un caso de estudio, y se eligen al azar en cada visita. Lo que detiene cada salvaguarda se toma de los propios pilares.
+  lensesTitle: Tres formas de pensar
+  lensesNote: Estas etiquetas son el planteamiento de esta guía, no una afirmación sobre el origen de las ideas.
+  lenses:
+    - id: lean
+      name: Lean
+      text: Lotes pequeños, detenerse en el primer rojo, cargar solo cuando coincide, menos retrabajo.
+    - id: agile
+      name: Ágil
+      text: Ciclos cortos de retroalimentación, software que funciona, un plan que puedes cambiar.
+    - id: agentic
+      name: Agéntico
+      text: El agente es un actor, así que tiene su propia identidad, un nivel de permisos y una autonomía definida por el impacto.
+cast:
+  - { team: el equipo Kestrel, agent: Pip }
+  - { team: el equipo Lantern, agent: Juno }
+  - { team: el equipo Harbor, agent: Sable }
+  - { team: el equipo Orchard, agent: Otto }
+  - { team: el equipo Fjord, agent: Nova }
+  - { team: el equipo Atlas, agent: Quill }
+zones:
+  - id: frame
+    name: Encuadrar
+    brief: El trabajo se convierte en un issue pequeño y listo para agentes, el agente empieza una sesión solo con el contexto que coincide, y trabaja dentro de un límite que no puede ampliar.
+  - id: build
+    name: Construir
+    brief: Las reglas que deben cumplirse las hace cumplir el código en el momento en que importan, el cambio se registra y se describe como el de cualquier otra persona, y un solo comando dice verde.
+  - id: deliver
+    name: Entregar
+    brief: El mismo comando corre en remoto y falla cerrado, el esfuerzo de revisión sigue al impacto, y producción siempre necesita a una persona.
+  - id: learn
+    name: Aprender
+    brief: El equipo mide si la configuración vale lo que cuesta, y revisa de forma programada que sus propios archivos no se hayan quedado viejos.
+  - id: grow
+    name: Crecer
+    brief: La siguiente persona, o el siguiente equipo, se vuelve productivo con dos archivos cortos y adopta el resto en orden, lo más barato primero.
+chapters:
+  - id: issue
+    title: Una idea se convierte en un issue pequeño y listo para agentes
+    scene: '{Team} tiene una funcionalidad que lanzar. Nadie le pasa a {agent} un párrafo en una ventana de chat. El trabajo se convierte en un issue con verificaciones que una máquina puede ejecutar, cortado lo bastante fino para revisarse, y la decisión detrás queda registrada. El plan vuelve al issue antes de que exista código.'
+  - id: context
+    title: El agente empieza con el contexto correcto
+    scene: '{agent} empieza solo con lo que está escrito donde el agente lo carga. No lee todo el repositorio. Recibe un archivo de dirección corto, los hechos que el equipo dejó por escrito, un índice que responde quién llama a qué, y la documentación de la versión de la librería que realmente está instalada. Todo lo demás queda fuera hasta que algo coincide.'
+  - id: boundary
+    title: Trabaja dentro de un límite
+    scene: 'Antes de escribir una línea, {agent} ya está dentro de un límite. Puede leer el código y abrir un pull request. Debe preguntar antes de tocar las compuertas o agregar una dependencia, y hay cosas que nunca hace. Corre en un contenedor sin secretos del host, y lo que instala o en lo que confía se verifica.'
+  - id: rules
+    title: Escribe código bajo reglas que no puede saltarse
+    scene: '{agent} escribe. Una regla que nombra un evento, como leer un archivo de secretos, no es una frase que pueda saltarse: un hook responde por ella. Las capas están protegidas, una prueba no se puede debilitar en silencio para llegar a verde, y los comentarios explican el porqué, no qué ticket.'
+  - id: commit
+    title: Hace commit como todos los demás
+    scene: 'El cambio está listo. {agent} hace commit y abre el pull request como lo hace cada persona en {team}, con los mismos skills pequeños: un mensaje convencional, y una descripción que dice dónde mirar primero.'
+  - id: green
+    title: Un solo comando dice verde
+    scene: 'Antes de que algo salga de la máquina, un solo comando ejecuta todas las compuertas a la vez y se detiene en el primer rojo. {agent} ve la falla mientras todavía puede corregirla.'
+  - id: ci
+    title: El pull request se encuentra con CI
+    scene: 'El pull request se encuentra con CI, que ejecuta el mismo comando y falla cerrado. El branch es de corta duración, así que aquello contra lo que {agent} trabajó sigue coincidiendo con lo que se está lanzando.'
+  - id: review
+    title: La revisión va donde está el impacto
+    scene: 'A nadie se le pide leer lo que una ronda barata puede filtrar. Las rondas de revisión corren primero, y cuánto puede hacer {agent} por su cuenta depende del impacto del cambio. Cada agente es dueño de un dominio, así que ninguna ventana de contexto carga más de lo que su trabajo necesita.'
+  - id: production
+    title: Producción necesita a una persona
+    scene: 'Producción es donde {agent} se detiene. Una persona aprueba el cambio, la funcionalidad sale detrás de un flag, y {team} ya ensayó cómo detener tanto el cambio como al agente.'
+  - id: measure
+    title: ¿Funcionó?
+    scene: 'El cambio está en vivo. {Team} se pregunta si la configuración valió lo que cuesta, empezando por cuánto trabajo hubo que rehacer.'
+  - id: drift
+    title: La configuración se desvía, así que se verifica
+    scene: 'Un mes después, el archivo de dirección, la política de permisos y un skill se quedaron desactualizados sin que nadie lo notara. Lo encuentra una verificación programada, no una caída.'
+  - id: next
+    title: La siguiente persona, o el siguiente equipo
+    scene: 'Se suma una persona nueva, u otro equipo. Con dos archivos cortos empiezan a producir, y un scorecard muestra qué pilar adoptar después, lo más barato primero.'
+end:
+  title: Por dónde empezar
+  text: No necesitas todo a la vez. El primer nivel son cinco pilares, un archivo de dirección esbelto, un comando que dice verde, un estándar de commits, un hook que funciona y un límite por escrito. Elige los pilares que atiendan el problema real de tu equipo.

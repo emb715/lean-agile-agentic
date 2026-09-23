@@ -1,0 +1,12 @@
+---
+// Pillar chips: each links to its pillar in the Guide. `bare` drops the "Pillars" label for tight rows.
+import { ui, viewHref, type Locale } from '../../i18n';
+import type { Pillar } from '../../lib/site';
+interface Props { ids: string[]; pillars: Pillar[]; locale: Locale; bare?: boolean }
+const { ids, pillars, locale, bare = false } = Astro.props;
+const byId = new Map(pillars.map((p) => [p.id, p]));
+const guide = viewHref(locale, 'guide');
+const missing = ids.filter((id) => !byId.has(id));
+if (missing.length) throw new Error(`method.yaml names unknown pillars: ${missing.join(', ')}`);
+---
+<span class="pills">{!bare && <span class="lbl">{ui(locale).methodPillars}</span>}{ids.map((id) => <a class="pill" href={`${guide}#${id}`}>{byId.get(id)!.data.short}</a>)}</span>

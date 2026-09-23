@@ -88,6 +88,7 @@ const clientData = { pillars: index, pains: S.pains, tours: S.tours, checklist: 
       <span>{t.brand}</span>
       <div class="controls">
         <nav class="viewswitch" aria-label={t.viewLabel}>
+          <a href={viewHref(locale, 'method')} data-switch="method">{t.viewMethod}</a>
           <span aria-current="page">{t.viewPlain}</span>
           <a href={viewHref(locale, 'guide')} data-switch="guide">{t.viewGuide}</a>
           <a href={viewHref(locale, 'story')} data-switch="story">{t.viewStory}</a>

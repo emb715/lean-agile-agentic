@@ -92,11 +92,12 @@ export function initWalk() {
 
 /** Remember the last-used view and keep the reader's place when switching. */
 export function initViewSwitch() {
-  // #pillar means something in Plain and the Guide, not in the Story: the Story's links never carry a hash, and neither does a link out of it
-  const inStory = document.documentElement.dataset.view === 'story';
+  // #pillar means something in Plain and the Guide, not in the Story or the Method page: their links never carry a hash, and neither does a link into them
+  const noHash = (v?: string) => v === 'story' || v === 'method';
+  const inStory = noHash(document.documentElement.dataset.view);
   document.querySelectorAll<HTMLAnchorElement>('[data-switch]').forEach((a) => {
     a.addEventListener('click', () => { try { localStorage.setItem('lean-agentic-view', a.dataset.switch!); } catch { /* storage may be blocked */ } });
-    if (inStory || a.dataset.switch === 'story') return;
+    if (inStory || noHash(a.dataset.switch)) return;
     const sync = () => { const base = a.getAttribute('href')!.split('#')[0]; a.href = base + (location.hash || ''); };
     sync(); addEventListener('hashchange', sync);
   });
@@ -106,4 +107,35 @@ export function initViewSwitch() {
     const sync = () => { const base = a.getAttribute('href')!.split('#')[0]; a.href = base + (location.hash || ''); };
     sync(); addEventListener('hashchange', sync);
   });
+}
+
+// ---- the return trip from the Method page: a pillar chip opens the Guide, and a box in the Guide brings the reader back
+// to the same scroll position. Per tab (sessionStorage): pending (chip clicked) -> active (shown in the Guide) -> back (on its way home).
+type Trip = { y: number; state: 'pending' | 'active' | 'back' };
+const TRIP = 'lean-agentic-method-return';
+const readTrip = (): Trip | null => { try { return JSON.parse(sessionStorage.getItem(TRIP) ?? 'null'); } catch { return null; } };
+const writeTrip = (t: Trip | null) => { try { if (t) sessionStorage.setItem(TRIP, JSON.stringify(t)); else sessionStorage.removeItem(TRIP); } catch { /* storage may be blocked */ } };
+
+/** On the Method page: remember where the reader was when a chip took them away, and come back to it. */
+export function initMethodReturn() {
+  const t = readTrip();
+  writeTrip(null);
+  if (t?.state === 'back') {
+    const go = () => { const html = document.documentElement; const was = html.style.scrollBehavior; html.style.scrollBehavior = 'auto'; scrollTo(0, t.y); html.style.scrollBehavior = was; };
+    go(); addEventListener('load', go, { once: true });
+  }
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a.pill')) writeTrip({ y: scrollY, state: 'pending' });
+  });
+}
+
+/** In the Guide: show the way back while the reader is on a trip from the Method page; any other way out ends the trip. */
+export function initBackToMethod() {
+  const box = document.querySelector<HTMLAnchorElement>('[data-back-method]');
+  const t = readTrip();
+  if (!box || !t || t.state === 'back') { writeTrip(null); return; }
+  writeTrip({ ...t, state: 'active' });
+  box.hidden = false; document.documentElement.dataset.trip = '';
+  box.addEventListener('click', () => writeTrip({ ...t, state: 'back' }));
+  document.querySelectorAll('[data-switch], [data-lang]').forEach((a) => a.addEventListener('click', () => writeTrip(null)));
 }

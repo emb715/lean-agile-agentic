@@ -1,0 +1,278 @@
+# The method on one page: Lean Agile, plus an opinionated way to work with agents.
+# Pillar ids in `pillars:` lists link into the Guide. Claims stay inside what the pillars already source;
+# anything that is this page's own framing says so.
+title: Lean Agentic Agile, on one page
+description: 'The whole method in one read: Lean Agile values, what agents change about them, where every document lives, and how one change flows from idea to production with the team able to see it.'
+hero:
+  eyebrow: The method on one page
+  title: Lean Agile, with an opinion about agents.
+  lede: 'Lean Agentic Agile is Lean Agile for a team where agents write much of the code. The values stay the same: small batches, visible work, quality built in, fast feedback. What changes is where things are written down and what enforces them, because an agent starts every session knowing only what it can load.'
+  equation:
+    - k: Lean Agile
+      t: How work flows
+      v: Small batches, one visible backlog, stop the line on defects, improve continuously.
+    - k: An opinionated agentic setup
+      t: Where everything lives
+      v: 'Plans in the tracker, decisions and rules in the repo, everything else fetched on demand. Gates enforce what prose can only ask.'
+    - k: Speed the team can see
+      t: The result
+      v: 'Agents move fast inside small, reviewable, traceable changes, and anyone can see what is in flight, why, and who closes it.'
+  jump:
+    - [shift, What agents change]
+    - [translate, 'Lean Agile, translated']
+    - [homes, Where everything lives]
+    - [flow, The flow of one change]
+    - [visibility, Team visibility]
+    - [adopt, Adopt it]
+
+shift:
+  eyebrow: 01 · Why an update
+  title: What agents change about Lean Agile
+  intro: 'Agents do not break Lean Agile. They move its bottleneck and remove a brake it relied on without saying so.'
+  items:
+    - t: Writing got cheap. Reading did not.
+      v: 'An agent writes a thousand lines in minutes; a reviewer reads no faster than before. The constraint moves from writing code to reviewing it, and a change too big to read gets skimmed or approved unread.'
+      pillars: [trunk, bots]
+    - t: Every session starts from zero.
+      v: 'An agent knows only what is written where it loads it. Decisions from last week, the reason a migration is irreversible, what the team already rejected: none of it persists unless it is filed somewhere the agent will read.'
+      pillars: [where, adrs, sessions]
+    - t: Prose is advice, not a control.
+      v: 'A rule on line 240 of a steering doc eventually gets broken. Claude Code''s own docs say memory files carry no guarantee of strict compliance, and that longer files reduce adherence ([how Claude remembers your project](https://code.claude.com/docs/en/memory)).'
+      pillars: [steering, hooks, gates]
+    - t: Private specs break shared visibility.
+      v: 'A spec in a local markdown file or a chat window is invisible to the team, to review and to the next session. Work the team cannot see is work the team cannot plan around.'
+      pillars: [tracker]
+  callout: 'The fix is not more documentation. It is less documentation that is structurally hard to ignore, plus gates that do not rely on the agent choosing to comply.'
+
+translate:
+  eyebrow: 02 · The mapping
+  title: Lean Agile, translated for agents
+  intro: 'Each Lean Agile idea you already use, what it becomes when agents do much of the building, and the pillars that implement it. The mapping is this page''s own framing; the practices it points to are sourced in each pillar.'
+  cols: [Lean Agile idea, 'With agents, it means', Pillars]
+  rows:
+    - idea: Small batches
+      means: 'One issue, one session, one PR. Size the issue against the reviewer as well as the context window, and gate the size of a change (this guide''s default warns at 400 changed lines).'
+      pillars: [tracker, trunk]
+    - idea: Visible work, one backlog
+      means: 'Specs, plans and the roadmap live in the tracker as agent-ready issues, never as files in the repo or notes on one laptop. Humans and agents read and write the same place.'
+      pillars: [tracker]
+    - idea: Built-in quality (stop the line)
+      means: 'One `validate` command runs every gate. Hooks give feedback while the agent works; CI and branch protection refuse what fails, whoever wrote it.'
+      pillars: [gates, hooks, ci, testint]
+    - idea: Standard work
+      means: 'Skills turn the conventions (commit, PR, issue) into one-step actions. Same commit standard, same PR template, same review path for humans and agents.'
+      pillars: [skills, commits]
+    - idea: Eliminate waste
+      means: 'Decide once and record it as an append-only ADR, so nothing is re-argued. Load context on match, not on start, so no session pays for what it does not touch.'
+      pillars: [adrs, where, graph, memory]
+    - idea: Definition of Done
+      means: 'Agent-complete is not done. The agent moves the work to review; a human or a gate closes it.'
+      pillars: [bots, tracker]
+    - idea: Continuous delivery
+      means: 'One trunk, short-lived branches, unfinished work behind a flag. A human approves production, and there is a rehearsed way to stop the change and the agent.'
+      pillars: [trunk, ci, deploy]
+    - idea: Respect for people
+      means: 'Bots take the cheap review rounds so people read only what survives. How much an agent may do alone is set by the impact of the change, written down and enforced below the agent.'
+      pillars: [bots, permissions]
+    - idea: Kaizen (inspect and adapt)
+      means: 'Measure the follow-up fix rate, keyed by actor, and promote agent autonomy only on evidence. A scheduled check keeps the setup itself from rotting.'
+      pillars: [metrics, meta]
+
+homes:
+  eyebrow: 03 · The core opinion
+  title: Where everything lives
+  intro: 'Most context problems are filing problems. The method puts each kind of fact in exactly one home, chosen for who needs to see it and what it costs an agent to load.'
+  cards:
+    - id: tracker
+      k: The tracker
+      t: What we are building, and why next
+      holds:
+        - The roadmap, projects and milestones
+        - 'Issues: PRD, FRD, NFRD, spec or bug, each one an issue'
+        - Acceptance criteria and out of scope
+        - The agent's plan, approved before any code
+        - Status, assignee, review
+      why: 'One shared place both humans and agents read and write, visible across teams and kept as history. An agent starts with "implement #123" and reads it through the tracker''s CLI or MCP.'
+      pillars: [tracker]
+    - id: repo
+      k: The repo
+      t: How it is, and the rules it keeps
+      holds:
+        - Code, with lean comments
+        - '`AGENTS.md`: under 200 lines, only what code cannot enforce'
+        - 'ADRs: append-only, an index always, full text on path match'
+        - Skills, hooks, `validate`, CI workflows
+        - The permissions boundary and `ONBOARDING.md`
+      why: 'Versioned with the code it governs, reviewed like code, and enforced wherever it can be instead of merely written down.'
+      pillars: [steering, adrs, skills, gates, permissions, onboarding]
+    - id: query
+      k: On demand
+      t: Everything else, fetched when asked
+      holds:
+        - 'Memory bank: dated, sourced facts that have no file'
+        - 'Code graph: who calls what, without reading whole files'
+        - Library docs for the installed version
+        - Git log, blame and each PR's description
+      why: 'Paid per question instead of every session. Facts that recur get promoted into a real home.'
+      pillars: [memory, graph, vdocs, commits]
+  keepout:
+    title: What does not go where
+    items:
+      - no: A PRD, spec or roadmap committed to the repo
+        yes: An issue in the tracker
+        pillar: tracker
+      - no: A ticket ID or change history in a code comment
+        yes: The commit footer and the PR
+        pillar: cleancode
+      - no: A rule that must always hold, written only as prose
+        yes: A gate or a hook
+        pillar: hooks
+      - no: Plans, background or library docs in `AGENTS.md`
+        yes: The tracker, an ADR, versioned docs
+        pillar: steering
+      - no: A stack skill that restates a library's docs
+        yes: Docs fetched for the installed version
+        pillar: vdocs
+      - no: A decision that lives in someone's head
+        yes: An append-only ADR
+        pillar: adrs
+  filing:
+    title: Not sure? Ask three questions.
+    items: [Permanent or temporary?, Enforced or advised?, 'Global, or scoped to a path?']
+    note: The answers pick the home, and the home decides what the fact costs to load.
+  thread:
+    title: Three questions about any piece of code
+    items:
+      - q: What is in there?
+        a: The code and its lean comments.
+      - q: What decision took us there?
+        a: The issue and the ADRs.
+      - q: How did it evolve?
+        a: The git log and the PRs.
+    note: The ticket number in the commit footer is what joins the second to the third.
+
+flow:
+  eyebrow: 04 · The value stream
+  title: The flow of one change
+  intro: 'Every change takes the same path, whoever or whatever writes it. Humans decide at the points where judgement matters; agents do the building; gates hold the line in between.'
+  legend: { human: Human decides, agent: Agent works, gate: Gate enforces }
+  steps:
+    - who: human
+      t: Shape
+      v: 'Roadmap to project to milestone to issue. The issue is agent-ready: one outcome, mechanically checkable criteria, out of scope, expected size, governing ADRs.'
+      pillars: [tracker]
+    - who: agent
+      t: Plan on the issue, then stop
+      v: 'Files touched, interfaces changed, tests named against the criteria, what is deliberately not done. The file list is the size estimate: split now, before any code exists. A human approves.'
+      pillars: [tracker]
+    - who: agent
+      t: Build
+      v: 'A fresh session on a short branch. It loads the steering doc and the ADR index, full ADRs only on path match, and uses skills for commits and PRs. Hooks give feedback as it goes.'
+      pillars: [sessions, steering, adrs, skills, hooks]
+    - who: gate
+      t: Validate
+      v: '`validate` locally, the same checks in CI, fail closed. The size check runs first, so an oversized change never reaches a reviewer.'
+      pillars: [gates, ci, trunk, arch]
+    - who: gate
+      t: Review, by impact
+      v: 'Cheap bot rounds filter first; the human sees what survives. The paths a change touches, and its size, set which rounds run and how much the agent may do alone.'
+      pillars: [bots]
+    - who: human
+      t: Close and merge
+      v: 'The agent moved the issue to review; a human or a gate closes it. It merges to trunk, with unfinished slices behind a flag.'
+      pillars: [bots, trunk]
+    - who: human
+      t: Release
+      v: A human approves every production deploy. The kill switch for the change and the agent is rehearsed before it is needed.
+      pillars: [deploy]
+    - who: human
+      t: Learn
+      v: 'Follow-up fix rate, keyed by actor. A handoff carries decisions into the next session; a fact that keeps coming back gets promoted to a real home.'
+      pillars: [metrics, sessions, memory, meta]
+
+visibility:
+  eyebrow: 05 · Team visibility
+  title: Who can see what, and where
+  intro: 'Speed is only useful if the team can follow it. Because each fact has one home, every question the team asks has one place to look, and none of them is "ask whoever ran the agent".'
+  cols: [The question, Where to look]
+  rows:
+    - q: What are we building, and why?
+      a: The roadmap and the project in the tracker.
+      pillar: tracker
+    - q: What is in flight, and who owns it?
+      a: The issue's status on the board. The issue is assigned to the person running the agent.
+      pillar: tracker
+    - q: What is the agent about to do?
+      a: The plan comment on the issue, approved before any code.
+      pillar: tracker
+    - q: How risky is this change?
+      a: 'The PR: its impact label, its size and the bot rounds it passed.'
+      pillar: bots
+    - q: Why is the code like this?
+      a: The ADR, and the issue named in the commit footer.
+      pillar: adrs
+    - q: Is the agent actually helping?
+      a: 'Metrics keyed by actor. Agents have their own identity, so "the agent''s PRs" is a query, not a guess.'
+      pillar: metrics
+  board:
+    title: One issue's life on the board
+    note: 'An illustration of the states the method implies; name them to suit your tracker.'
+    states:
+      - t: Ready
+        v: Agent-ready issue
+        who: human
+      - t: Planned
+        v: Plan approved
+        who: human
+      - t: In progress
+        v: One session, one branch
+        who: agent
+      - t: In review
+        v: Agent-complete
+        who: gate
+      - t: Done
+        v: Closed by a human or a gate
+        who: human
+
+speed:
+  eyebrow: 06 · Where the speed comes from
+  title: Fast, because it is safe to be fast
+  items:
+    - t: Agents work in parallel
+      v: because each issue is one session in one domain, and an orchestrator keeps the main context small.
+      pillars: [agents, tracker]
+    - t: Reviews stay quick
+      v: because changes are small by construction and bots filter before a person reads.
+      pillars: [trunk, bots]
+    - t: Sessions start productive
+      v: because the steering doc is short and decisions load only when a task touches them.
+      pillars: [steering, adrs, where]
+    - t: Merging often is safe
+      v: because gates keep trunk releasable and flags hide unfinished work.
+      pillars: [gates, trunk]
+    - t: Autonomy grows on evidence
+      v: because a path moves up a level only while its follow-up fix rate stays flat.
+      pillars: [bots, metrics]
+
+principles:
+  eyebrow: 07 · The rules of thumb
+  title: Ten principles
+
+adopt:
+  eyebrow: 08 · Adopt it
+  title: Four steps, in suggested order
+  intro: 'A floor, not a finish line. Start with Groundwork, then take the pillars that fit your team''s actual pain, not all of them at once.'
+
+more:
+  title: Go deeper
+  text: 'This page is the map. The same 26 pillars, with their sources and copy-ready templates, are in three reading views.'
+  links:
+    - view: guide
+      t: Guide
+      v: Annotated reading, pillar by pillar.
+    - view: plain
+      t: Plain
+      v: The dense reference, with every template.
+    - view: story
+      t: Story
+      v: The life of one change, in twelve chapters.
