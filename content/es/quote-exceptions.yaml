@@ -1,0 +1,13 @@
+# English quotations of 6+ words that are examples (not quotations from a source) and are translated in Spanish.
+# Anything not listed here must appear verbatim in the Spanish file. Add a quote only after checking it is not a source.
+- which tool calls and paths are allowed
+# examples in the tier 1 to 3 pillars (a sample rule, a sample memory entry, a sample criterion, a reviewer's question)
+- Route calls service, service calls repo
+- The payments team prefers small PRs.
+- 'POST /orders with amount \<= 0 returns 422, code INVALID\_AMOUNT'
+- why didn't this also handle X
+- some of these were probably the agent's
+# tier 4 round (26 pillars): the guide's own proposals, sample commands, and phrases people say, not source quotations
+- Comments say why, never what, and never carry ticket IDs
+- Staging seeds break if run twice.
+- Deploy freeze until the 24th.

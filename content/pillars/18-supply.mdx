@@ -1,0 +1,31 @@
+---
+id: supply
+'n': 18
+order: 18
+tier: 2
+tierLabel: Trust boundary
+name: Supply Chain & Untrusted Input
+short: Supply chain & input
+blurb: Controls on what agents install, read and send
+rule: Control what agents install, what they read, and what they can send out.
+goal: Agents cannot add a dependency, treat untrusted input as instructions, or send data out without a check.
+why:
+  label: why?
+  text: 'Prompt injection can''t be filtered out reliably: Simon Willison writes "we still don''t know how to 100% reliably prevent this from happening," and OWASP''s LLM01 risk notes it is unclear whether any method is fool-proof. Design as if it will sometimes work. The question to ask of every agent setup: if this session were hijacked, what could it reach, and who would find out?'
+sources:
+  - label: dependency-review-action
+    url: https://github.com/actions/dependency-review-action
+  - label: We Have a Package for You! Package hallucinations by code-generating LLMs
+    url: https://arxiv.org/abs/2406.10279
+  - label: The lethal trifecta for AI agents
+    url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+  - label: OWASP Top 10 for LLM Applications
+    url: https://genai.owasp.org/llm-top-10/
+  - label: Security
+    url: https://code.claude.com/docs/en/security
+  - label: Configure the sandboxed Bash tool
+    url: https://code.claude.com/docs/en/sandboxing
+detailLabel: 1 template · 1 table
+---
+
+Three things cross the agent's boundary, and each needs its own control: what it **installs**, what it **reads**, and what it can **send out**. An agent that holds all three at once (private data, untrusted content, and a way to communicate externally) is what Simon Willison calls the "lethal trifecta": an exfiltration path waiting for the right sentence in the right issue.

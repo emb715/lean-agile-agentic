@@ -1,0 +1,37 @@
+---
+id: bots
+'n': 21
+order: 21
+tier: 3
+tierLabel: Review
+name: PR Review & Agent Autonomy, by Impact
+short: PR review & autonomy
+blurb: Cheap rounds filter first; autonomy scales with impact
+rule: Cheap review rounds filter first, and how much an agent may do depends on the change's impact.
+goal: Reviewers' attention goes where the impact is, and an agent's autonomy is set by that impact.
+why:
+  label: why?
+  text: Bots are cheap and tireless, humans are neither. Sequence them so the cheap rounds filter first and the human sees only what survives. Keep each bot to one job, and remove any bot whose comments the team has learned to ignore.
+sources:
+  - label: claude-code-action
+    url: https://github.com/anthropics/claude-code-action
+  - label: React Doctor
+    url: https://github.com/millionco/react-doctor
+  - label: 'React Doctor: GitHub Actions setup'
+    url: https://www.react.doctor/docs/ci-and-prs/github-actions-setup
+  - label: actions/labeler
+    url: https://github.com/actions/labeler
+  - label: About code owners
+    url: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+  - label: About dependency review
+    url: https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review
+  - label: Risks and mitigations for GitHub Copilot cloud agent
+    url: https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations
+  - label: Code Review at Cisco Systems
+    url: https://static0.smartbear.co/support/media/resources/cc/book/code-review-cisco-case-study.pdf
+  - label: The AI Productivity Paradox
+    url: https://www.faros.ai/blog/ai-software-engineering
+detailLabel: 4 templates · 2 tables
+---
+
+Since a lot of code is now generated quickly, run rounds of review with different criteria before a human looks at it. Which rounds run, and *how much the agent may do on its own*, depends on the tech stack and on the **impact** of the change, not on a blanket rule.

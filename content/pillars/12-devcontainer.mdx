@@ -1,0 +1,38 @@
+---
+id: devcontainer
+'n': 12
+order: 12
+tier: 1
+tierLabel: Environment
+name: Devcontainer
+short: Devcontainer
+blurb: Same environment for everyone, and a place to build the sandbox
+rule: One containerised environment for humans and agents, and the practical home for the sandbox.
+goal: Everyone works in the same contained environment, with no host secrets, and egress (outbound network access) locked down as a separate step.
+why:
+  label: why?
+  text: Default-deny egress and no host secrets are only enforceable if there's a boundary to enforce them at, and the container is that boundary — for a human and an agent alike.
+sources:
+  - label: Development containers
+    url: https://code.claude.com/docs/en/devcontainer
+  - label: Development Containers
+    url: https://containers.dev
+  - label: 'Dev container images: typescript-node'
+    url: https://github.com/devcontainers/images/tree/main/src/typescript-node
+  - label: devcontainer.json reference
+    url: https://containers.dev/implementors/json_reference/
+  - label: Reference dev container (anthropics/claude-code)
+    url: https://github.com/anthropics/claude-code/tree/main/.devcontainer
+  - label: Claude Code Dev Container Feature
+    url: https://github.com/anthropics/devcontainer-features/tree/main/src/claude-code
+detailLabel: 1 template · 1 table
+guide:
+  why:
+    label: why it matters here
+    text: Default-deny egress and no host secrets are only enforceable if there is a boundary to enforce them at. The container is that boundary.
+  pointer: minimal config
+  mark: the practical home for the sandbox
+  fold: Template · a minimal devcontainer
+---
+
+A development container gives every engineer, and every agent session, the same isolated environment. Commands the agent runs execute inside the container, while edits to project files show up in your local repository. It solves reproducibility and onboarding, and it is the practical place to build several of the [structural controls](#permissions).

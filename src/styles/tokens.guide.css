@@ -1,0 +1,18 @@
+/* Guide renderer palette (warm paper). Native names from the original Lean Agentic Guide design source, plus the semantic aliases
+   the shared content.css / widgets.css use, so the same content restyles by changing this file only. */
+:root{
+  --paper:#FBFAF7;--panel:#F4F1EA;--line:#E3DED4;--line2:#CFC8BB;--ink:#2A2420;--ink2:#4C453D;--ink3:#6E665B;--ink4:#726A5F; /* --ink4 darkened from #7C7468: the original fails WCAG AA (4.1:1) at the small label sizes used here; this is 5.1:1 */
+  --teal:#12766B;--tealbg:#E6F1EF;--pencil:#A64B11;--marker:#F7E2AC;--markerbg:#FBF3E2;--shadow:rgba(42,36,32,.16);
+  --bg:var(--paper);--surface:var(--panel);--line-2:var(--line2);
+  --tx:var(--ink);--tx2:var(--ink2);--tx3:var(--ink3);--tx4:var(--ink4);
+  --acc:var(--teal);--acc-bg:var(--tealbg);--amb:var(--pencil);--amb-bg:var(--markerbg);
+  --font-sans:'Geist Sans','Geist',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --font-mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --font-hand:'Caveat',cursive;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --paper:#191714;--panel:#221F1B;--line:#302C27;--line2:#453E35;--ink:#F3EFE8;--ink2:#D5CEC4;--ink3:#AAA196;--ink4:#9A9184;
+  --teal:#62C9B8;--tealbg:#153330;--pencil:#EDA45F;--marker:#5E4214;--markerbg:#2A2318;--shadow:rgba(0,0,0,.55);
+  color-scheme:dark;
+}

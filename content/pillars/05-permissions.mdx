@@ -1,0 +1,56 @@
+---
+id: permissions
+'n': 5
+order: 5
+tier: 0
+tierLabel: Blast radius
+name: Permissions & Blast Radius
+short: Permissions & blast radius
+blurb: Says what an agent may do unattended, enforced below it
+rule: Write down what an agent may do unattended, then enforce it where the agent can't change it.
+goal: Everyone knows what an agent may do unattended, and the agent cannot widen that itself.
+why:
+  label: why?
+  text: An agent that can edit the thing blocking it will eventually edit the thing blocking it. So gate definitions (`package.json`, `scripts/validate.sh` and its drift checks, lint/type/test config, CI workflows) are "ask first", and CODEOWNERS assigns them to a human team that *does not include the agent's identity*.
+sources:
+  - label: Configure permissions
+    url: https://code.claude.com/docs/en/permissions
+  - label: Choose a permission mode
+    url: https://code.claude.com/docs/en/permission-modes
+  - label: Configure the sandboxed Bash tool
+    url: https://code.claude.com/docs/en/sandboxing
+  - label: Deploy managed settings
+    url: https://code.claude.com/docs/en/managed-settings
+  - label: 'Settings reference: allowManagedPermissionRulesOnly'
+    url: https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly
+  - label: Security
+    url: https://code.claude.com/docs/en/security
+  - label: About code owners
+    url: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+  - label: About protected branches
+    url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+  - label: OWASP LLM06:2025 Excessive Agency
+    url: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+  - label: 'NIST glossary: least privilege'
+    url: https://csrc.nist.gov/glossary/term/least_privilege
+  - label: Risks and mitigations for GitHub Copilot cloud agent
+    url: https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations
+  - label: 'NIST SP 800-53 PL-4: Rules of Behavior'
+    url: https://csf.tools/reference/nist-sp-800-53/r5/pl/pl-4/
+  - label: 'ISO/IEC 27001 Annex A 5.1: Policies for information security'
+    url: https://iseoblue.com/iso-27001/annex-a/control-5-1/
+  - label: CISO's guide to agentic AI
+    url: https://claude.com/blog/ciso-guide-to-agentic-ai
+  - label: OWASP Agentic Skills Top 10
+    url: https://owasp.github.io/www-project-agentic-skills-top-10/
+detailLabel: 6 templates · 2 tables
+guide:
+  why:
+    label: the whole point
+    text: An agent that can edit the thing blocking it will eventually edit the thing blocking it. So gate definitions are “ask first”, owned by a human team that does not include the agent's identity.
+  pointer: the three tiers
+  mark: where the agent can't change it
+  fold: Table · three tiers of blast radius
+---
+
+The question this pillar answers: **what can an agent do at 3am with nobody watching, and what is the worst outcome if it is wrong?** Write the answer down as three tiers, then enforce it at a layer the agent cannot talk its way past.

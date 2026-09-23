@@ -1,0 +1,38 @@
+eyebrow: Lean · Agile · Agentic way of working
+title: The Minimum Viable Agentic Engineering Setup
+lede: 'The baseline every AI-assisted project needs: what each piece is, why it earns its place, and copy-ready templates your team can adapt.'
+stats:
+  - k: 26 pillars
+    v: Four tiers, in suggested adoption order. Take the ones that fit your pain.
+  - k: Every pillar, same shape
+    v: In brief · the rule · why it earns its place · sources. Detail and templates fold away.
+  - k: Sourced, or dropped
+    v: Every claim cites a named source or is labelled this guide's own proposal.
+start:
+  eyebrow: Choose your own adventure
+  title: Three ways into the same pillars.
+  pencil: pick your way in ↓
+tiers:
+  - id: 0
+    eyebrow: Tier 0
+    title: Groundwork
+    blurb: 'Day one. Five small pieces that make every later piece cheaper: a lean steering doc, one command that says "green", a commit standard, one hook that gives feedback (enforcement lives in permissions), and a written boundary for what agents may do.'
+    label: Tier 0 · Groundwork
+  - id: 1
+    eyebrow: Tier 1
+    title: Guardrails
+    blurb: Make bad output hard to ship. Remote checks that mirror the local ones, a branching model agents can reason about, skills that turn the conventions into one-step actions, and controls that stop an agent reaching green by changing the check.
+    label: Tier 1 · Guardrails
+  - id: 2
+    eyebrow: Tier 2
+    title: Memory & context
+    blurb: Sessions forget. These pillars decide what gets remembered, where it lives, how little of it needs to be loaded to be useful, and where the trust boundary sits for what comes in from outside.
+    label: Tier 2 · Memory
+  - id: 3
+    eyebrow: Tier 3
+    title: Scale
+    blurb: 'Once the floor holds, these pieces let a team and its agents work in parallel without losing coherence: domain agents, tiered review, a shared plan, a production gate with a kill switch, whether the setup earns its keep, a check that keeps the setup itself honest, and a fast ramp for the next person.'
+    label: Tier 3 · Scale
+footer:
+  title: This is a floor, not a finish line
+  text: 'Pick the pillars that fit your team''s actual pain, not all of them at once. Lean, agile, agentic: the baseline stays small so the work can stay fast.'

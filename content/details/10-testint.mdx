@@ -1,0 +1,63 @@
+---
+id: testint
+---
+
+<Columns n={3}>
+
+<Box tone="a" k="Layer 1" title="Ask first">
+
+An [ask rule](#permissions) prompts a human before the agent edits lint, type and test config or workflows.
+
+</Box>
+
+<Box tone="a" k="Layer 2" title="Diff check in CI">
+
+Fails the PR on newly skipped tests or fewer assertions than before. Below the agent, so it can't be switched off from inside the session.
+
+</Box>
+
+<Box tone="a" k="Layer 3" title="Human-owned config">
+
+[CODEOWNERS](#permissions) (the file that maps paths to required reviewers) on the gate paths, agent identity absent.
+
+</Box>
+
+</Columns>
+
+```bash title="scripts/no-test-weakening.sh" lines="22 lines"
+#!/usr/bin/env bash
+# A change must not reach green by weakening the tests. Stops at the first finding.
+base="${1:-origin/main}"
+git rev-parse --verify -q "$base" >/dev/null || { echo "Base ref $base not found. Run: git fetch origin main" >&2; exit 1; }
+# Same test-file pattern as scripts/pr-size.sh: keep both in sync.
+tests=(':(glob)**/*.test.*' ':(glob)**/*.spec.*' ':(glob)**/*_test.*' ':(glob)**/test_*.py' ':(glob)**/tests/**' ':(glob)**/__tests__/**')
+diff=$(git diff "$base"...HEAD -U0 -- "${tests[@]}")
+
+# 1. Tests newly skipped or focused.
+if grep -m1 -nE '^\+[^+].*(\.skip\(|\.only\(|\bxit\(|\bxdescribe\(|@pytest\.mark\.skip|@Disabled|t\.Skip\(|#\[ignore\])' <<<"$diff"; then
+  echo "A test was skipped or focused in this diff. Fix the test or explain in the PR." >&2
+  exit 1
+fi
+
+# 2. Fewer assertions than before.
+assert='(expect\(|assert|\.should)'
+removed=$(grep -cE "^-[^-].*${assert}" <<<"$diff")
+added=$(grep -cE "^\+[^+].*${assert}" <<<"$diff")
+if (( removed > added )); then
+  echo "Assertions went down ($removed removed, $added added). Explain it in the PR." >&2
+  exit 1
+fi
+```
+
+<Small>To run it in `validate`, uncomment its line in `scripts/validate.sh`. It reads the diff against the target branch, so it needs `origin/main` and fails with a clear message when that ref is missing.</Small>
+
+### Make the test the contract
+
+| Practice | Why it matters for agents |
+|---|---|
+| Write the test from the acceptance criteria and watch it fail for the reason you expect | A test written after the code can pass tautologically: it asserts what the code does, not what was required. A test that fails on a fixture typo proves nothing. |
+| Verify by running the thing | Lint and unit tests can be green while the feature is broken. Give the agent a way to observe behavior: a smoke script or `curl` for an API, Playwright or a browser tool for UI. |
+| Quarantine flaky tests before running agents unattended | A human sees a flake and hits retry. An agent sees a failure, forms a theory, and changes correct code to fix a bug that doesn't exist. |
+| Mutation testing on changed code <Pill kind="plain">optional</Pill> | Checks that tests fail when the code breaks: Stryker (JS), mutmut (Python), PIT (JVM). Slow, so run it nightly rather than per commit. |
+
+<Small>The tautological-test and flaky-retry rows are this guide's own reasoning, not a cited finding.</Small>

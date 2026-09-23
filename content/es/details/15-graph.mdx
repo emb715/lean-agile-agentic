@@ -1,0 +1,45 @@
+---
+id: graph
+sourceHash: 85922a3dc927
+---
+| Pregunta | Sin un índice | Con un grafo |
+|---|---|---|
+| ¿Dónde está definido `chargeInvoice`? | Grep, abrir candidatos | Búsqueda de símbolo, un resultado |
+| ¿Quién lo llama? | Grep, leer cada resultado | Lista de quienes lo llaman |
+| ¿Qué se rompe si lo cambio? | Adivinar, luego correr las pruebas | Consulta de impacto antes de editar |
+| ¿Qué hay en este archivo de 900 líneas? | Leer las 900 líneas | Esquema: símbolos y firmas |
+| ¿Este export está muerto? | Grep y esperar lo mejor | Consulta de código muerto con consumidores |
+
+### Cuatro maneras de responder esas preguntas
+
+| Fuente | Qué da | Costo | Ejemplos |
+|---|---|---|---|
+| Un índice o grafo, sobre MCP (Model Context Protocol, cómo los agentes acceden a herramientas y datos) | Símbolos, quienes llaman y el impacto entre archivos, respondido desde un índice almacenado | Hay que construirlo y mantenerlo actualizado | [GitNexus](https://github.com/abhigyanpatwari/GitNexus) (licencia PolyForm Noncommercial: el uso comercial necesita una licencia aparte). [jCodeMunch](https://github.com/jgravelle/jcodemunch-mcp), un servidor MCP a nivel de símbolo basado en tree-sitter para exploración de código |
+| Un servidor de lenguaje (LSP) | Definiciones, referencias, hover y diagnósticos, calculados en vivo por el tooling propio del lenguaje, sin índice que mantener | Un servidor por lenguaje, configurado por repositorio | El [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) es el estándar abierto detrás del "ir a la definición" de un editor. [Serena](https://github.com/oraios/serena) expone servidores de lenguaje a agentes sobre MCP (aplicación principal GPL-3.0) |
+| Un mapa clasificado, o búsqueda por estructura | Un resumen con presupuesto de los símbolos importantes de un repositorio, o una búsqueda sobre la estructura del código en lugar del texto | Menos exacto que un índice, pero sin servidor que correr | [El mapa del repositorio de Aider](https://aider.chat/docs/repomap.html). [ast-grep](https://ast-grep.github.io/) (código abierto) |
+| Búsqueda simple | Grep y glob | Gratis, pero lee archivos completos | Lo que tenga tu shell |
+
+<Small>Agnóstico de herramienta: elige por mecanismo, no por nombre, y mide tokens por tarea antes y después. Las herramientas en esta área cambian rápido, así que revisa la licencia y el mantenimiento de una herramienta antes de depender de ella.</Small>
+
+### Más allá del código
+
+La misma idea funciona para los archivos que no son código. Un parser local como [LiteParse](https://www.llamaindex.ai/liteparse) (código abierto, del equipo de LlamaIndex) convierte PDF, archivos de Office e imágenes en texto con posiciones, en tu propia máquina, así un agente puede extraer el pasaje que necesita en lugar de cargar un documento completo. Es un parser, no un índice, y esta guía no lo ha medido.
+
+### Haz que el hábito se mantenga
+
+```bash title=".claude/hooks/nudge-large-read.sh — opcional: convierte una regla en una compuerta" lines="12 lines"
+#!/usr/bin/env bash
+in=$(cat)
+f=$(jq -r '.tool_input.file_path // empty' <<<"$in")
+lim=$(jq -r '.tool_input.limit // empty' <<<"$in")
+pages=$(jq -r '.tool_input.pages // empty' <<<"$in")
+
+# Plain-text files read without a range. PDFs, images and other binaries are skipped.
+if [[ -z "$lim" && -z "$pages" && -f "$f" ]] && grep -Iq . "$f" && [[ $(wc -l <"$f") -gt 300 ]]; then
+  echo "Large file: $f. Get its outline or search first, or read with offset and limit." >&2
+  exit 2
+fi
+exit 0
+```
+
+<Small>La entrada de la herramienta Read es `file_path`, `offset`, `limit` y `pages`. Conecta el hook en `PreToolUse` con matcher `Read`. Ajusta el umbral a tu repo. Combínalo con un hook de `SessionStart` que inicie el indexador o su watcher de archivos, así el índice se mantiene al día.</Small>

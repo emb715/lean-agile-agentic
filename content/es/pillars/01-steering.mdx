@@ -1,0 +1,22 @@
+---
+id: steering
+sourceHash: c4a9a5ea5312
+tierLabel: Guía
+name: 'Documentos guía: AGENTS.md'
+short: Documentos guía
+blurb: Mantiene pequeño y al día el contexto que siempre se carga
+rule: 'Mantén AGENTS.md corto e imprescindible: menos de 200 líneas, solo lo que el código no puede hacer cumplir.'
+goal: Cada sesión empieza con un archivo guía pequeño que contiene solo lo que nada más puede hacer cumplir.
+why:
+  label: ¿por qué?
+  text: Cada línea de aquí se paga en cada tarea, por cada agente. Una regla que podría ser un hook, un ADR o un skill cuesta contexto todo el día para proteger un solo momento. La [verificación de desviación](#meta) mantiene el archivo honesto a medida que el repo cambia.
+detailLabel: 1 plantilla
+guide:
+  why:
+    label: ¿por qué 200?
+    text: Es el número al que llega la propia guía de Claude Code — lo bastante corto para que la desviación se note al leerlo.
+  pointer: el archivo en sí
+  mark: menos de 200 líneas
+  fold: Plantilla · esqueleto de AGENTS.md
+---
+AGENTS.md (o CLAUDE.md) se carga en cada sesión, para cada agente. Eso lo convierte en un *documento guía*, no en documentación para humanos. Mantenlo en menos de 200 líneas (la propia guía de Claude Code dice lo mismo) y haz que cada línea se gane su lugar.

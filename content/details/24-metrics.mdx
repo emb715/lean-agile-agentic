@@ -1,0 +1,28 @@
+---
+id: metrics
+---
+
+| Metric | What it tells you (the authors' experience, not a measured finding) | Starting alarm |
+|---|---|---|
+| **Follow-up fix rate** <Pill kind="plain">proposal</Pill> | Reverts, reopens, or a fix to the same files within 7 days. This guide's own definition, not DORA's "deployment rework rate" — the one to track first if you track only one: everything else can look healthy while quality degrades. | Trending up |
+| Approval latency vs diff size | Large diffs approved in minutes mean the review layer has stopped working while still looking like it works, as Cisco's reviewers found as diffs grew. | Large diff approved in under 2 min |
+| Gate failures by gate | A gate that never fails is either perfect or not running. | Any gate at 0% or above 60% |
+| Flake rate per test | Agents "fix" flakes by changing correct code, in the authors' experience. | Any test above 1% |
+| Loop detection | The same file edited many times in a session, or the same gate failing repeatedly. | Edit \>5x, or gate fail \>3x in a row |
+| Bot comment resolution | Dismissed comments train everyone to ignore the bot. | Below 40% |
+| PR open to merge, split by review wait | Locates the real bottleneck. | Review wait trending up |
+| Cost per merged PR | The only number that makes the tradeoff legible. | None: compare over time |
+
+<Note>
+
+**Those alarms are assumptions, not findings.** They are reasonable starting points that nobody has measured on your codebase. Record the method and date when you replace one with a real number, and don't quote them as fact. The same goes for the defaults in this guide. The 200-line steering cap, for example, is Claude Code's own recommended target, not something measured on your repo.
+
+</Note>
+
+### Evals for the setup itself <Pill kind="plain">emerging</Pill>
+
+Changing AGENTS.md, a skill, a hook or the model changes agent behavior, usually without any test failing. Keep a small **replay set**: five to ten real, closed issues with mechanically checkable criteria. Re-run them when the setup changes and compare first-pass gate results, follow-up fixes, and tokens or cost. There is no standard tooling yet, so a script and a spreadsheet are enough to start.
+
+- Claude Code exports OpenTelemetry metrics when `CLAUDE_CODE_ENABLE_TELEMETRY=1` is set, including `claude_code.cost.usage` and `claude_code.token.usage`.
+- Tag every agent PR and commit by identity so follow-up fix rate can be computed, not estimated.
+- Review the metrics on a schedule, the same way the [drift check](#meta) runs.

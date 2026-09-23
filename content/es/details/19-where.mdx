@@ -1,0 +1,59 @@
+---
+id: where
+sourceHash: a5d62d51d29c
+---
+| Hecho | Hogar | Se carga |
+|---|---|---|
+| El route llama al service, el service llama al repo | [AGENTS.md](#steering) | Cada sesión |
+| Nunca leer el archivo env | [Hook](#hooks) | Nunca: se ejecuta |
+| Por qué elegimos row-level security | [ADR + línea del índice](#adrs) | Cuando la ruta coincide |
+| La Invoice API necesita PATCH; criterio de aceptación | [Issue en el tracker](#tracker) | Cuando empieza la tarea |
+| Staging está congelado hasta el viernes | [Banco de memoria](#memory) | Al recuperarse, con fecha |
+| ¿Quién llama a `billing.charge()`? | [Grafo de código](#graph) | Al consultar |
+| Cómo abrir un PR aquí | [Skill](#skills) | Cuando se invoca |
+| ¿Cómo se comporta `use()` de React 19? | [Recuperación de documentación versionada](#vdocs) | Al consultar, para la versión instalada |
+| ¿Puede el agente agregar este paquete? | [Preguntar primero](#permissions) + [revisión de dependencias](#supply) | Se hace cumplir: nunca se carga |
+| Cómo poner la app a correr | [ONBOARDING.md](#onboarding) | Bajo demanda |
+| ¿Cómo llegó este código a ser así? | [Historial de git y el PR](#commits), con el ticket en el footer del commit | Al consultar: git log, blame, la descripción del PR |
+
+### Qué cuesta cada capa
+
+<Layers>
+
+<Layer title="Siempre cargado" sub="Se paga cada sesión">
+
+- AGENTS.md, menos de 200 líneas
+- ADR INDEX.md, una línea cada uno
+- Nombres y descripciones de los skills
+
+</Layer>
+
+<Layer title="Cargado al coincidir" sub="Se paga cuando es relevante">
+
+- Texto completo del ADR para una ruta gobernada
+- El cuerpo de un skill, cuando se invoca
+- La definición de un agente, cuando se despacha
+
+</Layer>
+
+<Layer title="Se obtiene por consulta" sub="Se paga por pregunta">
+
+- Resultados del grafo de código
+- Documentación de librerías para la versión instalada
+- Recuperación de memoria
+- Un issue vía la CLI o el MCP del tracker
+- Git log, blame y la descripción de un PR
+
+</Layer>
+
+</Layers>
+
+### Tres preguntas sobre cualquier parte del código
+
+- **¿Qué hay ahí?** El código y sus comentarios lean ([código limpio](#cleancode)).
+- **¿Qué decisión nos llevó ahí?** El issue tracker, la documentación y los ADR ([tracker](#tracker), [ADR](#adrs)).
+- **¿Cómo evolucionó?** El git log y los PR ([convenciones de commits](#commits)).
+
+Juntas dan el contexto completo de cualquier parte del sistema, y ninguna necesita el texto de las otras. El número de ticket en el footer de un commit es lo que une la segunda con la tercera.
+
+El historial de commits es tan útil como su mensaje menos cuidadoso, y `fix 2` y `try again 2` aparecen en la mayoría de los historiales longevos. Esa es la observación de los autores, no una tasa medida. Hacer que un LLM escriba el mensaje, a través del [skill de commit](#skills), mantiene el formato constante. Resume el diff, no la intención, así que dale el issue: el cambio va en el commit, y la razón queda en el issue.

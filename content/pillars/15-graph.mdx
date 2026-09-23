@@ -1,0 +1,37 @@
+---
+id: graph
+'n': 15
+order: 15
+tier: 2
+tierLabel: Context
+name: Code Graph / Intelligence Indexer
+short: Code graph
+blurb: Targeted lookups instead of whole-file reads
+rule: An index answers "who calls this?" without reading whole files.
+goal: An agent finds what it needs in a few small answers instead of reading whole files.
+why:
+  label: why?
+  text: Grep finds text, not structure. It can't tell a definition from a caller from a comment, so answering "who calls this" or "what breaks if I change it" from search alone means opening every hit by hand to check. An index turns that into one scoped query.
+sources:
+  - label: Effective context engineering for AI agents
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+  - label: 'Agent SDK reference: TypeScript'
+    url: https://code.claude.com/docs/en/agent-sdk/typescript
+  - label: GitNexus
+    url: https://github.com/abhigyanpatwari/GitNexus
+  - label: Language Server Protocol
+    url: https://microsoft.github.io/language-server-protocol/
+  - label: Serena
+    url: https://github.com/oraios/serena
+  - label: 'Aider: repository map'
+    url: https://aider.chat/docs/repomap.html
+  - label: ast-grep
+    url: https://ast-grep.github.io/
+  - label: LiteParse
+    url: https://www.llamaindex.ai/liteparse
+  - label: jCodeMunch
+    url: https://github.com/jgravelle/jcodemunch-mcp
+detailLabel: 1 template · 2 tables
+---
+
+Without an index, an agent finds code by reading whole files and grepping repeatedly. That is slow and token-hungry. A code graph indexes symbols, imports and call relationships once, then answers targeted questions with less text than reading whole files. Measure that on your own repo.

@@ -1,0 +1,37 @@
+---
+id: vdocs
+sourceHash: 6b7d92d5d83e
+---
+Separa las dos tareas. **Los skills llevan las convenciones de este repositorio**: cómo abrimos un PR, cómo nombramos las cosas. **Los datos de la librería se recuperan**, para la versión exacta en tu lockfile, en el momento en que la tarea los necesita.
+
+| Source | Use it when |
+|---|---|
+| Un servidor MCP de documentación (Model Context Protocol, cómo los agentes acceden a herramientas y datos) | Quieres documentación actualizada para una versión específica, bajo demanda. Context7, por ejemplo, toma un ID de librería con una versión incluida (`/org/project/version`, por ejemplo `/vercel/next.js/v14.3.0-canary.87`). |
+| `llms.txt` en el sitio del proveedor | El proveedor publica un índice o un archivo de texto completo para modelos. Algunos sitios de documentación lo hacen; la propia documentación de Claude Code apunta a uno. |
+| El propio paquete instalado | Los types (`.d.ts`), el README incluido y el changelog son exactamente la versión que ejecutas. La fuente más barata para una pregunta pequeña. |
+| La propia ayuda de la CLI | Para herramientas de línea de comandos, `--help` refleja el binario instalado. |
+
+```md title="AGENTS.md (dos líneas, en la sección Rules)" lines="2 líneas"
+- Before using a library API, check the installed version in the lockfile and read docs for that version.
+- If the docs and your memory disagree, the docs win.
+```
+
+<Columns n={2}>
+
+<Box tone="a" k="Mantener como skill">
+
+Específico del repo y estable: el flujo de PR y commits, cómo correr la app, las convenciones de nombres y de layout, cómo usar la CLI interna de este equipo.
+
+</Box>
+
+<Box tone="w" k="Retirar como skill">
+
+Cualquier cosa que repita una librería pública: los modismos del framework, la referencia de la API, "cómo funciona X v19". Reemplázala con un paso de recuperación.
+
+</Box>
+
+</Columns>
+
+<Small>Esta es la capa de "obtenido por consulta" de [dónde vive un dato](#where): cuesta tokens solo por la pregunta que se hace, y es tan actual como la fuente de la que la obtienes. Mide ese costo en tokens en tu propio repo antes de citarlo.</Small>
+
+<Small>Un caché es una propuesta propia de esta guía, no una práctica documentada por una fuente. Indexa la documentación recuperada por `package@version` a partir del lockfile, y vuelve a obtenerla solo cuando esa entrada cambia, así una pregunta repetida no cuesta una nueva consulta. Una fuente sin versión, como un `llms.txt`, necesita en cambio un límite de tiempo. Revisa si tu servidor de documentación ya cachea antes de agregar tu propia capa.</Small>

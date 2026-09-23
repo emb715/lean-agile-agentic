@@ -1,0 +1,59 @@
+---
+id: skills
+sourceHash: 05dc706c9203
+---
+| Skill | Qué hace |
+|---|---|
+| Create PR | Primero revisa el [tamaño](#trunk) del cambio, y luego sigue la plantilla de PR: impacto del cambio, cómo se ve afectado el sistema, enlaces a [ADR](#adrs) (Architecture Decision Record), un orden de lectura para el diff, y notas para quienes revisan (bots y humanos) y para referencia futura. |
+| Create commit | Sigue las [convenciones de commits](#commits) y cualquier requisito específico del proyecto. |
+| Record a decision <Pill kind="ok">propuesto</Pill> | Escribe el siguiente ADR numerado a partir de la plantilla, agrega su [línea al INDEX](#adrs) con globs de ruta, y marca cualquier ADR reemplazado. |
+| Project-specific | Cómo usar las herramientas de CLI, los MCP y el estilo de código de este repo. No es documentación de librerías: [eso se obtiene por versión](#vdocs). |
+
+```md title=".claude/skills/create-pr/SKILL.md" lines="12 líneas"
+---
+name: create-pr
+description: Open a pull request that follows the repo's PR template. Use when the user asks to open, create or submit a PR.
+---
+
+1. Run `pnpm validate`. Stop and report if it fails.
+2. Run `bash scripts/pr-size.sh`. Over the warning level, look for a slice that can merge on its own and propose the split. Over the limit, draft a `Size exception:` line in the PR body explaining why it can't be split, and open the PR anyway.
+3. Diff against `origin/main`. Classify the impact: docs, ui, schema, security.
+4. Fill every section of `.github/pull_request_template.md`. Link the issue and any ADR the change touches.
+5. Confirm the commit history follows Conventional Commits.
+6. `gh pr create --title "<conventional title>" --body-file <filled template>`
+7. Don't set the impact label — [the labeler](#bots) applies it from the changed paths, not this skill.
+```
+
+```md title=".github/pull_request_template.md" lines="22 líneas"
+## What and why
+One paragraph. Link the issue: Closes #
+
+## Impact
+- [ ] docs   - [ ] ui   - [ ] schema   - [ ] security
+How the system is affected, and what could break.
+Evidence: link the test run, screenshot, benchmark or query result.
+
+## Decisions
+ADRs touched or created:
+
+## Reviewer notes
+Read first: the files that carry the change, in the order to read them.
+Mechanical (skim): renames, moves, generated files.
+Left out on purpose:
+<!-- Over the size limit? Add a line starting "Size exception:" that says why this cannot be split. -->
+
+## Rollback
+How this is undone. "Low risk, internal only" is a valid answer.
+
+## Validation
+`pnpm validate` passed. Manual checks:
+```
+
+<Small>El commit dice qué cambió. El PR muestra qué le hizo eso al sistema: el enlace debajo de Impact le da a quien revisa, humano o bot, algo que verificar en lugar de una afirmación. El orden de lectura y la lista mecánica son para quien se enfrenta a un diff grande y necesita saber por dónde empezar. En los datos de Cisco, los cambios que el autor había anotado primero tuvieron menos defectos, aunque eso podría significar solo que los autores cuidadosos anotan.</Small>
+
+### Antes de escribir un skill
+
+- ¿Un modelo más nuevo hará esto bien sin el skill? Si es así, omítelo.
+- ¿Necesitará horas humanas cada mes para mantenerse actualizado? Si es así, se pudrirá. Omítelo o redúcelo.
+- ¿Codifica la convención *de este repo*, o un tutorial general? Conserva la primera, descarta la segunda.
+- ¿Repite la documentación de una librería pública? No lo escribas. Se desactualiza en el siguiente cambio de versión. En su lugar, [obtén la documentación de la versión instalada](#vdocs).

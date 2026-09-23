@@ -1,0 +1,30 @@
+---
+import { loadHookWalkthrough } from '../../lib/data';
+import { ui, fmt, type Locale } from '../../i18n';
+interface Props { locale?: Locale }   // <HookWalkthrough locale="es" /> in a Spanish file
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const steps = loadHookWalkthrough(locale);
+const start = 2;
+---
+<div class="walk" data-walk data-at={start}>
+  <div class="walk-tabs" role="tablist" aria-label={t.walkAria}>
+    {steps.map((s, i) => (
+      <button type="button" role="tab" data-step={i} aria-selected={i === start} class:list={[{ on: i === start }, { blocked: s.blocked }]}>{i + 1} · {s.label}</button>
+    ))}
+  </div>
+  <div class="walk-body">
+    <div class="walk-text">
+      <span class="mono k">{t.walkKicker}</span>
+      <b data-walk-title>{steps[start].label}</b>
+      <span class="d" data-walk-desc>{steps[start].desc}</span>
+    </div>
+    <div class="walk-code"><pre data-walk-code>{steps[start].code}</pre></div>
+  </div>
+  <div class="walk-nav">
+    <button type="button" class="btn" data-walk-prev>{t.walkBack}</button>
+    <span data-walk-count>{fmt(t.walkStep, { n: start + 1, m: steps.length })}</span>
+    <button type="button" class="btn" data-walk-next>{t.walkNext}</button>
+  </div>
+  <script type="application/json" data-walk-data set:html={JSON.stringify(steps)} />
+</div>

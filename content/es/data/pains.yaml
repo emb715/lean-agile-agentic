@@ -1,0 +1,31 @@
+# sourceHash: a29e52f02a11
+- id: ignore
+  label: Los agentes ignoran las reglas que dejamos por escrito
+- id: zero
+  label: Cada sesión empieza desde cero
+- id: tokens
+  label: El contexto se llena y el gasto de tokens sube
+- id: review
+  label: Los PR son enormes y quienes revisan no dan abasto
+- id: specs
+  label: Las especificaciones viven en archivos locales sueltos
+- id: broken
+  label: El código roto llega a main
+- id: stale
+  label: Los documentos y la configuración se desactualizan en silencio
+- id: reach
+  label: Nadie sabe con certeza qué puede tocar el agente
+- id: weaken
+  label: 'Los agentes "arreglan" las fallas debilitando las verificaciones'
+- id: measure
+  label: No podemos saber si esto funciona, ni cuánto cuesta
+- id: onboard
+  label: Las personas nuevas no logran ser productivas
+- id: local
+  label: Pasó en local pero falló en CI
+- id: history
+  label: El historial es ilegible y los releases son manuales
+- id: upkeep
+  label: Nuestras herramientas necesitan atención constante
+- id: bigprs
+  label: Las revisiones se aprueban por trámite porque los diffs son enormes

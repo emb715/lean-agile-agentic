@@ -1,0 +1,94 @@
+---
+id: cleancode
+sourceHash: f9e7465c1934
+---
+<Columns n={2}>
+
+<Box tone="w" k="Antes">
+
+```text
+// loop through users and check
+// if they are over 18 then add
+// to eligible list
+for (const u of users) {
+  if (u.age >= 18) eligible.push(u);
+}
+```
+
+</Box>
+
+<Box tone="a" k="Después">
+
+```text
+const eligible = users.filter(isAdult);
+
+function isAdult(u: User) {
+  return u.age >= 18;
+}
+```
+
+</Box>
+
+</Columns>
+
+Hacer referencia a elementos de trabajo (nombres de issues y tickets) está bien en una sesión de trabajo. Nunca debe llegar al código — el PR en sí puede llevar la referencia del ticket, en el link al issue.
+
+<Columns n={2}>
+
+<Box tone="w" k="Antes: referencia al ticket incluida">
+
+```text
+// fix for JIRA-4821, see comment
+// from @asmith on 2024-03-02
+if (retries > 3) return null;
+```
+
+</Box>
+
+<Box tone="a" k="Después: el razonamiento se movió a un ADR">
+
+```text
+// Caps retries at 3. See
+// docs/decisions/0031-retry-cap.md
+if (retries > 3) return null;
+```
+
+</Box>
+
+</Columns>
+
+<Small>JIRA-4821 y el nombre de un colega no significan nada para el código base dentro de un año. La regla, y por qué existe, pertenece al código y al ADR, no a un ID de ticket que solo entendió la sesión de trabajo.</Small>
+
+### Comentarios que se ganan su lugar
+
+<Columns n={2}>
+
+<Box tone="a" k="Conservar">
+
+Una restricción no obvia. Un workaround con un link a su ADR. Un contrato de API pública que los tipos no pueden expresar.
+
+</Box>
+
+<Box tone="w" k="Eliminar">
+
+Narración de la siguiente línea. Código comentado. IDs de tickets, nombres y fechas. Cualquier cosa que un mejor nombre pudiera decir.
+
+</Box>
+
+</Columns>
+
+```text title="scripts/no-ticket-refs.sh: convierte la regla en una compuerta" lines="9 lines"
+#!/usr/bin/env bash
+# Replace ENG|PROJ with your tracker's project keys.
+base="${1:-origin/main}"
+git rev-parse --verify -q "$base" >/dev/null || { echo "Base ref $base not found. Run: git fetch origin main" >&2; exit 1; }
+
+if git diff "$base"...HEAD -U0 | grep -m1 -E '^\+[^+].*\b(ENG|PROJ)-[0-9]+\b'; then
+  echo "Ticket reference found in the diff. Move it to the commit footer or the PR description." >&2
+  exit 1
+fi
+```
+
+<Small>El efecto de un cambio sobre el sistema lo muestra la evidencia en el PR (ver la [plantilla de PR](#skills)), no los comentarios en el código. El commit dice qué cambió; las [tres preguntas sobre cualquier fragmento de código](#where) dicen dónde vive el resto de su historia.</Small>
+
+<Small>"Los comentarios dicen por qué, nunca qué, y nunca llevan IDs de tickets" es la propuesta propia de esta guía, no una práctica citada. Compárala con tus propios comentarios de revisión antes de darla por sentada.</Small>

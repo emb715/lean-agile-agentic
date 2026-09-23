@@ -1,0 +1,15 @@
+---
+id: adrs
+sourceHash: 97b12df5a924
+tierLabel: Memoria
+name: Documentación Lean y ADR
+short: Docs Lean y ADR
+blurb: Decisiones registradas una sola vez, cargadas solo cuando coinciden
+rule: Registra cada decisión una sola vez como un ADR de solo anexado (append-only), y carga solo los que una tarea toca.
+goal: Cada decisión se escribe una sola vez, y un agente lee solo las que tocan lo que está cambiando.
+why:
+  label: ¿por qué?
+  text: Volver a debatir una alternativa rechazada cuesta lo mismo la segunda vez que la primera. Los ADR de solo anexado mantienen ese razonamiento archivado en lugar de vivo en la cabeza de alguien, y cargar solo los que coinciden con las rutas de una tarea significa que el costo lo paga la tarea que lo necesita, no cada sesión.
+detailLabel: 3 plantillas · 1 tabla
+---
+La documentación Lean acota el trabajo y recuerda las decisiones que impulsan el proyecto hacia adelante, para que nadie las tome dos veces. Mantén un archivo por tipo (un ADR es un archivo, no un párrafo en una wiki). Eso evita que la documentación se pudra y la limpieza que eso implica después.

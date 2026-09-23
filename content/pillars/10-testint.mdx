@@ -1,0 +1,34 @@
+---
+id: testint
+'n': 10
+order: 10
+tier: 1
+tierLabel: Enforcement
+name: Test Integrity & Self-Verification
+short: Test integrity
+blurb: Stops green being reached by weakening the check
+rule: An agent shouldn't reach green by weakening the test. Make that a failing check.
+goal: Green always means the real checks passed, never that a check was weakened.
+why:
+  label: why?
+  text: If a gate can be edited by the actor it constrains, it isn't a gate. Layers 1 to 3 make weakening a check visible and reviewable instead of silent.
+sources:
+  - label: Stryker Mutator
+    url: https://stryker-mutator.io
+  - label: PIT Mutation Testing
+    url: https://pitest.org
+  - label: mutmut
+    url: https://github.com/boxed/mutmut
+  - label: Playwright
+    url: https://playwright.dev
+detailLabel: 1 template · 1 table
+guide:
+  why:
+    label: the whole idea
+    text: If a gate can be edited by the actor it constrains, it isn't a gate. These checks make weakening one visible and reviewable instead of silent.
+  pointer: shortcut → what catches it
+  mark: Make that a failing check
+  fold: Three layers, one script
+---
+
+Gates only mean something if the agent can't get to green by changing the gate. The common shortcuts are the same everywhere: skip the failing test, delete or soften the assertion, loosen a type to `any`, lower a threshold, or add a suppression comment. Each is legitimate sometimes. None is legitimate silently.

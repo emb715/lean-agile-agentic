@@ -1,0 +1,33 @@
+---
+id: supply
+---
+
+| Threat | Control | Layer |
+|---|---|---|
+| A hallucinated or typosquatted (look-alike) package name | Adding a dependency is [ask first](#permissions). Egress (outbound network traffic) limited to your registry. The lockfile diff is reviewed. | Hook + structural |
+| A vulnerable or disallowed dependency | Dependency review on every PR, failing on severity and licence. | CI |
+| Instructions hidden in an issue, PR comment, web page or tool output | Treat all of it as data, not instructions. Post the plan on the issue and stop for approval before implementing. Give the agent a scoped token so a hijacked session can do little. | Workflow + identity |
+| Data leaving the machine | Default-deny egress with an allowlist. No plaintext secrets on disk. | Structural |
+| An untrusted MCP server | Project MCP servers live in a reviewed `.mcp.json`. Fleet-wide, restrict to an allowed list in managed settings. | Managed + CODEOWNERS |
+
+<Small>Package hallucination is measurable. In one USENIX Security 2025 study of 16 code-generation models, hallucinated package names averaged at least 5.2% for commercial models and 21.7% for open-source models.</Small>
+
+```yaml title=".github/workflows/dependency-review.yml" lines="15 lines"
+name: dependency-review
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC
+```
+
+<Small>Pick the licence list from your own legal guidance; the list shown is a placeholder. `deny-licenses` still works but is deprecated for removal in a future major release, so `allow-licenses` is the example here; the two are mutually exclusive, use one. On private repositories this action needs a GitHub Advanced Security licence. To run it as a review round, move the job into `bot-review.yml`.</Small>

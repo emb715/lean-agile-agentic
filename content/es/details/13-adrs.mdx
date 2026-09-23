@@ -1,0 +1,76 @@
+---
+id: adrs
+sourceHash: e10d2584df51
+---
+Cargar cada decisión al inicio de la sesión deja de escalar justo en el punto donde empieza a importar. Una estructura de dos capas lo soluciona: un índice diminuto que siempre se carga, y el texto completo del ADR que se carga solo cuando coincide. El índice de dos capas de abajo (globs de ruta, `Governs:`, carga al coincidir, la verificación de desviación) es una propuesta propia de esta guía, no una práctica documentada; la idea con fuente es registrar cada decisión una sola vez, tomada de [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) y [adr.github.io](https://adr.github.io).
+
+```md title="docs/decisions/INDEX.md" lines="4 líneas"
+0007 | Use Postgres row-level security for tenancy | accepted | src/db/**
+0012 | Async jobs via queue, not cron              | accepted | src/jobs/**
+0015 | Replace queue with event stream             | superseded by 0019 | src/jobs/**
+0019 | Event stream for job dispatch               | accepted | src/jobs/**, infra/streams/**
+```
+
+<Small>Un agente que toca `src/jobs/**` carga solo las líneas que coinciden, y el texto completo de 0019 si necesita el razonamiento. Nada sobre tenancy se carga en absoluto.</Small>
+
+<Columns n={2}>
+
+<Box tone="a" k="Capa 1 · siempre" title="INDEX.md">
+
+Una línea por ADR: número, título, estado, y los archivos o directorios que gobierna. Se mantiene pequeño.
+
+</Box>
+
+<Box k="Capa 2 · al coincidir" title="NNNN-title.md">
+
+Texto completo, cargado cuando el agente toca una ruta gobernada, o cuando la línea del índice es relevante para la tarea.
+
+</Box>
+
+</Columns>
+
+```md title="docs/decisions/0019-event-stream.md (plantilla)" lines="17 líneas"
+# 0019 · Event stream for job dispatch
+
+Status: accepted          <!-- proposed | accepted | deprecated | superseded by NNNN -->
+Supersedes: 0015
+Governs: src/jobs/**, infra/streams/**
+
+## Context
+What forced a decision. Constraints, numbers, who was affected.
+
+## Decision
+What we chose, in one paragraph.
+
+## Consequences
+What gets easier, what gets harder, what we now can't do.
+
+## Alternatives rejected
+Each with the one reason it lost.
+```
+
+| Dos reglas lo mantienen honesto | Cómo |
+|---|---|
+| Solo anexado (append-only) | Las transiciones de estado (accepted → superseded by NNNN) son las únicas ediciones. El cuerpo nunca se reescribe, así que el historial de razonamiento sobrevive. |
+| Detección mecánica de desviación | El índice lleva globs de ruta (patrones comodín que coinciden con archivos, por ejemplo `src/jobs/**`), así que un ADR que apunta a archivos que ya no existen es una entrada obsoleta marcable, no una decisión de criterio. |
+
+```bash title="scripts/adr-drift.sh — marca los ADR cuyas rutas ya no existen" lines="18 líneas"
+#!/usr/bin/env bash
+set -f   # keep globs like src/db/** from expanding in the shell
+index=docs/decisions/INDEX.md
+[[ -f "$index" ]] || { echo "$index not found." >&2; exit 1; }
+
+stale=0
+while IFS='|' read -r num _title state globs; do
+  [[ "$num" =~ ^[[:space:]]*[0-9]{4} ]] || continue
+  [[ "$state" == *accepted* ]] || continue
+  for g in ${globs//,/ }; do
+    if [[ -z "$(git ls-files ":(glob)$g")" ]]; then
+      echo "Stale ADR ${num// /}: nothing matches $g" >&2
+      stale=1
+    fi
+  done
+done < "$index"
+
+exit "$stale"
+```

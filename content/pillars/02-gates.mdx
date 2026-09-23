@@ -1,0 +1,42 @@
+---
+id: gates
+'n': 2
+order: 2
+tier: 0
+tierLabel: Enforcement
+name: Validation Gates
+short: Validation gates
+blurb: One command that says green, before any PR
+rule: One command, `validate`, runs every gate in parallel and stops at the first failure.
+goal: Anyone, human or agent, gets a trustworthy green or red from one command, fast enough that nobody skips it.
+why:
+  label: why?
+  text: 'Local and remote must never disagree. When pre-push and CI call the same script, "it passed on my machine" becomes rare — an observation from running this setup, not a guarantee, since OS, Node version and caches can still differ. Keep `validate` fast enough that nobody, human or agent, is tempted to skip it: run the gates in parallel, so the wait for a red is only as long as the fastest failing gate, and keep slow tests out of the loop before you reach for a second script.'
+sources:
+  - label: About protected branches
+    url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+  - label: Lefthook
+    url: https://github.com/evilmartians/lefthook
+  - label: 'Vitest: command line interface'
+    url: https://vitest.dev/guide/cli.html
+  - label: 'pytest: how to handle test failures'
+    url: https://docs.pytest.org/en/stable/how-to/failures.html
+  - label: 'go command: testing flags'
+    url: https://pkg.go.dev/cmd/go#hdr-Testing_flags
+  - label: Testing in Java & JVM projects
+    url: https://docs.gradle.org/current/userguide/java_testing.html
+  - label: cargo test
+    url: https://doc.rust-lang.org/cargo/commands/cargo-test.html
+  - label: 'ESLint: command line interface'
+    url: https://eslint.org/docs/latest/use/command-line-interface
+detailLabel: 3 templates · 2 tables
+guide:
+  why:
+    label: why one name?
+    text: When local and remote call the same script, “it passed on my machine” stops being a category of problem. Keep it fast enough that nobody is tempted to skip it.
+  pointer: the wiring itself
+  mark: validate
+  fold: Template · wiring validate to git and to the agent
+---
+
+Lint, type checks, unit tests, and any project-specific check: automated, and required before a PR can merge, via [required status checks](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) on the branch. A package runner (pnpm, yarn, bun) reads one script from `package.json`: `validate`. That name is what everything else calls.

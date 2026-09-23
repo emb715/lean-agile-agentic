@@ -1,0 +1,63 @@
+---
+id: arch
+---
+
+| Stack | Tool | Run |
+|---|---|---|
+| TypeScript / JavaScript | dependency-cruiser (or eslint-plugin-boundaries) | `depcruise src --config .dependency-cruiser.js` |
+| Python | import-linter | `lint-imports` |
+| JVM | ArchUnit, as a normal test | `gradle test` |
+| Go | depguard, through golangci-lint | `golangci-lint run` |
+
+```js title=".dependency-cruiser.js" lines="18 lines"
+module.exports = {
+  forbidden: [
+    {
+      name: 'routes-not-to-repos',
+      comment: 'Routes call services. Only services call repos.',
+      severity: 'error',
+      from: { path: '^src/routes/' },
+      to: { path: '^src/repos/' },
+    },
+    {
+      name: 'repos-not-to-services',
+      severity: 'error',
+      from: { path: '^src/repos/' },
+      to: { path: '^src/services/' },
+    },
+    { name: 'no-circular', severity: 'error', from: {}, to: { circular: true } },
+  ],
+}
+```
+
+```toml title="pyproject.toml (import-linter)" lines="18 lines"
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Routes must not import repos directly"
+type = "forbidden"
+source_modules = ["app.routes"]
+forbidden_modules = ["app.repos"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Lower layers never import higher ones"
+type = "layers"
+layers = [
+    "app.routes",
+    "app.services",
+    "app.repos",
+]
+```
+
+<Small>A `layers` contract lets a higher layer import any lower one, so `routes → repos` passes it. The `forbidden` contract closes that gap. `allow_indirect_imports = true` keeps the legitimate route → service → repo chain from counting as a violation. Both behaviors were checked by running the tool.</Small>
+
+```text title="ArchUnit (JVM)" lines="4 lines"
+@ArchTest
+static final ArchRule routesDoNotTouchRepos =
+    noClasses().that().resideInAPackage("..routes..")
+        .should().dependOnClassesThat().resideInAPackage("..repos..");
+```
+
+<Small>Once your boundaries are declared, add the command as `check:arch` and uncomment its line in `scripts/validate.sh`. Then remove the matching line from AGENTS.md: a rule a gate already enforces only burns context and will eventually contradict the gate.</Small>

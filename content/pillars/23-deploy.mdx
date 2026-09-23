@@ -1,0 +1,31 @@
+---
+id: deploy
+'n': 23
+order: 23
+tier: 3
+tierLabel: Delivery
+name: Deploy Approval & Kill Switches
+short: Deploy approval & kill switches
+blurb: A human approves production; a rehearsed way to stop
+rule: A human approves production deploys, and there is a rehearsed way to stop both the change and the agent.
+goal: No agent changes production alone, and the team has rehearsed how to stop both the change and the agent.
+why:
+  label: why?
+  text: 'A kill switch you have never used is a hypothesis. Rehearse step 1 on a test agent account and you learn whether it works, and how long it takes, on a quiet day instead of during the incident. Automatic triggers help too: loop detection in the [metrics](#metrics) can page a human before the damage compounds.'
+sources:
+  - label: Managing environments for deployment
+    url: https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment
+  - label: Deployments and environments
+    url: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
+  - label: About protected branches
+    url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+  - label: gh workflow disable
+    url: https://cli.github.com/manual/gh_workflow_disable
+  - label: Deploy managed settings
+    url: https://code.claude.com/docs/en/managed-settings
+  - label: Feature Toggles (aka Feature Flags)
+    url: https://martinfowler.com/articles/feature-toggles.html
+detailLabel: 2 templates · 1 table
+---
+
+Merging is not deploying, and neither should be something an agent does alone in production. Two ideas: a **human approves** every production deploy, and **there is a way to stop** both the change and the agent, rehearsed before it is needed.

@@ -1,0 +1,65 @@
+---
+id: ci
+sourceHash: 45c68b6075ce
+---
+<Example label={"PIPELINE"}>
+
+<Flow steps={[{"label":"validate","sub":"compuertas","kind":"g"},{"label":"build","kind":"g"},{"label":"bot review","sub":"por impacto","kind":"b"},{"label":"preview","sub":"según etiqueta","kind":"g"},{"label":"release","sub":"borrador","kind":"g"}]} arrows={["✓→","✓→","✓→","✓→"]} />
+
+Un resultado en rojo detiene el pipeline antes de que se ejecute la siguiente etapa: no hay build sobre una validación rota, ni deploy sobre un build roto.
+
+El preview espera la revisión de bot. Cualquier hallazgo bloqueante lo detiene ahí, antes de que siquiera se construya un entorno de preview. Eso también ahorra el costo de infraestructura de levantar un preview para un cambio que ya se sabe que está roto.
+
+Una etiqueta (por ejemplo, `preview`) puede actuar como compuerta del build de preview en sí. No todo PR necesita que se levante uno automáticamente.
+
+</Example>
+
+```yaml title=".github/workflows/ci.yml (fragmento)" lines="39 lines"
+name: ci
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, edited]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
+
+  build:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  bot_review:
+    needs: build
+    uses: ./.github/workflows/bot-review.yml   # defined under "PR review & autonomy"
+
+  preview:
+    needs: bot_review
+    if: contains(github.event.pull_request.labels.*.name, 'preview')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "deploy preview here"
+```
+
+<Small>Mantén el paralelismo dentro de `validate` en lugar de dividir sus compuertas en jobs de CI separados: el job entonces ejecutaría algo distinto del script que corre tu laptop, y los dos podrían no coincidir. Las etapas siguen siendo secuenciales, y cada una todavía necesita que la anterior termine en verde.</Small>
+
+<Small>Los tipos predeterminados de `pull_request` en GitHub son `opened`, `synchronize` y `reopened`. Este workflow agrega `labeled`, de modo que aplicar la etiqueta `preview` ejecuta el job sin esperar al siguiente push, y `edited`, de modo que editar el cuerpo del PR vuelve a ejecutar la [compuerta de tamaño](#gates) que alimenta. `pnpm/action-setup@v6` necesita una entrada `version:` o el campo `packageManager` en `package.json`; `actions/setup-node@v7` lee `.nvmrc` para la versión de Node. Ambos se definen una sola vez, bajo [compuertas de validación](#gates).</Small>
+
+<Small>`setup-node@v7` almacena en caché las descargas de npm por defecto. pnpm no se almacena en caché a menos que configures `cache: pnpm`, que es lo que hace el workflow anterior.</Small>
+
+<Small>Release drafter (configurado en [convenciones de commits](#commits)) convierte los títulos de PR fusionados con Conventional Commits en trunk en el changelog y el incremento de versión. No hay notas de versión manuales.</Small>

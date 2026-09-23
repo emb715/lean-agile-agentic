@@ -1,0 +1,23 @@
+---
+id: sessions
+'n': 14
+order: 14
+tier: 2
+tierLabel: Session hygiene
+name: Sessions & Handoffs
+short: Sessions & handoffs
+blurb: Fresh context, with the reasons carried over
+rule: Don't switch agents mid-conversation. Work lives in issues; hand off only when it doesn't.
+goal: A new session picks up the work with its reasons, without replaying the old conversation.
+why:
+  label: why?
+  text: A handoff is a forcing function. Writing "Decisions made" and "Don't redo" makes the previous session's reasoning explicit, which is exactly what the new session cannot recover from a transcript.
+sources:
+  - label: Effective context engineering for AI agents
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+  - label: Hooks reference
+    url: https://code.claude.com/docs/en/hooks
+detailLabel: 4 templates
+---
+
+**Avoid switching agents mid-conversation.** The new agent inherits a transcript full of another agent's assumptions and tool calls, and none of the reasons. Instead, do a handoff and start a new session.

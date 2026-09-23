@@ -1,0 +1,159 @@
+---
+id: trunk
+---
+
+|  | Long-lived branches | Trunk-based |
+|---|---|---|
+| Merge target | Days to weeks away | A couple of days |
+| Unfinished work | Held on the branch | Carried on trunk behind a flag |
+| What the agent sees | Code that diverges from production | Code that matches production |
+| Merge cost | Grows with every day of drift | Small, and reviewable |
+| Before a release | Stabilisation branch | Nothing. Trunk is always releasable |
+
+<Small>Trunk-based development's own guidance: "the branch should only last a couple of days" ([trunkbaseddevelopment.com](https://trunkbaseddevelopment.com/short-lived-feature-branches/)).</Small>
+
+<Columns n={2}>
+
+```text title="feature flag, not a branch" lines="4 lines"
+if (flags.newCheckoutFlow) {
+  return renderNewCheckout();
+}
+return renderLegacyCheckout();
+```
+
+```text title="one worktree per agent session" lines="5 lines"
+git worktree add ../app-invoice-api \
+  -b feat/invoice-api origin/main
+
+# work, open the PR, merge, then:
+git worktree remove ../app-invoice-api
+```
+
+</Columns>
+
+<Small>Worktrees let several agent sessions run in parallel on separate short-lived branches without stepping on each other's files. Delete the worktree with the branch.</Small>
+
+### Size of a change
+
+Short-lived branches are half of it. A change also has to be short-lived in *size*: a 3,000-line pull request that waits a week for review is a long-lived branch by another name, and the code an agent works against drifts while it waits.
+
+Three sources give three different limits. None is a law, and they measure different things.
+
+| Source | What it says | How much weight |
+|---|---|---|
+| [Google Engineering Practices](https://google.github.io/eng-practices/review/developer/small-cls.html) | About 100 lines is a reasonable change and 1,000 is usually too large. A 200-line change in one file can be fine; spread over 50 files it is too large | The team's own convention, not a study |
+| [Cisco and SmartBear, 2006](https://static0.smartbear.co/support/media/resources/cc/book/code-review-cisco-case-study.pdf) | Reviewers were most effective below 200 lines, and no review over 250 lines found more than 37 defects per 1,000 lines. Reviews where the author had annotated the change first had low defect density | 2,500 reviews by about 50 developers, one team and one tool. The authors note that the size result assumes defects are spread evenly, and give two explanations for the annotation result, one being that careful authors annotate |
+| [A practitioner's article](https://codecraftdiary.com/2026/04/29/trunk-based-development-your-pull-requests-are-still-too-big/) | Keep a pull request to around 300 to 400 lines, and review it within hours | Experience, no research cited. It does not mention AI or generated code |
+
+**Why agents make it worse.** [Faros AI's telemetry](https://www.faros.ai/blog/ai-software-engineering) from over 10,000 developers found that when teams moved from their lowest to their highest AI-adoption quarters, pull requests were 154% larger and review took 91% longer — a within-team comparison, not a comparison between different teams. It is a vendor's data and it is correlational: the two rose together, which does not show that AI caused it. The reasons below are this guide's own reasoning, so check each against your history.
+
+1. **The old brake is gone.** Typing a thousand lines took long enough that people rarely did it. An agent writes them in minutes, so nothing in the work limits the size any more.
+2. **Reading did not get faster.** In Cisco's data, reviewers found fewer defects as the diff grew and as they went faster, and the authors expect a reviewer to tire at around 300 to 400 lines. A diff too big to read gets skimmed, or approved unread. Review time grew 91% in the Faros data.
+3. **Nothing in a session stops the diff growing.** A refactor "while I'm here", reformatting and extra tests ride along. The spec's required out-of-scope line ([issues](#tracker)) is the counter.
+4. **Generated code has no author who remembers why.** The reviewer has to rebuild the intent. Give them a reading order in the [PR template](#skills). Cisco found the reverse: changes the author had annotated went with low defect density.
+5. **A big failing change is a wall.** A red on 2,000 lines is hard to attribute, for an agent's retry loop and for a person. Small slices go red or green on their own.
+
+**Slice it vertically.** A layer at a time (schema, then API, then UI) makes each piece small, but none of them works alone, so none can be checked or shipped. A vertical slice is a thin path through every layer that does one small thing end to end. Slices that are not finished merge behind a flag. Refactors go in their own change, before the feature, and tests go with the code they cover (both from Google's guidance). For a large architectural change the article suggests branch by abstraction: keep the old and new versions side by side on trunk behind a flag, and delete the old one once the rollout is complete.
+
+**A budget, as a gate.** The script below adds lines added and removed against the base, leaves out lockfiles and anything under a `generated/` directory, and counts test lines but shows them separately, since Google puts tests in the same change. The numbers are this guide's defaults, not findings. It warns at 400 (the article, and where Cisco's authors expect a reviewer to tire) and fails at 1,000 (Google's "usually too large"). Set your own, watch what the gate does for a few weeks, then tighten. A change over the limit needs a written reason in the pull request: a line starting `Size exception:` that says why it cannot be split.
+
+The written exception lives in the pull request body, which only exists once the PR is open. Locally (the pre-push hook, and the [create-pr skill](#skills)) there's no body yet to check it against, so an over-the-limit change is reported, not blocked; see [gates](#gates) for the hook. CI always has the body, so the limit is enforced for real there.
+
+It can be gamed, by splitting a change to dodge the count or by padding it, so treat it as a smoke alarm. Size is one input to how much an agent may do alone (see [review by impact](#bots)), not the whole answer.
+
+```bash title="scripts/pr-size.sh: the size budget, as a gate" lines="37 lines"
+#!/usr/bin/env bash
+# Size of a change: lines added plus lines removed, against the base branch.
+# Warns above PR_SIZE_WARN. Fails above PR_SIZE_MAX unless the PR body has a written reason.
+# Lockfiles and anything under generated/ do not count. Test lines count too, and are shown separately.
+set -euo pipefail
+base="${1:-origin/main}"
+warn="${PR_SIZE_WARN:-400}"
+max="${PR_SIZE_MAX:-1000}"
+git rev-parse --verify --quiet "$base" >/dev/null ||
+  { echo "pr-size: '$base' not found. Fetch it, or pass the base ref as the first argument." >&2; exit 1; }
+
+skip=(':(exclude,glob)**/*.lock' ':(exclude,glob)**/*-lock.*' ':(exclude,glob)**/go.sum' ':(exclude,glob)**/generated/**')
+stats=$(git diff --numstat "$base"...HEAD -- . "${skip[@]}")
+total=$(awk '$1 ~ /^[0-9]+$/ { n += $1 + $2 } END { print n + 0 }' <<<"$stats")
+# Same test-file pattern as scripts/no-test-weakening.sh: keep both in sync.
+tests=$(awk '$1 ~ /^[0-9]+$/ && $3 ~ /(^|\/)(tests|__tests__)\/|\.(test|spec)\.|_test\.|(^|\/)test_[^\/]*\.py$/ { n += $1 + $2 } END { print n + 0 }' <<<"$stats")
+summary="pr-size: $total changed lines ($tests in tests)"
+
+if (( total > max )); then
+  if grep -Eq '^Size exception: .{20,}' <<<"${PR_BODY:-}"; then
+    echo "$summary, over the $max limit, allowed by the written exception in the PR." >&2
+    exit 0
+  fi
+  if [[ -z "${CI:-}" ]]; then
+    # No PR yet, so no PR body to check for an exception. Report and let the
+    # local hook pass; the limit is enforced for real once CI has the body.
+    echo "$summary, over the $max limit. No PR body to check yet — add a line when you open the PR: Size exception: <why it cannot be split>" >&2
+    exit 0
+  fi
+  echo "$summary, over the $max limit. Split it, or add a line to the PR: Size exception: <why it cannot be split>" >&2
+  exit 1
+fi
+if (( total > warn )); then
+  echo "$summary, over the $warn-line warning level. Look for a slice that can merge on its own." >&2
+  exit 0
+fi
+echo "$summary, within budget."
+```
+
+```yaml title=".github/workflows/ci.yml: give the size gate the pull request body" lines="3 lines"
+      - run: pnpm validate
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+```
+
+<Small>Tested in throwaway git repositories: it passes at 120 lines, warns at 500, fails at 1,200 in CI, reports the same over-limit change instead of failing when `CI` is unset, passes once there's a written exception in `PR_BODY` (and fails with a one-word one, in CI), ignores lockfiles and anything under `generated/`, counts a rewritten line as one added plus one removed, and says plainly when the base ref is missing. It needs git and awk. To run it in `validate`, uncomment its line in `scripts/validate.sh`; a pass prints nothing there, so the warning shows where the script is run directly, as the [create-pr skill](#skills) does. The pull request body reaches it through `env`, not pasted into the script, so a description cannot inject commands. CI already checks out full history, which the comparison against the base needs. `CI` is set automatically by GitHub Actions and most other CI systems.</Small>
+
+### Flag hygiene
+
+A flag is a branch you did not delete. Left alone, flags pile up, and each one doubles the states a change can be in. Flags differ in how long they should live, and that decides who removes them.
+
+| Kind | Lives for | Removed? |
+|---|---|---|
+| Release | Days to weeks | Yes, as soon as the feature is fully on |
+| Experiment | Hours to weeks | Yes, when the experiment ends |
+| Ops | Days to weeks | Yes, once the condition it guards against has passed |
+| Kill switch | Long-lived | No. Kept on purpose: see [deploy](#deploy) |
+| Permission | Months to years | No. It gates a feature by user tier |
+
+Most ops flags are short-lived, like release and experiment flags; [Fowler's article on feature toggles](https://martinfowler.com/articles/feature-toggles.html) calls out only "a small number of long-lived 'Kill Switches'" as the exception kept on purpose. Four controls keep the debt down, all from that article, which treats a toggle as inventory with a carrying cost:
+
+- **A removal task, created with the flag.** The cleanup is on the backlog before the flag ships.
+- **An expiry date**, stored with the flag.
+- **A time bomb.** The build fails when a flag outlives its date.
+- **A cap on the count.** A new flag means removing an old one.
+
+Three more are this guide's own proposals, not from that article. Make the time bomb a `validate` gate, so an expired flag fails like any other red. Treat removing a flag as a routine chore for an agent: it is small, mechanical and checkable. And ask the [code graph](#graph) for a flag's remaining references before deleting it.
+
+```json title="flags.json: every flag says what it is, who owns it, and when it goes" lines="5 lines"
+{
+  "newCheckoutFlow": { "type": "release", "owner": "payments", "expires": "2026-11-01" },
+  "paymentsV2Rollout": { "type": "ops", "owner": "payments", "expires": "2026-10-15" },
+  "killPaymentsV2": { "type": "kill_switch", "owner": "payments" }
+}
+```
+
+```bash title="scripts/flag-expiry.sh: the time bomb, as a gate" lines="15 lines"
+#!/usr/bin/env bash
+# Fails when a release, experiment or ops flag is past its expiry date.
+# Kill switches and permission flags are meant to stay, so they are ignored.
+set -euo pipefail
+today=$(date +%F)
+expired=$(jq -r --arg today "$today" '
+  to_entries[]
+  | select(.value.type == "release" or .value.type == "experiment" or .value.type == "ops")
+  | select((.value.expires // "0000-00-00") < $today)
+  | "\(.key): \(.value.expires // "no expiry date"), owner \(.value.owner // "unknown")"' flags.json)
+if [[ -n $expired ]]; then
+  echo "Flags past their expiry. Remove them, or extend the date on purpose:" >&2
+  echo "$expired" >&2
+  exit 1
+fi
+```
+
+<Small>Run against sample data with `jq` 1.7: it passes when release, experiment and ops flags are in date, ignores kill switches and permission flags, and names an expired flag and an undated one. It needs `jq` and a `flags.json` shaped like the one above. An undated release, experiment or ops flag counts as expired, which makes every one of those declare a date. To use it, uncomment the `flags` line in [validate.sh](#gates).</Small>

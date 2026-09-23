@@ -1,0 +1,43 @@
+sourceHash: 0efd7c58dacb
+eyebrow: Una forma de trabajo Lean · Agile · Agentic
+title: Veintiséis pilares, leídos a paso tranquilo
+lede: 'La configuración mínima viable de ingeniería agéntica: la línea base que todo proyecto asistido por IA necesita, qué es cada pieza, por qué se gana su lugar y plantillas listas para copiar que tu equipo puede adaptar.'
+pencilDoors: elige tu propio camino →
+doors:
+  - id: pain
+    kind: Tengo un problema
+    label: Algo me duele ahora mismo
+    hint: Relaciónalo con un pilar
+  - id: browse
+    kind: Tengo curiosidad
+    label: Muéstrame los veintiséis
+    hint: Échale un vistazo a cualquiera
+  - id: guided
+    kind: Guíame
+    label: Llévame parada por parada
+    hint: Veintiséis paradas, cerca de una hora
+  - id: story
+    kind: Cuéntame una historia
+    label: Sigue un cambio
+    hint: De la idea a producción, una salvaguarda a la vez
+panels:
+  pain: Marca lo que tu equipo siente de verdad. Las páginas de abajo se reducen a los pilares que lo atienden; el resto queda a un clic de distancia.
+  browse: "Sin orden, sin niveles: los pilares se agrupan según lo que hacen. Haz clic en uno para echarle un vistazo sin moverte de donde estás; ábrelo completo solo si vale el viaje."
+  guided: Veintiséis paradas, cerca de una hora. Un marcador te sigue por la página y guarda tu lugar; puedes dejarlo cuando quieras.
+bands:
+  - title: Cimientos
+    blurb: Día uno. Cinco piezas pequeñas que abaratan todas las siguientes.
+    pencil: empieza aquí, todo lo demás las da por hechas
+  - title: Barreras de protección
+    blurb: 'Hacen difícil entregar un mal resultado: verificaciones remotas que replican las locales, un modelo de branching sobre el que los agentes pueden razonar, skills que convierten las convenciones en acciones de un solo paso y controles que impiden que un agente llegue a verde modificando la propia verificación.'
+    pencil: siete pilares, una página cada uno
+  - title: Memoria y contexto
+    blurb: Las sesiones olvidan. Estos pilares deciden qué se recuerda, dónde vive, qué tan poco hace falta cargar para que sea útil y dónde está el límite de confianza para lo que entra desde afuera.
+    pencil: siete pilares sobre qué recordar y dónde
+  - title: Escala
+    blurb: 'Una vez que el piso aguanta, estas piezas permiten que un equipo y sus agentes trabajen en paralelo sin perder coherencia: agentes por dominio, revisión por niveles, un plan compartido, una compuerta de producción con interruptor de apagado, si la configuración se gana su lugar, una verificación que mantiene honesta la propia configuración y una incorporación rápida para la siguiente persona.'
+    pencil: siete más, para cuando escales
+footer:
+  kicker: Esto es un piso, no una meta
+  text: 'Elige los pilares que atiendan el problema real de tu equipo, no todos a la vez. Lean, ágil, agéntico: la línea base se mantiene pequeña para que el trabajo pueda mantenerse rápido.'
+  pencil: toma lo que te duele, deja el resto

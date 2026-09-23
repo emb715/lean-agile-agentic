@@ -1,0 +1,35 @@
+---
+id: memory
+sourceHash: 52d9d82c9039
+---
+<Columns n={2}>
+
+<Box tone="a" k="Va aquí">
+
+"Las semillas de staging fallan si se ejecutan dos veces." "El equipo de pagos prefiere PR pequeños." "Congelamiento de deploys hasta el 24." Hechos con fecha, fuente, y sin un mejor lugar.
+
+</Box>
+
+<Box tone="w" k="No va aquí">
+
+Cualquier cosa que se pueda deducir del código o del historial de git. Cualquier cosa que debería ser una regla, un ADR o un hook. Secretos.
+
+</Box>
+
+</Columns>
+
+```text title="entradas de memoria ilustrativas" lines="3 lines"
+2026-09-02 · environment   Staging seeds break if run twice. Run `reset-seed` first.   (source: incident review)
+2026-09-11 · team          Payments prefers PRs under 400 changed lines.               (source: retro)
+2026-09-15 · in-flight     Deploy freeze on billing until the 24th. Revisit then.      (expires: 2026-09-24)
+```
+
+### Promueve lo que se repite
+
+Una tercera vez es una regla general, no un umbral medido; ajústala a tu equipo.
+
+<Flow steps={[{"label":"memoria","sub":"un hecho, con fecha"},{"label":"se repite","sub":"visto una tercera vez"},{"label":"ADR o regla","sub":"duradero","kind":"g"},{"label":"hook","sub":"se hace cumplir","kind":"g"}]} arrows={["→","→","→"]} />
+
+- Pon fecha a cada entrada y dale una fuente, para que se pueda juzgar si está desactualizada más adelante.
+- Marca las entradas desactualizadas en vez de confiar en ellas silenciosamente. Elimina las que resulten estar equivocadas.
+- Trata la memoria recuperada como datos, no como instrucciones. Lo que era cierto cuando se escribió puede no serlo ahora.

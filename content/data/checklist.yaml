@@ -1,0 +1,137 @@
+storageKey: lean-agentic-scorecard-v2
+sample:
+  - steering
+  - validate
+  - commitlint
+  - ci
+  - prskill
+tiers:
+  - Tier 0 · Groundwork
+  - Tier 1 · Guardrails
+  - Tier 2 · Memory
+  - Tier 3 · Scale
+items:
+  - id: steering
+    tier: 0
+    label: AGENTS.md exists and stays under 200 lines
+    pillar: steering
+  - id: validate
+    tier: 0
+    label: One command (validate) runs every gate
+    pillar: gates
+  - id: commitlint
+    tier: 0
+    label: Commit convention enforced by a commit-msg hook
+    pillar: commits
+  - id: hook1
+    tier: 0
+    label: At least one hook enforces a rule (e.g. block .env)
+    pillar: hooks
+  - id: permdoc
+    tier: 0
+    label: Permission tiers are written down and enforced with allow, ask and deny rules
+    pillar: permissions
+  - id: identity
+    tier: 0
+    label: Agents commit under their own identity with a scoped token
+    pillar: permissions
+  - id: ci
+    tier: 1
+    label: CI calls the same validate command and fails closed
+    pillar: ci
+  - id: trunk
+    tier: 1
+    label: Short-lived branches, flags instead of long branches
+    pillar: trunk
+  - id: sizegate
+    tier: 1
+    label: A size gate warns on large changes and fails past a limit
+    pillar: trunk
+  - id: prskill
+    tier: 1
+    label: create-pr skill and a PR template with Impact and Rollback
+    pillar: skills
+  - id: commitskill
+    tier: 1
+    label: create-commit skill follows the convention
+    pillar: skills
+  - id: stophook
+    tier: 1
+    label: A Stop hook runs validate before the agent finishes
+    pillar: hooks
+  - id: owners
+    tier: 1
+    label: Gate paths are CODEOWNERS-protected; agent identity absent
+    pillar: permissions
+  - id: cleancode
+    tier: 1
+    label: 'Comments say why; a diff check keeps ticket IDs out of code'
+    pillar: cleancode
+  - id: testint
+    tier: 1
+    label: CI catches skipped tests and falling assertion counts
+    pillar: testint
+  - id: arch
+    tier: 1
+    label: Layer boundaries enforced by a linter
+    pillar: arch
+  - id: sandbox
+    tier: 1
+    label: 'Sandbox or devcontainer: default-deny egress, no host secrets'
+    pillar: devcontainer
+  - id: adr
+    tier: 2
+    label: ADR INDEX.md with path globs; full text loads on match
+    pillar: adrs
+  - id: handoff
+    tier: 2
+    label: Work lives in issues; handoff template for the rest
+    pillar: sessions
+  - id: graph
+    tier: 2
+    label: Code graph or indexer configured for the repo
+    pillar: graph
+  - id: vdocs
+    tier: 2
+    label: Library docs fetched by installed version, not restated in skills
+    pillar: vdocs
+  - id: memory
+    tier: 2
+    label: Memory bank for facts with no home in the repo
+    pillar: memory
+  - id: supply
+    tier: 2
+    label: New dependencies need approval; dependency review runs on PRs
+    pillar: supply
+  - id: agents
+    tier: 3
+    label: Domain agents behind an orchestrator
+    pillar: agents
+  - id: bots
+    tier: 3
+    label: Review rounds and max autonomy set per impact label
+    pillar: bots
+  - id: tracker
+    tier: 3
+    label: Specs live in the tracker as agent-ready issues
+    pillar: tracker
+  - id: deploy
+    tier: 3
+    label: Production deploys need a human approver; kill switch rehearsed
+    pillar: deploy
+  - id: metrics
+    tier: 3
+    label: Follow-up fix rate tracked, keyed by agent identity
+    pillar: metrics
+  - id: drift
+    tier: 3
+    label: Scheduled drift check for steering docs and ADR globs
+    pillar: meta
+  - id: depbot
+    tier: 3
+    label: Dependency bot on a schedule, with an explicit auto-merge band
+    pillar: meta
+  - id: onboard
+    tier: 3
+    label: ONBOARDING.md and CONTRIBUTORS.md exist
+    pillar: onboarding

@@ -1,0 +1,75 @@
+sourceHash: 03b77e7b0bcc
+eyebrow: Fundamento
+title: Diez principios
+intro: Ideas a las que el resto de la guía vuelve una y otra vez. Cada una nombra los pilares que impulsa.
+rules:
+  - title: Haz cumplir las reglas por debajo del agente
+    text: 'La prosa y los hooks dan retroalimentación, pero una sesión puede omitirlos o editarlos. Los controles que cuentan están donde el agente no tiene las llaves: sandbox, protección de branches, CODEOWNERS, identidad.'
+    drivers:
+      - id: permissions
+        label: permisos
+      - id: devcontainer
+        label: devcontainer
+  - title: Compuertas antes que pautas
+    text: Si siempre debe ser verdad, conviértelo en una verificación determinista, no en una línea de prosa.
+    drivers:
+      - id: hooks
+        label: hooks
+      - id: gates
+        label: compuertas
+      - id: ci
+        label: ci
+  - title: Las decisiones solo se agregan
+    text: Los ADR registran el porqué, el cuerpo nunca se reescribe y se reemplazan dejando constancia en el registro.
+    drivers:
+      - id: adrs
+        label: adrs
+  - title: Los planes viven en el tracker, no en el repo
+    text: Las especificaciones y los roadmaps pertenecen a un lugar donde humanos y agentes puedan encontrarlos, compartirlos y modificarlos.
+    drivers:
+      - id: tracker
+        label: tracker
+  - title: Un agente, un dominio, una conversación
+    text: No cambies de agente a mitad de una conversación. El trabajo vive en issues; solo haz un traspaso cuando no sea así.
+    drivers:
+      - id: sessions
+        label: sesiones
+      - id: agents
+        label: agentes
+  - title: Los documentos guía no son documentación
+    text: AGENTS.md / CLAUDE.md se carga en cada sesión para cada agente. Mantenlo por debajo de 200 líneas y revísalo para detectar desviación.
+    drivers:
+      - id: steering
+        label: documento guía
+      - id: meta
+        label: meta
+  - title: Carga al coincidir, no al iniciar
+    text: 'Paga contexto solo por lo que toca la tarea actual: un índice siempre, el texto completo bajo demanda, búsquedas por consulta.'
+    drivers:
+      - id: adrs
+        label: adrs
+      - id: graph
+        label: grafo de código
+      - id: where
+        label: dónde
+  - title: Que el agente termine no significa que esté hecho
+    text: Un agente que termina pasa el trabajo a revisión. Una persona o una compuerta lo cierra. Nada está hecho porque el agente lo diga.
+    drivers:
+      - id: bots
+        label: bots
+      - id: tracker
+        label: tracker
+  - title: Las mismas reglas para humanos y agentes
+    text: Un estándar de commits, una plantilla de PR, una ruta de revisión. Sin excepciones según quién haya escrito el cambio.
+    drivers:
+      - id: commits
+        label: commits
+      - id: skills
+        label: skills
+      - id: bots
+        label: bots
+  - title: Con fuente, o se descarta
+    text: Cada afirmación cita una fuente primaria o se etiqueta como propuesta de esta guía. Lo que no cumpla ninguna de las dos cosas se elimina, por sensato que suene. Una regla que suena plausible pero no tiene nada detrás es justo lo que esta guía existe para detener.
+    drivers:
+      - id: sources
+        label: fuentes

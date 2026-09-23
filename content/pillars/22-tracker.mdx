@@ -1,0 +1,33 @@
+---
+id: tracker
+'n': 22
+order: 22
+tier: 3
+tierLabel: Planning
+name: 'Lean Workflow: Issues to Roadmap'
+short: Issues to roadmap
+blurb: One shared plan for humans and agents
+rule: 'Specs live in the tracker as agent-ready issues: mechanical criteria, one session each.'
+goal: Every piece of work is one agent-ready issue, small enough to review, that anyone, human or agent, can pick up.
+why:
+  label: why?
+  text: 'This guide''s own proposal: a spec that lives only as prose in a chat is invisible to the next session and to review. Keeping it in the tracker instead of a repo file gives humans and agents one shared, queryable place to plan from, reachable the same way from either side.'
+sources:
+  - label: About milestones
+    url: https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/about-milestones
+  - label: About Projects
+    url: https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects
+  - label: Initiatives
+    url: https://linear.app/docs/initiatives
+  - label: Project milestones
+    url: https://linear.app/docs/project-milestones
+  - label: Linear's conceptual model
+    url: https://linear.app/docs/conceptual-model
+  - label: "Trunk-Based Development: Your Pull Requests Are Still Too Big"
+    url: https://codecraftdiary.com/2026/04/29/trunk-based-development-your-pull-requests-are-still-too-big/
+  - label: 'Google Engineering Practices: Small CLs'
+    url: https://google.github.io/eng-practices/review/developer/small-cls.html
+detailLabel: 1 template · 1 table
+---
+
+This guide's own proposal: don't commit a PRD (product requirements doc), FRD (feature requirements doc), NFRD (non-functional requirements doc) or SPEC to the repo. Keep them in an issue manager instead, so there is one shared place both humans and agents read from and write to, correctable across teams and kept as history. An **ISSUE** is the baseline for every kind of document.

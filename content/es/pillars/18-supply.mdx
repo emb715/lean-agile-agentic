@@ -1,0 +1,15 @@
+---
+id: supply
+sourceHash: 97fc4f621fb7
+tierLabel: Frontera de confianza
+name: Cadena de suministro y entrada no confiable
+short: Cadena de suministro y entrada
+blurb: Controles sobre lo que los agentes instalan, leen y envían
+rule: Controla lo que los agentes instalan, lo que leen, y lo que pueden enviar hacia afuera.
+goal: Los agentes no pueden agregar una dependencia, tratar entrada no confiable como instrucciones, ni enviar datos hacia afuera sin una verificación.
+why:
+  label: ¿por qué?
+  text: 'La inyección de prompts no se puede filtrar de forma confiable: Simon Willison escribe "we still don''t know how to 100% reliably prevent this from happening," y el riesgo LLM01 de OWASP señala que no está claro si algún método es infalible. Diseña como si a veces fuera a funcionar. La pregunta que hay que hacerle a cada configuración de agente: si esta sesión fuera secuestrada, ¿a qué podría llegar, y quién se enteraría?'
+detailLabel: 1 plantilla · 1 tabla
+---
+Tres cosas cruzan la frontera del agente, y cada una necesita su propio control: lo que **instala**, lo que **lee**, y lo que puede **enviar hacia afuera**. Un agente que tiene las tres a la vez (datos privados, contenido no confiable, y una manera de comunicarse hacia afuera) es lo que Simon Willison llama la "lethal trifecta": una vía de exfiltración esperando la frase correcta en el issue correcto.

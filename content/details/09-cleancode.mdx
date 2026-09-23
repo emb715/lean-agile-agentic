@@ -1,0 +1,94 @@
+---
+id: cleancode
+---
+
+<Columns n={2}>
+
+<Box tone="w" k="Before">
+
+```text
+// loop through users and check
+// if they are over 18 then add
+// to eligible list
+for (const u of users) {
+  if (u.age >= 18) eligible.push(u);
+}
+```
+
+</Box>
+
+<Box tone="a" k="After">
+
+```text
+const eligible = users.filter(isAdult);
+
+function isAdult(u: User) {
+  return u.age >= 18;
+}
+```
+
+</Box>
+
+</Columns>
+
+Reference to working items (issue and ticket names) is fine in a working session. It must never reach the code — the PR itself may carry the ticket reference, in the issue link.
+
+<Columns n={2}>
+
+<Box tone="w" k="Before: ticket ref left in">
+
+```text
+// fix for JIRA-4821, see comment
+// from @asmith on 2024-03-02
+if (retries > 3) return null;
+```
+
+</Box>
+
+<Box tone="a" k="After: reasoning moved to an ADR">
+
+```text
+// Caps retries at 3. See
+// docs/decisions/0031-retry-cap.md
+if (retries > 3) return null;
+```
+
+</Box>
+
+</Columns>
+
+<Small>JIRA-4821 and a colleague's name mean nothing to the codebase in a year. The rule, and why it exists, belongs in the code and the ADR, not in a ticket ID only the working session understood.</Small>
+
+### Comments that earn their place
+
+<Columns n={2}>
+
+<Box tone="a" k="Keep">
+
+A non-obvious constraint. A workaround with a link to its ADR. A public API contract the types can't express.
+
+</Box>
+
+<Box tone="w" k="Cut">
+
+Narration of the next line. Commented-out code. Ticket IDs, names and dates. Anything a better name would say.
+
+</Box>
+
+</Columns>
+
+```text title="scripts/no-ticket-refs.sh: make the rule a gate" lines="9 lines"
+#!/usr/bin/env bash
+# Replace ENG|PROJ with your tracker's project keys.
+base="${1:-origin/main}"
+git rev-parse --verify -q "$base" >/dev/null || { echo "Base ref $base not found. Run: git fetch origin main" >&2; exit 1; }
+
+if git diff "$base"...HEAD -U0 | grep -m1 -E '^\+[^+].*\b(ENG|PROJ)-[0-9]+\b'; then
+  echo "Ticket reference found in the diff. Move it to the commit footer or the PR description." >&2
+  exit 1
+fi
+```
+
+<Small>A change's effect on the system is shown by evidence in the PR (see the [PR template](#skills)), not by comments in the code. The commit says what changed; the [three questions about any piece of code](#where) say where the rest of its story lives.</Small>
+
+<Small>"Comments say why, never what, and never carry ticket IDs" is this guide's own proposal, not a cited practice. Measure it against your own review comments before treating it as settled.</Small>

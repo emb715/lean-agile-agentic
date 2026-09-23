@@ -1,0 +1,34 @@
+---
+id: hooks
+'n': 4
+order: 4
+tier: 0
+tierLabel: Enforcement
+name: Hooks, Not Rules
+short: Hooks, not rules
+blurb: Turns skippable prose into fast feedback
+rule: If a rule names an event, enforce it with a hook, not a sentence in AGENTS.md.
+goal: The rules that must always hold are checked by code at the moment they matter, not remembered by the model.
+why:
+  label: why?
+  text: 'Start with one hook and one gate. A hook that blocks `.env` reads takes about ten minutes to add (the authors'' estimate, not a benchmark) and teaches the team the pattern: notice a rule, find its event, replace the prose with code.'
+sources:
+  - label: Hooks reference
+    url: https://code.claude.com/docs/en/hooks
+  - label: Automate actions with hooks
+    url: https://code.claude.com/docs/en/hooks-guide
+  - label: How Claude remembers your project
+    url: https://code.claude.com/docs/en/memory
+detailLabel: 3 templates · 3 tables
+guide:
+  why:
+    label: start with one
+    text: 'A hook that blocks `.env` reads takes about ten minutes (an estimate) and teaches the pattern: notice a rule, find its event, replace the prose with code.'
+  pointer: the whole block
+  mark: enforce it with a hook
+  fold: Template · the .env block, end to end
+---
+
+A Claude Code hook is a shell command the CLI runs automatically at a lifecycle event — before a tool call, when a session starts — configured under `hooks` in `.claude/settings.json`. LLMs are not deterministic, so any rule left in AGENTS.md can be skipped. Anything that names an **event** can be enforced with code instead. The exit code is the simplest API; JSON output gives finer control. For "which tool calls and paths are allowed", Claude Code also has declarative permission rules (allow, ask, deny): reach for those first, and use a hook for logic a rule can't express.
+
+<HookWalkthrough />

@@ -1,0 +1,121 @@
+# The Story view: follow one change from idea to production. Prose lives here; everything the safeguards "stop" is drawn from the
+# pillars themselves (the glance table's Prevents column and each pillar's rule), so a chapter adds no new claim.
+# scripts/verify-story.mjs enforces: every pillar is the first subject of exactly one chapter, ids exist, no digits in the prose
+# (no invented numbers), and only known placeholders. {team}/{Team} and {agent} are filled from `cast` (picked at random per visit).
+intro:
+  eyebrow: Story
+  title: The life of one change
+  lede: Follow one change, made by an agent, from idea to production, and see which safeguard answers each way it could go wrong.
+  note: The team and the agent are illustrative, not a case study, and are picked at random each visit. What each safeguard stops is taken from the pillars themselves.
+  lensesTitle: Three ways of thinking
+  lensesNote: These tags are this guide's framing, not a claim about where the ideas came from.
+  lenses:
+    - id: lean
+      name: Lean
+      text: Small batches, stop on the first red, load only on a match, less rework.
+    - id: agile
+      name: Agile
+      text: Short feedback loops, working software, a plan you can change.
+    - id: agentic
+      name: Agentic
+      text: The agent is an actor, so it gets its own identity, a permission tier and autonomy set by impact.
+cast:
+  - { team: the Kestrel team, agent: Pip }
+  - { team: the Lantern team, agent: Juno }
+  - { team: the Harbor team, agent: Sable }
+  - { team: the Orchard team, agent: Otto }
+  - { team: the Fjord team, agent: Nova }
+  - { team: the Atlas team, agent: Quill }
+zones:
+  - id: frame
+    name: Frame
+    brief: The work becomes a small, agent-ready issue, the agent starts a session with only the context that matches, and it works inside a boundary it cannot widen.
+  - id: build
+    name: Build
+    brief: Rules that must hold are enforced by code at the moment they matter, the change is committed and described like everyone else's, and one command says green.
+  - id: deliver
+    name: Deliver
+    brief: The same command runs remotely and fails closed, review effort follows impact, and production always needs a person.
+  - id: learn
+    name: Learn
+    brief: The team measures whether the setup earns its keep, and checks on a schedule that its own files have not gone stale.
+  - id: grow
+    name: Grow
+    brief: The next person, or the next team, gets productive from two short files and adopts the rest in order, cheapest first.
+chapters:
+  - id: issue
+    zone: frame
+    lens: lean
+    title: An idea becomes a small, agent-ready issue
+    scene: '{Team} has a feature to ship. Nobody hands {agent} a paragraph in a chat window. The work becomes one issue with checks a machine can run, cut thin enough to review, and the decision behind it is on record. The plan comes back on the issue before any code exists.'
+    pillars: [tracker, trunk, adrs]
+  - id: context
+    zone: frame
+    lens: lean
+    title: The agent starts with the right context
+    scene: '{agent} starts with only what is written where the agent loads it. It does not read the whole repository. It gets a short steering file, the facts the team has written down, an index that answers who calls what, and the docs for the library version that is actually installed. Everything else stays out until something matches.'
+    pillars: [steering, sessions, memory, graph, vdocs, where]
+  - id: boundary
+    zone: frame
+    lens: agentic
+    title: It works inside a boundary
+    scene: 'Before writing a line, {agent} is inside a boundary. It may read the code and open a pull request. It must ask before touching the gates or adding a dependency, and some things it never does. It runs in a container with no host secrets, and what it installs or trusts is checked.'
+    pillars: [permissions, devcontainer, supply]
+  - id: rules
+    zone: build
+    lens: agentic
+    title: It writes code under rules it cannot skip
+    scene: '{agent} writes. A rule that names an event, such as reading a secret file, is not a sentence it might skip: a hook answers for it. Layers are guarded, a test cannot be quietly weakened to reach green, and comments explain why, not which ticket.'
+    pillars: [hooks, arch, testint, cleancode]
+  - id: commit
+    zone: build
+    lens: agile
+    title: It commits like everyone else
+    scene: 'The change is ready. {agent} commits and opens the pull request the way every human on {team} does, through the same small skills: a conventional message, and a description that says where to look first.'
+    pillars: [commits, skills]
+  - id: green
+    zone: build
+    lens: lean
+    title: One command says green
+    scene: 'Before anything leaves the machine, one command runs every gate at once and stops at the first red. {agent} sees the failure while it can still fix it.'
+    pillars: [gates]
+  - id: ci
+    zone: deliver
+    lens: agile
+    title: The pull request meets CI
+    scene: 'The pull request meets CI, which runs the same command and fails closed. The branch is short-lived, so what {agent} worked against still matches what is shipping.'
+    pillars: [ci]
+    also: [trunk]
+  - id: review
+    zone: deliver
+    lens: agentic
+    title: Review goes where the impact is
+    scene: 'Nobody is asked to read what a cheap round can filter. Review rounds run first, and how much {agent} may do alone depends on the impact of the change. Each agent owns one domain, so no context window carries more than its job needs.'
+    pillars: [bots, agents]
+  - id: production
+    zone: deliver
+    lens: agentic
+    title: Production needs a person
+    scene: 'Production is where {agent} stops. A person approves the change, the feature ships behind a flag, and {team} has rehearsed how to stop both the change and the agent.'
+    pillars: [deploy]
+  - id: measure
+    zone: learn
+    lens: lean
+    title: Did it work?
+    scene: 'The change is live. {Team} asks whether the setup earned its keep, starting with how much work had to be redone.'
+    pillars: [metrics]
+  - id: drift
+    zone: learn
+    lens: agile
+    title: The setup drifts, so it is checked
+    scene: 'A month later the steering file, the permissions policy and a skill have quietly gone out of date. A scheduled check finds it, not an outage.'
+    pillars: [meta]
+  - id: next
+    zone: grow
+    lens: agile
+    title: The next person, or the next team
+    scene: 'A new engineer arrives, or another team. Two short files get them productive, and a scorecard shows which pillar to adopt next, cheapest first.'
+    pillars: [onboarding]
+end:
+  title: Where to start
+  text: You do not need all of it at once. The first tier is five pillars, a lean steering file, one command that says green, a commit standard, one working hook and a written boundary. Pick the pillars that fit your team's actual pain.

@@ -1,0 +1,38 @@
+---
+id: commits
+'n': 3
+order: 3
+tier: 0
+tierLabel: Hygiene
+name: Commit Conventions
+short: Commit conventions
+blurb: Readable history and automatic release notes
+rule: Use Conventional Commits, enforced by a hook, so history and release notes write themselves.
+goal: The history reads clearly, and release notes come from it with no manual changelog.
+why:
+  label: why?
+  text: A convention half the authors follow is a convention you cannot build on. The commit-msg hook makes it universal instead of aspirational, and that consistency is what lets the release drafter turn merged PR titles into a changelog with nobody writing one by hand.
+sources:
+  - label: Conventional Commits 1.0.0
+    url: https://www.conventionalcommits.org/en/v1.0.0/
+  - label: Semantic Versioning 2.0.0
+    url: https://semver.org
+  - label: commitlint
+    url: https://commitlint.js.org
+  - label: 'Lefthook: commitlint and commitzen'
+    url: https://lefthook.dev/examples/commitlint/
+  - label: Release Drafter
+    url: https://github.com/release-drafter/release-drafter
+  - label: amannn/action-semantic-pull-request
+    url: https://github.com/amannn/action-semantic-pull-request
+detailLabel: 3 templates · 1 table
+guide:
+  why:
+    label: no exceptions
+    text: A convention half the authors follow is a convention you cannot build on. The commit-msg hook is what makes it true.
+  pointer: config + rejected examples
+  mark: history and release notes write themselves
+  fold: Template · commitlint, and what the hook rejects
+---
+
+One standard, followed consistently. It feeds change understanding, log lookup, and the release drafter directly. The rules are identical for humans and agents.

@@ -1,0 +1,55 @@
+- id: skim
+  time: 10 min
+  name: The five that pay first
+  desc: 'Tier 0 only: a lean steering doc, one command that says green, a commit standard, one working hook, a written boundary.'
+  cta: Start the skim
+  stops:
+    - steering
+    - gates
+    - commits
+    - hooks
+    - permissions
+- id: guard
+  time: 25 min
+  name: Stop breakage reaching main
+  desc: For teams whose pain is broken code, weakened tests and PRs nobody can review.
+  cta: Walk the guardrails
+  stops:
+    - gates
+    - ci
+    - testint
+    - arch
+    - trunk
+    - bots
+- id: full
+  time: 60 min
+  name: The whole baseline
+  desc: Every pillar in document order, with the marker keeping your place across the whole read.
+  cta: Take the full walk
+  stops:
+    - steering
+    - gates
+    - commits
+    - hooks
+    - permissions
+    - ci
+    - trunk
+    - skills
+    - cleancode
+    - testint
+    - arch
+    - devcontainer
+    - adrs
+    - sessions
+    - graph
+    - vdocs
+    - memory
+    - supply
+    - where
+    - agents
+    - bots
+    - tracker
+    - deploy
+    - metrics
+    - meta
+    - onboarding

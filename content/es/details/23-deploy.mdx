@@ -1,0 +1,85 @@
+---
+id: deploy
+sourceHash: f8c74aa80017
+---
+### Deploys aprobados por humanos
+
+CI publica a partir de un release etiquetado. Los agentes no hacen deploy a producción a mano. Usa los entornos de deploy de tu plataforma para que producción espere a una persona.
+
+```yaml title=".github/workflows/deploy.yml" lines="20 lines"
+name: deploy
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/deploy.sh staging
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production   # reviewers are set in repository settings, not here
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/deploy.sh production
+```
+
+| Configurado en el entorno `production` | Por qué |
+|---|---|
+| Revisores obligatorios (hasta 6 personas o equipos; una aprobación libera el job) | Hay un humano en el ciclo. Se configura en la configuración del repositorio, no en el YAML. |
+| Evitar la autorrevisión | Quien disparó el deploy no puede también aprobarlo. La identidad del agente nunca es quien revisa. |
+| Branches y tags de deployment limitados a `v*` | Solo un release puede llegar a producción. |
+| Credenciales de producción guardadas como secrets de entorno | Existen solo para los jobs que referencian el entorno, así que nunca llegan al filesystem del agente. |
+
+<Small>Los revisores obligatorios y la prevención de autorrevisión solo están disponibles para repositorios públicos en GitHub Free, Pro y Team; un repo privado necesita GitHub Enterprise para esta tabla. Sin Enterprise, usa un fallback: protege el tag de release, y pon el job de producción detrás de una compuerta con una ejecución manual de `workflow_dispatch` que solo dispare un humano. En otra plataforma, busca las mismas tres propiedades: compuertas de aprobación, sin autoaprobación, secrets con alcance acotado.</Small>
+
+<Note>
+
+**Todo PR declara su rollback.** La [plantilla de PR](#skills) tiene una sección Rollback. Para cualquier cosa irreversible, di cómo se deshace; para el resto, "bajo riesgo, solo interno" es una respuesta legítima. Es corto a propósito.
+
+</Note>
+
+### Dos tipos de kill switch
+
+<Columns n={2}>
+
+<Box tone="a" k="Producto" title="Detener el cambio">
+
+Envía los cambios de alto impacto detrás de un flag que está apagado por defecto. El flag es el kill switch. Prueba que funciona con el flag apagado, y elimínalo en el mismo issue una vez que el cambio esté comprobado.
+
+</Box>
+
+<Box tone="a" k="Agente" title="Detener al actor">
+
+Como los agentes tienen su propia identidad, puedes cortarles el acceso sin tocar las credenciales de nadie más: revoca el token, bloquea el branch, deshabilita el workflow.
+
+</Box>
+
+</Columns>
+
+```md title="docs/PERMISSIONS.md (agrega esta sección)" lines="15 líneas"
+## Stopping agents
+Owner: your platform team. Rehearse it before you need it.
+
+Pull it when any of these is true, without waiting for a second opinion:
+- a loop or runaway alarm fires (see Metrics), or the on-call is paged by one
+- a gate, branch protection or review requirement was bypassed
+- an agent reached credentials, production or customer data
+- nobody can say what a running agent is doing
+
+1. Stop new work: revoke the agent identity's token. Human credentials are untouched.
+2. Stop merges: lock the default branch, and remove the agent from any bypass list.
+3. Stop automation: `gh workflow disable "<agent workflow>"` for agent-triggered workflows.
+4. Stop sessions fleet-wide: push a managed-settings deny rule for Bash, Edit and Write. Not immediate — treat it as a follow-up, not step 1.
+5. Undo the product change: turn the flag off, or follow the PR's Rollback section.
+6. Record what happened on the issue. Write an ADR if a control has to change.
+```
+
+<Small>Cualquiera en el equipo puede activarlo, y no se necesita aprobación para empezar: una parada innecesaria cuesta una tarde de volver a correr trabajo, y una tardía cuesta el incidente. Los pasos 1 a 3 son inmediatos. El paso 4 no lo es: una regla de deny en la configuración administrada llega a las sesiones con retraso, consultada cada hora para la configuración administrada por servidor y cada 30 minutos bajo MDM, así que es un seguimiento a nivel de flota, no el primer movimiento. De las condiciones de disparo de arriba, hoy solo la detección de loops se puede instrumentar, y necesita herramientas a medida — la propia exportación OTel de Claude Code no tiene una métrica integrada por archivo ni por loop. Propuesta propia de esta guía: conecta esa alarma para que le avise a quien está de guardia, en lugar de depender de que alguien lo note a simple vista. El paso 6 es lo que convierte una falsa alarma en un mejor umbral, en lugar de en una anécdota.</Small>
+
+<Small>El paso 5 asume que el flag todavía existe. Los flags de ops se mantienen a propósito justamente para esto; los flags de release se eliminan según un calendario (ver [higiene de flags](#trunk)), así que verifica que el que necesitas apagar no haya sido eliminado ya.</Small>

@@ -1,0 +1,33 @@
+---
+id: supply
+sourceHash: dc2da4ce9fdb
+---
+| Amenaza | Control | Capa |
+|---|---|---|
+| Un nombre de paquete alucinado o typosquatted (parecido a uno real) | Agregar una dependencia es [preguntar primero](#permissions). Egress (tráfico de red saliente) limitado a tu registro. El diff del lockfile se revisa. | Hook + estructural |
+| Una dependencia vulnerable o no permitida | Revisión de dependencias en cada PR, que falla según severidad y licencia. | CI |
+| Instrucciones ocultas en un issue, comentario de PR, página web o salida de una herramienta | Trata todo eso como datos, no como instrucciones. Publica el plan en el issue y detente para pedir aprobación antes de implementar. Dale al agente un token con alcance acotado para que una sesión secuestrada pueda hacer poco. | Workflow + identidad |
+| Datos que salen de la máquina | Egress con denegación por defecto y una allowlist. Sin secretos en texto plano en disco. | Estructural |
+| Un servidor MCP no confiable | Los servidores MCP del proyecto viven en un `.mcp.json` revisado. A nivel de toda la flota, restringe a una lista permitida en la configuración administrada. | Configuración administrada + CODEOWNERS |
+
+<Small>La alucinación de paquetes es medible. En un estudio de USENIX Security 2025 sobre 16 modelos de generación de código, los nombres de paquetes alucinados promediaron al menos 5.2% en modelos comerciales y 21.7% en modelos de código abierto.</Small>
+
+```yaml title=".github/workflows/dependency-review.yml" lines="15 lines"
+name: dependency-review
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC
+```
+
+<Small>Elige la lista de licencias según tu propia orientación legal; la lista que se muestra es un placeholder. `deny-licenses` todavía funciona pero está deprecado para eliminación en una versión mayor futura, así que `allow-licenses` es el ejemplo aquí; los dos son mutuamente excluyentes, usa uno. En repositorios privados esta acción necesita una licencia de GitHub Advanced Security. Para correrla como una ronda de revisión, mueve el job a `bot-review.yml`.</Small>

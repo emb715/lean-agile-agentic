@@ -1,0 +1,22 @@
+---
+id: arch
+sourceHash: 7d2335c93cef
+tierLabel: Cumplimiento
+name: La arquitectura como compuerta
+short: La arquitectura como compuerta
+blurb: Reglas de capas como builds que fallan, no como prosa
+rule: Convierte las reglas de capas en un linter, para que el build falle cuando un import cruza un límite.
+goal: 'Una regla de capas no se puede romper en silencio: cruzar un límite hace fallar el build.'
+why:
+  label: ¿por qué?
+  text: Esto es el principio de "compuertas sobre lineamientos" aplicado al diseño. Deja la prosa para lo que realmente necesita criterio, como los nombres, los tradeoffs y qué reutilizar. Todo lo que se reduce a "X no debe depender de Y" pertenece a un linter.
+detailLabel: 3 plantillas · 1 tabla
+guide:
+  why:
+    label: compuertas, aplicadas al diseño
+    text: 'Deja la prosa para lo que realmente necesita criterio: los nombres, los tradeoffs, qué reutilizar. Todo lo que se reduce a "X no debe depender de Y" pertenece a un linter.'
+  pointer: la regla, en configuración
+  mark: el build falle cuando un import cruza un límite
+  fold: Plantilla · un contrato de capas
+---
+"El route llama al service, el service llama al repo" suena como una regla que necesita criterio. Casi nunca lo necesita. Los límites de capas son reglas de import, y un linter de límites hace fallar el build en el momento en que un import cruza uno. Eso convierte una línea de AGENTS.md en una verificación, así que puedes eliminar la línea.

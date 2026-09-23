@@ -1,0 +1,55 @@
+# Publishes the site to GitHub Pages: validate, build with the right base path, deploy.
+# One-time setup: repository Settings -> Pages -> Build and deployment -> Source: GitHub Actions. See docs/publishing.md.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # A project site is served at https://<owner>.github.io/<repo>/, a user site (<owner>.github.io) and a custom domain at the root.
+  # Override with the repository variables PAGES_SITE and PAGES_BASE (for a custom domain: PAGES_SITE=https://your.domain, PAGES_BASE=/).
+  PAGES_SITE: ${{ vars.PAGES_SITE || format('https://{0}.github.io', github.repository_owner) }}
+  PAGES_BASE: ${{ vars.PAGES_BASE || (endsWith(github.repository, '.github.io') && '/' || format('/{0}', github.event.repository.name)) }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate          # types, translations, build, browser tests (the runner's Chrome), base path
+
+  build:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: withastro/action@v6
+        with:
+          build-cmd: pnpm exec astro build --site "$PAGES_SITE" --base "$PAGES_BASE"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

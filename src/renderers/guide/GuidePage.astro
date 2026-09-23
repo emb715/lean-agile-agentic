@@ -1,0 +1,185 @@
+---
+import '../../styles/tokens.guide.css';
+import '../../styles/fonts.hand';
+import { themeInit } from '../../lib/theme';
+import { ui, fmt, viewHref, type Locale } from '../../i18n';
+import { isTranslated } from '../../lib/data';
+import '../../styles/content.css';
+import '../../styles/widgets.css';
+import '../../styles/guide.css';
+import Document from '../../layouts/Document.astro';
+import { loadAll } from '../../lib/site';
+import { plainText } from '../../lib/data';
+import Spread from './Spread.astro';
+import Scorecard from '../../components/Scorecard.astro';
+import SourcesList from '../../components/SourcesList.astro';
+import { mdxComponents } from '../../components/content';
+
+// The hand-drawn layer is always on. It stays a separable layer, though: if styles/flourish.css is deleted the Guide
+// builds as a standard page (see verify-flourish-removable), and the attribute below then reads 'off'.
+const layer = import.meta.glob('../../styles/flourish.css', { eager: true });
+const FLOURISH: 'on' | 'off' = Object.keys(layer).length > 0 ? 'on' : 'off';
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const S = await loadAll(locale);
+const { guide, byTier, pillars } = S;
+const painsG = S.pains.map((p) => ({ id: p.id, label: p.label, pillars: p.guidePillars ?? p.pillars }));
+const order = pillars.map((p) => p.id);
+const byId = new Map(pillars.map((p) => [p.id, p]));
+const index = Object.fromEntries(pillars.map((p) => [p.id, {
+  id: p.id, name: p.data.name, short: p.data.short, tier: p.data.tier, tierLabel: p.data.tierLabel,
+  tierText: p.data.tierLabel, rule: plainText(p.data.rule), goal: plainText(p.data.goal), blurb: p.data.blurb,
+}]));
+const { Content: Rollout } = await S.render(S.details.get('rollout')!);
+const clientData = { pillars: index, pains: painsG, order, checklist: S.checklist, tourName: t.tourName, total: order.length, ui: t, locale };
+const head = themeInit(FLOURISH);
+---
+<Document title={t.guideTitle} description={guide.lede} view="guide" locale={locale}>
+  <script slot="head" is:inline set:html={head} />
+  <a class="skip" href="#steering">{t.skipFirst}</a>
+
+  <div class="g-wrap" data-wrap>
+    <header class="g-head">
+      <div class="g-top">
+        <span class="g-eyebrow">{guide.eyebrow}</span>
+        <div class="g-controls">
+          <nav class="seg" aria-label={t.viewLabel}><a href={viewHref(locale, 'plain')} data-switch="plain">{t.viewPlain}</a><span aria-current="page">{t.viewGuide}</span><a href={viewHref(locale, 'story')} data-switch="story">{t.viewStory}</a></nav>
+          <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themePaper}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeNight}</button></div>
+          <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'guide')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
+        </div>
+      </div>
+      <div class="g-titlewrap">
+        <h1 class="g-title">{guide.title}</h1>
+        <svg class="g-squiggle" data-ink viewBox="0 0 320 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8 C64 2 126 11 186 5 C236 1 282 9 317 4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>
+      </div>
+      <p class="g-lede">{guide.lede}</p>
+
+      <div class="g-ways">
+        <span class="g-pencil" data-ink>{guide.pencilDoors}</span>
+        <div class="doors">
+          {guide.doors.map((d) => d.id === 'story' ? (
+            <a class="door door-out" href={viewHref(locale, 'story')} data-switch="story">
+              <svg class="pop" width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M4.5 1.5h7v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M11.5 1.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path><path d="M5.2 11.5h-3.7v-3.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <span class="k">{d.kind}</span><span class="l">{d.label}</span><span class="h">{d.hint}</span>
+            </a>
+          ) : (
+            <button type="button" class="door" data-door={d.id} aria-pressed="false" aria-controls={`panel-${d.id}`}>
+              <span class="k">{d.kind}</span><span class="l">{d.label}</span><span class="h">{d.hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="dpanel" id="panel-pain" data-dpanel="pain" hidden>
+        <p>{guide.panels.pain}</p>
+        <div class="pgrid">
+          {painsG.map((p) => <label class="pain"><input type="checkbox" data-pain={p.id} /><span>{p.label}</span></label>)}
+        </div>
+        <div class="fnote"><span data-filter-note>{fmt(t.filterNone, { n: order.length })}</span><button type="button" class="gbtn" data-clear-pains>{fmt(t.filterClear, { n: order.length })}</button></div>
+      </div>
+      <div class="dpanel" id="panel-browse" data-dpanel="browse" hidden>
+        <p>{guide.panels.browse}</p>
+        {S.themes.map((th) => (
+          <div class="theme">
+            <span class="lbl">{th.name}</span>
+            <div class="cards">
+              {th.pillars.map((id) => byId.get(id)).filter(Boolean).map((p) => (
+                <button type="button" class="card" data-card={p!.id}><span class="t">{p!.data.tierLabel}</span><span class="n">{p!.data.short}</span><span class="d">{p!.data.blurb}</span></button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="dpanel row" id="panel-guided" data-dpanel="guided" hidden>
+        <p>{guide.panels.guided}</p>
+        <button type="button" class="gbtn primary" data-tour-start>{t.doorsWalk}</button>
+      </div>
+    </header>
+
+    <main id="main">
+      {byTier.map(({ tier, pillars: ps }, ti) => (
+        <>
+          <div class="band" data-band={tier.id}>
+            <div class="bh"><span class="t">{fmt(t.tierN, { n: tier.id })}</span><span class="bt">{guide.bands[ti].title}</span></div>
+            <div class="r"><p>{guide.bands[ti].blurb}</p><span class="pencil" data-ink>{guide.bands[ti].pencil}</span></div>
+          </div>
+          {ps.map((p) => <Spread pillar={p} detail={S.details.get(p.id)} locale={locale} />)}
+        </>
+      ))}
+
+      <section class="g-sec dt" id="scorecard">
+        <span class="kick2">{S.adoption.eyebrow}</span>
+        <h2>{S.adoption.title}</h2>
+        <p>{S.adoption.blurb}</p>
+        <p>{S.adoption.intro}</p>
+        <Scorecard checklist={S.checklist} locale={locale} />
+        <details class="fold" data-fold="1"><summary>{S.details.get('rollout')!.data.label}</summary><div class="fold-body dt sec"><Rollout components={mdxComponents} /></div></details>
+      </section>
+
+      <section class="g-sec" id="sources">
+        <span class="kick2">{t.references}</span>
+        <h2>{t.sourcesTitle}</h2>
+        <div lang={isTranslated('sources.yaml', locale) ? undefined : 'en'}><SourcesList sources={S.sources} locale={locale} /></div>
+      </section>
+    </main>
+
+    <footer class="g-foot">
+      <div class="x"><span class="k">{guide.footer.kicker}</span><span>{guide.footer.text}</span></div>
+      <span class="hand pencil" data-ink>{guide.footer.pencil}</span>
+    </footer>
+
+    <div class="g-peek" data-peekbox hidden role="dialog" aria-label={t.peekBoxAria}>
+      <svg class="arrow" data-ink width="52" height="22" viewBox="0 0 52 22" aria-hidden="true"><path d="M4 2 C6 12 18 18 48 18" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M4 2 L2 10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"></path><path d="M4 2 L11 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"></path></svg>
+      <div class="box">
+        <div class="h"><span class="hand" data-ink>{t.peekBoxHand}</span><button type="button" class="esc" data-peek-close>{t.peekBoxEsc}</button></div>
+        <span class="tier" data-pk-tier></span>
+        <b data-pk-name></b>
+        <span class="rule" data-pk-rule></span>
+        <span class="goalp" data-pk-goal></span>
+        <div class="go"><button type="button" class="gbtn primary" data-peek-go>{t.peekBoxGo}</button><button type="button" class="gbtn" data-peek-close>{t.peekBoxStay}</button></div>
+      </div>
+    </div>
+    <div class="g-mark" data-markbox hidden>
+      <div class="in"><span class="hand">{t.markHere}</span><span class="q" data-mk-quote></span><button type="button" data-mark-back>{t.markBack}</button></div>
+    </div>
+  </div>
+
+  <dialog class="sheet dt" data-sheet-dialog aria-labelledby="sheet-title">
+    <header class="sheet-head">
+      <div class="who"><span class="gnum" data-sheet-num></span><div class="ttl"><span class="t" data-sheet-tier></span><h2 id="sheet-title" data-sheet-name></h2></div></div>
+      <div class="ctl">
+        <button type="button" class="gbtn" data-sheet-prev aria-label={t.sheetPrev}>←</button>
+        <button type="button" class="gbtn" data-sheet-next aria-label={t.sheetNext}>→</button>
+        <button type="button" class="gbtn primary" data-sheet-close>{t.sheetClose}</button>
+      </div>
+    </header>
+    <div class="sheet-body" data-sheet-body tabindex="-1"></div>
+  </dialog>
+
+  <div class="g-map" data-map hidden>
+    <div class="open" data-map-open hidden>
+      <div class="row"><span class="hand">{t.mapHere}</span><button type="button" data-map-toggle>{t.mapClose}</button></div>
+      <div class="prog"><div class="l"><span data-map-tier></span><span data-map-count></span></div><div class="bar"><i data-map-bar style="width:0%"></i></div></div>
+      <div data-map-groups></div>
+      <button type="button" class="back" data-map-back hidden></button>
+    </div>
+    <button type="button" class="closed" data-map-toggle data-map-closed><span class="c" data-map-count2></span><span class="hand" data-ink>{t.mapHere}</span></button>
+  </div>
+
+  <div class="g-pill" data-pill hidden>
+    <div class="g-tour" data-tourbox hidden>
+      <div class="h"><span class="hand" data-ink data-tour-name></span><button type="button" data-tour-exit>{t.tourLeave}</button></div>
+      <div class="dots" data-tour-dots></div>
+      <b data-tour-stop></b>
+      <div class="nav"><button type="button" class="gbtn" data-tour-prev aria-label={t.tourPrevAria}>←</button><button type="button" class="gbtn primary" data-tour-next>{t.tourNext}</button><span class="c" data-tour-count></span></div>
+    </div>
+    <button type="button" class="g-bm" data-bm hidden>
+      <svg data-ink width="40" height="24" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 4 C26 1 10 3 5 17" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"></path><path d="M5 17 L12 11" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"></path><path d="M5 17 L13 20" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"></path></svg>
+      <span class="c"><span class="hand" data-bm-label></span><span class="s">{t.bookmarkStill}</span></span>
+    </button>
+  </div>
+
+  <script type="application/json" id="site-data" set:html={JSON.stringify(clientData)} />
+  <script>import '../../scripts/guide';</script>
+</Document>

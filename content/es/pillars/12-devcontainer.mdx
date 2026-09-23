@@ -1,0 +1,22 @@
+---
+id: devcontainer
+sourceHash: b7b3f2630fb9
+tierLabel: Entorno
+name: Devcontainer
+short: Devcontainer
+blurb: El mismo entorno para todos, y un lugar donde construir el sandbox
+rule: Un entorno en contenedor para humanos y agentes, y el hogar práctico para el sandbox.
+goal: Todos trabajan en el mismo entorno en contenedor, sin secretos del host, y con la salida de red (egress, es decir, el acceso saliente a la red) bloqueada como un paso aparte.
+why:
+  label: ¿por qué?
+  text: Denegar por defecto la salida de red y no tener secretos del host solo se puede hacer cumplir si existe un límite donde exigirlo, y el contenedor es ese límite, tanto para un humano como para un agente.
+detailLabel: 1 plantilla · 1 tabla
+guide:
+  why:
+    label: por qué importa aquí
+    text: Denegar por defecto la salida de red y no tener secretos del host solo se puede hacer cumplir si existe un límite donde exigirlo. El contenedor es ese límite.
+  pointer: configuración mínima
+  mark: el hogar práctico para el sandbox
+  fold: Plantilla · un devcontainer mínimo
+---
+Un contenedor de desarrollo le da a cada ingeniero, y a cada sesión de agente, el mismo entorno aislado. Los comandos que ejecuta el agente corren dentro del contenedor, mientras que las ediciones a los archivos del proyecto aparecen en tu repositorio local. Resuelve la reproducibilidad y el onboarding, y es el lugar práctico para construir varios de los [controles estructurales](#permissions).

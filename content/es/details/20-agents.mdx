@@ -1,0 +1,37 @@
+---
+id: agents
+sourceHash: 88950a3f3793
+---
+<Orchestrator top="orchestrator" topText={"planifica · despacha · fusiona resúmenes · nunca edita código"} arrow="↓ ↓ ↓" agents={[{"name":"api-agent","scope":"src/api, src/services, src/repos","subs":["explore","tests"]},{"name":"ui-agent","scope":"src/web, design tokens, a11y","subs":["explore","review"]},{"name":"infra-agent","scope":"migrations, workflows, config","subs":["explore","plan"]}]}>El contexto de cada agente se mantiene pequeño. El del orquestador también se mantiene pequeño, porque solo lee resúmenes.</Orchestrator>
+
+```md title=".claude/agents/api-agent.md" lines="13 líneas"
+---
+name: api-agent
+description: Owns everything under src/api, src/services and src/repos. Use for endpoint, service and repository work.
+tools: Read, Grep, Glob, Edit, Bash
+model: sonnet
+---
+You own the API domain and nothing else.
+
+Before editing, load the ADR lines in docs/decisions/INDEX.md that govern the paths you touch.
+Run `pnpm validate` before reporting done.
+
+Report back in under 200 words: files changed, gate result, open questions.
+Do not paste diffs or command output into your report.
+```
+
+<Columns n={2}>
+
+<Box tone="a" k="Hacer">
+
+Divide por límite de dominio, no por tipo de tarea. Dale a cada agente un alcance de archivos explícito y un formato de reporte corto. Haz coincidir el modelo con el trabajo.
+
+</Box>
+
+<Box tone="w" k="Evitar">
+
+Cambiar de agente a mitad de la conversación (ver [sesiones](#sessions)). Crear un agente por ticket. Dividir el trabajo tan chico que la coordinación cuesta más que el contexto que ahorra.
+
+</Box>
+
+</Columns>

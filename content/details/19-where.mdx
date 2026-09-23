@@ -1,0 +1,59 @@
+---
+id: where
+---
+
+| Fact | Home | Loaded |
+|---|---|---|
+| Route calls service, service calls repo | [AGENTS.md](#steering) | Every session |
+| Never read the env file | [Hook](#hooks) | Never: it runs |
+| Why we chose row-level security | [ADR + index line](#adrs) | On path match |
+| Invoice API needs PATCH; acceptance criteria | [Issue in the tracker](#tracker) | When the task starts |
+| Staging is frozen until Friday | [Memory bank](#memory) | On recall, dated |
+| Who calls `billing.charge()`? | [Code graph](#graph) | On query |
+| How to open a PR here | [Skill](#skills) | When invoked |
+| How does React 19's `use()` behave? | [Versioned docs retrieval](#vdocs) | On query, for the installed version |
+| May the agent add this package? | [Ask first](#permissions) + [dependency review](#supply) | Enforced: never loaded |
+| How to get the app running | [ONBOARDING.md](#onboarding) | On demand |
+| How did this code get this way? | [Git history and the PR](#commits), with the ticket in the commit footer | On query: git log, blame, the PR description |
+
+### What each layer costs
+
+<Layers>
+
+<Layer title="Always loaded" sub="Pay every session">
+
+- AGENTS.md, under 200 lines
+- ADR INDEX.md, one line each
+- Skill names and descriptions
+
+</Layer>
+
+<Layer title="Loaded on match" sub="Pay when relevant">
+
+- Full ADR text for a governed path
+- A skill's body, when invoked
+- An agent definition, when dispatched
+
+</Layer>
+
+<Layer title="Fetched by query" sub="Pay per question">
+
+- Code graph results
+- Library docs for the installed version
+- Memory recall
+- An issue via tracker CLI or MCP
+- Git log, blame and a PR's description
+
+</Layer>
+
+</Layers>
+
+### Three questions about any piece of code
+
+- **What is in there?** The code and its lean comments ([clean code](#cleancode)).
+- **What decision took us there?** The issue tracker, the docs and the ADRs ([tracker](#tracker), [ADRs](#adrs)).
+- **How did it evolve?** The git log and the PRs ([commit conventions](#commits)).
+
+Together they give the full context of any part of the system, and none of them needs the others' text. The ticket number in a commit footer is what joins the second to the third.
+
+Commit history is only as useful as its least careful message, and `fix 2` and `try again 2` turn up in most long-lived histories. That is the authors' observation, not a measured rate. Having an LLM write the message, through the [commit skill](#skills), keeps the format steady. It summarises the diff, not the intent, so give it the issue: the change goes in the commit, and the reason stays in the issue.

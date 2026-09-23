@@ -1,0 +1,190 @@
+---
+import '../../styles/tokens.story.css';
+import '../../styles/fonts.story';
+import '../../styles/content.css';
+import '../../styles/widgets.css';
+import '../../styles/story.css';
+import '../../styles/story.looks.css';
+import Document from '../../layouts/Document.astro';
+import DetailOutline from '../../components/DetailOutline.astro';
+import Scorecard from '../../components/Scorecard.astro';
+import { render } from 'astro:content';
+import { loadAll, renderDetail } from '../../lib/site';
+import { plainText, inlineMd, isTranslated } from '../../lib/data';
+import { mdxComponents } from '../../components/content';
+import { themeInit } from '../../lib/theme';
+import { ui, fmt, viewHref, type Locale } from '../../i18n';
+
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const S = await loadAll(locale);
+const story = S.story;
+const byId = new Map(S.pillars.map((p) => [p.id, p]));
+const prevents = new Map(S.glance.rows.map((r) => [r.id, r.prevents]));   // what each safeguard stops: the glance table, not retyped
+const L = isTranslated('story.yaml', locale) ? undefined : 'en';          // the story's own prose may still be English under Spanish chrome
+const zoneOf = (id: string) => story.zones.findIndex((z) => z.id === id);
+const chapters = story.chapters.map((c, i) => ({ ...c, i, z: zoneOf(c.zone) }));
+const lensName = Object.fromEntries(story.intro.lenses.map((l) => [l.id, l.name]));
+const chapterOf = new Map(chapters.flatMap((c) => c.pillars.map((id) => [id, c] as const)));
+const order = chapters.flatMap((c) => c.pillars);                          // the story's reading order of the 26 pillars
+
+// scenes hold {team} {Team} {agent}; the first cast member is the server-rendered default, story.ts picks another at random
+const first = story.cast[0];
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const fill = (s: string) => esc(s).replace(/\{(team|Team|agent)\}/g, (_, k) =>
+  k === 'agent' ? `<span data-agent>${esc(first.agent)}</span>` : k === 'Team' ? `<span data-team data-cap>${esc(cap(first.team))}</span>` : `<span data-team>${esc(first.team)}</span>`);
+
+const tierLine = (id: string) => fmt(t.tierN, { n: byId.get(id)!.data.tier });
+const ledger = chapters.flatMap((c) => c.pillars.filter((id) => prevents.get(id)).map((id) => ({ id, c: c.i, z: c.z, text: prevents.get(id)! })));
+
+// every pillar, rendered once: the reader adopts these, and without JavaScript they are the appendix
+const views = await Promise.all(order.map(async (id) => {
+  const p = byId.get(id)!; const d = p.data;
+  const { Content: Body } = await render(p);
+  const det = S.details.get(id); const R = det ? await renderDetail(det) : null;
+  return { id, p, d, Body, Detail: R?.Content ?? null, outline: R?.outline ?? [], ch: chapterOf.get(id)! };
+}));
+const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checklist };
+---
+<Document title={t.storyTitle} description={story.intro.lede} view="story" locale={locale}>
+  <script slot="head" is:inline set:html={themeInit() + `try{var m=localStorage.getItem('lean-agentic-story');document.documentElement.setAttribute('data-story',m==='short'?'short':'full')}catch(e){document.documentElement.setAttribute('data-story','full')}try{var k=localStorage.getItem('lean-agentic-look');document.documentElement.setAttribute('data-look',/^(newspaper|comic|night)$/.test(k)?k:'night')}catch(e){document.documentElement.setAttribute('data-look','night')}`} />
+  <a class="skip" href="#main">{t.skipContent}</a>
+
+  <div class="s-wrap">
+    <header class="s-head">
+      <div class="s-top">
+        <span class="s-eyebrow" lang={L}>{story.intro.eyebrow}</span>
+        <div class="s-controls">
+          <nav class="seg" aria-label={t.viewLabel}>
+            <a href={viewHref(locale, 'plain')} data-switch="plain">{t.viewPlain}</a>
+            <a href={viewHref(locale, 'guide')} data-switch="guide">{t.viewGuide}</a>
+            <span aria-current="page">{t.viewStory}</span>
+          </nav>
+          <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
+          <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'story')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
+        </div>
+      </div>
+      <h1 lang={L}>{story.intro.title}</h1>
+      <p class="s-lede" lang={L}>{story.intro.lede}</p>
+      {L && <span class="untr" lang={locale}>{t.untranslated}</span>}
+      <div class="s-tools">
+        <div class="seg" role="group" aria-label={t.storyLength}>
+          <button type="button" data-mode="short" aria-pressed="false">{t.storyShort}</button>
+          <button type="button" data-mode="full" aria-pressed="true">{t.storyFull}</button>
+        </div>
+        <p class="s-cast"><span data-cast-line>{fmt(t.storyCast, { team: first.team, agent: first.agent })}</span><button type="button" data-cast-next>{t.storyAnother}</button></p>
+        <div class="seg" role="group" aria-label={t.storyLook} data-looks>
+          {([['newspaper', t.lookNewspaper], ['comic', t.lookComic], ['night', t.lookNight]] as const).map(([k, n]) => <button type="button" data-look-set={k} aria-pressed={k === 'night' ? 'true' : 'false'}>{n}</button>)}
+        </div>
+      </div>
+      <details class="s-how">
+        <summary lang={L}>{t.storyHow}</summary>
+        <p class="s-note" lang={L}>{story.intro.note}</p>
+        <div class="s-lenses" lang={L} role="list" aria-label={story.intro.lensesTitle}>
+          {story.intro.lenses.map((l) => <div role="listitem"><span class="lens" data-lens={l.id}>{l.name}</span><p>{l.text}</p></div>)}
+        </div>
+        <p class="s-lensnote" lang={L}>{story.intro.lensesNote}</p>
+      </details>
+    </header>
+
+    <nav class="s-strip" aria-label={t.storyPipeline}>
+      <ol>{story.zones.map((z, zi) => <li><a href={`#zone-${z.id}`} data-zone-link={zi} lang={L}><b>{String(zi + 1).padStart(2, '0')}</b>{z.name}</a></li>)}</ol>
+    </nav>
+
+    <div class="s-grid">
+      <main id="main">
+        <div class="line">
+        {story.zones.map((z, zi) => {
+          const cs = chapters.filter((c) => c.z === zi);
+          return (
+            <section class="zone" id={`zone-${z.id}`} data-zone={zi} aria-labelledby={`zh-${z.id}`}>
+              <div class="zone-head"><span class="zn">{String(zi + 1).padStart(2, '0')}</span><h2 id={`zh-${z.id}`} lang={L}>{z.name}</h2></div>
+              <p class="brief" lang={L}>{z.brief}</p>
+              <ul class="chips">{cs.flatMap((c) => c.pillars).map((id) => <li><a href={`#${id}`} data-pillar={id}><i>{tierLine(id)}</i><b>{byId.get(id)!.data.short}</b></a></li>)}</ul>
+              {cs.map((c) => (
+                <article class="chapter" id={`chapter-${c.id}`} data-chapter={c.i} aria-labelledby={`chapter-${c.id}-title`}>
+                  <div class="ch-head"><span class="ch-n">{fmt(t.storyChapter, { n: String(c.i + 1).padStart(2, '0') })}</span><span class="lens" data-lens={c.lens} title={story.intro.lensesNote}>{lensName[c.lens]}</span></div>
+                  <h3 id={`chapter-${c.id}-title`} lang={L}>{c.title}</h3>
+                  <p class="scene" lang={L} set:html={fill(c.scene)} />
+                  <div class="rows">
+                    {c.pillars.map((id) => {
+                      const p = byId.get(id)!; const w = prevents.get(id);
+                      return (
+                        <div class={`row${w ? '' : ' solo'}`}>
+                          {w && <div class="wrong"><span class="k">{t.storyWrong}</span><p>{w}</p></div>}
+                          <div class="stop">
+                            <span class="k">{t.storyStops}</span>
+                            <a class="open" href={`#${id}`} data-pillar={id}>
+                              <span class="nm">{p.data.short}</span>
+                              <span class="rule">{plainText(p.data.rule)}</span>
+                              <span class="meta"><span>{p.data.tierLabel}</span><span class="go">{t.storyPillar} →</span></span>
+                            </a>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {c.also && c.also.length > 0 && <p class="also">{t.storyAlso}: {c.also.map((id, i) => <>{i > 0 && ', '}<a href={`#${id}`} data-pillar={id}>{byId.get(id)!.data.short}</a></>)}</p>}
+                </article>
+              ))}
+            </section>
+          );
+        })}
+        </div>
+
+        <section class="s-end" id="end" data-end>
+          <h2 lang={L}>{story.end.title}</h2>
+          <p lang={L}>{story.end.text}</p>
+          <div class="dt"><Scorecard checklist={S.checklist} locale={locale} /></div>
+        </section>
+
+        <section class="appendix" aria-labelledby="appendix-title">
+          <h2 id="appendix-title">{t.storyAppendix}</h2>
+      <div data-reader-src>
+          {views.map((v) => (
+            <section class="pv dt" id={v.id} data-pv={v.id} data-num={v.d.n !== undefined ? String(v.d.n).padStart(2, '0') : ''} data-name={v.d.name} data-tier={v.d.tierLabel} data-from={fmt(t.readerFrom, { n: String(v.ch.i + 1).padStart(2, '0'), title: v.ch.title })}>
+              <h3 class="pv-title">{v.d.name}</h3>
+              <p class="pv-goal"><span class="l">{t.goal}</span><span set:html={inlineMd(v.d.goal)} /></p>
+              <p class="pv-rule" set:html={inlineMd(v.d.rule)} />
+              <div class="pv-body"><v.Body components={mdxComponents} /></div>
+              {v.d.why && <div class="pv-why"><span class="l">{v.d.why.label}</span><p set:html={inlineMd(v.d.why.text)} /></div>}
+              {v.d.sources.length > 0 && <div class="pv-src"><span class="l">{t.sources}</span>{v.d.sources.map((s) => <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>)}</div>}
+              {v.Detail && (
+                <div class="pv-detail sec">
+                  <h3>{v.d.detailLabel ? fmt(t.templatesRef, { label: v.d.detailLabel }) : t.detail}</h3>
+                  <DetailOutline items={v.outline} locale={locale} /><v.Detail components={mdxComponents} />
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+        </section>
+      </main>
+
+      <aside class="ledger" aria-label={t.storyLedgerAria} hidden>
+        <h2>{t.storyLedger}</h2>
+        <ol>
+          {ledger.map((it) => <li data-chapter={it.c} data-zone={it.z}><span>{it.text}</span><a href={`#${it.id}`} data-pillar={it.id}>{byId.get(it.id)!.data.short}</a></li>)}
+        </ol>
+      </aside>
+    </div>
+
+  </div>
+
+  <dialog class="reader dt" data-reader aria-labelledby="reader-title">
+    <header class="r-head">
+      <div class="r-who"><span class="r-meta" data-r-tier></span><h2 id="reader-title" data-r-name></h2><span class="r-meta" data-r-from></span></div>
+      <div class="r-ctl">
+        <button type="button" data-r-prev aria-label={t.readerPrev}>←</button>
+        <button type="button" data-r-next aria-label={t.readerNext}>→</button>
+        <button type="button" class="close" data-r-close>{t.readerClose}</button>
+      </div>
+    </header>
+    <div class="r-body" data-r-body tabindex="-1"></div>
+  </dialog>
+
+  <script type="application/json" id="site-data" set:html={JSON.stringify(clientData)} />
+  <script>import '../../scripts/story';</script>
+</Document>

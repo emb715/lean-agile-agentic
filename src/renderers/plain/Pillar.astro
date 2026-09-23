@@ -1,0 +1,40 @@
+---
+import type { Pillar } from '../../lib/site';
+import type { CollectionEntry } from 'astro:content';
+import { inlineMd } from '../../lib/data';
+import { render } from 'astro:content';
+import { mdxComponents } from '../../components/content';
+import DetailOutline from '../../components/DetailOutline.astro';
+import { renderDetail } from '../../lib/site';
+import { ui, fmt, type Locale } from '../../i18n';
+interface Props { pillar: Pillar; detail?: CollectionEntry<'details'>; locale?: Locale }
+const { pillar: p, detail, locale = 'en' } = Astro.props;
+const t = ui(locale);
+const { Content: Body } = await render(p);
+const R = detail ? await renderDetail(detail) : null;
+const Detail = R?.Content ?? null;
+const d = p.data;
+---
+<article id={d.id} class="pillar dt" lang={p.untranslated ? 'en' : undefined}>
+  <div class="pillar-head">
+    {d.n !== undefined ? <span class="num" title={d.badge ?? undefined}>{String(d.n).padStart(2, '0')}</span> : <span class="num badge">{d.badge}</span>}
+    <h3>{d.name}</h3>
+    <span class="tierbadge">{d.tierLabel}</span>
+    {p.untranslated && <span class="untr" lang={locale}>{t.untranslated}</span>}
+  </div>
+  <p class="goal"><span class="l">{t.goal}</span> <span set:html={inlineMd(d.goal)} /></p>
+  <p class="rule-line" set:html={inlineMd(d.rule)} />
+  <div class="body">
+    <Body components={mdxComponents} />
+    {d.why && <div class="why-note"><span class="l">{d.why.label}</span><p set:html={inlineMd(d.why.text)} /></div>}
+  </div>
+  {d.sources.length > 0 && (
+    <div class="srcline"><span class="l">{t.sources}</span>{d.sources.map((s) => <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>)}</div>
+  )}
+  {Detail && (
+    <details class="detail" data-fold="1" data-detail={d.id}>
+      <summary>{d.detailLabel ? fmt(t.templatesRef, { label: d.detailLabel }) : t.detail}</summary>
+      <div class="sec"><DetailOutline items={R!.outline} locale={locale} /><Detail components={mdxComponents} /></div>
+    </details>
+  )}
+</article>

@@ -1,0 +1,121 @@
+---
+id: meta
+sourceHash: 397ce9847c4c
+---
+| Qué debe verificar un verificador | Qué detecta |
+|---|---|
+| El documento guía está dentro del presupuesto y cada ruta que nombra existe | Bloat y referencias colgantes |
+| El índice de ADR y los registros concuerdan, y cada ruta gobernada sigue existiendo | Decisiones desactualizadas |
+| `validate` es lo que corre CI, en ambas direcciones | Divergencia silenciosa entre local y remoto |
+| Las rutas de compuertas son propiedad humana, y la identidad del agente no está en CODEOWNERS | Un agente capaz de editar sus propias compuertas |
+| Sin secretos, y sin specs, en archivos versionados | Leaks, y documentos varados en el disco en lugar de en el tracker |
+
+<Small>Haz que cada verificación reporte uno de cuatro resultados, y trata solo `pass` como verde: `fail`, `skip` (precondiciones ausentes) y `unverifiable` (precondiciones presentes, ningún veredicto alcanzable) no lo son. Una verificación que no corrió nunca debe mostrarse como una que pasó.</Small>
+
+Los archivos referenciados desde AGENTS.md o CLAUDE.md se pudren con el tiempo, así que asegúrate de que una verificación automatizada corra de tanto en tanto. Un skill que detecta esta desviación es un buen punto de partida: [rules-check-drift](https://github.com/coleam00/skills/blob/main/.claude/skills/rules-check-drift/SKILL.md). `scripts/steering-drift.sh` de abajo es un punto de partida sin dependencias para la primera verificación; la segunda, `adr-drift.sh`, vive con [ADR](#adrs); la cuarta, `check-codeowners.sh`, vive con [permisos](#permissions).
+
+```bash title="scripts/steering-drift.sh" lines="17 líneas"
+#!/usr/bin/env bash
+f="${1:-AGENTS.md}"
+[[ -f "$f" ]] || { echo "$f not found." >&2; exit 1; }
+
+lines=$(wc -l <"$f" | tr -d " ")
+if (( lines > 200 )); then
+  echo "$f is $lines lines (budget: 200)" >&2
+  exit 1
+fi
+
+# Every `path/like/this` in backticks must exist.
+for p in $(grep -oE '`[A-Za-z0-9_./-]+/[A-Za-z0-9_./-]*`' "$f" | tr -d '`' | sort -u); do
+  if [[ ! -e "$p" ]]; then
+    echo "Dangling reference in $f: $p" >&2
+    exit 1
+  fi
+done
+```
+
+```yaml title=".github/workflows/drift.yml" lines="14 líneas"
+name: drift
+on:
+  schedule:
+    - cron: '0 6 * * 1'      # every Monday
+  workflow_dispatch:
+
+jobs:
+  steering:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/steering-drift.sh
+      - run: bash scripts/adr-drift.sh
+      - run: bash scripts/check-codeowners.sh
+```
+
+```text title="baseline-check (salida ilustrativa)" lines="7 líneas"
+✓ AGENTS.md              118 / 200 lines
+✗ AGENTS.md              2 dangling references: docs/api.md, scripts/seed.sh
+✓ validate               defined, called by CI and pre-push
+✓ hooks                  PreToolUse, Stop
+✗ ADR index              0012 governs src/jobs/** but nothing matches
+✓ skills                 create-pr, create-commit
+✗ PR template            missing "Impact" section
+```
+
+### Mantenimiento programado que resuelve, no solo reporta
+
+Una verificación de desviación te dice que la configuración se pudrió. El mismo cronograma también puede *arreglar* una clase de podredumbre sin que nadie intervenga: un bot de dependencias propone la actualización, el PR corre el mismo [`validate`](#gates) y las mismas [rondas de revisión](#bots) que cualquier otro cambio, y se fusiona solo cuando todo está en verde. Trata al bot como un actor más bajo las reglas que ya están en esta guía, no como un caso especial con su propio pipeline.
+
+| Job programado | Cadencia | Qué abre | Quién lo cierra |
+|---|---|---|---|
+| Verificación de desviación | Semanal | Una corrida fallida, o un issue | Un humano. La desviación suele ser una decisión, no un arreglo |
+| Bot de dependencias | Semanal, fuera de horario, agrupado | Un PR por grupo | Él mismo, dentro de la banda promovida (las únicas actualizaciones a las que se les permite fusionarse solas). En caso contrario, un humano |
+| Security advisory | Al emitirse, sin agrupar | Un PR, inmediatamente | Un humano, pregunta primero. Nunca dentro de la banda |
+| Ronda de QA de preview | Por PR en rutas de UI | Una URL de preview y un diff visual | Un humano, cuando cambian píxeles |
+
+El PR de un bot es un cambio autoría de agente, así que la [tabla de impacto](#bots) ya responde cuánta autonomía obtiene: las dependencias están en L1, pregunta primero. Promueve a propósito una banda angosta a L3 — dependencias solo de dev, patch y minor, después de una edad mínima de release (la actualización debe quedar sin tomar durante una cantidad fija de días primero, para que el ecosistema haya tenido oportunidad de marcarla), agrupadas en un solo PR — y deja las dependencias de producción, los major y cualquier cosa que reescriba el lockfile por completo (regenera la mayoría o todas las versiones fijadas de una vez, en lugar de subir una) donde están. Esa banda vale un [ADR](#adrs), porque es el único lugar en esta configuración donde el código llega a `main` sin ningún humano en el camino.
+
+```json title="renovate.json" lines="26 líneas"
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "7 days",
+  "dependencyDashboard": true,
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "dev dependencies",
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["impact:deps"]
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null,
+    "automerge": false
+  }
+}
+```
+
+<Small>La banda es la primera entrada de `packageRules`, y nada más. `minimumReleaseAge` es lo que evita que el bot lance un release que el ecosistema no ha tenido oportunidad de retirar; el override de `vulnerabilityAlerts` elimina esa espera para arreglos de seguridad, que no deben esperar una semana, aunque igual requieren un humano. `automerge` respeta tus verificaciones requeridas: fusiona cuando pasan, así que la protección de ramas, no el bot, es lo que decide qué significa "verde".</Small>
+
+<Note>
+
+**Si usas Dependabot en su lugar.** El agrupamiento y el cronograma van en `.github/dependabot.yml`, pero el auto-merge no es una función de Dependabot: un workflow lo habilita en el PR con `gh pr merge --auto`, usualmente condicionado a la salida de `dependabot/fetch-metadata` para que solo califiquen los tipos de actualización que elegiste, y no hace nada a menos que la protección de ramas requiera las verificaciones. Dos detalles que cuestan una tarde cada uno: los secretos para las corridas disparadas por Dependabot vienen de los secretos de Dependabot, no de los secretos de Actions, y en una rama con cola de fusión, el `GITHUB_TOKEN` incorporado no puede encolar un PR, así que ese camino necesita una app o un token personal.
+
+</Note>
+
+### QA de preview: una ronda que mira la página
+
+Los agentes cambian la UI con confianza, y las pruebas unitarias nunca ven un píxel. Si CI ya construye un despliegue de preview por PR, una ronda de diff visual es la ronda de bots más barata que queda por agregar: toma capturas de pantalla de las rutas que nombres, las compara contra una línea base, y publica la diferencia en el PR para quien revisa.
+
+- **In-repo.** `expect(page).toHaveScreenshot()` de Playwright, con líneas base commiteadas y actualizadas mediante `--update-snapshots`. Gratis, y corre dentro de `validate`. El truco es que el renderizado del navegador varía según el OS, el modo headless y el hardware, así que las líneas base deben generarse en el mismo entorno que usa CI: un contenedor, no la laptop de alguien.
+- **Hosted.** Un servicio de revisión visual mantiene las líneas base y convierte la aprobación en un paso de revisión. Cuesta dinero y elimina el problema del entorno de la línea base.
+
+<Small>Que sea evidencia, no un veredicto. Se *supone* que un diff visual debe estar en rojo ante un cambio de UI, así que una ronda que bloquea ante cualquier diferencia se silencia en una semana. Bloquea solo en las rutas que declaraste estables — un flujo de checkout, una hoja de estilos de impresión — y en todas las demás publica el diff y deja que quien revisa lo mire. Eso es lo que vigila la fila de resolución de comentarios de bots en la tabla de [métricas](#metrics).</Small>

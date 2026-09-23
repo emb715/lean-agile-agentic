@@ -1,0 +1,125 @@
+sourceHash: a8d7b132633a
+intro: 'Cada pilar termina con las fuentes que lo respaldan, y cada fuente de abajo enlaza de vuelta a los pilares que la citan. Cada enlace se abrió y se verificó al agregarlo: el 18 de septiembre de 2026 para el conjunto original, el 20 de septiembre para las entradas agregadas desde entonces, el 21 de septiembre para las agregadas en la revisión de comentarios, y el 22 de septiembre de 2026 para las entradas agregadas en la auditoría de fuentes. La documentación de los proveedores cambia rápido, así que vuelve a verificar un detalle antes de apoyarte en él, por la misma razón por la que esta guía dice que se obtenga la documentación de las librerías por versión.'
+noteTitle: 'La regla: con fuente, o se elimina.'
+note:
+  - Cada afirmación de aquí es una de dos cosas, y nunca una tercera. O cita una fuente con nombre (la documentación del propio proveedor para el comportamiento y la sintaxis de las herramientas; un estándar, un hallazgo de investigación o una implementación en producción para todo lo estructural), o está señalada en el texto como una propuesta de esta guía. Una afirmación que no puede ser ninguna de las dos se elimina en lugar de afirmarse, y un valor que es una suposición y no una medición lo dice donde aparece.
+  - 'Siguen señaladas como propuestas, sin fuente pública: el contenido de los niveles de permisos, las reglas de issues listos para agentes, el reporte de verificaciones con cuatro resultados y las alarmas de métricas iniciales. La *forma* de los niveles de permisos sí tiene fuente: consulta [De dónde vienen los niveles](#permissions).'
+groups:
+  - id: src0
+    title: Documentación de Claude Code
+    entries:
+      - use: Meta de menos de 200 líneas; CLAUDE.md es contexto, no algo que se hace cumplir; @imports; manejo de AGENTS.md; reglas con alcance por ruta; la memoria automática es local a la máquina.
+      - use: Eventos de hook, cuáles puede bloquear el código de salida 2 y el JSON que un hook recibe por stdin.
+      - use: Ejemplos resueltos, incluido el bloqueo de ediciones a archivos protegidos.
+      - use: Reglas deny/ask/allow y su orden, sintaxis de rutas, qué cubren y qué no cubren las reglas deny, qué formas de Bash se les escapan a las reglas, y hooks frente a reglas.
+      - use: Aislamiento del sistema de archivos y de la red a nivel del sistema operativo, y las claves de configuración del sandbox.
+      - use: Política que la configuración de usuario, de proyecto y de la CLI no puede anular; ubicaciones de los archivos; los bloqueos allowManaged*.
+      - use: Bloquea las reglas de permisos al archivo de configuración administrada; las reglas de proyecto y de la CLI dejan de aplicarse una vez que se activa.
+      - use: Protecciones contra prompt injection, seguridad de MCP y prácticas recomendadas para equipos.
+      - use: La feature de dev container de Claude Code, el firewall de salida de red y las advertencias de omitir las solicitudes de permisos.
+      - use: Archivos de definición de subagentes, su frontmatter y dónde viven los subagentes del proyecto.
+      - use: Estructura de SKILL.md y dónde viven los skills del proyecto.
+      - use: Exportación de OpenTelemetry y las métricas de costo y de tokens.
+      - use: Un ejemplo real de un proveedor que publica un índice llms.txt.
+      - use: El contenedor de ejemplo con un script de firewall de salida de red. Un ejemplo que funciona, no una imagen base con mantenimiento.
+      - use: La feature que instala Claude Code en cualquier dev container.
+      - use: Una GitHub Action que puede revisar pull requests con Claude.
+      - use: 'La entrada tipada de la herramienta Read: file_path, offset, limit, pages.'
+      - use: El modo dontAsk deniega todo lo que solicitaría confirmación, para ejecuciones de CI restringidas.
+  - id: src1
+    title: Ingeniería de Anthropic
+    entries:
+      - use: '"Deliberately accepting risk is an act performed by humans with the authority to accept it"; riesgo evaluado según contenido no confiable, acciones, radio de impacto y observabilidad; alimenta un registro de riesgos que se revisa con una cadencia. El argumento, específico de los agentes, para dejar el límite por escrito.'
+      - use: Patrones simples y componibles en lugar de frameworks pesados; el patrón orchestrator-workers.
+      - use: Recuperación just-in-time, compactación y subagentes que devuelven resúmenes condensados.
+      - use: Un agente líder que delega en subagentes especializados que trabajan en paralelo.
+  - id: src2
+    title: Estándares y especificaciones
+    entries:
+      - use: El formato abierto para darles instrucciones de proyecto a los agentes de programación.
+      - use: 'El formato del mensaje de commit: feat, fix, el marcador ! y BREAKING CHANGE.'
+      - use: Qué significan MAJOR, MINOR y PATCH, a los que se asigna la tabla de tipos de commit.
+      - use: La especificación detrás de devcontainer.json.
+      - use: Una propuesta de índices de documentación pensados para LLM.
+      - use: El estándar abierto para conectar aplicaciones de IA con herramientas y datos.
+      - use: Minimizar los permisos de las extensiones "to the minimum necessary"; aprobación humana (human-in-the-loop) para acciones de alto impacto; implementar la autorización en los sistemas posteriores en lugar de depender de que el LLM decida. La fuente de los tres niveles de permisos y de hacer cumplir las reglas por debajo del agente.
+      - use: A cada entidad se le otorgan "the minimum system resources and authorizations that the entity needs to perform its function" (redacción de SP 800-53 Rev. 5).
+      - use: Exige que las organizaciones documenten las reglas de uso esperado del sistema y obtengan un acuse de recibo documentado antes de autorizar el acceso. La fuente de por qué una política escrita es un entregable aparte de su cumplimiento técnico.
+      - use: Las políticas de seguridad "shall be defined, approved by management, published, communicated to and acknowledged by relevant personnel [...] and reviewed at planned intervals." Una segunda fuente, independiente, para documentar la política sin importar el cumplimiento automatizado.
+      - use: Especifica un manifiesto de permisos que un skill de agente declara de antemano (acceso a archivos, red y shell); "declare a minimal permission manifest; request only what your skill genuinely needs"; "accurately declare risk_tier, permissions, and requires; do not understate scope." El modelo detrás de hacer que la política sea verificable por máquina, y no solo escrita.
+      - use: La prompt injection aparece como el primer riesgo.
+      - use: mounts acepta la sintaxis --mount de Docker; ${devcontainerId} es una variable admitida.
+      - use: El protocolo abierto detrás de ir a la definición, buscar referencias, hover y diagnósticos, que un language server responde en vivo.
+  - id: src3
+    title: Escritos de profesionales
+    entries:
+      - use: El origen de los registros de decisión cortos y numerados, con un estado que incluye superseded.
+      - use: Qué es un ADR, con plantillas y herramientas.
+      - use: "Los datos privados, el contenido no confiable y la comunicación externa juntos crean una ruta de exfiltración. También es la fuente de que la prompt injection no se pueda filtrar de forma confiable: \"we still don't know how to 100% reliably prevent this from happening.\""
+      - use: Un solo trunk, branches de corta vida y feature flags para el trabajo sin terminar.
+      - use: Un skill que compara un CLAUDE.md o un AGENTS.md con los cambios recientes en el código.
+      - use: 576,000 muestras de código de 16 modelos; los nombres de paquetes alucinados promediaron al menos 5.2% (comerciales) y 21.7% (código abierto).
+      - use: 'Cuatro tipos de feature toggle según su duración, y cuatro controles sobre la deuda de toggles: tareas de eliminación, fechas de vencimiento, time bombs y un tope a la cantidad.'
+      - use: Blog de un profesional. El relato de un profesional sobre los pull requests demasiado grandes como lo que frena a los equipos para adoptar trunk-based development, con una regla empírica de unas 300 a 400 líneas y revisión en cuestión de horas. Basado en la experiencia; no cita investigación.
+      - use: 'La convención propia de Google, no un estudio: unas 100 líneas son un cambio razonable y 1,000 suele ser demasiado, un cambio de 200 líneas repartido en 50 archivos es demasiado grande, las refactorizaciones van en su propio cambio y las pruebas van con el código que cubren.'
+      - use: Documento técnico de un proveedor (SmartBear vende herramientas de revisión). 2,500 revisiones de 3.2 millones de líneas por unos 50 desarrolladores. Quienes revisaban fueron más efectivos por debajo de las 200 líneas, y las revisiones más lentas encontraron más defectos; las revisiones en que quien escribió el cambio lo anotó primero tuvieron baja densidad de defectos. Es antiguo, de un solo equipo y con una sola herramienta, y los autores acotan ambos resultados con salvedades.
+      - use: 'Estudio de un proveedor. Telemetría de más de 10,000 desarrolladores en 1,255 equipos, que compara los trimestres de menor y mayor adopción de IA de cada equipo: los pull requests fueron 154% más grandes, el tiempo de revisión subió 91% y se hizo merge de 98% más pull requests. Datos de un proveedor y correlacionales: muestran que el tamaño de los cambios y el tiempo de revisión subieron junto con el uso de IA, no que la IA lo causara.'
+  - id: src4
+    title: Documentación de herramientas y plataformas
+    entries:
+      - use: Aplica lint a los mensajes de commit según una convención.
+      - use: El hook commit-msg que pasa el archivo del mensaje como {1}.
+      - use: Un administrador de hooks de Git rápido.
+      - use: 'Sintaxis de configuración actual: categorías con when y semver-increment, que coinciden con los títulos de Conventional Commit.'
+      - use: Aplica lint al título del pull request según Conventional Commits, algo que importa porque un squash-merge convierte ese título en el mensaje del commit.
+      - use: Varios árboles de trabajo a partir de un repositorio, cada uno con su branch.
+      - use: Pruebas de mutación para JavaScript, C# y Scala.
+      - use: Pruebas de mutación para Java.
+      - use: Pruebas de mutación para Python.
+      - use: Pruebas de navegador de extremo a extremo, útiles para la autoverificación del agente.
+      - use: Valida las dependencias de JavaScript y TypeScript según tus propias reglas.
+      - use: Un plugin de ESLint que hace cumplir los tipos de elementos arquitectónicos y las reglas de dependencia permitidas entre ellos.
+      - use: Las capas superiores pueden depender de las inferiores, no al revés.
+      - use: El contrato forbidden-modules, junto con layers, para reglas que un contrato de layers no puede expresar.
+      - use: La API de reglas noClasses().that()...should().dependOnClassesThat(), como pruebas unitarias comunes.
+      - use: Un linter de Go para las importaciones de paquetes permitidas, que se usa a través de golangci-lint.
+      - use: Hace fallar un PR si tiene dependencias vulnerables o con licencias no permitidas.
+      - use: Qué es la revisión de dependencias y qué marca, el concepto detrás de dependency-review-action.
+      - use: Etiqueta los PR según las rutas modificadas; ten en cuenta la advertencia sobre pull_request_target.
+      - use: 'jobs.<id>.needs: un job que depende de un job que falló se omite, de modo que una etapa posterior nunca se ejecuta después de que una anterior haya fallado.'
+      - use: Los tipos de actividad predeterminados de pull_request son opened, synchronize y reopened; labeled y edited deben listarse explícitamente para disparar una ejecución.
+      - use: Versión mayor actual que se usa en las plantillas de workflow.
+      - use: 'Versión mayor actual que se usa en las plantillas de workflow. Guarda en caché npm por defecto; el caché de pnpm necesita `cache: pnpm` configurado explícitamente.'
+      - use: Lee la versión de pnpm de package.json cuando no se indica ninguna versión.
+      - use: Entrega a los LLM documentación de librerías actual y específica de cada versión.
+      - use: Analiza aplicaciones React en busca de problemas de estado, rendimiento, arquitectura, seguridad y accesibilidad.
+      - use: Conectar React Doctor a las verificaciones de los pull requests.
+      - use: 'Un modelo de permisos de agente ya implementado: solo hace push a su propio branch, no puede aprobar ni hacer merge de un PR, los workflows de Actions esperan a que una persona los apruebe y los ejecute, el acceso a internet está restringido y las protecciones de branch y las verificaciones obligatorias siguen aplicando.'
+      - use: Dónde vive CODEOWNERS, y cómo exigir la revisión de los code owners mediante la protección de branches.
+      - use: Verificaciones de estado obligatorias, revisión obligatoria de los code owners y Lock branch.
+      - use: Personas revisoras obligatorias, evitar la autorrevisión, temporizadores de espera, límites de branches y el límite del plan para repositorios privados.
+      - use: Los revisores obligatorios solo están disponibles para repositorios públicos en los planes Free, Pro y Team; los repositorios privados necesitan GitHub Enterprise.
+      - use: Deshabilita un workflow desde la línea de comandos.
+      - use: Un milestone de GitHub agrupa issues y pull requests en un repositorio.
+      - use: Agrupa proyectos en torno a los objetivos de la empresa; el nivel del roadmap.
+      - use: Etapas dentro de un proyecto de Linear.
+      - use: Un issue pertenece a un equipo, no a un repositorio, por lo que su clave lleva el prefijo del equipo en lugar del nombre de un repo.
+      - use: --bail detiene la ejecución tras un número dado de pruebas fallidas.
+      - use: -x se detiene tras la primera falla; --maxfail=N, tras N.
+      - use: '-failfast: no iniciar pruebas nuevas después de la primera falla de una prueba.'
+      - use: --fail-fast detiene el build en cuanto falla una prueba.
+      - use: Por defecto, Cargo termina después del primer ejecutable que falla; --no-fail-fast ejecuta todos.
+      - use: Tiene --max-warnings y --quiet, pero ninguna opción para detenerse en el primer error.
+      - use: Tags de imagen documentados (22, 24, 26) y el usuario no root predeterminado, node.
+      - use: automerge, automergeType (branch, pr, pr-comment), minimumReleaseAge, groupName, schedule, dependencyDashboard y osvVulnerabilityAlerts.
+      - use: Las salidas de dependabot/fetch-metadata, habilitar auto-merge con gh pr merge --auto, los secretos de Dependabot en lugar de los secretos de Actions, y el límite de la merge queue sobre GITHUB_TOKEN.
+      - use: toHaveScreenshot() crea las líneas base en la primera ejecución, --update-snapshots las actualiza, y el renderizado varía según el sistema operativo, el modo headless y el hardware.
+      - use: GitHub Projects ofrece diseños de tabla, tablero y roadmap.
+      - use: CONTRIBUTING.md es el archivo que GitHub muestra a quienes contribuyen al abrir un issue o un pull request.
+      - use: 'El modelo actual de DORA tiene cinco métricas: frecuencia de despliegue, tiempo de entrega de cambios, tasa de fallas de cambios, tiempo de recuperación de fallas y tasa de retrabajo en el despliegue, citada por esta última; la "tasa de correcciones posteriores" propia de esta guía es una medida distinta y más acotada.'
+      - use: Indexa un repositorio en un grafo de conocimiento y lo expone a los agentes por MCP. Código disponible bajo la licencia PolyForm Noncommercial.
+      - use: Un servidor MCP que les da a los agentes navegación y edición a nivel de símbolo mediante language servers. Aplicación principal bajo GPL-3.0.
+      - use: Un mapa de los símbolos importantes de un repositorio, con presupuesto de tokens y ordenado mediante un grafo.
+      - use: Búsqueda y reescritura estructural de código sobre el árbol de sintaxis, construida sobre tree-sitter. Código abierto.
+      - use: Parser local de código abierto para PDF, archivos de Office e imágenes, con las posiciones del texto en JSON.
+      - use: 'Un repositorio público para el servidor MCP de jCodeMunch, que reemplaza la etiqueta anterior de "interno, sin enlace público".'

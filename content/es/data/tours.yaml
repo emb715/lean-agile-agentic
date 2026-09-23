@@ -1,0 +1,16 @@
+# sourceHash: cd54a05f6227
+- id: skim
+  time: 10 min
+  name: Los cinco que rinden primero
+  desc: 'Solo el nivel 0: un documento guía ligero, un comando que dice verde, un estándar de commits, un hook que funciona y un límite escrito.'
+  cta: Empezar el vistazo
+- id: guard
+  time: 25 min
+  name: Que el código roto no llegue a main
+  desc: Para equipos cuyo problema es el código roto, las pruebas debilitadas y los PR que nadie puede revisar.
+  cta: Recorrer las barreras de protección
+- id: full
+  time: 60 min
+  name: Toda la línea base
+  desc: Cada pilar en el orden del documento, con el marcador guardando tu lugar durante toda la lectura.
+  cta: Hacer el recorrido completo

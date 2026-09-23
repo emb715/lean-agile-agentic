@@ -1,0 +1,23 @@
+---
+id: memory
+'n': 17
+order: 17
+tier: 2
+tierLabel: Memory
+name: Memory Bank
+short: Memory bank
+blurb: A home for facts that have no file
+rule: Keep dated, sourced notes for facts with no home in the repo, and promote what recurs.
+goal: A fact with no file to live in is still found again, dated and sourced.
+why:
+  label: why?
+  text: A fact worth remembering but with no file to hold it gets lost the moment the person who knew it moves on or forgets. Dating and sourcing each entry lets a later reader judge whether it's still true; promoting what recurs turns something repeatedly rediscovered into something durable instead of re-learned each time.
+sources:
+  - label: How Claude remembers your project
+    url: https://code.claude.com/docs/en/memory
+  - label: Model Context Protocol
+    url: https://modelcontextprotocol.io
+detailLabel: 1 template
+---
+
+A memory bank recalls and saves the important facts about a project that *don't have a place as a file in the repo*: environment quirks, team preferences, lessons from incidents, decisions still in flight. Claude Code's built-in auto memory is a good example of the idea, but it is machine-local: the notes aren't shared with teammates or other machines. A team memory bank exists to close that gap, typically delivered to agents as an MCP server (Model Context Protocol, how agents reach tools and data), rather than a folder of files.

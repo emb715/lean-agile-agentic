@@ -1,0 +1,36 @@
+- name: Enforcement
+  pillars:
+    - gates
+    - hooks
+    - ci
+    - testint
+    - arch
+    - commits
+- name: Context & memory
+  pillars:
+    - steering
+    - adrs
+    - sessions
+    - graph
+    - vdocs
+    - memory
+    - where
+- name: Flow & delivery
+  pillars:
+    - trunk
+    - skills
+    - tracker
+    - bots
+    - deploy
+    - cleancode
+- name: Boundaries & safety
+  pillars:
+    - permissions
+    - devcontainer
+    - supply
+- name: Direction & upkeep
+  pillars:
+    - agents
+    - metrics
+    - meta
+    - onboarding

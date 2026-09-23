@@ -1,0 +1,76 @@
+---
+id: adrs
+---
+
+Loading every decision at session start stops scaling right around the point it starts mattering. A two-layer structure fixes it: a tiny index that always loads, and full ADR text that loads only on match. The two-layer index below (path globs, `Governs:`, load-on-match, the drift check) is this guide's own proposal, not a documented practice; the sourced idea is recording each decision once, from [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) and [adr.github.io](https://adr.github.io).
+
+```md title="docs/decisions/INDEX.md" lines="4 lines"
+0007 | Use Postgres row-level security for tenancy | accepted | src/db/**
+0012 | Async jobs via queue, not cron              | accepted | src/jobs/**
+0015 | Replace queue with event stream             | superseded by 0019 | src/jobs/**
+0019 | Event stream for job dispatch               | accepted | src/jobs/**, infra/streams/**
+```
+
+<Small>An agent touching `src/jobs/**` loads only the matching lines, and the full text of 0019 if it needs the reasoning. Nothing about tenancy loads at all.</Small>
+
+<Columns n={2}>
+
+<Box tone="a" k="Layer 1 · always" title="INDEX.md">
+
+One line per ADR: number, title, status, and the files or directories it governs. Stays small.
+
+</Box>
+
+<Box k="Layer 2 · on match" title="NNNN-title.md">
+
+Full text, loaded when the agent touches a governed path, or when the index line is relevant to the task.
+
+</Box>
+
+</Columns>
+
+```md title="docs/decisions/0019-event-stream.md (template)" lines="17 lines"
+# 0019 · Event stream for job dispatch
+
+Status: accepted          <!-- proposed | accepted | deprecated | superseded by NNNN -->
+Supersedes: 0015
+Governs: src/jobs/**, infra/streams/**
+
+## Context
+What forced a decision. Constraints, numbers, who was affected.
+
+## Decision
+What we chose, in one paragraph.
+
+## Consequences
+What gets easier, what gets harder, what we now can't do.
+
+## Alternatives rejected
+Each with the one reason it lost.
+```
+
+| Two rules keep it honest | How |
+|---|---|
+| Append-only | Status transitions (accepted → superseded by NNNN) are the only edits. The body is never rewritten, so the reasoning history survives. |
+| Mechanical drift detection | The index carries path globs (wildcard patterns matching files, e.g. `src/jobs/**`), so an ADR pointing at files that no longer exist is a flaggable stale entry, not a judgment call. |
+
+```bash title="scripts/adr-drift.sh — flag ADRs whose paths no longer exist" lines="18 lines"
+#!/usr/bin/env bash
+set -f   # keep globs like src/db/** from expanding in the shell
+index=docs/decisions/INDEX.md
+[[ -f "$index" ]] || { echo "$index not found." >&2; exit 1; }
+
+stale=0
+while IFS='|' read -r num _title state globs; do
+  [[ "$num" =~ ^[[:space:]]*[0-9]{4} ]] || continue
+  [[ "$state" == *accepted* ]] || continue
+  for g in ${globs//,/ }; do
+    if [[ -z "$(git ls-files ":(glob)$g")" ]]; then
+      echo "Stale ADR ${num// /}: nothing matches $g" >&2
+      stale=1
+    fi
+  done
+done < "$index"
+
+exit "$stale"
+```

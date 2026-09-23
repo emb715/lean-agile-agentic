@@ -1,0 +1,44 @@
+{
+  "name": "lean-agentic-site",
+  "private": true,
+  "type": "module",
+  "version": "1.2.0",
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "e2e": "node scripts/e2e.mjs",
+    "validate": "astro check && node scripts/verify-i18n.mjs && node scripts/verify-story.mjs && astro build && node scripts/e2e.mjs && node scripts/verify-flourish-removable.mjs && node scripts/verify-base-path.mjs",
+    "flourish": "node scripts/verify-flourish-removable.mjs",
+    "story": "node scripts/verify-story.mjs",
+    "base": "node scripts/verify-base-path.mjs",
+    "i18n": "node scripts/verify-i18n.mjs",
+    "i18n:stamp": "node scripts/i18n-stamp.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.1",
+    "@astrojs/mdx": "^8.0.1",
+    "@fontsource/bangers": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
+    "@fontsource/comic-neue": "^5.3.0",
+    "@fontsource/geist-mono": "^5.3.0",
+    "@fontsource/geist-sans": "^5.3.0",
+    "@fontsource/newsreader": "^5.3.0",
+    "astro": "^7.3.3",
+    "github-slugger": "^2.0.0",
+    "marked": "^18.0.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "^4.13.0",
+    "@types/node": "^26.6.2",
+    "cheerio": "^1.2.0",
+    "js-yaml": "^5.4.2",
+    "playwright": "^1.63.0",
+    "turndown": "^7.2.4",
+    "turndown-plugin-gfm": "^1.0.2",
+    "typescript": "^6.0.3"
+  }
+}

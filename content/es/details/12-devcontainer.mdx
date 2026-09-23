@@ -1,0 +1,43 @@
+---
+id: devcontainer
+sourceHash: 0f8f1345d02f
+---
+```json title=".devcontainer/devcontainer.json" lines="14 líneas"
+{
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  "remoteUser": "node",
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude"
+  },
+  "postCreateCommand": "corepack enable && pnpm install --frozen-lockfile"
+}
+```
+
+<Small>La etiqueta de feature `claude-code` fija el script de instalación, no la versión de Claude Code. El volumen conserva el inicio de sesión entre reconstrucciones; `CLAUDE_CONFIG_DIR` hace que Claude Code mantenga su archivo de cuenta dentro de ese volumen. Cambia la imagen y el directorio home según tu stack. Usa una etiqueta de la documentación de la imagen — 22, 24 o 26 al momento de escribir esto. Cualquier herramienta compatible con la especificación Dev Containers puede usar el archivo: VS Code, Codespaces, JetBrains. La versión de Node de esta imagen y la que CI lee de `.nvmrc` deben coincidir — fija el mismo número en ambos lugares.</Small>
+
+<Note>
+
+**Esta configuración mínima no tiene control de salida de red.** Nada aquí bloquea el acceso saliente a la red. El allowlisting de salida de red es un paso aparte — la fila de firewall en la tabla de abajo — no algo que esta plantilla te dé por defecto.
+
+</Note>
+
+### Qué te da, mapeado a los controles
+
+| Control | Cómo ayuda el contenedor |
+|---|---|
+| Sin secretos del host | No montes `~/.ssh` ni archivos de credenciales de la nube. Pasa tokens con alcance acotado al repositorio o de corta duración a través de `containerEnv` o los secretos de tu plataforma. |
+| Allowlist de salida de red | El contenedor de referencia agrega un script `init-firewall.sh` y las capacidades `NET_ADMIN` y `NET_RAW` para limitar el tráfico saliente. Anthropic lo distribuye como un ejemplo funcional, no como una imagen base mantenida. Tu propia política de red también funciona. |
+| Montajes de solo lectura | Monta rutas de compuertas como `.github/` en modo de solo lectura sobre el workspace. `mounts` acepta la sintaxis `--mount` de Docker, que tiene una opción de solo lectura. El montaje anidado no se probó aquí: verifícalo en tu runtime. |
+| El mismo toolchain | Una imagen fija más `postCreateCommand` hace que `pnpm validate` se ejecute igual para el humano y para el agente. También coincide con CI, una vez que la versión de Node de la imagen y el `.nvmrc` de CI concuerdan. |
+
+<Note>
+
+**Menos prompts no es un pase libre.** Dentro de un contenedor que corre como usuario no root, `--dangerously-skip-permissions` es posible para trabajo sin supervisión. Pero eso no impide que un proyecto malicioso exfiltre cualquier cosa alcanzable dentro del contenedor, incluidas las credenciales guardadas de Claude Code. Úsalo solo en repositorios en los que confíes, combínalo con los límites de salida de red de arriba, y evita que otros lo usen con `permissions.disableBypassPermissionsMode` en la configuración administrada.
+
+</Note>

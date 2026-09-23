@@ -1,0 +1,93 @@
+---
+id: bots
+sourceHash: 05d9c69a61ff
+---
+| Nivel | El agente puede | El humano |
+|---|---|---|
+| <Pill kind="plain">L0</Pill> Sugerir | Propone cambios. No se escribe nada. | Los aplica |
+| <Pill kind="plain">L1</Pill> Plan aprobado | Publica un plan en el issue, y luego lo implementa una vez aprobado. | Aprueba el plan, revisa el PR |
+| <Pill kind="plain">L2</Pill> Abrir PR | Implementa y abre un PR. | Revisa y fusiona |
+| <Pill kind="ok">L3</Pill> Auto-merge | Fusiona después de que pasan todas las verificaciones requeridas y todas las rondas de bots. | Recibe notificación, audita después |
+
+| Cambio | Detectado por | Rondas de revisión | Humano | Nivel máximo |
+|---|---|---|---|---|
+| Solo docs | `docs/**` | Bot de lint | Una persona revisora | <Pill kind="plain">L2</Pill> |
+| Componente de UI | `src/web/**` | Bot de estilo + accesibilidad, bot de stack, diff visual sobre el preview | Una persona revisora | <Pill kind="plain">L2</Pill> |
+| Superficie de API | `src/api/**` | Bot de corrección, verificación de contrato | Una persona revisora | <Pill kind="plain">L2</Pill> |
+| Schema / migración | `db/migrations/**` | Bot de schema, verificación de reversibilidad | Obligatorio, responsable de los datos | <Pill kind="gate">L1</Pill> |
+| Auth / seguridad | `src/auth/**` | Escaneo de seguridad más bot de corrección | Obligatorio, responsable de seguridad | <Pill kind="gate">L1</Pill> |
+| Dependencias | `package.json`, lockfile | Escaneo de licencias + advisories | Obligatorio, pregunta primero | <Pill kind="gate">L1</Pill> |
+| Sobre el límite de tamaño | `scripts/pr-size.sh` | Verificación de tamaño antes de cualquier otra ronda | Obligatorio, y la excepción por escrito | <Pill kind="plain">L2</Pill> |
+
+- **Promueve con evidencia.** Sube una ruta de nivel solo mientras su [tasa de correcciones posteriores](#metrics) se mantenga estable. Bájale un nivel después de un incidente.
+- **El tamaño cuenta como impacto.** Propuesta de esta guía: un cambio que supera el [límite de tamaño](#trunk) no puede hacer auto-merge, sin importar lo que digan sus rutas. Se detiene en L2, o más abajo si una fila de ruta lo indica. La tabla de arriba trata sobre qué toca un cambio, y el tamaño es una segunda forma en que un cambio es riesgoso: más de él queda sin leer. Un cambio de solo docs de 3,000 líneas generadas sigue sin ser uno para fusionar solo con la palabra de un bot.
+- **Agent-complete no es done.** El agente mueve el trabajo a revisión. Un humano o una compuerta lo cierra.
+- **Un humano identificado es responsable de cada fusión.** Asigna el issue a la persona que dirige a los agentes. Postura propia de esta guía: la identidad propia del agente ya provee el rastro de auditoría, así que los commit trailers y los footers de atribución no agregan nada más.
+
+### El tamaño va primero
+
+La ronda más barata no necesita lectura: cuenta las líneas. Una vez que la verificación de tamaño está activada en `validate`, y en la plantilla de CI `build` necesita `validate` y `bot_review` necesita `build`, un cambio que supera el límite nunca llega a una ronda de bots ni a una persona hasta que se divide o tiene una excepción por escrito. Eso protege a quien revisa, no al código. En los datos de Cisco, quienes revisaban encontraban menos defectos a medida que el diff crecía y a medida que se apuraban, y Faros encontró que la revisión tomaba 91% más tiempo cuando los equipos pasaban de sus trimestres de adopción de IA más baja a los más alta (datos del proveedor, y correlacionales). Una ronda de bots filtra lo que una persona tiene que leer; no hace legible un diff ilegible.
+
+<Small>Ejemplos de lo que llena una ronda: un trabajo de revisión basado en Claude ([claude-code-action](https://github.com/anthropics/claude-code-action)) con tu rúbrica; verificaciones específicas de stack como [React Doctor](https://github.com/millionco/react-doctor) para React ([configuración de GitHub Actions](https://www.react.doctor/docs/ci-and-prs/github-actions-setup)); un escáner de dependencias y licencias; una ronda de diff visual contra el despliegue de preview del PR. Los propios PR del bot de dependencias corren estas mismas rondas, que es lo que hace que sus [actualizaciones programadas](#meta) sean seguras de dejar solas.</Small>
+
+```text title=".github/labeler.yml: convierte rutas en una etiqueta de impacto" lines="12 líneas"
+impact:schema:
+  - changed-files:
+      - any-glob-to-any-file: ['db/migrations/**', 'src/db/**']
+impact:security:
+  - changed-files:
+      - any-glob-to-any-file: ['src/auth/**']
+impact:ui:
+  - changed-files:
+      - any-glob-to-any-file: ['src/web/**']
+impact:docs:
+  - changed-files:
+      - all-globs-to-all-files: ['docs/**', '**/*.md']
+```
+
+```yaml title=".github/workflows/label-impact.yml" lines="12 líneas"
+name: label-impact
+on: pull_request_target
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v6
+```
+
+<Small>`pull_request_target` corre con acceso de escritura, así que este workflow debe limitarse a leer rutas de archivos. Nunca hagas checkout ni ejecutes el código del PR en él. El labeler es dueño de estas etiquetas de impacto: aplica `impact:docs`, `impact:ui`, `impact:schema` y `impact:security` a partir de las rutas de arriba en cada corrida, y ningún skill las asigna a mano.</Small>
+
+```yaml title=".github/workflows/bot-review.yml: el workflow reutilizable que llama ci.yml" lines="17 líneas"
+name: bot-review
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+  # One job per review round. Add yours here: a Claude review job,
+  # a stack-specific check. Each stops the pipeline when it fails.
+```
+
+<Small>Esta es una primera ronda real, no un placeholder. En repositorios privados, la revisión de dependencias necesita GitHub Code Security o GitHub Advanced Security (GitHub separó los dos en 2025); sin ninguno de los dos, reemplaza ese job con tu propia ronda.</Small>
+
+```text title=".github/CODEOWNERS: hace que la revisión humana dependa del impacto" lines="3 líneas"
+/db/migrations/   @your-org/data-owners
+/src/auth/        @your-org/security
+/src/api/         @your-org/backend
+```
+
+<Small>Dos rondas más, ambas propuestas propias de esta guía y no prácticas con fuente. Una **verificación de evidencia** marca un PR cuyo Impact es más que docs y no tiene enlace de evidencia. Una **verificación de intención** compara lo que el issue, la descripción del PR o un [traspaso](#sessions) dice que se hizo y se decidió contra el diff: cada afirmación tiene un cambio correspondiente, cada cambio tiene una afirmación, y cada "ADR: y" tiene un ADR en el diff. Como las otras rondas baratas, filtran y piden una mirada humana; no emiten veredictos.</Small>

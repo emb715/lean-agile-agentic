@@ -1,0 +1,38 @@
+---
+id: ci
+'n': 6
+order: 6
+tier: 1
+tierLabel: Delivery
+name: 'CI/CD: A Fail-Closed Pipeline'
+short: CI/CD pipeline
+blurb: Fail-closed stages that mirror local gates
+rule: CI runs the same `validate` as your laptop, in stages that stop at the first red.
+goal: Nothing merges that the same `validate` you run locally would reject.
+why:
+  label: why?
+  text: A stage that runs after a failed one wastes minutes, money and reviewer attention. "Needs" edges make the failure cheap and the cause obvious — GitHub skips every job that needs a failed or skipped one.
+sources:
+  - label: 'GitHub Actions: using jobs in a workflow (needs)'
+    url: https://docs.github.com/en/actions/using-jobs/using-jobs-in-a-workflow
+  - label: 'GitHub Actions: events that trigger workflows'
+    url: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows
+  - label: actions/checkout
+    url: https://github.com/actions/checkout
+  - label: actions/setup-node
+    url: https://github.com/actions/setup-node
+  - label: pnpm/action-setup
+    url: https://github.com/pnpm/action-setup
+  - label: Release Drafter
+    url: https://github.com/release-drafter/release-drafter
+detailLabel: 1 template
+guide:
+  why:
+    label: cheap failure
+    text: A stage that runs after a failed one wastes minutes, money and reviewer attention. “Needs” edges make the failure cheap and the cause obvious.
+  pointer: the stage graph
+  mark: stop at the first red
+  fold: Template · stages that stop at the first red
+---
+
+Sequential stages, each requiring the previous one to exit green before it runs. Different rules for PR validation, build pipelines, branch previews and release drafting, all calling the same `validate` your developers run locally. That `validate` runs its own gates in parallel and stops at the first red, so the first stage fails as fast as it can.

@@ -1,0 +1,15 @@
+---
+id: agents
+sourceHash: 8dff609a8ee5
+tierLabel: Agentes
+name: Agentes Dedicados y un Orquestador
+short: Agentes y orquestación
+blurb: Los agentes de dominio mantienen pequeña cada ventana de contexto
+rule: Dale a cada agente un dominio, y deja que un orquestador mantenga pequeño el contexto principal.
+goal: Cada agente trabaja dentro de un dominio, y ninguna ventana de contexto carga más de lo que su trabajo necesita.
+why:
+  label: ¿por qué?
+  text: Una ventana de contexto compartida es un recurso escaso, y la exploración, la salida de pruebas y el ruido de búsqueda la llenan rápido. El propio sistema de investigación multiagente de Anthropic mantiene ese ruido dentro de cada subagente y devuelve solo un reporte condensado al agente líder, que es el intercambio que este pilar hace a escala de repo.
+detailLabel: 1 plantilla
+---
+Dale a cada agente un dominio, y pon un orquestador al frente que despache subagentes. El punto es proteger la ventana de contexto principal: la exploración, la salida de pruebas y el ruido de búsqueda se quedan dentro de un subagente, y solo vuelve un resumen corto.

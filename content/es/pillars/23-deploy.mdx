@@ -1,0 +1,15 @@
+---
+id: deploy
+sourceHash: 0e71e1149f53
+tierLabel: Entrega
+name: Aprobación de deploy y kill switches
+short: Aprobación de deploy y kill switches
+blurb: Un humano aprueba producción; una forma ensayada de detenerse
+rule: Un humano aprueba los deploys a producción, y existe una forma ensayada de detener tanto el cambio como al agente.
+goal: Ningún agente cambia producción por su cuenta, y el equipo ha ensayado cómo detener tanto el cambio como al agente.
+why:
+  label: ¿por qué?
+  text: 'Un kill switch que nunca usaste es una hipótesis. Ensaya el paso 1 en una cuenta de agente de prueba y descubres si funciona, y cuánto tarda, en un día tranquilo en lugar de durante el incidente. Los disparadores automáticos también ayudan: la detección de loops en las [métricas](#metrics) puede avisarle a un humano antes de que el daño se acumule.'
+detailLabel: 2 plantillas · 1 tabla
+---
+Fusionar no es hacer deploy, y ninguna de las dos cosas debería ser algo que un agente hace solo en producción. Dos ideas: un **humano aprueba** cada deploy a producción, y **existe una forma de detener** tanto el cambio como al agente, ensayada antes de que haga falta.

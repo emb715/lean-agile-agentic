@@ -1,0 +1,15 @@
+---
+id: graph
+sourceHash: a1ca65a82f26
+tierLabel: Contexto
+name: Grafo de código / indexador de inteligencia
+short: Grafo de código
+blurb: Búsquedas puntuales en lugar de lecturas de archivos completos
+rule: Un índice responde "¿quién llama a esto?" sin leer archivos completos.
+goal: Un agente encuentra lo que necesita en unas pocas respuestas pequeñas en lugar de leer archivos completos.
+why:
+  label: ¿por qué?
+  text: Grep encuentra texto, no estructura. No puede distinguir una definición de quien llama o de un comentario, así que responder "quién llama a esto" o "qué se rompe si lo cambio" solo con búsqueda significa abrir cada resultado a mano para revisar. Un índice convierte eso en una sola consulta acotada.
+detailLabel: 1 plantilla · 2 tablas
+---
+Sin un índice, un agente encuentra código leyendo archivos completos y haciendo grep repetidamente. Eso es lento y consume muchos tokens. Un grafo de código indexa símbolos, imports y relaciones de llamadas una sola vez, y luego responde preguntas puntuales con menos texto que leer archivos completos. Mide eso en tu propio repo.

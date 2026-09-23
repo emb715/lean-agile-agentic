@@ -1,0 +1,45 @@
+---
+id: steering
+sourceHash: e20efaa34d67
+---
+Hazte una sola pregunta en cada línea del archivo: **¿esta línea nombra un evento?** Si la respuesta es sí, es un [hook](#hooks). Si es una decisión ligada a una ruta, es un [ADR](#adrs). Si es un instructivo, es un [skill](#skills). Lo que queda es documento guía. La documentación de Claude Code dice que estos archivos son contexto, no configuración que se hace cumplir, y remite a los hooks para todo lo que debe suceder siempre.
+
+```md title="AGENTS.md (esqueleto, ~20 líneas)" lines="21 líneas"
+# AGENTS.md
+
+## Commands
+- Install: `pnpm install`
+- Validate before any PR: `pnpm validate`
+- Dev server: `pnpm dev`
+
+## Layout
+- `src/api/` routes → `src/services/` → `src/repos/`
+- `docs/decisions/INDEX.md` lists every ADR. Load the full file when you touch a governed path.
+- `docs/PERMISSIONS.md` says what this agent may do unattended. Reading it is not the control; `.claude/settings.json` is.
+
+## Rules (only what a hook can't enforce)
+- Reuse helpers in `src/lib/` before writing new ones.
+- Migrations must be reversible.
+- Comments explain why, never what. No ticket IDs in code.
+
+## Workflow
+- Specs live in the issue tracker. Work from the issue, not from local notes.
+- Commit with the `create-commit` skill. Open PRs with the `create-pr` skill.
+- Ending a session mid-task: write a handoff using `docs/handoff-template.md`.
+```
+
+<Columns n={2}>
+
+<Box k="Equipos con varias herramientas" title="Una fuente, muchos lectores">
+
+Mantén el contenido real en `AGENTS.md`, con un `CLAUDE.md` al lado que tiene una sola línea, `@AGENTS.md`. Omite el import y Claude lee solo los archivos `CLAUDE.md` — `AGENTS.md` queda sin leer — y el `CLAUDE.local.md` propio de una persona del equipo basta para impedir que se cargue para ella, por lo que el import es el punto de partida. Claude Code [también lee `AGENTS.md` directamente](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools) cuando no hay ningún `CLAUDE.md` en absoluto — `CLAUDE.local.md` y `.claude/CLAUDE.md` cuentan como uno solo — en la v2.1.277 o posterior, no en la primera sesión después de instalar o actualizar, y no en proveedores externos ni con la telemetría desactivada. Agrega instrucciones específicas de Claude debajo del import; Claude lee primero el archivo importado y luego el resto.
+
+</Box>
+
+<Box k="Monorepos" title="Empuja el detalle hacia abajo">
+
+Mantén liviano el archivo raíz. La guía específica de cada paquete va en un archivo guía anidado que solo se carga cuando el agente trabaja en ese paquete. En Claude Code, los archivos de `.claude/rules/` con un glob `paths` en su frontmatter se cargan solo cuando se leen los archivos que coinciden.
+
+</Box>
+
+</Columns>

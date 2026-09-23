@@ -1,0 +1,12 @@
+---
+interface Step { label: string; sub?: string; kind?: string }
+const { steps, arrows = [] } = Astro.props as { steps: Step[]; arrows?: string[] };
+---
+<div class="flow">
+  {steps.map((s, i) => (
+    <>
+      <div class:list={['s', s.kind]}>{s.label}{s.sub && <small>{s.sub}</small>}</div>
+      {i < steps.length - 1 && <span class="ar" aria-hidden="true">{arrows[i] ?? '→'}</span>}
+    </>
+  ))}
+</div>

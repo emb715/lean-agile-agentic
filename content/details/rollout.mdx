@@ -1,0 +1,50 @@
+---
+id: rollout
+label: Rollout order, what to measure & 13 anti-patterns
+---
+
+### A rollout that works
+
+1. **Start with one [hook](#hooks) and one [gate](#gates).** Prove the pattern on a single repo before scaling it.
+2. **Add the Tier 0 pillars together**, in one PR: [steering doc](#steering), `validate`, [commit lint](#commits), the `.env` [hook](#hooks), and a written [`PERMISSIONS.md`](#permissions).
+3. **Adopting into an existing repo? Ratchet it.** Install the [gates](#gates) in report-only mode (the check runs and logs failures, but nothing blocks yet) and record today's violations as a baseline that can only shrink (the required count starts at today's total and every fix lowers it; no new violation may raise it). New and changed code is held to the standard; old code isn't. Make the check required once it's green, which it is immediately. Quarantine flaky tests (mark them so a known-flaky failure doesn't block, without deleting the test) before running agents unattended.
+4. **Move to Tier 1 when Tier 0 stays green** for a couple of weeks. [CI](#ci) mirrors the local gate; [skills](#skills) wrap the conventions.
+5. **Add Tier 2 when sessions start repeating themselves.** That's the signal that [memory](#memory) is the bottleneck, not tooling.
+6. **Add Tier 3 when more than one person or agent works in parallel.** Not before — except [deploy approval](#deploy) and [follow-up fix rate](#metrics) tracking, which apply from the first production deploy, whatever the tier.
+7. **Revisit this as an [ADR](#adrs) of its own.** Supersede it when the baseline changes.
+
+### Measure what's working
+
+<Small>Track follow-up fix rate first, then approval latency against diff size. [Metrics &amp; evals](#metrics) has the full set, what each one tells you, and why the starting alarms are assumptions until you've measured them.</Small>
+
+### Anti-patterns
+
+<Antipatterns>
+
+<Anti bad={"A 600-line AGENTS.md"}>Everything loads always. Split into hooks, ADRs and skills.</Anti>
+
+<Anti bad={"Rules the model \"should\" follow"}>Anything naming an event becomes a hook.</Anti>
+
+<Anti bad={"Local PRD and spec files in the repo"}>Splits the source of truth in two. Keep one shared place humans and agents both read: the [tracker](#tracker).</Anti>
+
+<Anti bad={"Editing ADRs in place"}>Destroys the reasoning history. Supersede instead.</Anti>
+
+<Anti bad={"Switching agents mid-conversation"}>The new agent inherits assumptions, not reasons. Hand off and restart.</Anti>
+
+<Anti bad={"Skills that teach the model to code"}>This guide's opinion: newer models make them obsolete, and they need constant upkeep in the meantime.</Anti>
+
+<Anti bad={"Five bots that all comment on everything"}>Noise gets ignored. One job per bot, allocated by impact.</Anti>
+
+<Anti bad={"Permissions written only in prose or hooks"}>A session can skip or edit both. Put a control below the agent.</Anti>
+
+<Anti bad={"The agent can edit its own gates"}>It eventually will. CODEOWNERS on gate paths, agent identity absent.</Anti>
+
+<Anti bad={"The agent commits as a person"}>No audit trail and no way to revoke it alone. Give it its own identity.</Anti>
+
+<Anti bad={"A kill switch nobody has rehearsed"}>You find out it doesn't work during the incident.</Anti>
+
+<Anti bad={"Stack skills that restate library docs"}>They rot at every version bump. Fetch docs for the installed version.</Anti>
+
+<Anti bad={"A validate that takes minutes"}>It gets skipped. Run the gates in parallel and trim slow tests.</Anti>
+
+</Antipatterns>

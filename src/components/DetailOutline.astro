@@ -1,0 +1,12 @@
+---
+import type { OutlineItem } from '../lib/site';
+import { ui, type Locale } from '../i18n';
+interface Props { items: OutlineItem[]; locale?: Locale }
+const { items, locale = 'en' } = Astro.props;
+const t = ui(locale);
+---
+{items.length >= 3 && (
+  <nav class="outline" aria-label={t.inThisDetail}>
+    {items.map((i) => <a href={`#${i.id}`} data-kind={i.kind}>{i.kind === 'template' && <span class="k">{t.template}</span>}{i.label}</a>)}
+  </nav>
+)}

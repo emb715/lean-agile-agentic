@@ -1,0 +1,69 @@
+---
+id: tracker
+sourceHash: de7cc52c199a
+---
+<Tree>
+
+<Level name="ISSUE">El bloque de construcción: un PRD, FRD, NFRD, spec, o bug.</Level>
+
+<Level name="HITO" kind="m">Opcional. Un límite de entrega: los issues que se lanzan y se verifican juntos, cada equipo o desarrollador individual define el límite. Por ejemplo, todos los verbos (get, post, patch) de una ruta. Sáltalo cuando no aportaría información; un hito inventado para satisfacer al modelo es ruido.</Level>
+
+<Level name="PROYECTO" kind="p">El padre de cada issue. La clave del issue pertenece al equipo (Linear) o al repositorio (GitHub), no al proyecto, y una clave es fija de por vida. Un conjunto de hitos que deben terminar todos antes de que cuente como entregado: varios endpoints de API, más el frontend que los consume como su propio hito.</Level>
+
+<Level name="HOJA DE RUTA" kind="r">Un conjunto de proyectos, y el camino del producto hacia su objetivo declarado.</Level>
+
+</Tree>
+
+<Example label={"EJEMPLO"}>
+
+<Eg html={"<span class=\"r\">Hoja de ruta</span>     Self-serve billing\n<span class=\"p\">└ Proyecto</span>   Usage-based invoicing\n<span class=\"m\">  ├ Hito</span> Invoice API\n<span class=\"i\">  │   ├ GET   /invoices     issue</span>\n<span class=\"i\">  │   ├ POST  /invoices     issue</span>\n<span class=\"i\">  │   └ PATCH /invoices/:id issue</span>\n<span class=\"m\">  └ Hito</span> Invoice UI\n<span class=\"i\">      └ lista, detalle, descarga    issues</span>"} />
+
+</Example>
+
+| Concepto | GitHub | Linear | Cualquier tracker |
+|---|---|---|---|
+| Issue | Issue | Issue | Historia, tarea, bug |
+| Hito | Milestone | Project milestone | Épica o porción de release |
+| Proyecto | Project (board) | Project | Un grupo entregable |
+| Hoja de ruta | Project roadmap view | Initiative | Hoja de ruta o vista de portafolio |
+
+### Prepara un issue para agentes
+
+- **Un issue, una sesión, un PR.** Dimensiona un issue tanto contra quien revisa como contra la ventana de contexto, y usa el menor de los dos. Una sesión puede escribir mucho más de lo que una persona puede revisar con cuidado, así que caber en una sesión es necesario pero no suficiente: también tiene que caber en el [presupuesto de tamaño](#trunk). Si no cabe, divídelo antes de empezar, no a la mitad.
+- **Criterio verificable mecánicamente.** No listo: "el endpoint de orders funciona correctamente". Listo: "POST /orders con amount \<= 0 devuelve 422, código INVALID\_AMOUNT". Si no lo puedes expresar mecánicamente, sigue siendo una pregunta de diseño para una persona.
+- **Fuera de alcance es obligatorio.** Detiene el scope creep y responde a la pregunta de quien revisa: "¿por qué esto no también manejó X?".
+- **Corta verticalmente.** Un camino delgado que atraviesa cada capa y hace una cosa de punta a punta, no una capa a la vez. Dale a cada issue un criterio, o un grupo pequeño, para que pueda hacer merge y verificarse por su cuenta. Las porciones que no están terminadas se lanzan detrás de un [flag](#trunk). Si el criterio no se puede cortar así, sigue siendo una pregunta de diseño para una persona.
+- **Planifica en el issue, y luego detente.** Archivos tocados, interfaces cambiadas, pruebas nombradas contra el criterio, y qué se decide deliberadamente no hacer. **La lista de archivos es tu estimación de tamaño:** si se pasa del presupuesto, divide el issue ahora, antes de que exista código, que es el lugar más barato para detectarlo. Espera la aprobación.
+- **Completado por el agente no es terminado.** El agente mueve el issue a revisión. Una persona o una compuerta lo cierra.
+
+Un spec grande produce un pull request grande por construcción, y un agente intentará hacerlo todo en una sola sesión. La división tiene que pasar en el spec y en el plan: para cuando existe un diff, dividirlo ya es costoso. Los límites y la evidencia detrás de ellos están en [trunk-based development](#trunk).
+
+```md title=".github/ISSUE_TEMPLATE/spec.md — un issue que un agente puede tomar" lines="25 lines"
+---
+name: Spec
+about: A unit of work for a human or an agent
+labels: spec
+---
+## Outcome
+One sentence, user-visible.
+
+## Acceptance criteria (each one mechanically checkable)
+- [ ] POST /invoices returns 201 with the new invoice id
+- [ ] amount <= 0 returns 422, code INVALID_AMOUNT
+- [ ] test: invoices.create.rejects_negative_amount
+
+## Scope
+In:  src/api/invoices/**
+Out of scope (required): billing UI
+
+## Size
+Expected: about 150 changed lines, one slice. Over 400: split first.
+
+## Governing decisions
+ADR 0007 (tenancy), 0012 (jobs)
+
+## Validation
+`pnpm validate`, plus the route-specific check.
+```
+
+<Small>Un agente empieza con "implementa #123" y lee el issue a través de la CLI o el MCP del tracker. Nada queda varado en un archivo local. Las notas de borrador están bien en una sesión de trabajo; simplemente no se hace commit de ellas.</Small>

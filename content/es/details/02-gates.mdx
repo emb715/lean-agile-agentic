@@ -1,0 +1,136 @@
+---
+id: gates
+sourceHash: 851002c0bf45
+---
+```json title="package.json" lines="9 lines"
+{
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --bail 1",
+    "validate": "bash scripts/validate.sh"
+  }
+}
+```
+
+<Small>`packageManager` fija la versión de pnpm. `pnpm/action-setup` en [CI/CD](#ci) necesita este campo o una entrada explícita `version:`; sin ella, la acción falla.</Small>
+
+```text title=".nvmrc" lines="1 line"
+24
+```
+
+<Small>`actions/setup-node` en [CI/CD](#ci) lee este archivo mediante `node-version-file`. Un solo archivo, leído por CI y por cualquier gestor de versiones local (`nvm use`).</Small>
+
+```bash title="scripts/validate.sh" lines="46 lines"
+#!/usr/bin/env bash
+# Runs every gate in parallel. The first one to fail stops the rest.
+set -uo pipefail
+set -m                          # job control: each gate gets its own process group, so it can be stopped whole
+MAX_LINES="${MAX_LINES:-20}"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+names=(); pids=()
+
+gate() {                        # gate <name> <command...>
+  local name=$1; shift
+  ( "$@" >"$tmp/$name.log" 2>&1; echo $? >"$tmp/$name.rc" ) &
+  names+=("$name"); pids+=($!)
+}
+
+gate steering  bash scripts/steering-drift.sh
+gate adr       bash scripts/adr-drift.sh
+gate tickets   bash scripts/no-ticket-refs.sh
+# gate tests-kept bash scripts/no-test-weakening.sh
+# gate permsdrift bash scripts/permissions-drift.sh
+# gate codeowners bash scripts/check-codeowners.sh
+# gate arch       pnpm --silent check:arch
+# gate flags      bash scripts/flag-expiry.sh
+# gate size       bash scripts/pr-size.sh
+gate lint      pnpm --silent lint
+gate typecheck pnpm --silent typecheck
+gate test      pnpm --silent test
+
+# Poll for the first failure. (macOS ships bash 3.2, which has no `wait -n`.)
+while :; do
+  pending=0
+  for i in "${!names[@]}"; do
+    n=${names[$i]}
+    if [[ ! -s $tmp/$n.rc ]]; then pending=1; continue; fi
+    [[ $(<"$tmp/$n.rc") == 0 ]] && continue
+    set +m                      # stop bash printing "Terminated" job notices into the report
+    stopped=""
+    for j in "${!names[@]}"; do
+      [[ -s $tmp/${names[$j]}.rc ]] || { kill -TERM -- "-${pids[$j]}" 2>/dev/null; wait "${pids[$j]}" 2>/dev/null; stopped="$stopped ${names[$j]}"; }
+    done
+    echo "validate: '$n' failed.${stopped:+ Stopped before finishing:$stopped.}" >&2
+    head -n "$MAX_LINES" "$tmp/$n.log" >&2
+    exit 1
+  done
+  (( pending )) || exit 0
+  sleep 0.1
+done
+```
+
+<Small>`validate` es el único nombre que hay que recordar. Inicia todas las compuertas a la vez y se detiene en la primera que falla: detiene el resto, imprime las primeras 20 líneas de esa compuerta y nombra las compuertas que detuvo. Para adaptarlo, cambia las líneas de las compuertas. Las seis líneas comentadas son las verificaciones opcionales de secciones posteriores. Sondea la primera falla en lugar de usar `wait -n`, que el bash que viene con macOS (3.2) no tiene. Se probó contra compuertas de muestra en ese bash: una corrida totalmente verde, una falla temprana con compuertas más lentas todavía en ejecución (se detuvieron, sin procesos abandonados), dos compuertas fallando juntas, y un comando que no existe.</Small>
+
+### Detente en la primera falla
+
+Toda compuerta, script y hook de esta guía se detiene en el primer error y reporta solo ese, o bien, cuando una herramienta no puede detenerse a mitad de la corrida (un binario de pruebas que debe terminar, un script que necesita revisar cada ruta), limita su salida en su lugar. Un reporte largo cuesta contexto e invita a arreglar cinco cosas a la vez. El precio es un arreglo por corrida, por eso las compuertas corren en paralelo: la espera por un rojo es el tiempo de la compuerta que falla más rápido, no la suma de todas las compuertas anteriores, y la primera en fallar detiene el resto.
+
+| Tool | Se detiene en la primera falla |
+|---|---|
+| Vitest | `--bail 1` |
+| pytest | `-x` |
+| go test | `-failfast`: no se inician nuevas pruebas después de la primera falla |
+| Gradle | `--fail-fast` |
+| cargo test | El valor por defecto. Se detiene después del primer binario de pruebas que falla; las pruebas dentro de un mismo binario igual terminan |
+| ESLint, ruff, mypy, tsc | No existe esa opción. `validate.sh` limita la salida en su lugar |
+| commitlint | No existe esa opción. Verifica un solo mensaje corto |
+
+<Small>La fila de ESLint cita su documentación de CLI. Las celdas de ruff, mypy y tsc son la observación de los autores al correr `--help` en cada una, no una cita de su documentación. Las herramientas no listadas no se verificaron. Con las compuertas en paralelo, "primero" significa primero en el tiempo. Cuando dos compuertas están en rojo al mismo momento, se reporta la que aparece antes en `validate.sh`, y una nueva corrida puede nombrar una compuerta distinta si cambia el momento. Cualquiera de las dos es una falla real que hay que arreglar.</Small>
+
+### La misma compuerta, cualquier stack
+
+| Stack | Lint | Tipos | Pruebas | Runner |
+|---|---|---|---|---|
+| TypeScript | `eslint` | `tsc --noEmit` | `vitest run --bail 1` | pnpm / bun |
+| Python | `ruff check` | `mypy` or `pyright` | `pytest -x` | uv / make |
+| Go | `golangci-lint run` | `go vet ./...` | `go test -failfast ./...` | make / just |
+| Rust | `cargo clippy -- -D warnings` | `cargo check` | `cargo test` | cargo / just |
+| JVM | `checkstyle` / `spotless` | compiler | `gradle test --fail-fast` | gradle / maven |
+
+### Un script, tres invocadores
+
+<Columns n={3}>
+
+<Box tone="a" k="Agente" title="Stop hook">
+
+Corre antes de que el agente diga "listo", así se entera del rojo mientras todavía puede corregirlo. Ver [hooks](#hooks).
+
+</Box>
+
+<Box tone="a" k="Desarrollador" title="Pre-push">
+
+Corre antes de que el código salga de la máquina. Configurado abajo con lefthook. Se salta la compuerta de tamaño — necesita el cuerpo del PR, que todavía no existe — y deja que [CI/CD](#ci) la corra en su lugar.
+
+</Box>
+
+<Box tone="a" k="Remoto" title="CI">
+
+Corre antes del merge. Mismo script, mismo resultado. Ver [CI/CD](#ci).
+
+</Box>
+
+</Columns>
+
+```yaml title="lefthook.yml — compuertas locales para personas y agentes por igual" lines="9 lines"
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm commitlint --edit {1}
+
+pre-push:
+  commands:
+    validate:
+      run: pnpm validate
+```

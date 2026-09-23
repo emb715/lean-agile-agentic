@@ -1,0 +1,4 @@
+---
+const { kind = 'plain' } = Astro.props;
+---
+<span class:list={['pill', kind !== 'plain' && kind]}><slot /></span>

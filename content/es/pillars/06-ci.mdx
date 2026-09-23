@@ -1,0 +1,22 @@
+---
+id: ci
+sourceHash: 76a6b2b23495
+tierLabel: Entrega
+name: 'CI/CD: un pipeline que falla en cerrado'
+short: Pipeline de CI/CD
+blurb: Etapas que fallan en cerrado y reflejan las compuertas locales
+rule: CI ejecuta el mismo `validate` que tu laptop, en etapas que se detienen en el primer rojo.
+goal: No se fusiona nada que el mismo `validate` que ejecutas localmente rechazaría.
+why:
+  label: ¿por qué?
+  text: Una etapa que se ejecuta después de una que falló desperdicia minutos, dinero y atención de quien revisa. Las conexiones "Needs" hacen que la falla sea barata y la causa evidente — GitHub omite todo job que necesita uno que falló o se omitió.
+detailLabel: 1 plantilla
+guide:
+  why:
+    label: falla barata
+    text: Una etapa que se ejecuta después de una que falló desperdicia minutos, dinero y atención de quien revisa. Las conexiones “Needs” hacen que la falla sea barata y la causa evidente.
+  pointer: el gráfico de etapas
+  mark: se detienen en el primer rojo
+  fold: Plantilla · etapas que se detienen en el primer rojo
+---
+Etapas secuenciales, cada una exige que la anterior termine en verde antes de ejecutarse. Reglas distintas para la validación de PR, los pipelines de build, los previews de branch y el borrador de release, todas llamando al mismo `validate` que ejecutan tus desarrolladores localmente. Ese `validate` ejecuta sus propias compuertas en paralelo y se detiene en el primer rojo, así que la primera etapa falla lo más rápido posible.

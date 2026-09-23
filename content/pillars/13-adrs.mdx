@@ -1,0 +1,23 @@
+---
+id: adrs
+'n': 13
+order: 13
+tier: 2
+tierLabel: Memory
+name: Lean Documentation & ADRs
+short: Lean docs & ADRs
+blurb: Decisions recorded once, loaded only on match
+rule: Record each decision once as an append-only ADR, and load only the ones a task touches.
+goal: Each decision is written down once, and an agent reads only the ones that touch what it is changing.
+why:
+  label: why?
+  text: Re-arguing a rejected alternative costs the same the second time as the first. Append-only ADRs keep that reasoning on file instead of live in someone's head, and loading only the ones a task's paths match means the cost is paid by the tasks that need it, not by every session.
+sources:
+  - label: Documenting Architecture Decisions
+    url: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+  - label: Architectural Decision Records
+    url: https://adr.github.io
+detailLabel: 3 templates · 1 table
+---
+
+Lean docs bound the work and recall the decisions that push the project forward, so nobody makes them twice. Keep one file per type (an ADR is a file, not a paragraph in a wiki). That avoids documentation rot and the cleanup after the fact.

@@ -1,0 +1,786 @@
+intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, and 22 September 2026 for the entries added in the sourcing audit. Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
+groups:
+  - id: src0
+    title: Claude Code documentation
+    entries:
+      - title: How Claude remembers your project
+        url: https://code.claude.com/docs/en/memory
+        publisher: Anthropic
+        use: Target under 200 lines; CLAUDE.md is context, not enforcement; @imports; AGENTS.md handling; path-scoped rules; auto memory is machine-local.
+        citedIn:
+          - id: steering
+            label: Steering docs
+          - id: hooks
+            label: Hooks
+          - id: memory
+            label: Memory bank
+      - title: Hooks reference
+        url: https://code.claude.com/docs/en/hooks
+        publisher: Anthropic
+        use: Hook events, which ones exit-code 2 can block, and the JSON a hook receives on stdin.
+        citedIn:
+          - id: hooks
+            label: Hooks
+          - id: sessions
+            label: Sessions
+      - title: Automate actions with hooks
+        url: https://code.claude.com/docs/en/hooks-guide
+        publisher: Anthropic
+        use: Worked examples, including blocking edits to protected files.
+        citedIn:
+          - id: hooks
+            label: Hooks
+      - title: Configure permissions
+        url: https://code.claude.com/docs/en/permissions
+        publisher: Anthropic
+        use: Deny/ask/allow rules and their order, path syntax, what deny rules do and do not cover, which Bash forms rules miss, and hooks versus rules.
+        citedIn:
+          - id: permissions
+            label: Permissions
+      - title: Configure the sandboxed Bash tool
+        url: https://code.claude.com/docs/en/sandboxing
+        publisher: Anthropic
+        use: OS-level filesystem and network isolation, and the sandbox settings keys.
+        citedIn:
+          - id: permissions
+            label: Permissions
+          - id: supply
+            label: Supply chain
+      - title: Deploy managed settings
+        url: https://code.claude.com/docs/en/managed-settings
+        publisher: Anthropic
+        use: Policy that user, project and CLI settings cannot override; file locations; the allowManaged* locks.
+        citedIn:
+          - id: permissions
+            label: Permissions
+          - id: deploy
+            label: Deploy & kill switches
+      - title: 'Settings reference: allowManagedPermissionRulesOnly'
+        url: https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly
+        publisher: Anthropic
+        use: Locks permission rules to the managed-settings file; project and CLI rules stop applying once it is set.
+        citedIn:
+          - id: permissions
+            label: Permissions
+      - title: Security
+        url: https://code.claude.com/docs/en/security
+        publisher: Anthropic
+        use: Prompt-injection protections, MCP security, and recommended team practices.
+        citedIn:
+          - id: permissions
+            label: Permissions
+          - id: supply
+            label: Supply chain
+      - title: Development containers
+        url: https://code.claude.com/docs/en/devcontainer
+        publisher: Anthropic
+        use: The Claude Code dev container feature, egress firewall, and the caveats of skipping permission prompts.
+        citedIn:
+          - id: devcontainer
+            label: Devcontainer
+      - title: Create custom subagents
+        url: https://code.claude.com/docs/en/sub-agents
+        publisher: Anthropic
+        use: Subagent definition files, their frontmatter, and where project subagents live.
+        citedIn:
+          - id: agents
+            label: Agents
+      - title: Extend Claude with skills
+        url: https://code.claude.com/docs/en/skills
+        publisher: Anthropic
+        use: SKILL.md structure and where project skills live.
+        citedIn:
+          - id: skills
+            label: Skills
+      - title: Monitoring
+        url: https://code.claude.com/docs/en/monitoring-usage
+        publisher: Anthropic
+        use: OpenTelemetry export, and the cost and token metrics.
+        citedIn:
+          - id: metrics
+            label: Metrics
+      - title: Claude Code docs index (llms.txt)
+        url: https://code.claude.com/docs/llms.txt
+        publisher: Anthropic
+        use: A real example of a vendor publishing an llms.txt index.
+        citedIn:
+          - id: vdocs
+            label: Versioned docs
+      - title: Reference dev container (anthropics/claude-code)
+        url: https://github.com/anthropics/claude-code/tree/main/.devcontainer
+        publisher: Anthropic
+        use: The example container with an egress firewall script. A working example, not a maintained base image.
+        citedIn:
+          - id: devcontainer
+            label: Devcontainer
+      - title: Claude Code Dev Container Feature
+        url: https://github.com/anthropics/devcontainer-features/tree/main/src/claude-code
+        publisher: Anthropic
+        use: The feature that installs Claude Code into any dev container.
+        citedIn:
+          - id: devcontainer
+            label: Devcontainer
+      - title: claude-code-action
+        url: https://github.com/anthropics/claude-code-action
+        publisher: Anthropic
+        use: A GitHub Action that can review pull requests with Claude.
+        citedIn:
+          - id: bots
+            label: PR review
+      - title: 'Agent SDK reference: TypeScript'
+        url: https://code.claude.com/docs/en/agent-sdk/typescript
+        publisher: Anthropic
+        use: 'The typed input of the Read tool: file_path, offset, limit, pages.'
+        citedIn:
+          - id: graph
+            label: Code graph
+      - title: Choose a permission mode
+        url: https://code.claude.com/docs/en/permission-modes
+        publisher: Anthropic
+        use: dontAsk mode denies anything that would prompt, for locked-down CI runs.
+        citedIn:
+          - id: permissions
+            label: Permissions
+  - id: src1
+    title: Anthropic engineering
+    entries:
+      - title: CISO's guide to agentic AI
+        url: https://claude.com/blog/ciso-guide-to-agentic-ai
+        publisher: Anthropic
+        use: '"Deliberately accepting risk is an act performed by humans with the authority to accept it"; risk assessed by untrusted content, actions, blast radius and observability; feeds a risk register reviewed on a cadence. The agent-specific case for writing the boundary down.'
+        citedIn:
+          - id: permissions
+            label: Permissions
+      - title: Building effective AI agents
+        url: https://www.anthropic.com/engineering/building-effective-agents
+        publisher: Anthropic
+        use: Simple composable patterns over heavy frameworks; the orchestrator-workers pattern.
+        citedIn:
+          - id: agents
+            label: Agents
+      - title: Effective context engineering for AI agents
+        url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+        publisher: Anthropic
+        use: Just-in-time retrieval, compaction, and subagents that return condensed summaries.
+        citedIn:
+          - id: sessions
+            label: Sessions
+          - id: graph
+            label: Code graph
+          - id: vdocs
+            label: Versioned docs
+      - title: How we built our multi-agent research system
+        url: https://www.anthropic.com/engineering/multi-agent-research-system
+        publisher: Anthropic
+        use: A lead agent delegating to parallel specialised subagents.
+        citedIn:
+          - id: agents
+            label: Agents
+  - id: src2
+    title: Standards and specifications
+    entries:
+      - title: AGENTS.md
+        url: https://agents.md
+        publisher: Open format
+        use: The open format for giving coding agents project instructions.
+        citedIn:
+          - id: steering
+            label: Steering docs
+      - title: Conventional Commits 1.0.0
+        url: https://www.conventionalcommits.org/en/v1.0.0/
+        publisher: Specification
+        use: 'The commit message format: feat, fix, the ! marker and BREAKING CHANGE.'
+        citedIn:
+          - id: commits
+            label: Commit conventions
+      - title: Semantic Versioning 2.0.0
+        url: https://semver.org
+        publisher: Specification
+        use: What MAJOR, MINOR and PATCH mean, which the commit-type table maps onto.
+        citedIn:
+          - id: commits
+            label: Commit conventions
+      - title: Development Containers
+        url: https://containers.dev
+        publisher: Open specification
+        use: The specification behind devcontainer.json.
+        citedIn:
+          - id: devcontainer
+            label: Devcontainer
+      - title: The /llms.txt file
+        url: https://llmstxt.org
+        publisher: Proposal
+        use: A proposal for LLM-friendly documentation indexes.
+        citedIn:
+          - id: vdocs
+            label: Versioned docs
+      - title: Model Context Protocol
+        url: https://modelcontextprotocol.io
+        publisher: Open standard
+        use: The open standard for connecting AI applications to tools and data.
+        citedIn:
+          - id: vdocs
+            label: Versioned docs
+          - id: memory
+            label: Memory bank
+      - title: OWASP LLM06:2025 Excessive Agency
+        url: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+        publisher: OWASP Gen AI Security Project
+        use: Minimise extension permissions "to the minimum necessary"; human-in-the-loop approval for high-impact actions; implement authorization in downstream systems rather than relying on the LLM to decide. The source for the three permission tiers and for enforcing below the agent.
+        citedIn:
+          - id: permissions
+            label: Permissions
+      - title: 'NIST glossary: least privilege'
+        url: https://csrc.nist.gov/glossary/term/least_privilege
+        publisher: NIST / CNSSI
+        use: Each entity is granted "the minimum system resources and authorizations that the entity needs to perform its function" (SP 800-53 Rev. 5 wording).
+        citedIn:
+          - id: permissions
+            label: Permissions
+      - title: 'NIST SP 800-53 PL-4: Rules of Behavior'
+        url: https://csf.tools/reference/nist-sp-800-53/r5/pl/pl-4/
+        publisher: csf.tools (secondary mirror of NIST SP 800-53)
+        use: 'Requires organizations to document the rules of expected system usage and get a documented acknowledgment before authorizing access. The source for why a written policy is a deliverable separate from its technical enforcement. Official text: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final.'
+        citedIn:
+          - id: permissions
+            label: Permissions
+      - title: 'ISO/IEC 27001 Annex A 5.1: Policies for information security'
+        url: https://iseoblue.com/iso-27001/annex-a/control-5-1/
+        publisher: iseoblue (secondary, paraphrases ISO/IEC 27001)
+        use: 'Security policies "shall be defined, approved by management, published, communicated to and acknowledged by relevant personnel [...] and reviewed at planned intervals." A second, independent source for documenting policy regardless of automated enforcement. Official standard: https://www.iso.org/standard/27001.'
+        citedIn:
+          - id: permissions
+            label: Permissions
+      - title: OWASP Agentic Skills Top 10
+        url: https://owasp.github.io/www-project-agentic-skills-top-10/
+        publisher: OWASP
+        use: Specifies a permission manifest an agent skill declares up front (file, network, shell access); "declare a minimal permission manifest; request only what your skill genuinely needs"; "accurately declare risk_tier, permissions, and requires; do not understate scope." The model behind making the policy machine-checkable, not just written.
+        citedIn:
+          - id: permissions
+            label: Permissions
+      - title: OWASP Top 10 for LLM Applications
+        url: https://genai.owasp.org/llm-top-10/
+        publisher: OWASP Gen AI Security Project
+        use: Prompt injection is listed as the first risk.
+        citedIn:
+          - id: supply
+            label: Supply chain
+      - title: devcontainer.json reference
+        url: https://containers.dev/implementors/json_reference/
+        publisher: Development Containers
+        use: mounts accepts Docker --mount syntax; ${devcontainerId} is a supported variable.
+        citedIn:
+          - id: devcontainer
+            label: Devcontainer
+      - title: Language Server Protocol
+        url: https://microsoft.github.io/language-server-protocol/
+        publisher: Microsoft
+        use: The open protocol behind go-to-definition, find-references, hover and diagnostics, answered live by a language server.
+        citedIn:
+          - id: graph
+            label: Code graph
+  - id: src3
+    title: Practitioner writing
+    entries:
+      - title: Documenting Architecture Decisions
+        url: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+        publisher: Michael Nygard, 2011
+        use: The origin of short, numbered decision records with a status that includes superseded.
+        citedIn:
+          - id: adrs
+            label: ADRs
+      - title: Architectural Decision Records
+        url: https://adr.github.io
+        publisher: adr.github.io
+        use: What an ADR is, with templates and tooling.
+        citedIn:
+          - id: adrs
+            label: ADRs
+      - title: The lethal trifecta for AI agents
+        url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+        publisher: Simon Willison, 2025
+        use: 'Private data, untrusted content and external communication together create an exfiltration path. Also the source for prompt injection not being reliably filterable: "we still don''t know how to 100% reliably prevent this from happening."'
+        citedIn:
+          - id: supply
+            label: Supply chain
+      - title: Trunk Based Development
+        url: https://trunkbaseddevelopment.com
+        publisher: trunkbaseddevelopment.com
+        use: One trunk, short-lived branches, and feature flags for unfinished work.
+        citedIn:
+          - id: trunk
+            label: Trunk-based
+      - title: rules-check-drift (skill)
+        url: https://github.com/coleam00/skills/blob/main/.claude/skills/rules-check-drift/SKILL.md
+        publisher: coleam00/skills
+        use: A skill that checks a CLAUDE.md or AGENTS.md against recent code changes.
+        citedIn:
+          - id: meta
+            label: Meta & drift
+      - title: We Have a Package for You! Package hallucinations by code-generating LLMs
+        url: https://arxiv.org/abs/2406.10279
+        publisher: Spracklen et al., USENIX Security 2025
+        use: 576,000 code samples from 16 models; hallucinated package names averaged at least 5.2% (commercial) and 21.7% (open-source).
+        citedIn:
+          - id: supply
+            label: Supply chain
+      - title: Feature Toggles (aka Feature Flags)
+        url: https://martinfowler.com/articles/feature-toggles.html
+        publisher: martinfowler.com
+        use: 'Four kinds of feature toggle by lifetime, and four controls on toggle debt: removal tasks, expiry dates, time bombs and a cap on the count.'
+        citedIn:
+          - id: trunk
+            label: Trunk-based
+          - id: deploy
+            label: Deploy & kill switches
+      - title: "Trunk-Based Development: Your Pull Requests Are Still Too Big"
+        url: https://codecraftdiary.com/2026/04/29/trunk-based-development-your-pull-requests-are-still-too-big/
+        publisher: codecraftdiary.com, 2026
+        use: 'Practitioner blog. A practitioner''s account of oversized pull requests as what holds teams back from trunk-based development, with a rule of thumb of about 300 to 400 lines and review within hours. Experience-based; it cites no research.'
+        citedIn:
+          - id: trunk
+            label: Trunk-based
+          - id: tracker
+            label: Issues to roadmap
+      - title: 'Google Engineering Practices: Small CLs'
+        url: https://google.github.io/eng-practices/review/developer/small-cls.html
+        publisher: google.github.io/eng-practices
+        use: 'Google''s own convention, not a study: about 100 lines is a reasonable change and 1,000 is usually too large, a 200-line change spread over 50 files is too large, refactors go in their own change, and tests go with the code they cover.'
+        citedIn:
+          - id: trunk
+            label: Trunk-based
+          - id: tracker
+            label: Issues to roadmap
+      - title: Code Review at Cisco Systems
+        url: https://static0.smartbear.co/support/media/resources/cc/book/code-review-cisco-case-study.pdf
+        publisher: SmartBear, 2006
+        use: 'Vendor white paper (SmartBear sells review tools). 2,500 reviews of 3.2 million lines by about 50 developers. Reviewers were most effective below 200 lines, and slower reviews found more defects; reviews where the author annotated the change first had low defect density. Old, one team and one tool, and the authors caveat both results.'
+        citedIn:
+          - id: trunk
+            label: Trunk-based
+          - id: skills
+            label: Skills
+          - id: bots
+            label: PR review
+          - id: metrics
+            label: Metrics
+      - title: The AI Productivity Paradox
+        url: https://www.faros.ai/blog/ai-software-engineering
+        publisher: Faros AI, 2025
+        use: 'Vendor study. Telemetry from over 10,000 developers in 1,255 teams: within each team, comparing its own lowest-AI-adoption quarter against its own highest-AI-adoption quarter, pull requests were 154% larger, review time was up 91%, and 98% more pull requests merged. Vendor data and correlational: it shows change size and review time rose together with AI use, not that AI caused it.'
+        citedIn:
+          - id: trunk
+            label: Trunk-based
+          - id: bots
+            label: PR review
+  - id: src4
+    title: Tool and platform documentation
+    entries:
+      - title: commitlint
+        url: https://commitlint.js.org
+        publisher: commitlint.js.org
+        use: Lints commit messages against a convention.
+        citedIn:
+          - id: commits
+            label: Commit conventions
+      - title: 'Lefthook: commitlint and commitzen'
+        url: https://lefthook.dev/examples/commitlint/
+        publisher: Evil Martians
+        use: The commit-msg hook that passes the message file as {1}.
+        citedIn:
+          - id: commits
+            label: Commit conventions
+      - title: Lefthook
+        url: https://github.com/evilmartians/lefthook
+        publisher: Evil Martians
+        use: A fast Git hooks manager.
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: Release Drafter
+        url: https://github.com/release-drafter/release-drafter
+        publisher: release-drafter
+        use: 'Current config syntax: categories with when and semver-increment, matching Conventional Commit titles.'
+        citedIn:
+          - id: commits
+            label: Commit conventions
+          - id: ci
+            label: CI/CD
+      - title: amannn/action-semantic-pull-request
+        url: https://github.com/amannn/action-semantic-pull-request
+        publisher: amannn
+        use: Lints the pull-request title against Conventional Commits, which matters because a squash-merge turns that title into the commit message.
+        citedIn:
+          - id: commits
+            label: Commit conventions
+      - title: git worktree
+        url: https://git-scm.com/docs/git-worktree
+        publisher: Git
+        use: Several working trees from one repository, one branch each.
+        citedIn:
+          - id: trunk
+            label: Trunk-based
+      - title: Stryker Mutator
+        url: https://stryker-mutator.io
+        publisher: Stryker
+        use: Mutation testing for JavaScript, C# and Scala.
+        citedIn:
+          - id: testint
+            label: Test integrity
+      - title: PIT Mutation Testing
+        url: https://pitest.org
+        publisher: PIT
+        use: Mutation testing for Java.
+        citedIn:
+          - id: testint
+            label: Test integrity
+      - title: mutmut
+        url: https://github.com/boxed/mutmut
+        publisher: boxed
+        use: Mutation testing for Python.
+        citedIn:
+          - id: testint
+            label: Test integrity
+      - title: Playwright
+        url: https://playwright.dev
+        publisher: Playwright
+        use: End-to-end browser testing, usable for agent self-verification.
+        citedIn:
+          - id: testint
+            label: Test integrity
+      - title: dependency-cruiser
+        url: https://github.com/sverweij/dependency-cruiser
+        publisher: sverweij
+        use: Validates JavaScript and TypeScript dependencies against your own rules.
+        citedIn:
+          - id: arch
+            label: Architecture gate
+      - title: eslint-plugin-boundaries
+        url: https://github.com/javierbrea/eslint-plugin-boundaries
+        publisher: javierbrea
+        use: An ESLint plugin that enforces architectural element types and the dependency rules allowed between them.
+        citedIn:
+          - id: arch
+            label: Architecture gate
+      - title: 'Import Linter: layers contract'
+        url: https://github.com/seddonym/import-linter/blob/main/docs/contract_types/layers.md
+        publisher: seddonym
+        use: Higher layers may depend on lower layers, not the reverse.
+        citedIn:
+          - id: arch
+            label: Architecture gate
+      - title: 'Import Linter: contract types'
+        url: https://import-linter.readthedocs.io/en/v2.7/contract_types.html
+        publisher: Import Linter
+        use: The forbidden-modules contract, alongside layers, for rules a layers contract cannot express.
+        citedIn:
+          - id: arch
+            label: Architecture gate
+      - title: ArchUnit user guide
+        url: https://www.archunit.org/userguide/html/000_Index.html
+        publisher: ArchUnit
+        use: The noClasses().that()...should().dependOnClassesThat() rule API, as ordinary unit tests.
+        citedIn:
+          - id: arch
+            label: Architecture gate
+      - title: depguard
+        url: https://github.com/OpenPeeDeeP/depguard
+        publisher: OpenPeeDeeP
+        use: A Go linter for allowed package imports, used through golangci-lint.
+        citedIn:
+          - id: arch
+            label: Architecture gate
+      - title: dependency-review-action
+        url: https://github.com/actions/dependency-review-action
+        publisher: GitHub
+        use: Fails a PR on vulnerable or disallowed-licence dependencies.
+        citedIn:
+          - id: supply
+            label: Supply chain
+      - title: About dependency review
+        url: https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review
+        publisher: GitHub Docs
+        use: What dependency review is and what it flags, the concept behind dependency-review-action.
+        citedIn:
+          - id: bots
+            label: PR review
+      - title: actions/labeler
+        url: https://github.com/actions/labeler
+        publisher: GitHub
+        use: Labels PRs from changed paths; note the pull_request_target caution.
+        citedIn:
+          - id: bots
+            label: PR review
+      - title: 'GitHub Actions: using jobs in a workflow (needs)'
+        url: https://docs.github.com/en/actions/using-jobs/using-jobs-in-a-workflow
+        publisher: GitHub Docs
+        use: 'jobs.<id>.needs: a job that needs a failed job is skipped, so a later stage never runs after an earlier one has failed.'
+        citedIn:
+          - id: ci
+            label: CI/CD
+      - title: 'GitHub Actions: events that trigger workflows'
+        url: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows
+        publisher: GitHub Docs
+        use: 'pull_request''s default activity types are opened, synchronize and reopened; labeled and edited must be listed explicitly to trigger a run.'
+        citedIn:
+          - id: ci
+            label: CI/CD
+      - title: actions/checkout
+        url: https://github.com/actions/checkout
+        publisher: GitHub
+        use: Current major version used in the workflow templates.
+        citedIn:
+          - id: ci
+            label: CI/CD
+      - title: actions/setup-node
+        url: https://github.com/actions/setup-node
+        publisher: GitHub
+        use: 'Current major version used in the workflow templates. Caches npm by default; pnpm caching needs `cache: pnpm` set explicitly.'
+        citedIn:
+          - id: ci
+            label: CI/CD
+      - title: pnpm/action-setup
+        url: https://github.com/pnpm/action-setup
+        publisher: pnpm
+        use: Reads the pnpm version from package.json when no version is given.
+        citedIn:
+          - id: ci
+            label: CI/CD
+      - title: Context7
+        url: https://github.com/upstash/context7
+        publisher: Upstash
+        use: Delivers current, version-specific library docs to LLMs.
+        citedIn:
+          - id: vdocs
+            label: Versioned docs
+      - title: React Doctor
+        url: https://github.com/millionco/react-doctor
+        publisher: millionco
+        use: Scans React apps for state, performance, architecture, security and accessibility issues.
+        citedIn:
+          - id: bots
+            label: PR review
+      - title: 'React Doctor: GitHub Actions setup'
+        url: https://www.react.doctor/docs/ci-and-prs/github-actions-setup
+        publisher: React Doctor
+        use: Wiring React Doctor into pull-request checks.
+        citedIn:
+          - id: bots
+            label: PR review
+      - title: Risks and mitigations for GitHub Copilot cloud agent
+        url: https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations
+        publisher: GitHub Docs
+        use: 'A shipped agent permission model: pushes only to its own branch, cannot approve or merge a PR, Actions workflows wait for a human to approve and run them, internet access restricted, branch protections and required checks still apply.'
+        citedIn:
+          - id: permissions
+            label: Permissions
+          - id: bots
+            label: PR review
+      - title: About code owners
+        url: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+        publisher: GitHub Docs
+        use: Where CODEOWNERS lives, and requiring code-owner review through branch protection.
+        citedIn:
+          - id: permissions
+            label: Permissions
+          - id: bots
+            label: PR review
+          - id: meta
+            label: Meta & drift
+      - title: About protected branches
+        url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+        publisher: GitHub Docs
+        use: Required status checks, required code-owner review, and Lock branch.
+        citedIn:
+          - id: permissions
+            label: Permissions
+          - id: deploy
+            label: Deploy & kill switches
+          - id: gates
+            label: Validation gates
+      - title: Managing environments for deployment
+        url: https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment
+        publisher: GitHub Docs
+        use: Required reviewers, prevent self-review, wait timers, branch limits, and the private-repository plan limit.
+        citedIn:
+          - id: deploy
+            label: Deploy & kill switches
+      - title: Deployments and environments
+        url: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
+        publisher: GitHub Docs
+        use: Required reviewers are only available for public repositories on the Free, Pro and Team plans; private repositories need GitHub Enterprise.
+        citedIn:
+          - id: deploy
+            label: Deploy & kill switches
+      - title: gh workflow disable
+        url: https://cli.github.com/manual/gh_workflow_disable
+        publisher: GitHub CLI
+        use: Disables a workflow from the command line.
+        citedIn:
+          - id: deploy
+            label: Deploy & kill switches
+      - title: About milestones
+        url: https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/about-milestones
+        publisher: GitHub Docs
+        use: A GitHub milestone groups issues and pull requests in one repository.
+        citedIn:
+          - id: tracker
+            label: Issues to roadmap
+      - title: Initiatives
+        url: https://linear.app/docs/initiatives
+        publisher: Linear
+        use: Groups projects around company objectives; the roadmap level.
+        citedIn:
+          - id: tracker
+            label: Issues to roadmap
+      - title: Project milestones
+        url: https://linear.app/docs/project-milestones
+        publisher: Linear
+        use: Stages within a Linear project.
+        citedIn:
+          - id: tracker
+            label: Issues to roadmap
+      - title: "Linear's conceptual model"
+        url: https://linear.app/docs/conceptual-model
+        publisher: Linear
+        use: An issue belongs to a team, not a repository, which is why its key carries the team's prefix rather than a repo name.
+        citedIn:
+          - id: tracker
+            label: Issues to roadmap
+      - title: 'Vitest: command line interface'
+        url: https://vitest.dev/guide/cli.html
+        publisher: Vitest
+        use: --bail stops the run after a given number of failed tests.
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: 'pytest: how to handle test failures'
+        url: https://docs.pytest.org/en/stable/how-to/failures.html
+        publisher: pytest
+        use: -x stops after the first failure; --maxfail=N after N.
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: 'go command: testing flags'
+        url: https://pkg.go.dev/cmd/go#hdr-Testing_flags
+        publisher: Go
+        use: '-failfast: do not start new tests after the first test failure.'
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: Testing in Java & JVM projects
+        url: https://docs.gradle.org/current/userguide/java_testing.html
+        publisher: Gradle
+        use: --fail-fast stops the build as soon as one test fails.
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: cargo test
+        url: https://doc.rust-lang.org/cargo/commands/cargo-test.html
+        publisher: The Cargo Book
+        use: By default Cargo exits after the first failing executable; --no-fail-fast runs all.
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: 'ESLint: command line interface'
+        url: https://eslint.org/docs/latest/use/command-line-interface
+        publisher: ESLint
+        use: Has --max-warnings and --quiet but no option to stop at the first error.
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: 'Dev container images: typescript-node'
+        url: https://github.com/devcontainers/images/tree/main/src/typescript-node
+        publisher: Dev Containers
+        use: Documented image tags (22, 24, 26) and the default non-root user, node.
+        citedIn:
+          - id: devcontainer
+            label: Devcontainer
+      - title: Renovate configuration options
+        url: https://docs.renovatebot.com/configuration-options/
+        publisher: Renovate
+        use: automerge, automergeType (branch, pr, pr-comment), minimumReleaseAge, groupName, schedule, dependencyDashboard and osvVulnerabilityAlerts.
+        citedIn:
+          - id: meta
+            label: Meta & drift
+      - title: Automating Dependabot with GitHub Actions
+        url: https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/automate-dependabot-with-actions
+        publisher: GitHub Docs
+        use: dependabot/fetch-metadata outputs, enabling auto-merge with gh pr merge --auto, Dependabot secrets rather than Actions secrets, and the merge-queue limit on GITHUB_TOKEN.
+        citedIn:
+          - id: meta
+            label: Meta & drift
+      - title: 'Playwright: visual comparisons'
+        url: https://playwright.dev/docs/test-snapshots
+        publisher: Playwright
+        use: toHaveScreenshot() creates baselines on first run, --update-snapshots refreshes them, and rendering varies by OS, headless mode and hardware.
+        citedIn:
+          - id: meta
+            label: Meta & drift
+      - title: About Projects
+        url: https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects
+        publisher: GitHub Docs
+        use: GitHub Projects offers table, board and roadmap layouts.
+        citedIn:
+          - id: tracker
+            label: Issues to roadmap
+      - title: Setting guidelines for repository contributors
+        url: https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors
+        publisher: GitHub Docs
+        use: CONTRIBUTING.md is the file GitHub surfaces to contributors opening an issue or pull request.
+        citedIn:
+          - id: onboarding
+            label: Onboarding
+      - title: DORA metrics
+        url: https://dora.dev/guides/dora-metrics/
+        publisher: DORA
+        use: DORA's current model has five metrics — deployment frequency, lead time for changes, change failure rate, failure recovery time, and deployment rework rate — cited for the last of those; this guide's own "follow-up fix rate" is a different, narrower measure.
+        citedIn:
+          - id: metrics
+            label: Metrics
+      - title: GitNexus
+        url: https://github.com/abhigyanpatwari/GitNexus
+        publisher: abhigyanpatwari (GitHub)
+        use: Indexes a repository into a knowledge graph and exposes it to agents over MCP. Source-available under the PolyForm Noncommercial licence.
+        citedIn:
+          - id: graph
+            label: Code graph
+      - title: Serena
+        url: https://github.com/oraios/serena
+        publisher: oraios (GitHub)
+        use: An MCP server that gives agents symbol-level navigation and editing through language servers. Main application GPL-3.0.
+        citedIn:
+          - id: graph
+            label: Code graph
+      - title: 'Aider: repository map'
+        url: https://aider.chat/docs/repomap.html
+        publisher: Aider
+        use: A token-budgeted, graph-ranked map of a repository's important symbols.
+        citedIn:
+          - id: graph
+            label: Code graph
+      - title: ast-grep
+        url: https://ast-grep.github.io/
+        publisher: ast-grep
+        use: Structural code search and rewriting on the syntax tree, built on tree-sitter. Open source.
+        citedIn:
+          - id: graph
+            label: Code graph
+      - title: LiteParse
+        url: https://www.llamaindex.ai/liteparse
+        publisher: LlamaIndex
+        use: Open-source local parser for PDFs, Office files and images, with text positions as JSON.
+        citedIn:
+          - id: graph
+            label: Code graph
+      - title: jCodeMunch
+        url: https://github.com/jgravelle/jcodemunch-mcp
+        publisher: jgravelle (GitHub)
+        use: A public repository for the jCodeMunch MCP server, replacing the earlier "internal, no public link" label.
+        citedIn:
+          - id: graph
+            label: Code graph
+note:
+  - Every claim here is one of two things, and never a third. Either it cites a named source (the vendor's own documentation for tool behavior and syntax; a standard, a research finding or a shipped implementation for anything structural), or it is labelled in the text as this guide's own proposal. A claim that can be neither gets cut rather than asserted, and a value that is an assumption rather than a measurement says so where it appears.
+  - 'Still labelled proposals, with no public source: the contents of the permission tiers, the agent-ready issue rules, the four-outcome check reporting, and the starting metric alarms. The *shape* of the permission tiers is sourced — see [Where the tiers come from](#permissions).'
+noteTitle: 'The rule: sourced, or dropped.'

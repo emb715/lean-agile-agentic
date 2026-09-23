@@ -1,0 +1,29 @@
+/* THE DECORATION LAYER. Everything hand-drawn about the Guide lives here and applies only under
+   html[data-flourish="on"]. With it off (or this file removed) the Guide is a standard document.
+   Also see src/scripts/flourish.ts (staged reveal + spotlight). */
+html[data-flourish="on"]{--hand:var(--font-hand);--hs:1.45}
+
+/* handwriting labels and pencil ink */
+html[data-flourish="on"] .mnote{border-left:2px dashed var(--pencil);gap:6px}
+html[data-flourish="on"] .mnote .l{color:var(--pencil);letter-spacing:0;font-size:20px;line-height:1}
+html[data-flourish="on"] .band .pencil{font:600 24px/1.2 var(--font-hand);color:var(--pencil);transform:rotate(-1deg);align-self:flex-start}
+html[data-flourish="on"] .g-pencil{font:600 23px/1 var(--font-hand);color:var(--pencil);transform:rotate(-1.5deg);align-self:flex-start}
+html[data-flourish="on"] .g-squiggle{display:block;width:min(430px,68%);height:12px;color:var(--pencil);overflow:visible}
+html[data-flourish="on"] .g-foot .pencil{font:600 21px/1.2 var(--font-hand);color:var(--pencil);transform:rotate(-1.5deg)}
+html[data-flourish="on"] .ptr .hand{font-size:18px;line-height:1.15}
+
+/* hand-drawn shapes */
+html[data-flourish="on"] .gnum{width:38px;height:33px;padding:0;border:1.5px solid var(--teal);border-radius:58% 42% 54% 46%/50% 56% 44% 50%;transform:rotate(-2.5deg)}
+html[data-flourish="on"] .gline{border-left:1.5px dashed var(--line2)}
+html[data-flourish="on"] .door{border:1.5px dashed var(--line2)}
+html[data-flourish="on"] .door[aria-pressed="true"]{border-color:var(--teal)}
+@media (hover:hover){html[data-flourish="on"] .door:hover{border-color:var(--teal);transform:translateY(-2px) rotate(-.6deg)}html[data-flourish="on"] .door:active{transform:rotate(-.6deg)}}
+html[data-flourish="on"] .door .l{font-size:22px}
+html[data-flourish="on"] .g-peek .box{border-color:var(--pencil)}
+html[data-flourish="on"] .g-peek .h .hand{font-size:21px;line-height:1}
+
+/* the marker-pen highlight in the lead line */
+html[data-flourish="on"] .mk{background:linear-gradient(transparent 62%,var(--marker) 62%);padding:0 2px}
+
+/* staged reveal (driven by flourish.ts) */
+html[data-flourish="on"] [data-spread]{transition:opacity .45s ease,transform .45s ease}

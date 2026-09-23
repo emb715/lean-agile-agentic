@@ -1,0 +1,121 @@
+---
+id: meta
+---
+
+| A checker should verify | What it catches |
+|---|---|
+| The steering doc is under budget and every path it names exists | Bloat and dangling references |
+| The ADR index and records agree, and each governed path still exists | Stale decisions |
+| `validate` is what CI runs, in both directions | Local and remote quietly diverging |
+| Gate paths are human-owned, and the agent identity isn't in CODEOWNERS | An agent able to edit its own gates |
+| No secrets, and no specs, in tracked files | Leaks, and documents stranded on disk instead of in the tracker |
+
+<Small>Have every check report one of four outcomes, and treat only `pass` as green: `fail`, `skip` (preconditions absent) and `unverifiable` (preconditions present, no verdict reachable) are not. A check that didn't run must never render as one that passed.</Small>
+
+Files referenced from AGENTS.md or CLAUDE.md rot with time, so make sure an automated check runs every so often. A skill that detects this drift is a good starting point: [rules-check-drift](https://github.com/coleam00/skills/blob/main/.claude/skills/rules-check-drift/SKILL.md). `scripts/steering-drift.sh` below is a no-dependency starter for the first check; the second, `adr-drift.sh`, lives with [ADRs](#adrs); the fourth, `check-codeowners.sh`, lives with [permissions](#permissions).
+
+```bash title="scripts/steering-drift.sh" lines="17 lines"
+#!/usr/bin/env bash
+f="${1:-AGENTS.md}"
+[[ -f "$f" ]] || { echo "$f not found." >&2; exit 1; }
+
+lines=$(wc -l <"$f" | tr -d " ")
+if (( lines > 200 )); then
+  echo "$f is $lines lines (budget: 200)" >&2
+  exit 1
+fi
+
+# Every `path/like/this` in backticks must exist.
+for p in $(grep -oE '`[A-Za-z0-9_./-]+/[A-Za-z0-9_./-]*`' "$f" | tr -d '`' | sort -u); do
+  if [[ ! -e "$p" ]]; then
+    echo "Dangling reference in $f: $p" >&2
+    exit 1
+  fi
+done
+```
+
+```yaml title=".github/workflows/drift.yml" lines="14 lines"
+name: drift
+on:
+  schedule:
+    - cron: '0 6 * * 1'      # every Monday
+  workflow_dispatch:
+
+jobs:
+  steering:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/steering-drift.sh
+      - run: bash scripts/adr-drift.sh
+      - run: bash scripts/check-codeowners.sh
+```
+
+```text title="baseline-check (illustrative output)" lines="7 lines"
+✓ AGENTS.md              118 / 200 lines
+✗ AGENTS.md              2 dangling references: docs/api.md, scripts/seed.sh
+✓ validate               defined, called by CI and pre-push
+✓ hooks                  PreToolUse, Stop
+✗ ADR index              0012 governs src/jobs/** but nothing matches
+✓ skills                 create-pr, create-commit
+✗ PR template            missing "Impact" section
+```
+
+### Scheduled upkeep that resolves, not just reports
+
+A drift check tells you the setup has rotted. The same schedule can also *fix* a class of rot with nobody in the loop: a dependency bot proposes the upgrade, the PR runs the same [`validate`](#gates) and the same [review rounds](#bots) as any other change, and it merges itself when everything is green. Treat the bot as one more actor under the rules already in this guide, not as a special case with its own pipeline.
+
+| Scheduled job | Cadence | What it opens | Who closes it |
+|---|---|---|---|
+| Drift check | Weekly | A failing run, or an issue | A human. Drift is usually a decision, not a fix |
+| Dependency bot | Weekly, off-hours, grouped | One PR per group | Itself, inside the promoted band (the only updates allowed to merge themselves). Otherwise a human |
+| Security advisory | On advisory, ungrouped | One PR, immediately | A human, ask first. Never inside the band |
+| Preview QA round | Per PR on UI paths | A preview URL and a visual diff | A human, when pixels changed |
+
+A bot's PR is an agent-authored change, so the [impact table](#bots) already answers how much autonomy it gets: dependencies sit at L1, ask first. Promote one narrow band to L3 on purpose — dev-only dependencies, patch and minor, after a minimum release age (the update must sit unpulled for a set number of days first, so the ecosystem has had a chance to flag it), grouped into a single PR — and leave production dependencies, majors and anything that rewrites the lockfile wholesale (regenerates most or all pinned versions at once, instead of bumping one) where they are. That band is worth an [ADR](#adrs), because it is the one place in this setup where code reaches `main` with no human in the path.
+
+```json title="renovate.json" lines="26 lines"
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "7 days",
+  "dependencyDashboard": true,
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "dev dependencies",
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["impact:deps"]
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null,
+    "automerge": false
+  }
+}
+```
+
+<Small>The band is the first `packageRules` entry, and nothing else. `minimumReleaseAge` is what stops the bot from shipping a release the ecosystem has not had a chance to yank; the `vulnerabilityAlerts` override removes that wait for security fixes, which must not sit for a week, while still requiring a human. `automerge` respects your required checks: it merges when they pass, so branch protection, not the bot, is the thing deciding what "green" means.</Small>
+
+<Note>
+
+**If you use Dependabot instead.** Grouping and the schedule go in `.github/dependabot.yml`, but auto-merge is not a Dependabot feature: a workflow enables it on the PR with `gh pr merge --auto`, usually gated on `dependabot/fetch-metadata` output so only the update types you chose qualify, and it does nothing unless branch protection requires the checks. Two details that cost an afternoon each: secrets for Dependabot-triggered runs come from Dependabot secrets, not Actions secrets, and on a branch with a merge queue the built-in `GITHUB_TOKEN` cannot enqueue a PR, so that path needs an app or personal token.
+
+</Note>
+
+### Preview QA: a round that looks at the page
+
+Agents change UI confidently, and unit tests never see a pixel. If CI already builds a preview deployment per PR, a visual-diff round is the cheapest bot round left to add: it screenshots the routes you name, compares them against a baseline, and posts the difference on the PR for the reviewer.
+
+- **In-repo.** Playwright's `expect(page).toHaveScreenshot()`, with baselines committed and refreshed by `--update-snapshots`. Free, and it runs inside `validate`. The catch is that browser rendering varies with OS, headless mode and hardware, so baselines have to be generated in the same environment CI uses: a container, not somebody's laptop.
+- **Hosted.** A visual-review service keeps the baselines and turns approval into a review step. It costs money and takes the baseline-environment problem away.
+
+<Small>Make it evidence, not a verdict. A visual diff is *supposed* to be red on a UI change, so a round that blocks on any difference gets muted within a week. Block only on routes you have declared stable — a checkout flow, a print stylesheet — and everywhere else post the diff and let the reviewer look. That is what the bot comment resolution row in the [metrics](#metrics) table is watching for.</Small>

@@ -1,0 +1,29 @@
+---
+id: meta
+'n': 25
+order: 25
+tier: 3
+tierLabel: Upkeep
+name: Meta Framework & Drift Checks
+short: Meta framework & drift
+blurb: A schedule that catches rot automatically
+rule: A scheduled check keeps the setup itself from rotting.
+goal: 'The setup itself does not rot: drift is caught on a schedule, not by accident.'
+why:
+  label: why?
+  text: The same "flaggable staleness" idea used for ADR globs, applied to the setup itself. Without it, this guide describes a repo that stopped existing three months ago.
+sources:
+  - label: rules-check-drift (skill)
+    url: https://github.com/coleam00/skills/blob/main/.claude/skills/rules-check-drift/SKILL.md
+  - label: About code owners
+    url: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+  - label: Renovate configuration options
+    url: https://docs.renovatebot.com/configuration-options/
+  - label: Automating Dependabot with GitHub Actions
+    url: https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/automate-dependabot-with-actions
+  - label: 'Playwright: visual comparisons'
+    url: https://playwright.dev/docs/test-snapshots
+detailLabel: 4 templates · 2 tables
+---
+
+A meta framework validates this whole configuration and keeps the project repo true to these core values. It is a template, a checker and a schedule, and the checker matters most: configuration rots silently, and prose can't tell you it has.

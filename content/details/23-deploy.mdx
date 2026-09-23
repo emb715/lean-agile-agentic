@@ -1,0 +1,85 @@
+---
+id: deploy
+---
+
+### Human-approved deploys
+
+CI publishes from a tagged release. Agents don't deploy production by hand. Use your platform's deployment environments so production waits for a person.
+
+```yaml title=".github/workflows/deploy.yml" lines="20 lines"
+name: deploy
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/deploy.sh staging
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production   # reviewers are set in repository settings, not here
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/deploy.sh production
+```
+
+| Set on the `production` environment | Why |
+|---|---|
+| Required reviewers (up to 6 people or teams; one approval releases the job) | A human is in the loop. Configured in repository settings, not in the YAML. |
+| Prevent self-review | Whoever triggered the deploy can't also approve it. The agent identity is never a reviewer. |
+| Deployment branches and tags limited to `v*` | Only a release can reach production. |
+| Production credentials stored as environment secrets | They exist only for jobs that reference the environment, so they stay off the agent's filesystem. |
+
+<Small>Required reviewers and prevent-self-review are only available for public repositories on GitHub Free, Pro and Team; a private repo needs GitHub Enterprise for this table. Without Enterprise, use a fallback instead: protect the release tag, and gate the production job behind a manual `workflow_dispatch` run that only a human triggers. On another platform, look for the same three properties: approval gates, no self-approval, scoped secrets.</Small>
+
+<Note>
+
+**Every PR states its rollback.** The [PR template](#skills) has a Rollback section. For anything irreversible, say how it is undone; for the rest, "low risk, internal only" is a legitimate answer. It is short on purpose.
+
+</Note>
+
+### Two kinds of kill switch
+
+<Columns n={2}>
+
+<Box tone="a" k="Product" title="Stop the change">
+
+Ship high-impact changes behind a flag that is off by default. The flag is the kill switch. Test it works with the flag off, and remove it in the same issue once the change is proven.
+
+</Box>
+
+<Box tone="a" k="Agent" title="Stop the actor">
+
+Because agents have their own identity, you can cut them off without touching anyone else's credentials: revoke the token, lock the branch, disable the workflow.
+
+</Box>
+
+</Columns>
+
+```md title="docs/PERMISSIONS.md (add this section)" lines="15 lines"
+## Stopping agents
+Owner: your platform team. Rehearse it before you need it.
+
+Pull it when any of these is true, without waiting for a second opinion:
+- a loop or runaway alarm fires (see Metrics), or the on-call is paged by one
+- a gate, branch protection or review requirement was bypassed
+- an agent reached credentials, production or customer data
+- nobody can say what a running agent is doing
+
+1. Stop new work: revoke the agent identity's token. Human credentials are untouched.
+2. Stop merges: lock the default branch, and remove the agent from any bypass list.
+3. Stop automation: `gh workflow disable "<agent workflow>"` for agent-triggered workflows.
+4. Stop sessions fleet-wide: push a managed-settings deny rule for Bash, Edit and Write. Not immediate — treat it as a follow-up, not step 1.
+5. Undo the product change: turn the flag off, or follow the PR's Rollback section.
+6. Record what happened on the issue. Write an ADR if a control has to change.
+```
+
+<Small>Anyone on the team may pull it, and no approval is needed to start: an unnecessary stop costs an afternoon of re-running work, and a late one costs the incident. Steps 1 to 3 are immediate. Step 4 is not: a managed-settings deny rule reaches sessions on a delay, polled hourly for server-managed settings and every 30 minutes under MDM, so it's a fleet-wide follow-up, not the first move. Of the trigger conditions above, only loop detection can be instrumented today, and it needs custom tooling — Claude Code's own OTel export has no built-in per-file or loop metric. This guide's own proposal: wire that alarm to page the on-call rather than relying on someone noticing by eye. Step 6 is what turns a false alarm into a better threshold instead of a story.</Small>
+
+<Small>Step 5 assumes the flag still exists. Ops flags are kept on purpose for exactly this; release flags are removed on schedule (see [flag hygiene](#trunk)), so check that the one you need to turn off has not already been deleted.</Small>

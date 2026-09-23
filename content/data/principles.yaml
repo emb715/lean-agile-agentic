@@ -1,0 +1,74 @@
+eyebrow: Foundation
+title: Ten principles
+intro: Ideas the rest of the guide keeps returning to. Each names the pillars it drives.
+rules:
+  - title: Enforce below the agent
+    text: 'Prose and hooks give feedback, but a session can skip or edit them. The controls that count sit where the agent doesn''t hold the keys: sandbox, branch protection, CODEOWNERS, identity.'
+    drivers:
+      - id: permissions
+        label: permissions
+      - id: devcontainer
+        label: devcontainer
+  - title: Gates over guidelines
+    text: If it must always be true, make it a deterministic check, not a line of prose.
+    drivers:
+      - id: hooks
+        label: hooks
+      - id: gates
+        label: gates
+      - id: ci
+        label: ci
+  - title: Decisions are append-only
+    text: ADRs record why, the body is never rewritten, and get superseded on the record.
+    drivers:
+      - id: adrs
+        label: adrs
+  - title: Plans live in the tracker, not the repo
+    text: Specs and roadmaps belong where humans and agents can both find, share and amend them.
+    drivers:
+      - id: tracker
+        label: tracker
+  - title: One agent, one domain, one conversation
+    text: Don't switch agents mid-conversation. Work lives in issues; hand off only when it doesn't.
+    drivers:
+      - id: sessions
+        label: sessions
+      - id: agents
+        label: agents
+  - title: Steering docs are not documentation
+    text: AGENTS.md / CLAUDE.md loads every session for every agent. Keep it under 200 lines and check it for drift.
+    drivers:
+      - id: steering
+        label: steering
+      - id: meta
+        label: meta
+  - title: Load on match, not on start
+    text: 'Pay context only for what the current task touches: an index always, full text on demand, lookups by query.'
+    drivers:
+      - id: adrs
+        label: adrs
+      - id: graph
+        label: graph
+      - id: where
+        label: where
+  - title: Agent-complete is not done
+    text: An agent that finishes moves the work to review. A human or a gate closes it. Nothing is done because the agent said so.
+    drivers:
+      - id: bots
+        label: bots
+      - id: tracker
+        label: tracker
+  - title: Same rules for humans and agents
+    text: One commit standard, one PR template, one review path. No exceptions for who authored the change.
+    drivers:
+      - id: commits
+        label: commits
+      - id: skills
+        label: skills
+      - id: bots
+        label: bots
+  - title: Sourced, or dropped
+    text: Every claim either cites a primary source or is labelled as this guide's own proposal. Anything that can be neither gets cut, however sensible it sounds. A plausible-sounding rule with nothing behind it is the thing this guide exists to stop.
+    drivers:
+      - id: sources
+        label: sources

@@ -1,0 +1,232 @@
+---
+import '../../styles/tokens.plain.css';
+import { themeInit } from '../../lib/theme';
+import { ui, fmt, viewHref, type Locale } from '../../i18n';
+import { isTranslated } from '../../lib/data';
+import '../../styles/content.css';
+import '../../styles/plain.css';
+import Document from '../../layouts/Document.astro';
+import { loadAll, clientIndex } from '../../lib/site';
+import { inlineMd } from '../../lib/data';
+import { rankPillars, pickSummary } from '../../lib/logic';
+import { mdxComponents } from '../../components/content';
+import Pillar from './Pillar.astro';
+import Scorecard from '../../components/Scorecard.astro';
+import SourcesList from '../../components/SourcesList.astro';
+import '../../styles/widgets.css';
+
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const S = await loadAll(locale);
+S.pains = S.pains.filter((p) => !p.views || p.views.includes('plain'));
+const { site, byTier, pillars } = S;
+const index = clientIndex(pillars, site.tiers.map((t) => t.label));
+const order = pillars.map((p) => p.id);
+const initialPains = ['ignore', 'zero'];
+const picks = rankPillars(initialPains, S.pains, index, order);
+const problem = S.pages.get('problem')!;
+const { Content: Problem } = await S.render(problem);
+const { Content: Rollout } = await S.render(S.details.get('rollout')!);
+
+const nav = [
+  { g: t.navOrientation, items: [['problem', t.navProblem], ['start', t.navRoute], ['principles', t.navPrinciples], ['glance', t.navGlance]] },
+  ...byTier.map(({ tier, pillars: ps }) => ({ g: tier.label, items: ps.map((p) => [p.id, p.data.name]) })),
+  { g: t.navAdoption, items: [['scorecard', t.navScorecard], ['sources', t.navSources]] },
+];
+const themes = S.themes.map((t) => ({ name: t.name, items: t.pillars.map((id) => ({ id, name: index[id]?.short ?? id })) }));
+const routes = [
+  ['pain', t.routePain, t.routePainHint],
+  ['pillar', t.routePillar, t.routePillarHint],
+  ['time', t.routeTime, t.routeTimeHint],
+];
+const clientData = { pillars: index, pains: S.pains, tours: S.tours, checklist: S.checklist, order, initialPains, ui: t, locale };
+---
+<Document title={t.plainTitle} description={site.lede} view="plain" locale={locale}>
+  <script slot="head" is:inline set:html={themeInit()} />
+  <a class="skip" href="#problem">{t.skipContent}</a>
+
+  <div class="stack" data-stack hidden>
+    <div class="tourbox" data-tourbox hidden>
+      <div class="h"><span data-tour-name></span><button type="button" data-tour-exit>{t.tourLeaveRoute}</button></div>
+      <div class="dots" data-tour-dots></div>
+      <b data-tour-stop></b>
+      <span class="d" data-tour-desc></span>
+      <div class="nav">
+        <button type="button" class="btn" data-tour-prev>{t.walkBack}</button>
+        <button type="button" class="btn primary" data-tour-next>{t.tourNextStop}</button>
+        <span class="c" data-tour-count></span>
+      </div>
+    </div>
+    <div class="trailbox" data-trailbox hidden></div>
+  </div>
+
+  <div class="peek" data-peek hidden role="dialog" aria-modal="true" aria-label={t.peekAria}>
+    <div class="scrim" data-peek-close></div>
+    <aside>
+      <div class="top"><span>{t.peekTop}</span><button type="button" class="btn" data-peek-close>{t.peekClose}</button></div>
+      <div class="id"><span class="num" data-pk-num></span><span class="t" data-pk-tier></span></div>
+      <h3 data-pk-name></h3>
+      <p class="r" data-pk-rule></p>
+      <p class="g" data-pk-goal></p>
+      <p class="b" data-pk-body></p>
+      <span class="s" data-pk-src></span>
+      <div class="go">
+        <button type="button" class="btn primary" data-peek-go>{t.peekGo}</button>
+        <button type="button" class="btn" data-peek-close>{t.peekStay}</button>
+      </div>
+      <div class="from" data-pk-from hidden>
+        <span class="l">{t.peekFrom}</span>
+        <span class="q" data-pk-quote></span>
+        <span class="w" data-pk-where></span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <span>{t.brand}</span>
+      <div class="controls">
+        <nav class="viewswitch" aria-label={t.viewLabel}>
+          <span aria-current="page">{t.viewPlain}</span>
+          <a href={viewHref(locale, 'guide')} data-switch="guide">{t.viewGuide}</a>
+          <a href={viewHref(locale, 'story')} data-switch="story">{t.viewStory}</a>
+        </nav>
+        <div class="viewswitch" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
+        <nav class="viewswitch" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'plain')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
+      </div>
+    </div>
+
+    <header class="hero">
+      <span class="eyebrow">{site.eyebrow}</span>
+      <h1>{site.title}</h1>
+      <p class="lede">{site.lede}</p>
+      <div class="stats">{site.stats.map((s) => <div><span class="k">{s.k}</span><span class="v">{s.v}</span></div>)}</div>
+      <div class="actions">
+        <button type="button" class="btn" data-toggle-all aria-pressed="false">{t.expandAll}</button>
+      </div>
+    </header>
+
+    <div class="cols">
+      <nav class="rail" aria-label={t.navAria}>
+        {nav.map((g) => (<>
+          <span class="grp">{g.g}</span>
+          {g.items.map(([id, label]) => <a href={`#${id}`} data-nav={id}>{label}</a>)}
+        </>))}
+      </nav>
+
+      <main id="main">
+        <section class="block" id="problem">
+          <div class="sec-head"><span class="eyebrow">{problem.data.eyebrow}</span><h2>{problem.data.title}</h2></div>
+          <div class="dt prose"><Problem components={mdxComponents} /></div>
+          <div class="callout"><span>→</span><p set:html={inlineMd(problem.data.callout ?? '')} /></div>
+        </section>
+
+        <section class="block start" id="start">
+          <span class="pencil">{site.start.pencil}</span>
+          <div class="sec-head"><span class="eyebrow">{site.start.eyebrow}</span><h2>{site.start.title}</h2></div>
+          <div class="routes">
+            {routes.map(([id, label, hint], i) => (
+              <button type="button" class="route" data-route={id} aria-pressed={i === 0}><b>{label}</b><span>{hint}</span></button>
+            ))}
+            <a class="route" href={viewHref(locale, 'story')} data-switch="story"><b>{t.routeStory}</b><span>{t.routeStoryHint}</span></a>
+          </div>
+
+          <div class="panel" data-panel="pain">
+            <p>{t.panelPain}</p>
+            <div class="pains">
+              {S.pains.map((p) => (
+                <label class="pain"><input type="checkbox" data-pain={p.id} checked={initialPains.includes(p.id)} /><span>{p.label}</span></label>
+              ))}
+            </div>
+            <div class="summary" data-pick-summary>{pickSummary(t, initialPains.length, picks.length)}</div>
+            <ol class="picks" data-picks>
+              {picks.map((k) => (
+                <li><a href={`#${k.id}`}>{k.short}</a><span class="t">{fmt(t.tierN, { n: k.tier })}</span><span class="d">{k.blurb}{k.score > 1 ? fmt(t.picksFixes, { n: k.score }) : ''}</span></li>
+              ))}
+            </ol>
+          </div>
+
+          <div class="panel" data-panel="pillar" hidden>
+            <p>{t.panelPillar}</p>
+            {themes.map((t) => (
+              <div class="theme"><span class="lbl">{t.name}</span>
+                <div class="chips">{t.items.map((p) => <button type="button" class="chip" data-peek-open={p.id}>{p.name}</button>)}</div>
+              </div>
+            ))}
+          </div>
+
+          <div class="panel" data-panel="time" hidden>
+            <p>{t.panelTime}</p>
+            <div class="tours">
+              {S.tours.map((tr) => (
+                <div class="tour"><span class="m">{fmt(t.tourMeta, { time: tr.time, n: tr.stops.length })}</span><b>{tr.name}</b><span class="d">{tr.desc}</span>
+                  <button type="button" class="btn primary" data-tour-start={tr.id}>{tr.cta}</button></div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section class="block" id="principles">
+          <div class="sec-head"><span class="eyebrow">{S.principles.eyebrow}</span><h2>{S.principles.title}</h2></div>
+          <p class="lead">{S.principles.intro}</p>
+          <div class="dt sec"><div class="rules">
+            {S.principles.rules.map((r) => (
+              <div class="rule"><div><b>{r.title}</b><span>{r.text}</span></div>
+                <div class="drv">{r.drivers.map((d, i) => <>{i > 0 && ' · '}<a href={`#${d.id}`}>{d.label}</a></>)}</div></div>
+            ))}
+          </div></div>
+        </section>
+
+        <section class="block" id="glance">
+          <div class="sec-head"><span class="eyebrow">{S.glance.eyebrow}</span><h2>{S.glance.title}</h2></div>
+          <div class="dt sec">
+            <p>{S.glance.intro}</p>
+            <div class="tw"><table>
+              <thead><tr><th>{t.glancePillar}</th><th>{t.glanceLives}</th><th>{t.glanceEnforced}</th><th>{t.glancePrevents}</th></tr></thead>
+              <tbody>
+                {S.glance.rows.map((r) => (
+                  <tr><td><a href={`#${r.id}`}>{r.label}</a></td><td set:html={inlineMd(r.lives)} /><td set:html={inlineMd(r.enforced)} /><td set:html={inlineMd(r.prevents)} /></tr>
+                ))}
+              </tbody>
+            </table></div>
+            <p class="sm">{S.glance.footnote}</p>
+          </div>
+        </section>
+
+        {byTier.map(({ tier, pillars: ps }) => (
+          <section class="tier" id={`tier${tier.id}`}>
+            <div class="tier-head">
+              <span class="eyebrow">{fmt(t.tierN, { n: tier.id })}</span>
+              <h2>{tier.title}</h2>
+              <p>{tier.blurb}</p>
+              <div class="tier-chips">{ps.map((p) => <a href={`#${p.id}`}>{p.data.name.replace(/:.*$/, '')}</a>)}</div>
+            </div>
+            {ps.map((p) => <Pillar pillar={p} detail={S.details.get(p.id)} locale={locale} />)}
+          </section>
+        ))}
+
+        <section class="block dt" id="scorecard">
+          <div class="tier-head" style="padding-bottom:12px">
+            <span class="eyebrow">{S.adoption.eyebrow}</span>
+            <h2>{S.adoption.title}</h2>
+            <p>{S.adoption.blurb}</p>
+          </div>
+          <p class="lead">{S.adoption.intro}</p>
+          <Scorecard checklist={S.checklist} locale={locale} />
+          <details class="detail" data-fold="1"><summary>{S.details.get('rollout')!.data.label}</summary><div class="sec"><Rollout components={mdxComponents} /></div></details>
+        </section>
+
+        <section class="block" id="sources">
+          <div class="sec-head"><span class="eyebrow">{t.references}</span><h2>{t.sourcesTitle}</h2></div>
+          <div lang={isTranslated('sources.yaml', locale) ? undefined : 'en'}><SourcesList sources={S.sources} locale={locale} /></div>
+        </section>
+
+        <footer class="foot"><b>{site.footer.title}</b><span>{site.footer.text}</span></footer>
+      </main>
+    </div>
+  </div>
+
+  <script type="application/json" id="site-data" set:html={JSON.stringify(clientData)} />
+  <script>import '../../scripts/plain';</script>
+</Document>

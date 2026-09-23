@@ -1,0 +1,65 @@
+---
+id: ci
+---
+
+<Example label={"PIPELINE"}>
+
+<Flow steps={[{"label":"validate","sub":"gates","kind":"g"},{"label":"build","kind":"g"},{"label":"bot review","sub":"by impact","kind":"b"},{"label":"preview","sub":"label-gated","kind":"g"},{"label":"release","sub":"drafted","kind":"g"}]} arrows={["✓→","✓→","✓→","✓→"]} />
+
+A red result halts the pipeline before the next stage runs: no build off broken validation, no deploy off a broken build.
+
+Preview waits on bot review. Any blocking finding halts it there, before a preview environment is even built. That also saves the infrastructure cost of standing up a preview for a change already known to be broken.
+
+A label (for example `preview`) can gate the preview build itself. Not every PR needs one spun up automatically.
+
+</Example>
+
+```yaml title=".github/workflows/ci.yml (excerpt)" lines="39 lines"
+name: ci
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, edited]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
+
+  build:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  bot_review:
+    needs: build
+    uses: ./.github/workflows/bot-review.yml   # defined under "PR review & autonomy"
+
+  preview:
+    needs: bot_review
+    if: contains(github.event.pull_request.labels.*.name, 'preview')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "deploy preview here"
+```
+
+<Small>Keep the parallelism inside `validate` rather than splitting its gates into separate CI jobs: the job would then run something other than the script your laptop runs, and the two could disagree. The stages stay sequential, and each still needs the one before it to exit green.</Small>
+
+<Small>GitHub's default `pull_request` types are `opened`, `synchronize` and `reopened`. This workflow adds `labeled`, so applying the `preview` label runs the job without waiting for the next push, and `edited`, so editing the PR body re-runs the [size gate](#gates) it feeds. `pnpm/action-setup@v6` needs a `version:` input or the `packageManager` field in `package.json`; `actions/setup-node@v7` reads `.nvmrc` for the Node version. Both are defined once, under [validation gates](#gates).</Small>
+
+<Small>`setup-node@v7` caches npm downloads by default. pnpm isn't cached unless you set `cache: pnpm`, which the workflow above does.</Small>
+
+<Small>Release drafter (configured under [commit conventions](#commits)) turns merged Conventional Commit PR titles on trunk into the changelog and version bump. No manual release notes.</Small>

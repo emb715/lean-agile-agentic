@@ -1,0 +1,30 @@
+---
+id: steering
+'n': 1
+order: 1
+tier: 0
+tierLabel: Steering
+name: 'Steering Docs: AGENTS.md'
+short: Steering docs
+blurb: Keeps always-loaded context small and current
+rule: 'Keep AGENTS.md short and load-bearing: under 200 lines, only what code can''t enforce.'
+goal: Every session starts with a small steering file that holds only what nothing else can enforce.
+why:
+  label: why?
+  text: Every line here is paid for on every task, by every agent. A rule that could be a hook, an ADR or a skill costs context all day to protect one moment. The [drift check](#meta) keeps the file honest as the repo moves.
+sources:
+  - label: AGENTS.md
+    url: https://agents.md
+  - label: How Claude remembers your project
+    url: https://code.claude.com/docs/en/memory
+detailLabel: 1 template
+guide:
+  why:
+    label: why 200?
+    text: It is the number Claude Code's own guidance lands on — short enough that drift is visible when you read it.
+  pointer: the file itself
+  mark: under 200 lines
+  fold: Template · AGENTS.md skeleton
+---
+
+AGENTS.md (or CLAUDE.md) loads in every session, for every agent. That makes it a *steering document*, not documentation for humans. Keep it under 200 lines (Claude Code's own guidance is the same), and let each line earn its place.

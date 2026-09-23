@@ -1,0 +1,22 @@
+---
+id: permissions
+sourceHash: 11588b84b4bd
+tierLabel: Radio de impacto
+name: Permisos y radio de impacto
+short: Permisos y radio de impacto
+blurb: Dice qué puede hacer un agente sin supervisión, y se hace cumplir por debajo de eso
+rule: Escribe qué puede hacer un agente sin supervisión, y luego hazlo cumplir donde el agente no pueda cambiarlo.
+goal: Todos saben qué puede hacer un agente sin supervisión, y el agente mismo no puede ampliar eso.
+why:
+  label: ¿por qué?
+  text: Un agente que puede editar lo que lo bloquea, tarde o temprano editará lo que lo bloquea. Por eso las definiciones de las compuertas (`package.json`, `scripts/validate.sh` y sus verificaciones de desviación, la configuración de lint/tipos/pruebas, los workflows de CI) son "preguntar primero", y CODEOWNERS se las asigna a un equipo humano que *no incluye la identidad del agente*.
+detailLabel: 6 plantillas · 2 tablas
+guide:
+  why:
+    label: la idea central
+    text: Un agente que puede editar lo que lo bloquea, tarde o temprano editará lo que lo bloquea. Por eso las definiciones de las compuertas son "preguntar primero", propiedad de un equipo humano que no incluye la identidad del agente.
+  pointer: los tres niveles
+  mark: donde el agente no pueda cambiarlo
+  fold: Tabla · tres niveles de radio de impacto
+---
+La pregunta que responde este pilar: **¿qué puede hacer un agente a las 3am sin que nadie lo esté mirando, y cuál es el peor resultado posible si se equivoca?** Escribe la respuesta como tres niveles, y luego hazla cumplir en una capa que el agente no pueda esquivar hablando.

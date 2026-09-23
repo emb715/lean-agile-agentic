@@ -1,0 +1,4 @@
+eyebrow: Adoption
+title: Making it stick
+blurb: None of this is final. Models and tools will keep moving. The goal is to stop reinventing the baseline on every project.
+intro: Tick what your repo already has. The scorecard's tiers are an order of steps to adopt, not the pillars' tiers — two items here, the Stop hook and CODEOWNERS gate, belong to Tier 0 pillars but sit in scorecard Tier 1 because they depend on Tier 0 groundwork being in place first. It shows where you are by step and names the next cheapest one. The state below is a sample; your ticks stay in this browser only.

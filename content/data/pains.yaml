@@ -1,0 +1,120 @@
+- id: ignore
+  label: Agents ignore rules we've written down
+  pillars:
+    - hooks
+    - gates
+    - steering
+    - permissions
+    - arch
+- id: zero
+  label: Every session starts from zero
+  pillars:
+    - adrs
+    - memory
+    - sessions
+    - where
+- id: tokens
+  label: Context fills up and token spend climbs
+  pillars:
+    - graph
+    - agents
+    - steering
+    - sessions
+    - vdocs
+- id: review
+  label: PRs are huge and reviewers are drowning
+  pillars:
+    - bots
+    - commits
+    - skills
+    - trunk
+- id: specs
+  label: Specs live in random local files
+  pillars:
+    - tracker
+    - where
+- id: broken
+  label: Broken code reaches main
+  pillars:
+    - gates
+    - ci
+    - hooks
+    - testint
+- id: stale
+  label: Docs and config quietly go stale
+  pillars:
+    - meta
+    - adrs
+    - steering
+    - vdocs
+- id: reach
+  label: Nobody's sure what the agent can touch
+  pillars:
+    - permissions
+    - devcontainer
+    - supply
+    - deploy
+  guidePillars:
+    - permissions
+    - devcontainer
+    - supply
+    - deploy
+    - steering
+- id: weaken
+  label: Agents "fix" failures by weakening checks
+  pillars:
+    - testint
+    - permissions
+    - ci
+    - hooks
+  guidePillars:
+    - testint
+    - permissions
+    - ci
+    - hooks
+    - arch
+- id: measure
+  label: We can't tell if this is working, or what it costs
+  pillars:
+    - metrics
+    - graph
+    - agents
+- id: onboard
+  label: New people can't get productive
+  pillars:
+    - onboarding
+    - skills
+    - adrs
+    - devcontainer
+- id: local
+  label: It passed locally but failed in CI
+  pillars:
+    - gates
+    - ci
+    - devcontainer
+  views:
+    - guide
+- id: history
+  label: History is unreadable, releases are manual
+  pillars:
+    - commits
+    - trunk
+  views:
+    - guide
+- id: upkeep
+  label: Our tooling needs constant babysitting
+  pillars:
+    - skills
+    - cleancode
+    - trunk
+  views:
+    - guide
+- id: bigprs
+  label: Reviews get rubber-stamped because the diffs are huge
+  pillars:
+    - trunk
+    - tracker
+    - skills
+    - bots
+  views:
+    - guide

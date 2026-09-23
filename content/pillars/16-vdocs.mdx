@@ -1,0 +1,29 @@
+---
+id: vdocs
+'n': 16
+order: 16
+tier: 2
+tierLabel: Context
+name: Versioned Docs, Not Stack Skills
+short: Versioned docs
+blurb: Library facts fetched for the installed version
+rule: Fetch library docs for the installed version, instead of writing skills that restate them.
+goal: The library facts an agent uses match the version you actually run.
+why:
+  label: why?
+  text: A skill that restates a library's API is a copy, and copies drift from the original at the next release while the model's own training data lags the version you actually installed. Fetching from the docs themselves ties the answer to the version in your lockfile, not to whichever version a skill's author last checked.
+sources:
+  - label: Context7
+    url: https://github.com/upstash/context7
+  - label: The /llms.txt file
+    url: https://llmstxt.org
+  - label: Claude Code docs index (llms.txt)
+    url: https://code.claude.com/docs/llms.txt
+  - label: Model Context Protocol
+    url: https://modelcontextprotocol.io
+  - label: Effective context engineering for AI agents
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+detailLabel: 1 template · 1 table
+---
+
+A skill named `react-19-conventions` is library documentation you maintain by hand. It goes stale at the next version bump, and the model's own training knowledge lags the version you actually installed. Both fail the same way: confident code against an API that has changed.

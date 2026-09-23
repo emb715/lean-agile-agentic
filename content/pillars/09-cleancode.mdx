@@ -1,0 +1,26 @@
+---
+id: cleancode
+'n': 9
+order: 9
+tier: 1
+tierLabel: Hygiene
+name: Clean Code & Comments
+short: Clean code & comments
+blurb: Comments say why; no ticket IDs in code
+rule: Comments say why, never what, and never carry ticket IDs.
+goal: Comments explain why the code is the way it is, and nothing in the code depends on a ticket tracker.
+why:
+  label: why?
+  text: A comment that explains what the code does drifts out of sync with the code; one that explains why doesn't. A ticket ID rots the moment the tracker moves it.
+sources: []
+detailLabel: 1 template
+guide:
+  why:
+    label: why no ticket IDs?
+    text: A ticket ID rots the moment the tracker moves, and it sends every future reader out of the codebase to learn nothing. Link the decision, not the ticket.
+  pointer: before / after
+  mark: never carry ticket IDs
+  fold: Template · the same line, twice
+---
+
+Code comments must earn their place, on top of clear types and interfaces for input and output. A comment that explains *what* the code does is a refactor candidate. Exceptions exist. When one does, an ADR or another artifact can record the decision that made the code the way it is. This rule is this guide's own proposal, not a cited practice.

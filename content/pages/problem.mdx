@@ -1,0 +1,10 @@
+---
+id: problem
+eyebrow: Why
+title: The problem
+callout: 'This guide''s position: the fix isn''t more documentation. It''s less documentation that''s structurally hard to ignore, plus gates that don''t rely on the agent choosing to comply.'
+---
+
+Every new agent session starts with only what's written where the agent loads it: the steering doc and auto memory load at the start of every conversation, but decisions made last week, the reason a migration is irreversible, why one endpoint shipped before another — none of it persists unless it is written somewhere the agent will actually read.
+
+Prose instructions get skimmed or skipped. LLMs are not deterministic, so a rule buried on line 240 of a steering doc is a rule that eventually gets broken: Claude Code's own docs say memory files carry no guarantee of strict compliance, and that longer files reduce adherence (see [how Claude remembers your project](https://code.claude.com/docs/en/memory)). And without a shared workflow, humans and agents drift: local markdown specs nobody else can see, commits with no reviewable history, PRs with no notion of blast radius.

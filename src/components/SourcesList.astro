@@ -1,0 +1,20 @@
+---
+import type { Sources } from '../lib/data';
+import { inlineMd } from '../lib/data';
+import { ui, fmt, type Locale } from '../i18n';
+interface Props { sources: Sources; locale?: Locale }
+const { sources, locale = 'en' } = Astro.props;
+const t = ui(locale);
+---
+<p class="src-intro">{sources.intro}</p>
+{sources.groups.map((g) => (
+  <details class="sg dt" data-fold="1"><summary>{fmt(t.nSources, { title: g.title, n: g.entries.length })}</summary>
+    <div class="sec"><ul class="srcs">
+      {g.entries.map((e) => (
+        <li><a class="t" href={e.url} target="_blank" rel="noopener noreferrer">{e.title}</a><span class="pub">{e.publisher}</span><span class="use">{e.use}</span>
+          <span class="in">{t.citedIn} {e.citedIn.map((c) => <a href={`#${c.id}`}>{c.label}</a>)}</span></li>
+      ))}
+    </ul></div>
+  </details>
+))}
+<div class="dt"><div class="note"><p><b>{sources.noteTitle}</b> <Fragment set:html={inlineMd(sources.note[0])} /></p><p set:html={inlineMd(sources.note[1])} /></div></div>

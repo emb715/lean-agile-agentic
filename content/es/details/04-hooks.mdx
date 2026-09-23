@@ -1,0 +1,141 @@
+---
+id: hooks
+sourceHash: b56bf9ba86f3
+---
+### Audita tu documento guía: ¿regla o hook?
+
+| Línea en AGENTS.md | Tipo | Porque |
+|---|---|---|
+| La ruta llama al servicio, el servicio llama al repositorio | <Pill kind="gate">compuerta de lint</Pill> | Los límites entre capas son reglas de importación: [un linter de límites](#arch) los hace cumplir, así que borra la línea |
+| Después de implementar, corre las pruebas | <Pill kind="gate">Stop hook</Pill> | Nombra un evento: que el agente termine |
+| Las migraciones deben ser reversibles | <Pill kind="rule">regla</Pill> | Necesita criterio; respáldala con una verificación de CI si puedes |
+| Nunca leas el archivo env | <Pill kind="gate">regla deny + hook</Pill> | Una regla deny de `Read(./.env)` cubre las herramientas de archivo y los comandos Bash reconocidos como `cat`. Un hook de PreToolUse también puede coincidir con el texto del comando, para lectores como `source .env` |
+| Nunca hagas force-push ni `rm -rf` | <Pill kind="gate">hook de PreToolUse</Pill> | Nombra un evento: una llamada a Bash que coincide con un patrón. Es el mejor esfuerzo posible: la protección de branch es el control real |
+| Formatea los archivos después de editarlos | <Pill kind="plain">hook de PostToolUse</Pill> | Nombra un evento; corre después de la herramienta, así que puede registrar o corregir pero no puede deshacerlo |
+| Carga el índice de ADR al inicio | <Pill kind="plain">hook de SessionStart</Pill> | Nombra un evento: la sesión comienza |
+| Rechaza los prompts que pegan API keys | <Pill kind="gate">hook de UserPromptSubmit</Pill> | Nombra un evento: la persona usuaria envía un prompt |
+
+### El código de salida es la API más simple
+
+<Columns n={3}>
+
+<Box k="exit 0" title="Permitir">
+
+Déjalo pasar.
+
+</Box>
+
+<Box tone="w" k="exit 2" title="Bloquear">
+
+Detenlo. stderr vuelve al agente, así sabe por qué.
+
+</Box>
+
+<Box k="cualquier otro" title="Error">
+
+No bloquea. Se te muestra a ti, la acción igual continúa.
+
+</Box>
+
+</Columns>
+
+<Small>Algunos hooks pueden imprimir un objeto de decisión JSON en stdout en lugar de depender del código de salida, para una cadena de motivo o un resultado más específico. Verifica el evento antes de confiar en que exit 2 bloquee: `PermissionRequest` no lo respeta, así que controla ese evento con salida JSON.</Small>
+
+### El menú de eventos
+
+<Small>La mayoría de los eventos pre son compuertas y la mayoría de los eventos post son registros, pero revisa cada evento: `PreCompact` y `ConfigChange` también pueden bloquear. Los nombres de los eventos son de Claude Code; otras herramientas de agentes exponen eventos de ciclo de vida similares bajo otros nombres.</Small>
+
+| Evento | Rol | Uso típico |
+|---|---|---|
+| `PreToolUse` | <Pill kind="gate">puede bloquear</Pill> | Deniega secretos, comandos destructivos, ediciones a archivos generados |
+| `UserPromptSubmit` | <Pill kind="gate">puede bloquear</Pill> | Rechaza prompts con credenciales. El stdout plano se agrega al contexto, así que también puede agregar detalles del branch y del issue |
+| `Stop` / `SubagentStop` | <Pill kind="gate">puede bloquear</Pill> | Corre `validate` antes de que el agente diga que terminó |
+| `PreCompact` | <Pill kind="gate">puede bloquear</Pill> | Guarda notas de traspaso antes de la compactación — Claude Code resumiendo y recortando la conversación para liberar contexto, ver [sesiones](#sessions) — o retenla hasta que se guarden |
+| `ConfigChange` | <Pill kind="gate">puede bloquear</Pill> | Audita o bloquea cambios de configuración a mitad de la sesión. Sigue siendo un hook |
+| `PostToolUse` | <Pill kind="plain">observar</Pill> | Autoformatea el archivo editado, registra el uso de herramientas. La herramienta ya corrió, así que exit 2 solo muestra stderr a Claude |
+| `SessionStart` / `SessionEnd` | <Pill kind="plain">observar</Pill> | El stdout plano de SessionStart se agrega al contexto: carga el índice de ADR, inicia el watcher del grafo de código. Los errores se muestran a ti, no al agente |
+| `Notification` | <Pill kind="plain">observar</Pill> | Te avisa cuando el agente está esperando input |
+
+### Conéctalo
+
+```json title=".claude/settings.json" lines="19 lines"
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Bash",
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-env.sh" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-validate.sh" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Small>`matcher` acota un hook a herramientas específicas — aquí, `Read` o `Bash` — así solo corre para llamadas que podrían tocar un archivo. `PreToolUse` es el evento que se dispara justo antes de que Claude Code corra una llamada a herramienta que coincide, a tiempo para bloquearla.</Small>
+
+```bash title=".claude/hooks/block-env.sh" lines="20 lines"
+#!/usr/bin/env bash
+# Hooks receive the tool call as JSON on stdin.
+in=$(cat)
+path=$(jq -r '.tool_input.file_path // empty' <<<"$in")
+cmd=$(jq -r '.tool_input.command // empty' <<<"$in")
+
+block() {
+  echo "Blocked: .env holds secrets. Read .env.example instead." >&2
+  exit 2
+}
+
+# Read tool: check the path.
+[[ "$path" == *.env.example ]] && exit 0
+[[ "$path" == *.env || "$path" == *.env.* ]] && block
+
+# Bash tool: check the command for .env / .env.local / ... (but not .env.example).
+grep -oE '(^|[[:space:]/])\.env(\.[a-z]+)?([[:space:]]|$)' <<<"$cmd" \
+  | grep -qv 'example' && block
+
+exit 0
+```
+
+```bash title=".claude/hooks/stop-validate.sh" lines="11 lines"
+#!/usr/bin/env bash
+in=$(cat)
+# Already continuing because of this hook: let it stop, don't loop forever.
+[[ "$(jq -r '.stop_hook_active // false' <<<"$in")" == "true" ]] && exit 0
+
+# validate.sh already reports only the first failure.
+if ! out=$(pnpm --silent validate 2>&1); then
+  printf '%s\n' "$out" >&2
+  exit 2
+fi
+exit 0
+```
+
+<Note>
+
+**Los hooks son la capa de retroalimentación rápida, no la capa de cumplimiento.** Viven en archivos que un agente con acceso de escritura puede editar, y solo ven las llamadas a herramientas con las que coinciden. Consérvalos, y pon el cumplimiento real debajo del agente: ver [Permisos y radio de impacto](#permissions). Como los hooks son específicos de cada agente, aquí está el equivalente portable de cada uno:
+
+| Hook de agente | Equivalente portable |
+|---|---|
+| PreToolUse (bloquear) | Sandbox, allowlist de salida de red, montajes de solo lectura |
+| PreToolUse (git) | Hooks de git, protección de branch, reglas pre-receive |
+| PostToolUse (registrar) | Logs de CI, log de auditoría sobre el token del agente |
+| SessionStart | Documento guía más índice de ADR, por convención |
+| Stop | Verificaciones de estado obligatorias, cola de merge |
+| UserPromptSubmit | Ninguno: valida en el issue en su lugar |
+
+</Note>
+
+<Note>
+
+**Revisa los hooks como si fueran código.** Corren con tus permisos en cada evento que coincide. Mantenlos rápidos, mantenlos en el repo para que todo el equipo los reciba, y haz que stderr diga qué hacer a continuación. Un hook que agota su tiempo de espera no bloquea: la llamada sigue adelante, así que un hook lento no es una compuerta. Los hooks de git (lefthook, husky) son el gemelo agnóstico de herramienta: la misma idea, disparada por eventos de git en lugar de eventos de agente.
+
+</Note>

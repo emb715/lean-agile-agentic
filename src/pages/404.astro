@@ -1,0 +1,19 @@
+---
+// GitHub Pages serves 404.html for unknown paths. Links carry the deploy base.
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found · Lean Agentic</title>
+    <style>body{font:17px/1.6 system-ui,sans-serif;max-width:34rem;margin:12vh auto;padding:0 1.25rem;color:#2a2420;background:#fbfaf7}a{color:#12766b}@media (prefers-color-scheme:dark){body{color:#f3efe8;background:#191714}a{color:#62c9b8}}</style>
+  </head>
+  <body>
+    <h1>Page not found</h1>
+    <p>Nothing lives at this address. Start from <a href={`${BASE}/guide/`}>the Guide</a> or <a href={`${BASE}/plain/`}>the Plain view</a>.</p>
+    <p lang="es">No hay nada en esta dirección. Empieza por <a href={`${BASE}/es/guide/`}>la Guía</a> o <a href={`${BASE}/es/plain/`}>la vista Simple</a>.</p>
+  </body>
+</html>

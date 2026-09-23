@@ -1,0 +1,28 @@
+---
+id: metrics
+sourceHash: ba9c4f3b76b4
+---
+| Metric | What it tells you (the authors' experience, not a measured finding) | Starting alarm |
+|---|---|---|
+| **Tasa de retrabajo de seguimiento** <Pill kind="plain">propuesta</Pill> | Reverts, reopens, o una corrección a los mismos archivos dentro de 7 días. Definición propia de esta guía, no la "deployment rework rate" de DORA — la primera que hay que rastrear si solo rastreas una: todo lo demás puede verse sano mientras la calidad se degrada. | En aumento |
+| Latencia de aprobación vs. tamaño del diff | Diffs grandes aprobados en minutos significa que la capa de revisión dejó de funcionar mientras sigue pareciendo que funciona, tal como encontraron quienes revisaban en Cisco a medida que los diffs crecían. | Diff grande aprobado en menos de 2 min |
+| Fallas de compuerta por compuerta | Una compuerta que nunca falla o es perfecta o no se está ejecutando. | Cualquier compuerta en 0% o por encima de 60% |
+| Tasa de flakiness por prueba | Los agentes "arreglan" los flakes cambiando código correcto, según la experiencia de los autores. | Cualquier prueba por encima de 1% |
+| Detección de loops | El mismo archivo editado muchas veces en una sesión, o la misma compuerta fallando repetidamente. | Edición \>5x, o falla de compuerta \>3x seguidas |
+| Resolución de comentarios del bot | Los comentarios descartados le enseñan a todos a ignorar al bot. | Por debajo de 40% |
+| Del PR abierto al merge, dividido por espera de revisión | Ubica el verdadero cuello de botella. | Espera de revisión en aumento |
+| Costo por PR fusionado | El único número que hace legible el tradeoff. | Ninguna: compara a lo largo del tiempo |
+
+<Note>
+
+**Esas alarmas son suposiciones, no hallazgos.** Son puntos de partida razonables que nadie ha medido en tu codebase. Registra el método y la fecha cuando reemplaces una por un número real, y no las cites como hechos. Lo mismo aplica a los valores por defecto de esta guía. El límite de 200 líneas para los documentos guía, por ejemplo, es el objetivo recomendado por el propio Claude Code, no algo medido en tu repo.
+
+</Note>
+
+### Evals para la configuración en sí <Pill kind="plain">emergente</Pill>
+
+Cambiar AGENTS.md, un skill, un hook o el modelo cambia el comportamiento del agente, casi siempre sin que falle ninguna prueba. Mantén un **conjunto de reproducción** pequeño: de cinco a diez issues reales y cerrados con criterios verificables de forma mecánica. Vuelve a correrlos cuando cambie la configuración y compara los resultados de la compuerta en el primer intento, los arreglos de seguimiento, y los tokens o el costo. Todavía no hay herramientas estándar, así que un script y una hoja de cálculo alcanzan para empezar.
+
+- Claude Code exporta métricas de OpenTelemetry cuando se define `CLAUDE_CODE_ENABLE_TELEMETRY=1`, incluyendo `claude_code.cost.usage` y `claude_code.token.usage`.
+- Etiqueta cada PR y commit de agente por identidad, para que la tasa de correcciones posteriores se pueda calcular, en lugar de estimarla.
+- Revisa las métricas según un calendario, de la misma manera en que corre la [verificación de desviación](#meta).

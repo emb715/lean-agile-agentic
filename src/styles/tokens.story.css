@@ -1,0 +1,27 @@
+/* Story renderer palette: newsprint and ink, with two signal colours used for one job each. Red is what could go wrong,
+   green is what stops it. No gradients, no shadows, square corners. Semantic names are shared with every renderer:
+   --acc is the green (links and "stopped"), --amb the red (warnings and "could go wrong"). */
+:root{
+  --bg:#EDEAE1; --surface:#F7F5EF;
+  --line:#CFCABB; --line-2:#A9A493;
+  --tx:#15130E; --tx2:#2E2B23; --tx3:#4A463B; --tx4:#575246;
+  --acc:#1B6B3F; --acc-bg:#1B6B3F1a; --amb:#B3271A; --amb-bg:#B3271A14;
+  --shadow:rgba(21,19,14,.2);
+  --font-sans:'Geist Sans','Geist',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --font-mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --font-serif:'Newsreader',Georgia,'Times New Roman',serif;
+  color-scheme:light;
+}
+/* Dark: the reader's choice wins (data-theme, set before paint by lib/theme.ts); with no choice yet, the OS preference decides. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#13120E; --surface:#1C1B16; --line:#33312A; --line-2:#514E42;
+  --tx:#EFEBDD; --tx2:#D9D5C5; --tx3:#B9B4A2; --tx4:#A9A48F;
+  --acc:#62CF8E; --acc-bg:#62CF8E22; --amb:#FF7A5F; --amb-bg:#FF7A5F1f;
+  --shadow:rgba(0,0,0,.6); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#13120E; --surface:#1C1B16; --line:#33312A; --line-2:#514E42;
+  --tx:#EFEBDD; --tx2:#D9D5C5; --tx3:#B9B4A2; --tx4:#A9A48F;
+  --acc:#62CF8E; --acc-bg:#62CF8E22; --amb:#FF7A5F; --amb-bg:#FF7A5F1f;
+  --shadow:rgba(0,0,0,.6); color-scheme:dark;
+}

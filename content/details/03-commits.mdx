@@ -1,0 +1,133 @@
+---
+id: commits
+---
+
+<Example label={"CONVENTIONAL COMMITS"}>
+
+<Eg html={"<span class=\"m\">feat</span><span class=\"i\">(auth):</span> add refresh token rotation\n<span class=\"r\">fix</span><span class=\"i\">(billing):</span> correct proration on downgrade\n<span class=\"i\">chore(deps):</span> bump build tooling\n<span class=\"m\">feat</span><span class=\"i\">(api)!:</span> drop v1 invoice endpoints          <span class=\"i\">← breaking change</span>"} />
+
+</Example>
+
+<Columns n={2}>
+
+<Box tone="w" k="Reject">
+
+```text
+updated stuff
+fix bug
+WIP
+feat: changes per JIRA-4821
+```
+
+</Box>
+
+<Box tone="a" k="Accept">
+
+```text
+fix(cart): stop double-charging on retry
+refactor(jobs): split queue worker from scheduler
+docs(adr): supersede 0015 with 0019
+```
+
+</Box>
+
+</Columns>
+
+<Small>The first three fail commitlint. The last, `feat: changes per JIRA-4821`, parses fine — commitlint's conventional config accepts it — so it's a style reject, not one the hook catches: vague, and it puts the ticket in the subject. Say what changed in the subject, and move the ticket to a footer.</Small>
+
+<Example label={"A TICKET NUMBER, IN THE FOOTER"}>
+
+<Eg html={"<span class=\"m\">fix</span><span class=\"i\">(cart):</span> stop double-charging on retry\n\nThe retry re-sent the charge before the first response arrived.\nIt now reuses the original idempotency key.\n\n<span class=\"r\">Refs:</span> PROJ-123"} />
+
+</Example>
+
+The subject stays about the change, and the ticket rides along as a footer. The spec allows any `token: value` footer, and its own example is `Refs: #123`. A footer joins this history to the [issue that explains why](#where), without putting a ticket ID in the code, where it goes stale (see [clean code](#cleancode)).
+
+| Type | Per the spec | This release-drafter config |
+|---|---|---|
+| `feat` | minor | minor, under Features |
+| `fix` | patch | patch, under Fixes |
+| `feat!` / `BREAKING CHANGE:` | major | major, under Breaking changes |
+| `chore` · `docs` · `refactor` | no bump implied | patch, under Maintenance |
+| `test` | no bump implied | patch, from the fallback rule |
+
+<Small>The spec implies no release for types other than feat and fix. This config releases the rest as a patch, because its Maintenance category and its fallback both default to patch. Change that if you want silent commits.</Small>
+
+```text title="commitlint.config.mjs" lines="7 lines"
+export default {
+  extends: ['@commitlint/config-conventional'],
+  rules: {
+    'subject-case': [2, 'never', ['upper-case', 'pascal-case']],
+    'header-max-length': [2, 'always', 72],
+  },
+}
+```
+
+<Small>Use the `.mjs` extension. `export default` in a plain `.js` file fails unless `package.json` has `"type": "module"`; the error you get, "please add rules" (observed by the authors on commitlint's current release), doesn't say why.</Small>
+
+```yaml title=".github/release-drafter.yml" lines="24 lines"
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+categories:
+  - title: Breaking changes
+    semver-increment: major
+    exclusive: true
+    when:
+      conventional:
+        breaking: true
+  - title: Features
+    semver-increment: minor
+    when:
+      conventional:
+        type: feat
+  - title: Fixes
+    when:
+      conventional:
+        type: fix
+  - title: Maintenance
+    when:
+      conventional:
+        types: [chore, refactor, docs]
+  - type: version-resolver
+    semver-increment: patch
+```
+
+```yaml title=".github/workflows/release-drafter.yml" lines="16 lines"
+name: release-drafter
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  update_release_draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: release-drafter/release-drafter@v7
+        with:
+          config-name: release-drafter.yml
+```
+
+<Small>This follows the current release-drafter README: categories with `when` and `semver-increment`. It matches the Conventional Commit type in the **PR title**, so squash-merge (GitHub's merge strategy that collapses every commit on a PR into one, using the PR title as its message) with a conventional title. Older tutorials show a top-level `version-resolver:` block and label lists, which is the previous format. The config was not executed here: check it with `npx release-drafter check-pr owner/repo NUMBER` (Node 24 or later, and a `GH_TOKEN`) or with a test PR.</Small>
+
+Because squash-merge turns the PR title into the commit on `main`, the convention has to hold on the title too, not just on each commit. Lint it on every push and edit:
+
+```yaml title=".github/workflows/pr-title.yml" lines="12 lines"
+name: pr-title
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+<Small>The `commit-msg` hook that runs commitlint is in the [lefthook config](#gates) above. Wrap the standard in a [create-commit skill](#skills) so agents follow it without being reminded.</Small>

@@ -1,0 +1,45 @@
+---
+id: steering
+---
+
+Run one question down every line of the file: **does this line name an event?** If yes, it is a [hook](#hooks). If it is a decision tied to a path, it is an [ADR](#adrs). If it is a how-to, it is a [skill](#skills). Whatever is left is steering. Claude Code's docs say these files are context, not enforced configuration, and point to hooks for anything that must always happen.
+
+```md title="AGENTS.md (skeleton, ~20 lines)" lines="21 lines"
+# AGENTS.md
+
+## Commands
+- Install: `pnpm install`
+- Validate before any PR: `pnpm validate`
+- Dev server: `pnpm dev`
+
+## Layout
+- `src/api/` routes → `src/services/` → `src/repos/`
+- `docs/decisions/INDEX.md` lists every ADR. Load the full file when you touch a governed path.
+- `docs/PERMISSIONS.md` says what this agent may do unattended. Reading it is not the control; `.claude/settings.json` is.
+
+## Rules (only what a hook can't enforce)
+- Reuse helpers in `src/lib/` before writing new ones.
+- Migrations must be reversible.
+- Comments explain why, never what. No ticket IDs in code.
+
+## Workflow
+- Specs live in the issue tracker. Work from the issue, not from local notes.
+- Commit with the `create-commit` skill. Open PRs with the `create-pr` skill.
+- Ending a session mid-task: write a handoff using `docs/handoff-template.md`.
+```
+
+<Columns n={2}>
+
+<Box k="Multi-tool teams" title="One source, many readers">
+
+Keep the real content in `AGENTS.md`, with a `CLAUDE.md` beside it holding one line, `@AGENTS.md`. Skip the import and Claude reads `CLAUDE.md` files only — `AGENTS.md` goes unread — and one teammate's own `CLAUDE.local.md` is enough to stop it loading for them, which is why the import is the state to start from. Claude Code [also reads `AGENTS.md` directly](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools) when there is no `CLAUDE.md` at all — `CLAUDE.local.md` and `.claude/CLAUDE.md` both count as one — on v2.1.277 or later, not in the first session after an install or upgrade, and not on third-party providers or with telemetry off. Add Claude-specific instructions below the import; Claude reads the imported file first, then the rest.
+
+</Box>
+
+<Box k="Monorepos" title="Push detail downward">
+
+Keep the root file lean. Package-specific guidance goes in a nested steering file that only loads when the agent works in that package. In Claude Code, `.claude/rules/` files with a `paths` glob in their frontmatter load only when matching files are read.
+
+</Box>
+
+</Columns>

@@ -1,0 +1,30 @@
+---
+import type { Checklist } from '../lib/data';
+import { scoreSummary } from '../lib/logic';
+import { ui, fmt, type Locale } from '../i18n';
+interface Props { checklist: Checklist; locale?: Locale }
+const { checklist, locale = 'en' } = Astro.props;
+const t = ui(locale);
+const score = scoreSummary(checklist.sample, checklist.items);
+---
+<div class="score" data-score>
+  <div class="score-top">
+    <div class="score-n"><span data-score-done>{score.done}</span><small> / {score.total}</small></div>
+    <div class="bars">
+      {score.groups.map((g) => (
+        <div class="bar" data-bar={g.tier}><span>{fmt(t.tierN, { n: g.tier })}</span><div class="track"><i style={`width:${g.pct}%`}></i></div><em>{g.done}/{g.total}</em></div>
+      ))}
+    </div>
+  </div>
+  {checklist.tiers.map((name, ti) => (
+    <div class="score-grp"><span class="lbl">{name}</span>
+      {checklist.items.filter((x) => x.tier === ti).map((it) => (
+        <label><input type="checkbox" data-item={it.id} checked={checklist.sample.includes(it.id)} /><span>{it.label}</span><a href={`#${it.pillar}`}>{t.scoreSee}</a></label>
+      ))}
+    </div>
+  ))}
+  <div class="score-foot">
+    <span>{t.scoreNext} <b data-score-next>{score.next?.label}</b> · <a href={`#${score.next?.pillar}`} data-score-next-link>{t.scoreOpen}</a></span>
+    <button type="button" class="btn" data-score-reset>{t.scoreClear}</button>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+---
+id: problem
+sourceHash: 831eab40cb67
+eyebrow: Por qué
+title: El problema
+callout: 'La postura de esta guía: la solución no es más documentación. Es menos documentación que sea estructuralmente difícil de ignorar, más compuertas que no dependan de que el agente elija cumplir.'
+---
+Cada nueva sesión de agente arranca solo con lo que está escrito donde el agente lo carga: el documento guía y la memoria automática se cargan al inicio de cada conversación, pero las decisiones tomadas la semana pasada, la razón por la que una migración es irreversible, por qué un endpoint se lanzó antes que otro — nada de eso persiste a menos que esté escrito en algún lugar que el agente realmente lea.
+
+Las instrucciones en prosa se hojean o se saltan. Los LLM no son determinísticos, así que una regla enterrada en la línea 240 de un documento guía es una regla que tarde o temprano se rompe: la propia documentación de Claude Code dice que los archivos de memoria no garantizan un cumplimiento estricto, y que los archivos más largos reducen la adherencia (ver [cómo Claude recuerda tu proyecto](https://code.claude.com/docs/en/memory)). Y sin un workflow compartido, los humanos y los agentes se desvían: specs locales en markdown que nadie más puede ver, commits sin historial revisable, PR sin noción de radio de impacto.

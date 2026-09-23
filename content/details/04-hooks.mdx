@@ -1,0 +1,141 @@
+---
+id: hooks
+---
+
+### Audit your steering doc: rule or hook?
+
+| Line in AGENTS.md | Type | Because |
+|---|---|---|
+| Route calls service, service calls repo | <Pill kind="gate">lint gate</Pill> | Layer boundaries are import rules: [a boundary linter](#arch) enforces them, so delete the line |
+| After implementing, run the tests | <Pill kind="gate">Stop hook</Pill> | Names an event: the agent finishing |
+| Migrations must be reversible | <Pill kind="rule">rule</Pill> | Needs judgment; back it with a CI check if you can |
+| Never read the env file | <Pill kind="gate">deny rule + hook</Pill> | A `Read(./.env)` deny rule covers the file tools and recognised Bash commands such as `cat`. A PreToolUse hook can also match the command text, for readers like `source .env` |
+| Never force-push or `rm -rf` | <Pill kind="gate">PreToolUse hook</Pill> | Names an event: a Bash call matching a pattern. Best effort: branch protection is the real control |
+| Format files after editing | <Pill kind="plain">PostToolUse hook</Pill> | Names an event; runs after the tool, so it can log or fix but can't undo it |
+| Load the ADR index at the start | <Pill kind="plain">SessionStart hook</Pill> | Names an event: session begins |
+| Reject prompts that paste API keys | <Pill kind="gate">UserPromptSubmit hook</Pill> | Names an event: the user sends a prompt |
+
+### The exit code is the simplest API
+
+<Columns n={3}>
+
+<Box k="exit 0" title="Allow">
+
+Let it through.
+
+</Box>
+
+<Box tone="w" k="exit 2" title="Block">
+
+Stop it. stderr goes back to the agent, so it knows why.
+
+</Box>
+
+<Box k="any other" title="Error">
+
+Non-blocking. Surfaced to you, the action still proceeds.
+
+</Box>
+
+</Columns>
+
+<Small>Some hooks can print a JSON decision object to stdout instead of relying on the exit code, for a reason string or a more specific outcome. Check the event before you rely on exit 2 to block: `PermissionRequest` doesn't honor it, so gate that event with JSON output.</Small>
+
+### The event menu
+
+<Small>Most pre-events are gates and most post-events are logs, but check each event: `PreCompact` and `ConfigChange` can block too. Event names are Claude Code's; other agent tools expose similar lifecycle events under other names.</Small>
+
+| Event | Role | Typical use |
+|---|---|---|
+| `PreToolUse` | <Pill kind="gate">can block</Pill> | Deny secrets, destructive commands, edits to generated files |
+| `UserPromptSubmit` | <Pill kind="gate">can block</Pill> | Reject prompts with credentials. Plain stdout is added to context, so it can also add branch and issue details |
+| `Stop` / `SubagentStop` | <Pill kind="gate">can block</Pill> | Run `validate` before the agent claims it is done |
+| `PreCompact` | <Pill kind="gate">can block</Pill> | Save handoff notes before compaction — Claude Code summarizing and trimming the conversation to free context, see [sessions](#sessions) — or hold it until they are saved |
+| `ConfigChange` | <Pill kind="gate">can block</Pill> | Audit or block settings changes mid-session. It is still a hook |
+| `PostToolUse` | <Pill kind="plain">observe</Pill> | Auto-format the edited file, log tool usage. The tool already ran, so exit 2 only shows stderr to Claude |
+| `SessionStart` / `SessionEnd` | <Pill kind="plain">observe</Pill> | SessionStart's plain stdout is added to context: load the ADR index, start the code-graph watcher. Errors show to you, not the agent |
+| `Notification` | <Pill kind="plain">observe</Pill> | Ping you when the agent is waiting for input |
+
+### Wire it up
+
+```json title=".claude/settings.json" lines="19 lines"
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Bash",
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-env.sh" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-validate.sh" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Small>`matcher` narrows a hook to specific tools — here, `Read` or `Bash` — so it only runs for calls that could touch a file. `PreToolUse` is the event fired just before Claude Code runs a matched tool call, in time to block it.</Small>
+
+```bash title=".claude/hooks/block-env.sh" lines="20 lines"
+#!/usr/bin/env bash
+# Hooks receive the tool call as JSON on stdin.
+in=$(cat)
+path=$(jq -r '.tool_input.file_path // empty' <<<"$in")
+cmd=$(jq -r '.tool_input.command // empty' <<<"$in")
+
+block() {
+  echo "Blocked: .env holds secrets. Read .env.example instead." >&2
+  exit 2
+}
+
+# Read tool: check the path.
+[[ "$path" == *.env.example ]] && exit 0
+[[ "$path" == *.env || "$path" == *.env.* ]] && block
+
+# Bash tool: check the command for .env / .env.local / ... (but not .env.example).
+grep -oE '(^|[[:space:]/])\.env(\.[a-z]+)?([[:space:]]|$)' <<<"$cmd" \
+  | grep -qv 'example' && block
+
+exit 0
+```
+
+```bash title=".claude/hooks/stop-validate.sh" lines="11 lines"
+#!/usr/bin/env bash
+in=$(cat)
+# Already continuing because of this hook: let it stop, don't loop forever.
+[[ "$(jq -r '.stop_hook_active // false' <<<"$in")" == "true" ]] && exit 0
+
+# validate.sh already reports only the first failure.
+if ! out=$(pnpm --silent validate 2>&1); then
+  printf '%s\n' "$out" >&2
+  exit 2
+fi
+exit 0
+```
+
+<Note>
+
+**Hooks are the fast-feedback layer, not the enforcement layer.** They live in files an agent with write access can edit, and they only see the tool calls they are matched on. Keep them, and put the real enforcement below the agent: see [Permissions &amp; blast radius](#permissions). Because hooks are agent-specific, here is the portable equivalent of each:
+
+| Agent hook | Portable equivalent |
+|---|---|
+| PreToolUse (block) | Sandbox, egress allowlist, read-only mounts |
+| PreToolUse (git) | Git hooks, branch protection, pre-receive rules |
+| PostToolUse (log) | CI logs, audit log on the agent's token |
+| SessionStart | Steering doc plus ADR index, by convention |
+| Stop | Required status checks, merge queue |
+| UserPromptSubmit | None: validate at the issue instead |
+
+</Note>
+
+<Note>
+
+**Review hooks like code.** They run with your permissions on every matching event. Keep them fast, keep them in the repo so the whole team gets them, and make stderr say what to do next. A hook that times out doesn't block: the call goes ahead, so a slow hook is not a gate. Git hooks (lefthook, husky) are the tool-agnostic twin: same idea, triggered by git events instead of agent events.
+
+</Note>

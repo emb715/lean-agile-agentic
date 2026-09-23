@@ -1,0 +1,8 @@
+---
+const { tone = '', k, title } = Astro.props;
+---
+<div class:list={['box', tone]}>
+  {k && <span class="mono k">{k}</span>}
+  {title && <b>{title}</b>}
+  <div class="d"><slot /></div>
+</div>

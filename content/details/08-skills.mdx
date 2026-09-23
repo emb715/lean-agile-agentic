@@ -1,0 +1,59 @@
+---
+id: skills
+---
+
+| Skill | What it does |
+|---|---|
+| Create PR | Checks the change's [size](#trunk) first, then follows the PR template: impact of the change, how the system is affected, [ADR](#adrs) (Architecture Decision Record) links, a reading order for the diff, and notes for reviewers (bots and humans) and for future reference. |
+| Create commit | Follows the [commit conventions](#commits) and any project-specific requirement. |
+| Record a decision <Pill kind="ok">proposed</Pill> | Writes the next numbered ADR from the template, adds its [INDEX line](#adrs) with path globs, and marks any superseded ADR. |
+| Project-specific | How to use this repo's CLI tools, MCPs and coding style. Not library documentation: [fetch that by version](#vdocs). |
+
+```md title=".claude/skills/create-pr/SKILL.md" lines="12 lines"
+---
+name: create-pr
+description: Open a pull request that follows the repo's PR template. Use when the user asks to open, create or submit a PR.
+---
+
+1. Run `pnpm validate`. Stop and report if it fails.
+2. Run `bash scripts/pr-size.sh`. Over the warning level, look for a slice that can merge on its own and propose the split. Over the limit, draft a `Size exception:` line in the PR body explaining why it can't be split, and open the PR anyway.
+3. Diff against `origin/main`. Classify the impact: docs, ui, schema, security.
+4. Fill every section of `.github/pull_request_template.md`. Link the issue and any ADR the change touches.
+5. Confirm the commit history follows Conventional Commits.
+6. `gh pr create --title "<conventional title>" --body-file <filled template>`
+7. Don't set the impact label — [the labeler](#bots) applies it from the changed paths, not this skill.
+```
+
+```md title=".github/pull_request_template.md" lines="22 lines"
+## What and why
+One paragraph. Link the issue: Closes #
+
+## Impact
+- [ ] docs   - [ ] ui   - [ ] schema   - [ ] security
+How the system is affected, and what could break.
+Evidence: link the test run, screenshot, benchmark or query result.
+
+## Decisions
+ADRs touched or created:
+
+## Reviewer notes
+Read first: the files that carry the change, in the order to read them.
+Mechanical (skim): renames, moves, generated files.
+Left out on purpose:
+<!-- Over the size limit? Add a line starting "Size exception:" that says why this cannot be split. -->
+
+## Rollback
+How this is undone. "Low risk, internal only" is a valid answer.
+
+## Validation
+`pnpm validate` passed. Manual checks:
+```
+
+<Small>The commit says what changed. The PR shows what that did to the system: the link under Impact gives a reviewer, human or bot, something to check rather than a claim. The reading order and the mechanical list are for whoever faces a large diff and needs to know where to start. In Cisco's data, changes the author had annotated first went with fewer defects, though that may only mean careful authors annotate.</Small>
+
+### Before you write a skill
+
+- Will a newer model do this well without the skill? If so, skip it.
+- Will it need human hours every month to keep current? If so, it will rot. Skip it or shrink it.
+- Does it encode *this repo's* convention, or a general tutorial? Keep the first, drop the second.
+- Does it restate a public library's docs? Don't write it. It goes stale at the next version bump. [Retrieve docs for the installed version](#vdocs) instead.

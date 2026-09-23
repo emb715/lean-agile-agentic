@@ -1,0 +1,19 @@
+---
+// Opens the view the reader used last, in Spanish; both views are also directly linkable.
+const DEFAULT_VIEW = 'guide';
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lean Agentic</title>
+    <meta http-equiv="refresh" content={`0; url=${BASE}/es/${DEFAULT_VIEW}/`} />
+    <script is:inline define:vars={{ DEFAULT_VIEW, BASE }}>
+      var v = DEFAULT_VIEW;
+      try { var s = localStorage.getItem('lean-agentic-view'); if (s === 'plain' || s === 'guide' || s === 'story') v = s; } catch (e) {}
+      location.replace(BASE + '/es/' + v + '/' + location.hash);
+    </script>
+  </head>
+  <body><p><a href={`${BASE}/es/guide/`}>Vista Guía</a> · <a href={`${BASE}/es/plain/`}>Vista Simple</a></p></body>
+</html>

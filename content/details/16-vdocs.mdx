@@ -1,0 +1,37 @@
+---
+id: vdocs
+---
+
+Split the two jobs. **Skills carry this repository's conventions**: how we open a PR, how we name things. **Library facts are retrieved**, for the exact version in your lockfile, at the moment the task needs them.
+
+| Source | Use it when |
+|---|---|
+| A docs MCP server (Model Context Protocol, how agents reach tools and data) | You want current docs for a specific version on demand. Context7, for example, takes a library ID with a version in it (`/org/project/version`, e.g. `/vercel/next.js/v14.3.0-canary.87`). |
+| `llms.txt` on the vendor's site | The vendor publishes an index or full-text file for models. Some doc sites do; Claude Code's own docs point at one. |
+| The installed package itself | Types (`.d.ts`), bundled README and changelog are exactly the version you run. Cheapest source for a small question. |
+| The CLI's own help | For command-line tools, `--help` reflects the installed binary. |
+
+```md title="AGENTS.md (two lines, in the Rules section)" lines="2 lines"
+- Before using a library API, check the installed version in the lockfile and read docs for that version.
+- If the docs and your memory disagree, the docs win.
+```
+
+<Columns n={2}>
+
+<Box tone="a" k="Keep as a skill">
+
+Repo-specific and stable: PR and commit flow, how to run the app, naming and layout conventions, how to use this team's internal CLI.
+
+</Box>
+
+<Box tone="w" k="Retire as a skill">
+
+Anything that restates a public library: framework idioms, API reference, "how X v19 works". Replace it with a retrieval step.
+
+</Box>
+
+</Columns>
+
+<Small>This is the "fetched by query" layer from [where a fact lives](#where): it costs tokens only for the question asked, and it is only as current as the source you fetch from. Measure that token cost on your own repo before quoting it.</Small>
+
+<Small>A cache is this guide's own proposal, not a sourced practice. Key retrieved docs by `package@version` from the lockfile and refetch only when that entry changes, so a repeated question costs no fetch. A source with no version, such as an `llms.txt`, needs a time limit instead. Check whether your docs server already caches before you add a layer of your own.</Small>

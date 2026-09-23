@@ -1,0 +1,63 @@
+---
+id: testint
+sourceHash: 8b053e891b0b
+---
+<Columns n={3}>
+
+<Box tone="a" k="Capa 1" title="Preguntar primero">
+
+Una [regla ask](#permissions) le pregunta a una persona antes de que el agente edite la configuración de lint, tipos y pruebas, o los workflows.
+
+</Box>
+
+<Box tone="a" k="Capa 2" title="Verificación de diff en CI">
+
+Falla el PR si hay pruebas recién omitidas o menos aserciones que antes. Por debajo del agente, así que no se puede desactivar desde dentro de la sesión.
+
+</Box>
+
+<Box tone="a" k="Capa 3" title="Configuración propiedad de una persona">
+
+[CODEOWNERS](#permissions) (el archivo que mapea rutas a quienes deben revisarlas) en las rutas de las compuertas, sin la identidad del agente.
+
+</Box>
+
+</Columns>
+
+```bash title="scripts/no-test-weakening.sh" lines="22 lines"
+#!/usr/bin/env bash
+# A change must not reach green by weakening the tests. Stops at the first finding.
+base="${1:-origin/main}"
+git rev-parse --verify -q "$base" >/dev/null || { echo "Base ref $base not found. Run: git fetch origin main" >&2; exit 1; }
+# Same test-file pattern as scripts/pr-size.sh: keep both in sync.
+tests=(':(glob)**/*.test.*' ':(glob)**/*.spec.*' ':(glob)**/*_test.*' ':(glob)**/test_*.py' ':(glob)**/tests/**' ':(glob)**/__tests__/**')
+diff=$(git diff "$base"...HEAD -U0 -- "${tests[@]}")
+
+# 1. Tests newly skipped or focused.
+if grep -m1 -nE '^\+[^+].*(\.skip\(|\.only\(|\bxit\(|\bxdescribe\(|@pytest\.mark\.skip|@Disabled|t\.Skip\(|#\[ignore\])' <<<"$diff"; then
+  echo "A test was skipped or focused in this diff. Fix the test or explain in the PR." >&2
+  exit 1
+fi
+
+# 2. Fewer assertions than before.
+assert='(expect\(|assert|\.should)'
+removed=$(grep -cE "^-[^-].*${assert}" <<<"$diff")
+added=$(grep -cE "^\+[^+].*${assert}" <<<"$diff")
+if (( removed > added )); then
+  echo "Assertions went down ($removed removed, $added added). Explain it in the PR." >&2
+  exit 1
+fi
+```
+
+<Small>Para ejecutarlo en `validate`, descomenta su línea en `scripts/validate.sh`. Lee el diff contra el branch de destino, así que necesita `origin/main` y falla con un mensaje claro cuando esa referencia falta.</Small>
+
+### Haz de la prueba el contrato
+
+| Práctica | Por qué importa para agentes |
+|---|---|
+| Escribe la prueba a partir del criterio de aceptación y obsérvala fallar por la razón que esperas | Una prueba escrita después del código puede pasar de forma tautológica: afirma lo que hace el código, no lo que se pedía. Una prueba que falla por un typo en un fixture no prueba nada. |
+| Verifica ejecutando la cosa | El lint y las pruebas unitarias pueden estar en verde mientras la funcionalidad está rota. Dale al agente una manera de observar el comportamiento: un script de humo o `curl` para una API, Playwright o una herramienta de navegador para la UI. |
+| Pon en cuarentena las pruebas inestables antes de ejecutar agentes sin supervisión | Una persona ve una prueba inestable y reintenta. Un agente ve una falla, forma una teoría, y cambia código correcto para arreglar un bug que no existe. |
+| Mutation testing en el código cambiado <Pill kind="plain">opcional</Pill> | Verifica que las pruebas fallen cuando el código se rompe: Stryker (JS), mutmut (Python), PIT (JVM). Lento, así que ejecútalo cada noche en vez de por commit. |
+
+<Small>Las filas sobre la prueba tautológica y el reintento de pruebas inestables son razonamiento propio de esta guía, no un hallazgo citado.</Small>

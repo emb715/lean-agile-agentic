@@ -1,0 +1,42 @@
+---
+id: trunk
+'n': 7
+order: 7
+tier: 1
+tierLabel: Delivery
+name: Trunk-Based Development
+short: Trunk-based development
+blurb: Short branches keep agents close to production
+rule: Short-lived branches and feature flags keep agents working against what is actually shipping.
+goal: Every change is small and short-lived, so it can be reviewed properly and an agent's picture of the code matches what is shipping.
+why:
+  label: why?
+  text: Gates on every merge keep trunk releasable, which is what lets you delete the stabilisation branch (a branch held open only to stage a release for final checks). Flags let unfinished work ship dark — merged to trunk but hidden until switched on — instead of aging on a branch.
+sources:
+  - label: Trunk Based Development
+    url: https://trunkbaseddevelopment.com
+  - label: git worktree
+    url: https://git-scm.com/docs/git-worktree
+  - label: Feature Toggles (aka Feature Flags)
+    url: https://martinfowler.com/articles/feature-toggles.html
+  - label: "Trunk-Based Development: Your Pull Requests Are Still Too Big"
+    url: https://codecraftdiary.com/2026/04/29/trunk-based-development-your-pull-requests-are-still-too-big/
+  - label: 'Google Engineering Practices: Small CLs'
+    url: https://google.github.io/eng-practices/review/developer/small-cls.html
+  - label: Code Review at Cisco Systems
+    url: https://static0.smartbear.co/support/media/resources/cc/book/code-review-cisco-case-study.pdf
+  - label: The AI Productivity Paradox
+    url: https://www.faros.ai/blog/ai-software-engineering
+detailLabel: 6 templates · 3 tables
+guide:
+  why:
+    label: why so short?
+    text: Gates on every merge keep trunk releasable, which is what lets you delete the stabilisation branch (a branch held open only to stage a release for final checks). Flags let unfinished work ship dark — merged to trunk but hidden until switched on — instead of aging on a branch.
+  pointer: the limits and the gate
+  mark: what is actually shipping
+  fold: Reference · what “short-lived” means, size limits, flags
+---
+
+One trunk, short-lived branches. Agents work best against a branch that is always close to what is actually shipping. A long-lived branch is stale context waiting to mislead one.
+
+Time is half of short-lived. Size is the other half: a change too big to review properly waits in a queue, and that wait is a long-lived branch by another name. Agents make it easy to write more than a person can review carefully, so the limits, and a gate that enforces them, are in the detail below.

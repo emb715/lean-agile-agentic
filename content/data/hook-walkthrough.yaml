@@ -1,0 +1,36 @@
+- label: Agent acts
+  desc: The agent needs an API key name, so it decides to read the .env file.
+  code: |-
+    tool call
+      Read(file_path: "/repo/.env")
+  blocked: false
+- label: PreToolUse
+  desc: The harness pauses before running the tool and hands the call to the hook as JSON on stdin.
+  code: |-
+    stdin →
+    { "tool_name": "Read",
+      "tool_input": {
+        "file_path": "/repo/.env" } }
+  blocked: false
+- label: exit 2
+  desc: The script sees a path ending in .env, writes a reason to stderr and exits 2.
+  code: |-
+    block-env.sh
+      path matches *.env
+      echo "Blocked: ..." >&2
+      exit 2
+  blocked: true
+- label: Blocked
+  desc: The Read never runs. stderr goes back to the agent, so it knows why and what to do next.
+  code: |-
+    tool result → agent
+      Blocked: .env holds secrets.
+      Read .env.example instead.
+  blocked: true
+- label: Agent adapts
+  desc: The agent reads the example file. The hook allows it, exit 0, and the work carries on.
+  code: |-
+    tool call
+      Read(file_path: "/repo/.env.example")
+    block-env.sh → exit 0  (allowed)
+  blocked: false

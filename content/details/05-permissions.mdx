@@ -1,0 +1,210 @@
+---
+id: permissions
+---
+
+<Columns n={3}>
+
+<Box tone="a" k="Autonomous" title="Reversible, no external side effects">
+
+Read source, docs and tests. Run the gate. Write to a feature branch. Open a PR and comment on issues.
+
+</Box>
+
+<Box k="Ask first" title="Agent proposes, human approves">
+
+New dependencies. CI configuration. Migrations. Auth, session and crypto code. Deploy and infrastructure config. **The gate definitions themselves.**
+
+</Box>
+
+<Box tone="w" k="Never" title="Needs a human's hands">
+
+Force-push to protected branches. Delete branches or tags. Publish releases. Migrate anything but a local database. Touch production credentials, money movement or customer data.
+
+</Box>
+
+</Columns>
+
+<Small>The tiers are OWASP **LLM06:2025 Excessive Agency**'s three controls: least privilege, human approval for high-impact actions, and authorization enforced downstream of the model. GitHub's Copilot cloud agent already ships this way: its own branch, no merge rights, workflows held until a human approves them. Which paths land in which tier is this guide's proposal, and yours will differ.</Small>
+
+### Five layers, weakest to strongest
+
+The tier says what the agent may do. The layer says where the rule lives. Anything in the Ask-first or Never tier needs a layer the agent cannot edit.
+
+| Layer | Example | Can the agent get around it? |
+|---|---|---|
+| Prose | A rule in AGENTS.md | Yes. It can skip it or misjudge it. |
+| Permission rules and hooks | `permissions.deny`, a PreToolUse hook | Partly. Deny rules cover built-in file tools and recognised Bash commands (`cat`, `sed`, redirects), not a script that opens the file itself. |
+| OS sandbox | `sandbox` in settings | No, for Bash and its child processes, once the unsandboxed fallback is off and it fails closed (blocks the action if the sandbox can't start, rather than letting it run unsandboxed). macOS, Linux and WSL2 only. |
+| Managed settings | `managed-settings.json`, server-managed or MDM | No. Highest precedence: user, project and CLI values can't loosen them. |
+| Outside the agent | Branch protection, CODEOWNERS (GitHub's file mapping a path to its required reviewers), agent identity, egress policy, secrets broker | No. The agent doesn't hold the keys. |
+
+<Small>"Server-managed" and "MDM" (mobile device management) both mean settings pushed from outside the repo — hosted policy or your device-management tool — so a checkout on the agent's machine can't change them. Hooks and deny rules give fast local feedback, and that is worth having. But if a rule matters, make sure something in the bottom three rows also enforces it. A `ConfigChange` hook can audit settings edits mid-session, but it is still a hook.</Small>
+
+### How each tier maps to Claude Code
+
+| Tier | Mechanism | What to know |
+|---|---|---|
+| Autonomous | `allow` rules, and the Bash sandbox's auto-allow | Only what you list runs without a prompt |
+| Ask first | `ask` rules | A prompt every time. In `dontAsk` mode, anything that would prompt is denied, so unattended runs fail closed |
+| Never | `deny` rules, delivered as managed settings so they can't be loosened | Bash rules stop the usual form of a command, not every spelling. Back them with branch protection and CI-only publishing |
+
+<Small>Rules are checked deny first, then ask, then allow, and the first match wins. Every rule here also works in `managed-settings.json`, where user and project settings can't override it.</Small>
+
+### The structural controls
+
+- **Agent identity.** Agents commit under their own account with a scoped token. That gives an audit trail, makes branch protection and CODEOWNERS apply to them, and lets you revoke them without touching anyone else's credentials.
+- **Egress allowlist.** Default-deny outbound — egress is traffic leaving the machine. An agent with open network and repository read access is an exfiltration path: a route for data to leave with nobody approving it.
+- **No plaintext secrets on disk.** Use short-lived injected credentials or a secrets broker (a service that hands out short-lived credentials instead of storing long-lived ones on disk), and "block the env file" stops being a per-path patch job.
+- **Read-only mounts.** Mount anything the agent shouldn't write read-only, instead of maintaining a list of forbidden paths.
+
+### Templates
+
+```md title="docs/PERMISSIONS.md (skeleton)" lines="23 lines"
+# Permissions and blast radius
+
+What can an agent do unattended, and what is the worst outcome if it is wrong?
+Enforcement lives below the agent. Hooks and prose are advisory.
+
+## Autonomous
+- Read source, docs, tests. Run `pnpm validate`.
+- Write to a feature branch. Open a PR. Comment on issues.
+
+## Ask first (human approves before it lands)
+- Dependencies. CI config. Migrations. Auth, session, crypto.
+- Deploy and infrastructure config.
+- Gate definitions: `package.json` scripts, lint/type/test config, `.github/workflows/**`, `.claude/**`.
+
+## Never
+- Force-push protected branches. Delete branches or tags. Publish releases.
+- Migrate a non-local database. Read or write production credentials.
+
+## Structural controls (confirm by hand; the repo can't prove them)
+- [ ] Branch protection: required status check, code-owner review, no admin bypass
+- [ ] Agent commits under its own identity with a scoped token
+- [ ] Egress is default-deny with an allowlist
+- [ ] No plaintext production credentials on a filesystem the agent can read
+```
+
+<Small>Nothing loads this file. `AGENTS.md` points at it, so every session sees it, and `scripts/permissions-drift.sh` below fails CI when an Ask-first path has no matching rule in `.claude/settings.json`. The Never tier and the structural checklist stay a human read: a green check covers only what the repo can see, not branch protection, token scope or the network policy.</Small>
+
+```json title=".claude/settings.json (excerpt): deny, ask and the OS sandbox" lines="38 lines"
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(!.env.example)",
+      "Read(./secrets/**)",
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)"
+    ],
+    "ask": [
+      "Edit(package.json)",
+      "Edit(.github/workflows/**)",
+      "Edit(.github/CODEOWNERS)",
+      "Edit(.claude/**)",
+      "Edit(AGENTS.md)",
+      "Edit(scripts/**)",
+      "Edit(eslint.config.*)",
+      "Edit(tsconfig*.json)",
+      "Edit(vitest.config.*)",
+      "Edit(playwright.config.*)",
+      "Edit(pytest.ini)",
+      "Edit(pyproject.toml)",
+      "Edit(commitlint.config.*)",
+      "Edit(lefthook.yml)",
+      "Bash(pnpm add *)",
+      "Bash(yarn add *)",
+      "Bash(bun add *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": { "denyRead": ["~/"], "allowRead": ["."] },
+    "network": { "allowedDomains": ["github.com", "*.npmjs.org"] }
+  }
+}
+```
+
+<Small>The `ask` list is the "gate definitions and new dependencies" tier; add your runner's install command. Paths are gitignore-style, relative to the current directory. The two publish lines are a first line of defence only: `sh -c 'npm publish'` slips past a Bash rule, so publish from CI on a tagged release.</Small>
+
+```text title="scripts/permissions-drift.sh: the policy must match the config it describes" lines="22 lines"
+#!/usr/bin/env bash
+# Every backticked path under "## Ask first" in the policy must have a
+# matching ask or deny rule in settings.json. Stops the two from drifting apart.
+set -uo pipefail
+policy=docs/PERMISSIONS.md
+settings=.claude/settings.json
+[[ -f "$policy" ]] || { echo "$policy not found." >&2; exit 1; }
+[[ -f "$settings" ]] || { echo "$settings not found." >&2; exit 1; }
+
+section=$(awk '/^## Ask first/{f=1;next}/^## /{f=0}f' "$policy")
+missing=()
+while IFS= read -r p; do
+  [[ -z "$p" ]] && continue
+  esc=$(printf '%s' "$p" | sed 's/[.[*^$]/\\&/g')
+  grep -Eq "\"(Edit|Bash)\([^)]*${esc}[^)]*\)\"" "$settings" || missing+=("$p")
+done < <(grep -oE '`[^`]+`' <<<"$section" | tr -d '`' | sort -u)
+
+if (( ${#missing[@]} )); then
+  echo "$policy marks these 'ask first' but $settings has no matching rule:" >&2
+  printf '  %s\n' "${missing[@]}" >&2
+  exit 1
+fi
+```
+
+<Small>Uncomment its line in `scripts/validate.sh` to run it. It checks only the Ask-first tier, the one with a structured counterpart to check against.</Small>
+
+```text title="managed-settings.json: policy the repo can't override" lines="6 lines"
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./secrets/**)"],
+    "disableBypassPermissionsMode": "disable"
+  }
+}
+```
+
+<Small>The managed file goes in `/Library/Application Support/ClaudeCode/` on macOS or `/etc/claude-code/` on Linux and WSL. A copy baked into a repository's Dockerfile can be changed by anyone with write access, so for policy engineers can't bypass, deliver it through server-managed settings or your MDM. Leave `allowManagedPermissionRulesOnly` out of this file: turning it on makes managed settings the only source of permission rules, so every project-level `ask` and `deny` rule above — the ones enforcing the gate definitions — stops applying.</Small>
+
+```text title="scripts/check-codeowners.sh: the agent must never own its own gates" lines="18 lines"
+#!/usr/bin/env bash
+agent="${AGENT_LOGIN:?set AGENT_LOGIN to the agent account name}"
+file=.github/CODEOWNERS
+[[ -f "$file" ]] || { echo "$file not found." >&2; exit 1; }
+
+if grep -Eiq "@${agent}([[:space:]]|$)" "$file"; then
+  echo "$file lists the agent identity @$agent. Remove it." >&2
+  exit 1
+fi
+
+for p in /package.json /.github/workflows/ /.claude/ /lefthook.yml /AGENTS.md \
+         /scripts/ /eslint.config.* /tsconfig*.json /vitest.config.* \
+         /playwright.config.* /pytest.ini /pyproject.toml /commitlint.config.*; do
+  if ! grep -Eq "^${p//./\\.}([[:space:]]|$)" "$file"; then
+    echo "$file has no owner for the gate path $p" >&2
+    exit 1
+  fi
+done
+```
+
+<Small>Uncomment its line in `scripts/validate.sh` to run it, with `AGENT_LOGIN` set to the agent's account name.</Small>
+
+```text title=".github/CODEOWNERS (gate paths)" lines="15 lines"
+/package.json          @your-org/platform
+/.github/workflows/    @your-org/platform
+/.github/CODEOWNERS    @your-org/platform
+/.claude/              @your-org/platform
+/scripts/              @your-org/platform
+/lefthook.yml          @your-org/platform
+/eslint.config.*       @your-org/platform
+/tsconfig*.json        @your-org/platform
+/vitest.config.*       @your-org/platform
+/playwright.config.*   @your-org/platform
+/pytest.ini            @your-org/platform
+/pyproject.toml        @your-org/platform
+/commitlint.config.*   @your-org/platform
+/AGENTS.md             @your-org/architects
+/docs/decisions/       @your-org/architects
+```

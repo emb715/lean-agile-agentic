@@ -1,0 +1,45 @@
+---
+id: graph
+---
+
+| Question | Without an index | With a graph |
+|---|---|---|
+| Where is `chargeInvoice` defined? | Grep, open candidates | Symbol lookup, one result |
+| Who calls it? | Grep, read every hit | Callers list |
+| What breaks if I change it? | Guess, then run tests | Impact query before editing |
+| What's in this 900-line file? | Read all 900 lines | Outline: symbols and signatures |
+| Is this export dead? | Grep and hope | Dead-code query with consumers |
+
+### Four ways to answer those questions
+
+| Source | What it gives | Cost | Examples |
+|---|---|---|---|
+| An index or graph, over MCP (Model Context Protocol, how agents reach tools and data) | Symbols, callers and impact across files, answered from a stored index | It must be built and kept fresh | [GitNexus](https://github.com/abhigyanpatwari/GitNexus) (PolyForm Noncommercial licence: commercial use needs a separate one). [jCodeMunch](https://github.com/jgravelle/jcodemunch-mcp), a symbol-level, tree-sitter-based MCP server for code exploration |
+| A language server (LSP) | Definitions, references, hover and diagnostics, computed live by the language's own tooling, with no index to keep | One server per language, set up per repository | The [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) is the open standard behind an editor's "go to definition". [Serena](https://github.com/oraios/serena) exposes language servers to agents over MCP (main application GPL-3.0) |
+| A ranked map, or search by structure | A budgeted summary of a repository's important symbols, or a search on code structure instead of text | Less exact than an index, but no server to run | [Aider's repository map](https://aider.chat/docs/repomap.html). [ast-grep](https://ast-grep.github.io/) (open source) |
+| Plain search | Grep and glob | Free, but it reads whole files | Whatever your shell has |
+
+<Small>Tool-agnostic: pick by mechanism, not by name, and measure tokens per task before and after. Tools in this area change quickly, so check a tool's licence and upkeep before you depend on it.</Small>
+
+### Beyond code
+
+The same idea works for the files that are not code. A local parser such as [LiteParse](https://www.llamaindex.ai/liteparse) (open source, from the LlamaIndex team) turns PDFs, Office files and images into text with positions, on your own machine, so an agent can pull the passage it needs instead of loading a whole document. It is a parser, not an index, and this guide has not measured it.
+
+### Make the habit stick
+
+```bash title=".claude/hooks/nudge-large-read.sh — optional: turn a rule into a gate" lines="12 lines"
+#!/usr/bin/env bash
+in=$(cat)
+f=$(jq -r '.tool_input.file_path // empty' <<<"$in")
+lim=$(jq -r '.tool_input.limit // empty' <<<"$in")
+pages=$(jq -r '.tool_input.pages // empty' <<<"$in")
+
+# Plain-text files read without a range. PDFs, images and other binaries are skipped.
+if [[ -z "$lim" && -z "$pages" && -f "$f" ]] && grep -Iq . "$f" && [[ $(wc -l <"$f") -gt 300 ]]; then
+  echo "Large file: $f. Get its outline or search first, or read with offset and limit." >&2
+  exit 2
+fi
+exit 0
+```
+
+<Small>The Read tool's input is `file_path`, `offset`, `limit` and `pages`. Wire the hook on `PreToolUse` with matcher `Read`. Tune the threshold to your repo. Pair it with a `SessionStart` hook that starts the indexer or its file watcher, so the index stays current.</Small>

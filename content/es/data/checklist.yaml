@@ -1,0 +1,69 @@
+sourceHash: 0cd9a9f4deb0
+tiers:
+  - Nivel 0 · Cimientos
+  - Nivel 1 · Barreras de protección
+  - Nivel 2 · Memoria
+  - Nivel 3 · Escala
+items:
+  - id: steering
+    label: AGENTS.md existe y se mantiene por debajo de 200 líneas
+  - id: validate
+    label: Un comando (validate) ejecuta todas las compuertas
+  - id: commitlint
+    label: La convención de commits se hace cumplir con un hook commit-msg
+  - id: hook1
+    label: Al menos un hook hace cumplir una regla (p. ej., bloquear .env)
+  - id: permdoc
+    label: Los niveles de permisos están escritos y se hacen cumplir con reglas allow, ask y deny
+  - id: identity
+    label: Los agentes hacen commit con su propia identidad y un token con alcance acotado
+  - id: ci
+    label: CI llama al mismo comando validate y falla en cerrado
+  - id: trunk
+    label: Branches de corta vida, flags en lugar de branches largos
+  - id: sizegate
+    label: Una compuerta de tamaño advierte en los cambios grandes y falla al pasar un límite
+  - id: prskill
+    label: Skill create-pr y una plantilla de PR con Impact y Rollback
+  - id: commitskill
+    label: El skill create-commit sigue la convención
+  - id: stophook
+    label: Un hook Stop ejecuta validate antes de que el agente termine
+  - id: owners
+    label: Las rutas de las compuertas están protegidas por CODEOWNERS; la identidad del agente está ausente
+  - id: cleancode
+    label: 'Los comentarios explican el porqué; una verificación de diff mantiene los IDs de tickets fuera del código'
+  - id: testint
+    label: CI detecta pruebas omitidas y conteos de aserciones a la baja
+  - id: arch
+    label: Los límites entre capas los hace cumplir un linter
+  - id: sandbox
+    label: 'Sandbox o devcontainer: salida de red denegada por defecto, sin secretos del host'
+  - id: adr
+    label: INDEX.md de ADR con globs de ruta; el texto completo se carga al coincidir
+  - id: handoff
+    label: El trabajo vive en issues; plantilla de traspaso para el resto
+  - id: graph
+    label: Grafo de código o indexador configurado para el repo
+  - id: vdocs
+    label: La documentación de las librerías se obtiene según la versión instalada, no se repite en los skills
+  - id: memory
+    label: Banco de memoria para hechos que no tienen lugar en el repo
+  - id: supply
+    label: Las dependencias nuevas necesitan aprobación; la revisión de dependencias se ejecuta en los PR
+  - id: agents
+    label: Agentes de dominio detrás de un orquestador
+  - id: bots
+    label: Rondas de revisión y autonomía máxima definidas por etiqueta de impacto
+  - id: tracker
+    label: Las especificaciones viven en el tracker como issues listos para agentes
+  - id: deploy
+    label: Los deploys a producción requieren aprobación humana; kill switch ensayado
+  - id: metrics
+    label: Se registra la tasa de correcciones posteriores, desglosada por identidad de agente
+  - id: drift
+    label: Verificación programada de desviación para los documentos guía y los globs de ADR
+  - id: depbot
+    label: Bot de dependencias con horario programado y una banda explícita de auto-merge
+  - id: onboard
+    label: ONBOARDING.md y CONTRIBUTORS.md existen

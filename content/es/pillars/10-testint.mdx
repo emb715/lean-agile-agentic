@@ -1,0 +1,22 @@
+---
+id: testint
+sourceHash: b306a2bba9a0
+tierLabel: Cumplimiento
+name: Integridad de pruebas y autoverificación
+short: Integridad de pruebas
+blurb: Evita que se llegue a verde debilitando la verificación
+rule: Un agente no debería llegar a verde debilitando la prueba. Convierte eso en una verificación que falla.
+goal: Verde siempre significa que las verificaciones reales pasaron, nunca que se debilitó una verificación.
+why:
+  label: ¿por qué?
+  text: Si una compuerta puede ser editada por el actor al que restringe, no es una compuerta. Las capas 1 a 3 hacen que debilitar una verificación sea visible y revisable en vez de silencioso.
+detailLabel: 1 plantilla · 1 tabla
+guide:
+  why:
+    label: la idea central
+    text: Si una compuerta puede ser editada por el actor al que restringe, no es una compuerta. Estas verificaciones hacen que debilitar una sea visible y revisable en vez de silencioso.
+  pointer: atajo → qué lo detecta
+  mark: Convierte eso en una verificación que falla
+  fold: Tres capas, un script
+---
+Las compuertas solo significan algo si el agente no puede llegar a verde cambiando la compuerta. Los atajos comunes son los mismos en todas partes: saltarse la prueba que falla, eliminar o suavizar la aserción, relajar un tipo a `any`, bajar un umbral, o agregar un comentario de supresión. Cada uno es legítimo a veces. Ninguno es legítimo en silencio.

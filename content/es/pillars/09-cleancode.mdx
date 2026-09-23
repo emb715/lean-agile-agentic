@@ -1,0 +1,22 @@
+---
+id: cleancode
+sourceHash: 180e6223a606
+tierLabel: Higiene
+name: Código limpio y comentarios
+short: Código limpio y comentarios
+blurb: Los comentarios dicen por qué; sin IDs de tickets en el código
+rule: Los comentarios dicen por qué, nunca qué, y nunca llevan IDs de tickets.
+goal: Los comentarios explican por qué el código es como es, y nada en el código depende de un tracker de tickets.
+why:
+  label: ¿por qué?
+  text: Un comentario que explica qué hace el código se desincroniza del código; uno que explica por qué no. Un ID de ticket se pudre en el momento en que el tracker lo mueve.
+detailLabel: 1 plantilla
+guide:
+  why:
+    label: ¿por qué sin IDs de tickets?
+    text: Un ID de ticket se pudre en el momento en que el tracker se mueve, y manda a cada futuro lector fuera del código base a no aprender nada. Enlaza la decisión, no el ticket.
+  pointer: antes / después
+  mark: nunca llevan IDs de tickets
+  fold: Plantilla · la misma línea, dos veces
+---
+Los comentarios de código deben ganarse su lugar, además de tipos e interfaces claros para la entrada y la salida. Un comentario que explica *qué* hace el código es candidato a refactor. Existen excepciones. Cuando la hay, un ADR u otro artefacto puede registrar la decisión que hizo que el código sea como es. Esta regla es la propuesta propia de esta guía, no una práctica citada.

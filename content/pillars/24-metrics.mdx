@@ -1,0 +1,25 @@
+---
+id: metrics
+'n': 24
+order: 24
+tier: 3
+tierLabel: Measurement
+name: Metrics & Evals
+short: Metrics & evals
+blurb: 'Follow-up fix rate first: know if the setup earns its keep'
+rule: Track follow-up fix rate first, this guide's own proposal. It tells you whether the setup is earning its keep.
+goal: You can tell whether the setup earns its keep, starting with how much work has to be redone.
+why:
+  label: why?
+  text: This guide's own proposal, not DORA's "deployment rework rate" (the ratio of deployments that are unplanned but happen as a result of an incident) — a different definition, kept here for contrast. Pick one number to start with because it catches decline that every other row can miss while still looking healthy.
+sources:
+  - label: Monitoring
+    url: https://code.claude.com/docs/en/monitoring-usage
+  - label: DORA metrics
+    url: https://dora.dev/guides/dora-metrics/
+  - label: Code Review at Cisco Systems
+    url: https://static0.smartbear.co/support/media/resources/cc/book/code-review-cisco-case-study.pdf
+detailLabel: 1 table
+---
+
+Without measurement you can't tell which parts of this setup earn their keep. Key everything by **actor**, which is one more reason agents need their own [identity](#permissions): "the agent's PRs" is a query, "some of these were probably the agent's" is not.

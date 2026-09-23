@@ -1,0 +1,41 @@
+---
+id: onboarding
+---
+
+<Columns n={2}>
+
+<Box k="CONTRIBUTING.md" title="Rules of engagement">
+
+Written as if the repo were an open-source project or a library: how to propose a change, branch, commit, test, and get reviewed. What agents may and may not do on their own. `CONTRIBUTING.md` is the file GitHub surfaces to contributors by name; `CONTRIBUTORS.md` conventionally lists people, not rules.
+
+</Box>
+
+<Box k="ONBOARDING.md" title="Enough to understand the codebase">
+
+For other teams and new developers: how to run the app, an architecture map, where decisions and specs live, who owns what, and a short glossary.
+
+</Box>
+
+</Columns>
+
+```md title="CONTRIBUTING.md (skeleton)" lines="8 lines"
+## Propose a change
+Open an issue first for anything non-trivial. See [tracker](#tracker).
+
+## Branch, commit, test
+Trunk-based, [Conventional Commits](#commits), `pnpm validate` before every PR.
+
+## What agents may do alone
+See the [impact table](#bots): autonomy is set by what a change touches.
+```
+
+```md title="ONBOARDING.md (skeleton)" lines="8 lines"
+## Run the app
+One command, or a link to it. Nothing implicit.
+
+## Architecture map
+Two or three sentences, plus a link to the [ADR index](#adrs).
+
+## Who owns what
+Point at CODEOWNERS. Add a short glossary for terms unique to this repo.
+```

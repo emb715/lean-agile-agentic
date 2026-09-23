@@ -1,0 +1,69 @@
+---
+id: tracker
+---
+
+<Tree>
+
+<Level name="ISSUE">The building block: a PRD, FRD, NFRD, spec, or bug.</Level>
+
+<Level name="MILESTONE" kind="m">Optional. A delivery boundary: the issues that ship and get verified together, each team or solo developer defining the edge. For example, all verbs (get, post, patch) on one route. Skip it when it wouldn't carry information; a milestone invented to satisfy the model is noise.</Level>
+
+<Level name="PROJECT" kind="p">The parent of every issue. The issue key belongs to the team (Linear) or the repository (GitHub), not to the project, and a key is fixed for life. A set of milestones that must all finish before it counts as delivered: several API endpoints, plus the frontend that consumes them as its own milestone.</Level>
+
+<Level name="ROADMAP" kind="r">A set of projects, and the product's path to its stated goal.</Level>
+
+</Tree>
+
+<Example label={"EXAMPLE"}>
+
+<Eg html={"<span class=\"r\">Roadmap</span>     Self-serve billing\n<span class=\"p\">└ Project</span>   Usage-based invoicing\n<span class=\"m\">  ├ Milestone</span> Invoice API\n<span class=\"i\">  │   ├ GET   /invoices     issue</span>\n<span class=\"i\">  │   ├ POST  /invoices     issue</span>\n<span class=\"i\">  │   └ PATCH /invoices/:id issue</span>\n<span class=\"m\">  └ Milestone</span> Invoice UI\n<span class=\"i\">      └ list, detail, download    issues</span>"} />
+
+</Example>
+
+| Concept | GitHub | Linear | Any tracker |
+|---|---|---|---|
+| Issue | Issue | Issue | Story, task, bug |
+| Milestone | Milestone | Project milestone | Epic or release slice |
+| Project | Project (board) | Project | A deliverable group |
+| Roadmap | Project roadmap view | Initiative | Roadmap or portfolio view |
+
+### Make an issue agent-ready
+
+- **One issue, one session, one PR.** Size an issue against the reviewer as well as the context window, and take the smaller. A session can write far more than a person can review carefully, so fitting in one session is necessary but not enough: it also has to fit the [size budget](#trunk). If it doesn't, split it before starting, not halfway through.
+- **Mechanically checkable criteria.** Not ready: "orders endpoint works correctly". Ready: "POST /orders with amount \<= 0 returns 422, code INVALID\_AMOUNT". If you can't state it mechanically, it is still a design question for a human.
+- **Out of scope is required.** It stops scope creep and answers the reviewer's "why didn't this also handle X".
+- **Slice vertically.** One thin path through every layer that does one thing end to end, not a layer at a time. Give each issue one criterion, or a small group, so it can merge and be checked on its own. Slices that are not finished ship behind a [flag](#trunk). If the criteria cannot be cut that way, it is still a design question for a human.
+- **Plan on the issue, then stop.** Files touched, interfaces changed, tests named against the criteria, and what is deliberately not being done. **The list of files is your size estimate:** if it points past the budget, split the issue now, before any code exists, which is the cheapest place to catch it. Wait for approval.
+- **Agent-complete is not done.** The agent moves the issue to review. A human or a gate closes it.
+
+A big spec makes a big pull request by construction, and an agent will attempt all of it in one session. The split has to happen in the spec and the plan: by the time there is a diff, splitting it is already expensive. The limits and the evidence behind them are under [trunk-based development](#trunk).
+
+```md title=".github/ISSUE_TEMPLATE/spec.md — an issue an agent can pick up" lines="25 lines"
+---
+name: Spec
+about: A unit of work for a human or an agent
+labels: spec
+---
+## Outcome
+One sentence, user-visible.
+
+## Acceptance criteria (each one mechanically checkable)
+- [ ] POST /invoices returns 201 with the new invoice id
+- [ ] amount <= 0 returns 422, code INVALID_AMOUNT
+- [ ] test: invoices.create.rejects_negative_amount
+
+## Scope
+In:  src/api/invoices/**
+Out of scope (required): billing UI
+
+## Size
+Expected: about 150 changed lines, one slice. Over 400: split first.
+
+## Governing decisions
+ADR 0007 (tenancy), 0012 (jobs)
+
+## Validation
+`pnpm validate`, plus the route-specific check.
+```
+
+<Small>An agent starts with "implement #123" and reads the issue through the tracker's CLI or MCP. Nothing is stranded in a local file. Scratch notes are fine in a working session; they just don't get committed.</Small>

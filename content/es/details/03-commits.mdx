@@ -1,0 +1,133 @@
+---
+id: commits
+sourceHash: 0dac470dbe77
+---
+<Example label={"CONVENTIONAL COMMITS"}>
+
+<Eg html={"<span class=\"m\">feat</span><span class=\"i\">(auth):</span> agrega rotación de refresh token\n<span class=\"r\">fix</span><span class=\"i\">(billing):</span> corrige el prorrateo en el downgrade\n<span class=\"i\">chore(deps):</span> actualiza herramientas de build\n<span class=\"m\">feat</span><span class=\"i\">(api)!:</span> elimina los endpoints de facturación v1          <span class=\"i\">← breaking change</span>"} />
+
+</Example>
+
+<Columns n={2}>
+
+<Box tone="w" k="Rechazar">
+
+```text
+updated stuff
+fix bug
+WIP
+feat: changes per JIRA-4821
+```
+
+</Box>
+
+<Box tone="a" k="Aceptar">
+
+```text
+fix(cart): stop double-charging on retry
+refactor(jobs): split queue worker from scheduler
+docs(adr): supersede 0015 with 0019
+```
+
+</Box>
+
+</Columns>
+
+<Small>Los primeros tres fallan en commitlint. El último, `feat: changes per JIRA-4821`, se analiza sin problemas — la configuración convencional de commitlint lo acepta —, así que es un rechazo de estilo, no uno que el hook detecta: es vago, y pone el ticket en el subject. Di qué cambió en el subject, y mueve el ticket a un footer.</Small>
+
+<Example label={"UN NÚMERO DE TICKET, EN EL FOOTER"}>
+
+<Eg html={"<span class=\"m\">fix</span><span class=\"i\">(cart):</span> evita el doble cobro en un reintento\n\nEl reintento reenviaba el cobro antes de que llegara la primera respuesta.\nAhora reutiliza la clave de idempotencia original.\n\n<span class=\"r\">Refs:</span> PROJ-123"} />
+
+</Example>
+
+El subject se mantiene enfocado en el cambio, y el ticket viaja aparte como un footer. La especificación permite cualquier footer `token: value`, y su propio ejemplo es `Refs: #123`. Un footer conecta este historial con el [issue que explica el porqué](#where), sin poner un ID de ticket en el código, donde se desactualiza (ver [código limpio](#cleancode)).
+
+| Tipo | Según la especificación | Esta configuración de release-drafter |
+|---|---|---|
+| `feat` | minor | minor, bajo Features |
+| `fix` | patch | patch, bajo Fixes |
+| `feat!` / `BREAKING CHANGE:` | major | major, bajo Breaking changes |
+| `chore` · `docs` · `refactor` | no bump implícito | patch, bajo Maintenance |
+| `test` | no bump implícito | patch, según la regla de fallback |
+
+<Small>La especificación no implica ningún lanzamiento para tipos distintos de feat y fix. Esta configuración libera el resto como patch, porque su categoría Maintenance y su fallback tienen patch como valor predeterminado. Cambia eso si quieres commits silenciosos.</Small>
+
+```text title="commitlint.config.mjs" lines="7 líneas"
+export default {
+  extends: ['@commitlint/config-conventional'],
+  rules: {
+    'subject-case': [2, 'never', ['upper-case', 'pascal-case']],
+    'header-max-length': [2, 'always', 72],
+  },
+}
+```
+
+<Small>Usa la extensión `.mjs`. `export default` en un archivo `.js` plano falla a menos que `package.json` tenga `"type": "module"`; el error que obtienes, "please add rules" (observado por los autores en la versión actual de commitlint), no explica por qué.</Small>
+
+```yaml title=".github/release-drafter.yml" lines="24 líneas"
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+categories:
+  - title: Breaking changes
+    semver-increment: major
+    exclusive: true
+    when:
+      conventional:
+        breaking: true
+  - title: Features
+    semver-increment: minor
+    when:
+      conventional:
+        type: feat
+  - title: Fixes
+    when:
+      conventional:
+        type: fix
+  - title: Maintenance
+    when:
+      conventional:
+        types: [chore, refactor, docs]
+  - type: version-resolver
+    semver-increment: patch
+```
+
+```yaml title=".github/workflows/release-drafter.yml" lines="16 líneas"
+name: release-drafter
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  update_release_draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: release-drafter/release-drafter@v7
+        with:
+          config-name: release-drafter.yml
+```
+
+<Small>Esto sigue el README actual de release-drafter: categorías con `when` y `semver-increment`. Coincide con el tipo de Conventional Commit en el **título del PR**, así que funciona con squash-merge (la estrategia de fusión de GitHub que colapsa todos los commits de un PR en uno solo, usando el título del PR como su mensaje), con un título convencional. Los tutoriales más antiguos muestran un bloque `version-resolver:` de nivel superior y listas de labels, que es el formato anterior. La configuración no se ejecutó aquí: verifícala con `npx release-drafter check-pr owner/repo NUMBER` (Node 24 o posterior, y un `GH_TOKEN`) o con un PR de prueba.</Small>
+
+Como el squash-merge convierte el título del PR en el commit de `main`, la convención debe cumplirse también en el título, no solo en cada commit. Aplícale lint en cada push y cada edición:
+
+```yaml title=".github/workflows/pr-title.yml" lines="12 líneas"
+name: pr-title
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+<Small>El hook `commit-msg` que ejecuta commitlint está en la [configuración de lefthook](#gates) de arriba. Envuelve el estándar en un [skill de create-commit](#skills) para que los agentes lo sigan sin que se les recuerde.</Small>

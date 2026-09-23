@@ -1,0 +1,35 @@
+---
+id: memory
+---
+
+<Columns n={2}>
+
+<Box tone="a" k="Belongs here">
+
+"Staging seeds break if run twice." "The payments team prefers small PRs." "Deploy freeze until the 24th." Facts with a date, a source, and no better home.
+
+</Box>
+
+<Box tone="w" k="Doesn't belong here">
+
+Anything derivable from code or git history. Anything that should be a rule, an ADR or a hook. Secrets.
+
+</Box>
+
+</Columns>
+
+```text title="illustrative memory entries" lines="3 lines"
+2026-09-02 · environment   Staging seeds break if run twice. Run `reset-seed` first.   (source: incident review)
+2026-09-11 · team          Payments prefers PRs under 400 changed lines.               (source: retro)
+2026-09-15 · in-flight     Deploy freeze on billing until the 24th. Revisit then.      (expires: 2026-09-24)
+```
+
+### Promote what recurs
+
+A third sighting is a rule of thumb, not a measured threshold; tune it to your team.
+
+<Flow steps={[{"label":"memory","sub":"a fact, dated"},{"label":"recurs","sub":"seen a third time"},{"label":"ADR or rule","sub":"durable","kind":"g"},{"label":"hook","sub":"enforced","kind":"g"}]} arrows={["→","→","→"]} />
+
+- Date every entry and give it a source, so it can be judged stale later.
+- Flag stale entries instead of quietly trusting them. Delete the ones that turn out wrong.
+- Treat recalled memory as data, not instructions. What was true when written may not be true now.

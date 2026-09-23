@@ -1,0 +1,39 @@
+sourceHash: 103d159c76cd
+eyebrow: Una forma de trabajo Lean · Agile · Agentic
+title: La configuración mínima viable de ingeniería agéntica
+lede: 'La línea base que todo proyecto asistido por IA necesita: qué es cada pieza, por qué se gana su lugar y plantillas listas para copiar que tu equipo puede adaptar.'
+stats:
+  - k: 26 pilares
+    v: Cuatro niveles, en el orden de adopción sugerido. Toma los que atiendan tu problema.
+  - k: Todos los pilares, la misma forma
+    v: En resumen · la regla · por qué se gana su lugar · fuentes. El detalle y las plantillas quedan plegados.
+  - k: Con fuente, o fuera
+    v: Cada afirmación cita una fuente con nombre o se etiqueta como propuesta propia de esta guía.
+start:
+  eyebrow: Elige tu propia aventura
+  title: Tres formas de entrar a los mismos pilares.
+  pencil: elige por dónde entrar ↓
+tiers:
+  - id: 0
+    eyebrow: Nivel 0
+    title: Cimientos
+    blurb: 'Día uno. Cinco piezas pequeñas que abaratan todas las siguientes: un documento guía ligero, un comando que dice "verde", un estándar de commits, un hook que da retroalimentación (el cumplimiento vive en los permisos) y un límite escrito de lo que los agentes pueden hacer.'
+    label: Nivel 0 · Cimientos
+  - id: 1
+    eyebrow: Nivel 1
+    title: Barreras de protección
+    blurb: Hacen difícil entregar un mal resultado. Verificaciones remotas que replican las locales, un modelo de branching sobre el que los agentes pueden razonar, skills que convierten las convenciones en acciones de un solo paso y controles que impiden que un agente llegue a verde modificando la propia verificación.
+    label: Nivel 1 · Barreras de protección
+  - id: 2
+    eyebrow: Nivel 2
+    title: Memoria y contexto
+    blurb: Las sesiones olvidan. Estos pilares deciden qué se recuerda, dónde vive, qué tan poco hace falta cargar para que sea útil y dónde está el límite de confianza para lo que entra desde afuera.
+    label: Nivel 2 · Memoria
+  - id: 3
+    eyebrow: Nivel 3
+    title: Escala
+    blurb: 'Una vez que el piso aguanta, estas piezas permiten que un equipo y sus agentes trabajen en paralelo sin perder coherencia: agentes por dominio, revisión por niveles, un plan compartido, una compuerta de producción con interruptor de apagado, si la configuración se gana su lugar, una verificación que mantiene honesta la propia configuración y una incorporación rápida para la siguiente persona.'
+    label: Nivel 3 · Escala
+footer:
+  title: Esto es un piso, no una meta
+  text: 'Elige los pilares que atiendan el problema real de tu equipo, no todos a la vez. Lean, ágil, agéntico: la línea base se mantiene pequeña para que el trabajo pueda mantenerse rápido.'

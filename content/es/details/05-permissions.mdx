@@ -1,0 +1,210 @@
+---
+id: permissions
+sourceHash: b5924fbf3784
+---
+<Columns n={3}>
+
+<Box tone="a" k="Autónomo" title="Reversible, sin efectos secundarios externos">
+
+Lee el código fuente, la documentación y las pruebas. Ejecuta la compuerta. Escribe en un feature branch. Abre un PR y comenta en issues.
+
+</Box>
+
+<Box k="Preguntar primero" title="El agente propone, la persona aprueba">
+
+Nuevas dependencias. Configuración de CI. Migraciones. Código de auth, sesión y criptografía. Configuración de deploy e infraestructura. **Las definiciones de las compuertas mismas.**
+
+</Box>
+
+<Box tone="w" k="Nunca" title="Necesita manos humanas">
+
+Force-push a branches protegidos. Eliminar branches o tags. Publicar releases. Migrar cualquier cosa que no sea una base de datos local. Tocar credenciales de producción, movimiento de dinero o datos de clientes.
+
+</Box>
+
+</Columns>
+
+<Small>Los niveles son los tres controles de OWASP **LLM06:2025 Excessive Agency**: mínimo privilegio, aprobación humana para acciones de alto impacto, y autorización que se hace cumplir después del modelo, no dentro de él. El agente en la nube de Copilot de GitHub ya funciona así: su propio branch, sin permisos de merge, workflows retenidos hasta que una persona los aprueba. Qué rutas van en qué nivel es la propuesta de esta guía, y la tuya será distinta.</Small>
+
+### Cinco capas, de la más débil a la más fuerte
+
+El nivel dice qué puede hacer el agente. La capa dice dónde vive la regla. Todo lo que esté en el nivel Preguntar primero o Nunca necesita una capa que el agente no pueda editar.
+
+| Capa | Ejemplo | ¿Puede el agente evadirla? |
+|---|---|---|
+| Prosa | Una regla en AGENTS.md | Sí. Puede saltársela o juzgarla mal. |
+| Reglas de permisos y hooks | `permissions.deny`, un hook de PreToolUse | Parcialmente. Las reglas deny cubren las herramientas de archivos integradas y los comandos de Bash reconocidos (`cat`, `sed`, redirecciones), no un script que abre el archivo directamente. |
+| Sandbox del sistema operativo | `sandbox` en la configuración | No, para Bash y sus procesos hijo, una vez que el fallback sin sandbox está desactivado y falla en cerrado (bloquea la acción si el sandbox no puede iniciar, en lugar de dejarla correr sin sandbox). Solo macOS, Linux y WSL2. |
+| Configuración administrada | `managed-settings.json`, gestionada por el servidor o por MDM | No. Máxima precedencia: los valores de usuario, proyecto y CLI no pueden relajarlos. |
+| Fuera del agente | Protección de branch, CODEOWNERS (el archivo de GitHub que mapea una ruta a quienes deben revisarla), identidad del agente, política de salida de red, broker de secretos | No. El agente no tiene las llaves. |
+
+<Small>"Gestionada por el servidor" y "MDM" (gestión de dispositivos móviles) significan ambas configuración impuesta desde fuera del repositorio —política alojada o tu herramienta de gestión de dispositivos— de modo que un checkout en la máquina del agente no puede cambiarla. Los hooks y las reglas deny dan retroalimentación local rápida, y eso vale la pena tenerlo. Pero si una regla importa, asegúrate de que algo en las tres filas de abajo también la haga cumplir. Un hook de `ConfigChange` puede auditar ediciones de configuración a mitad de sesión, pero sigue siendo un hook.</Small>
+
+### Cómo se traduce cada nivel a Claude Code
+
+| Nivel | Mecanismo | Qué saber |
+|---|---|---|
+| Autónomo | Reglas `allow`, y el auto-allow del sandbox de Bash | Solo lo que listas se ejecuta sin preguntar |
+| Preguntar primero | Reglas `ask` | Un prompt cada vez. En modo `dontAsk`, todo lo que preguntaría se deniega, así que las ejecuciones sin supervisión fallan en cerrado |
+| Nunca | Reglas `deny`, entregadas como configuración administrada para que no se puedan relajar | Las reglas de Bash detienen la forma habitual de un comando, no cada variante posible. Respáldalas con protección de branch y publicación exclusiva desde CI |
+
+<Small>Las reglas se revisan primero deny, luego ask, luego allow, y gana la primera coincidencia. Cada regla de aquí también funciona en `managed-settings.json`, donde la configuración de usuario y de proyecto no puede sobrescribirla.</Small>
+
+### Los controles estructurales
+
+- **Identidad del agente.** Los agentes hacen commit con su propia cuenta y un token con alcance acotado. Eso da un rastro de auditoría, hace que la protección de branch y CODEOWNERS se les apliquen, y te permite revocarlos sin tocar las credenciales de nadie más.
+- **Allowlist de salida de red.** Denegación por defecto del tráfico saliente —la salida de red es el tráfico que abandona la máquina. Un agente con acceso de red abierto y acceso de lectura al repositorio es una vía de exfiltración: una ruta para que los datos salgan sin que nadie lo apruebe.
+- **Sin secretos en texto plano en disco.** Usa credenciales inyectadas de corta duración o un broker de secretos (un servicio que entrega credenciales de corta duración en lugar de almacenar unas de larga duración en disco), y "bloquear el archivo env" deja de ser un parche ruta por ruta.
+- **Montajes de solo lectura.** Monta como solo lectura todo lo que el agente no deba escribir, en lugar de mantener una lista de rutas prohibidas.
+
+### Plantillas
+
+```md title="docs/PERMISSIONS.md (esqueleto)" lines="23 lines"
+# Permissions and blast radius
+
+What can an agent do unattended, and what is the worst outcome if it is wrong?
+Enforcement lives below the agent. Hooks and prose are advisory.
+
+## Autonomous
+- Read source, docs, tests. Run `pnpm validate`.
+- Write to a feature branch. Open a PR. Comment on issues.
+
+## Ask first (human approves before it lands)
+- Dependencies. CI config. Migrations. Auth, session, crypto.
+- Deploy and infrastructure config.
+- Gate definitions: `package.json` scripts, lint/type/test config, `.github/workflows/**`, `.claude/**`.
+
+## Never
+- Force-push protected branches. Delete branches or tags. Publish releases.
+- Migrate a non-local database. Read or write production credentials.
+
+## Structural controls (confirm by hand; the repo can't prove them)
+- [ ] Branch protection: required status check, code-owner review, no admin bypass
+- [ ] Agent commits under its own identity with a scoped token
+- [ ] Egress is default-deny with an allowlist
+- [ ] No plaintext production credentials on a filesystem the agent can read
+```
+
+<Small>Nada carga este archivo. `AGENTS.md` apunta a él, así que cada sesión lo ve, y `scripts/permissions-drift.sh` de abajo falla en CI cuando una ruta de Preguntar primero no tiene una regla correspondiente en `.claude/settings.json`. El nivel Nunca y la lista de verificación estructural siguen siendo lectura humana: una verificación en verde solo cubre lo que el repositorio puede ver, no la protección de branch, el alcance del token ni la política de red.</Small>
+
+```json title=".claude/settings.json (extracto): deny, ask y el sandbox del sistema operativo" lines="38 lines"
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(!.env.example)",
+      "Read(./secrets/**)",
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)"
+    ],
+    "ask": [
+      "Edit(package.json)",
+      "Edit(.github/workflows/**)",
+      "Edit(.github/CODEOWNERS)",
+      "Edit(.claude/**)",
+      "Edit(AGENTS.md)",
+      "Edit(scripts/**)",
+      "Edit(eslint.config.*)",
+      "Edit(tsconfig*.json)",
+      "Edit(vitest.config.*)",
+      "Edit(playwright.config.*)",
+      "Edit(pytest.ini)",
+      "Edit(pyproject.toml)",
+      "Edit(commitlint.config.*)",
+      "Edit(lefthook.yml)",
+      "Bash(pnpm add *)",
+      "Bash(yarn add *)",
+      "Bash(bun add *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": { "denyRead": ["~/"], "allowRead": ["."] },
+    "network": { "allowedDomains": ["github.com", "*.npmjs.org"] }
+  }
+}
+```
+
+<Small>La lista `ask` es el nivel de "definiciones de las compuertas y nuevas dependencias"; agrega el comando de instalación de tu runner. Las rutas siguen el estilo de gitignore, relativas al directorio actual. Las dos líneas de publicación son solo una primera línea de defensa: `sh -c 'npm publish'` se salta una regla de Bash, así que publica desde CI en un release con tag.</Small>
+
+```text title="scripts/permissions-drift.sh: la política debe coincidir con la configuración que describe" lines="22 lines"
+#!/usr/bin/env bash
+# Every backticked path under "## Ask first" in the policy must have a
+# matching ask or deny rule in settings.json. Stops the two from drifting apart.
+set -uo pipefail
+policy=docs/PERMISSIONS.md
+settings=.claude/settings.json
+[[ -f "$policy" ]] || { echo "$policy not found." >&2; exit 1; }
+[[ -f "$settings" ]] || { echo "$settings not found." >&2; exit 1; }
+
+section=$(awk '/^## Ask first/{f=1;next}/^## /{f=0}f' "$policy")
+missing=()
+while IFS= read -r p; do
+  [[ -z "$p" ]] && continue
+  esc=$(printf '%s' "$p" | sed 's/[.[*^$]/\\&/g')
+  grep -Eq "\"(Edit|Bash)\([^)]*${esc}[^)]*\)\"" "$settings" || missing+=("$p")
+done < <(grep -oE '`[^`]+`' <<<"$section" | tr -d '`' | sort -u)
+
+if (( ${#missing[@]} )); then
+  echo "$policy marks these 'ask first' but $settings has no matching rule:" >&2
+  printf '  %s\n' "${missing[@]}" >&2
+  exit 1
+fi
+```
+
+<Small>Descomenta su línea en `scripts/validate.sh` para ejecutarlo. Solo verifica el nivel Preguntar primero, el único que tiene una contraparte estructurada contra la cual verificar.</Small>
+
+```text title="managed-settings.json: política que el repositorio no puede sobrescribir" lines="6 lines"
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./secrets/**)"],
+    "disableBypassPermissionsMode": "disable"
+  }
+}
+```
+
+<Small>El archivo administrado va en `/Library/Application Support/ClaudeCode/` en macOS o `/etc/claude-code/` en Linux y WSL. Una copia incrustada en el Dockerfile de un repositorio puede ser cambiada por cualquiera con acceso de escritura, así que para que quienes diseñan la política no puedan evadirla, entrégala mediante configuración gestionada por el servidor o tu MDM. Deja `allowManagedPermissionRulesOnly` fuera de este archivo: activarlo hace que la configuración administrada sea la única fuente de reglas de permisos, así que cada regla `ask` y `deny` de nivel de proyecto de arriba —las que hacen cumplir las definiciones de las compuertas— deja de aplicarse.</Small>
+
+```text title="scripts/check-codeowners.sh: el agente nunca debe ser dueño de sus propias compuertas" lines="18 lines"
+#!/usr/bin/env bash
+agent="${AGENT_LOGIN:?set AGENT_LOGIN to the agent account name}"
+file=.github/CODEOWNERS
+[[ -f "$file" ]] || { echo "$file not found." >&2; exit 1; }
+
+if grep -Eiq "@${agent}([[:space:]]|$)" "$file"; then
+  echo "$file lists the agent identity @$agent. Remove it." >&2
+  exit 1
+fi
+
+for p in /package.json /.github/workflows/ /.claude/ /lefthook.yml /AGENTS.md \
+         /scripts/ /eslint.config.* /tsconfig*.json /vitest.config.* \
+         /playwright.config.* /pytest.ini /pyproject.toml /commitlint.config.*; do
+  if ! grep -Eq "^${p//./\\.}([[:space:]]|$)" "$file"; then
+    echo "$file has no owner for the gate path $p" >&2
+    exit 1
+  fi
+done
+```
+
+<Small>Descomenta su línea en `scripts/validate.sh` para ejecutarlo, con `AGENT_LOGIN` configurado con el nombre de la cuenta del agente.</Small>
+
+```text title=".github/CODEOWNERS (rutas de las compuertas)" lines="15 lines"
+/package.json          @your-org/platform
+/.github/workflows/    @your-org/platform
+/.github/CODEOWNERS    @your-org/platform
+/.claude/              @your-org/platform
+/scripts/              @your-org/platform
+/lefthook.yml          @your-org/platform
+/eslint.config.*       @your-org/platform
+/tsconfig*.json        @your-org/platform
+/vitest.config.*       @your-org/platform
+/playwright.config.*   @your-org/platform
+/pytest.ini            @your-org/platform
+/pyproject.toml        @your-org/platform
+/commitlint.config.*   @your-org/platform
+/AGENTS.md             @your-org/architects
+/docs/decisions/       @your-org/architects
+```

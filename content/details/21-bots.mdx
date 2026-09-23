@@ -1,0 +1,93 @@
+---
+id: bots
+---
+
+| Level | The agent may | The human |
+|---|---|---|
+| <Pill kind="plain">L0</Pill> Suggest | Propose changes. Nothing is written. | Applies them |
+| <Pill kind="plain">L1</Pill> Plan-approved | Post a plan on the issue, then implement once it is approved. | Approves the plan, reviews the PR |
+| <Pill kind="plain">L2</Pill> Open PR | Implement and open a PR. | Reviews and merges |
+| <Pill kind="ok">L3</Pill> Auto-merge | Merge after every required check and bot round passes. | Is notified, audits afterward |
+
+| Change | Detected by | Review rounds | Human | Max level |
+|---|---|---|---|---|
+| Docs only | `docs/**` | Lint bot | One reviewer | <Pill kind="plain">L2</Pill> |
+| UI component | `src/web/**` | Style + accessibility bot, stack bot, visual diff on the preview | One reviewer | <Pill kind="plain">L2</Pill> |
+| API surface | `src/api/**` | Correctness bot, contract check | One reviewer | <Pill kind="plain">L2</Pill> |
+| Schema / migration | `db/migrations/**` | Schema bot, reversibility check | Required, data owner | <Pill kind="gate">L1</Pill> |
+| Auth / security | `src/auth/**` | Security scan plus correctness bot | Required, security owner | <Pill kind="gate">L1</Pill> |
+| Dependencies | `package.json`, lockfile | Licence + advisory scan | Required, ask first | <Pill kind="gate">L1</Pill> |
+| Over the size limit | `scripts/pr-size.sh` | Size check before any other round | Required, and the written exception | <Pill kind="plain">L2</Pill> |
+
+- **Promote on evidence.** Move a path up a level only while its [follow-up fix rate](#metrics) stays flat. Drop it a level after an incident.
+- **Size counts as impact.** This guide's proposal: a change over the [size limit](#trunk) can't auto-merge, whatever its paths say. It stops at L2, or lower if a path row says so. The table above is about what a change touches, and size is a second way a change is risky: more of it goes unread. A docs-only change of 3,000 generated lines is still not one to merge on a bot's word.
+- **Agent-complete is not done.** The agent moves work to review. A human or a gate closes it.
+- **A named human owns every merge.** Assign the issue to the person running the agents. This guide's own position: the agent's own identity already provides the audit trail, so commit trailers and attribution footers add nothing on top of it.
+
+### Size comes first
+
+The cheapest round needs no reading: count the lines. Once the size check is switched on in `validate`, and in the CI template `build` needs `validate` and `bot_review` needs `build`, a change over the limit never reaches a bot round or a person until it is split or has a written exception. That protects the reviewer, not the code. In Cisco's data reviewers found fewer defects as the diff grew and as they hurried, and Faros found review taking 91% longer when teams moved from their lowest to their highest AI-adoption quarters (vendor data, and correlational). A bot round filters what a person has to read; it does not make an unreadable diff readable.
+
+<Small>Examples of what fills a round: a Claude-based review job ([claude-code-action](https://github.com/anthropics/claude-code-action)) with your rubric; stack-specific checks such as [React Doctor](https://github.com/millionco/react-doctor) for React ([GitHub Actions setup](https://www.react.doctor/docs/ci-and-prs/github-actions-setup)); a dependency and licence scanner; a visual-diff round against the PR's preview deployment. The dependency bot's own PRs run these same rounds, which is what makes its [scheduled upgrades](#meta) safe to leave alone.</Small>
+
+```text title=".github/labeler.yml: turn paths into an impact label" lines="12 lines"
+impact:schema:
+  - changed-files:
+      - any-glob-to-any-file: ['db/migrations/**', 'src/db/**']
+impact:security:
+  - changed-files:
+      - any-glob-to-any-file: ['src/auth/**']
+impact:ui:
+  - changed-files:
+      - any-glob-to-any-file: ['src/web/**']
+impact:docs:
+  - changed-files:
+      - all-globs-to-all-files: ['docs/**', '**/*.md']
+```
+
+```yaml title=".github/workflows/label-impact.yml" lines="12 lines"
+name: label-impact
+on: pull_request_target
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v6
+```
+
+<Small>`pull_request_target` runs with write access, so this workflow must only read file paths. Never check out or run the PR's code in it. The labeler owns these impact labels: it applies `impact:docs`, `impact:ui`, `impact:schema` and `impact:security` from the paths above on every run, and no skill sets them by hand.</Small>
+
+```yaml title=".github/workflows/bot-review.yml: the reusable workflow ci.yml calls" lines="17 lines"
+name: bot-review
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+  # One job per review round. Add yours here: a Claude review job,
+  # a stack-specific check. Each stops the pipeline when it fails.
+```
+
+<Small>This is a real first round, not a placeholder. On private repositories the dependency review needs GitHub Code Security or GitHub Advanced Security (GitHub split the two in 2025); without either, replace that job with your own round.</Small>
+
+```text title=".github/CODEOWNERS: make the human review depend on impact" lines="3 lines"
+/db/migrations/   @your-org/data-owners
+/src/auth/        @your-org/security
+/src/api/         @your-org/backend
+```
+
+<Small>Two more rounds, both this guide's own proposals rather than sourced practices. An **evidence check** flags a PR whose Impact is more than docs and has no evidence link. An **intent check** compares what the issue, the PR description or a [handoff](#sessions) says was done and decided against the diff: every claim has a matching change, every change has a claim, and every "ADR: y" has an ADR in the diff. Like the other cheap rounds, they filter and ask for a human look; they do not issue verdicts.</Small>

@@ -1,0 +1,4 @@
+---
+const { n = 2 } = Astro.props;
+---
+<div class={n === 3 ? 'g3' : 'g2'}><slot /></div>

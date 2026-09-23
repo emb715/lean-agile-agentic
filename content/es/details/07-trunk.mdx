@@ -1,0 +1,159 @@
+---
+id: trunk
+sourceHash: 064ec0116f7f
+---
+|  | Long-lived branches | Trunk-based |
+|---|---|---|
+| Objetivo de merge | De días a semanas de distancia | Un par de días |
+| Trabajo sin terminar | Se mantiene en el branch | Se lleva en trunk detrás de un flag |
+| Qué ve el agente | Código que diverge de producción | Código que coincide con producción |
+| Costo de merge | Crece con cada día de desviación | Pequeño y revisable |
+| Antes de un release | Branch de estabilización | Nada. Trunk siempre está listo para release |
+
+<Small>La guía del propio desarrollo basado en trunk: "the branch should only last a couple of days" ([trunkbaseddevelopment.com](https://trunkbaseddevelopment.com/short-lived-feature-branches/)).</Small>
+
+<Columns n={2}>
+
+```text title="feature flag, no un branch" lines="4 lines"
+if (flags.newCheckoutFlow) {
+  return renderNewCheckout();
+}
+return renderLegacyCheckout();
+```
+
+```text title="un worktree por sesión de agente" lines="5 lines"
+git worktree add ../app-invoice-api \
+  -b feat/invoice-api origin/main
+
+# work, open the PR, merge, then:
+git worktree remove ../app-invoice-api
+```
+
+</Columns>
+
+<Small>Los worktrees permiten que varias sesiones de agente se ejecuten en paralelo en branches de corta duración separados, sin pisarse los archivos entre sí. Elimina el worktree junto con el branch.</Small>
+
+### Tamaño de un cambio
+
+Los branches de corta duración son la mitad. Un cambio también tiene que ser de corta duración en *tamaño*: un pull request de 3,000 líneas que espera una semana para su revisión es un branch de larga duración con otro nombre, y el código contra el que trabaja un agente se desvía mientras espera.
+
+Tres fuentes dan tres límites distintos. Ninguno es una ley, y miden cosas diferentes.
+
+| Source | What it says | How much weight |
+|---|---|---|
+| [Google Engineering Practices](https://google.github.io/eng-practices/review/developer/small-cls.html) | Alrededor de 100 líneas es un cambio razonable, y 1,000 ya suele ser demasiado grande. Un cambio de 200 líneas en un solo archivo puede estar bien; repartido en 50 archivos es demasiado grande | La convención propia del equipo, no un estudio |
+| [Cisco y SmartBear, 2006](https://static0.smartbear.co/support/media/resources/cc/book/code-review-cisco-case-study.pdf) | Quienes revisaban eran más efectivos por debajo de 200 líneas, y ninguna revisión de más de 250 líneas encontró más de 37 defectos por cada 1,000 líneas. Las revisiones en las que la persona autora había anotado el cambio antes tuvieron baja densidad de defectos | 2,500 revisiones hechas por unos 50 desarrolladores, un equipo y una herramienta. Los autores señalan que el resultado sobre el tamaño asume que los defectos se distribuyen de manera uniforme, y dan dos explicaciones para el resultado de las anotaciones, una de ellas que las personas cuidadosas al escribir tienden a anotar |
+| [El artículo de un profesional](https://codecraftdiary.com/2026/04/29/trunk-based-development-your-pull-requests-are-still-too-big/) | Mantén un pull request en alrededor de 300 a 400 líneas, y revísalo en cuestión de horas | Experiencia, sin investigación citada. No menciona IA ni código generado |
+
+**Por qué los agentes lo empeoran.** La [telemetría de Faros AI](https://www.faros.ai/blog/ai-software-engineering) de más de 10,000 desarrolladores encontró que, cuando los equipos pasaron de sus trimestres de menor adopción de IA a los de mayor adopción, los pull requests eran 154% más grandes y la revisión tardaba 91% más — una comparación dentro del mismo equipo, no una comparación entre equipos distintos. Son datos de un proveedor y son correlacionales: los dos aumentaron juntos, lo cual no demuestra que la IA lo haya causado. Las razones que siguen son el razonamiento propio de esta guía, así que compáralas con tu propio historial.
+
+1. **El freno de antes ya no existe.** Escribir mil líneas tomaba tanto tiempo que casi nadie lo hacía. Un agente las escribe en minutos, así que ya nada en el trabajo limita el tamaño.
+2. **Leer no se volvió más rápido.** En los datos de Cisco, quienes revisaban encontraban menos defectos a medida que el diff crecía y a medida que iban más rápido, y los autores esperan que quien revisa se canse alrededor de las 300 a 400 líneas. Un diff demasiado grande para leer se hojea, o se aprueba sin leer. El tiempo de revisión creció 91% en los datos de Faros.
+3. **Nada en una sesión detiene el crecimiento del diff.** Un refactor "ya que estoy aquí", el reformateo y pruebas extra se suman de pasada. La línea obligatoria de fuera de alcance del spec ([issues](#tracker)) es el contrapeso.
+4. **El código generado no tiene una persona autora que recuerde el porqué.** Quien revisa tiene que reconstruir la intención. Dale un orden de lectura en la [plantilla de PR](#skills). Cisco encontró lo contrario: los cambios que la persona autora había anotado iban con baja densidad de defectos.
+5. **Un cambio grande que falla es un muro.** Un rojo en 2,000 líneas es difícil de atribuir, tanto para el bucle de reintentos de un agente como para una persona. Los cortes pequeños se vuelven rojos o verdes por sí solos.
+
+**Córtalo verticalmente.** Una capa a la vez (esquema, luego API, luego UI) hace que cada pieza sea pequeña, pero ninguna funciona sola, así que ninguna se puede verificar ni enviar. Un corte vertical es un camino delgado que atraviesa cada capa y hace una sola cosa pequeña de punta a punta. Los cortes que no están terminados se fusionan detrás de un flag. Los refactors van en su propio cambio, antes de la funcionalidad, y las pruebas van con el código que cubren (ambas cosas vienen de la guía de Google). Para un cambio arquitectónico grande, el artículo sugiere branch by abstraction: mantener la versión vieja y la nueva lado a lado en trunk detrás de un flag, y eliminar la vieja una vez que la implementación esté completa.
+
+**Un presupuesto, como compuerta.** El script de abajo suma las líneas agregadas y eliminadas contra la base, deja fuera los lockfiles y todo lo que esté bajo un directorio `generated/`, y cuenta las líneas de pruebas pero las muestra por separado, ya que Google incluye las pruebas en el mismo cambio. Los números son los valores por defecto de esta guía, no hallazgos. Advierte en 400 (el artículo, y donde los autores de Cisco esperan que quien revisa se canse) y falla en 1,000 (lo que Google describe como "usually too large"). Define tus propios valores, observa qué hace la compuerta durante algunas semanas y luego ajústalos. Un cambio que supera el límite necesita una razón por escrito en el pull request: una línea que empiece con `Size exception:` que explique por qué no se puede dividir.
+
+La excepción por escrito vive en el cuerpo del pull request, que solo existe una vez que el PR está abierto. Localmente (el hook de pre-push, y el [skill create-pr](#skills)) todavía no hay un cuerpo contra el cual verificarla, así que un cambio que supera el límite se reporta, pero no se bloquea; consulta [compuertas](#gates) para ver el hook. CI siempre tiene el cuerpo, así que ahí el límite se hace cumplir de verdad.
+
+Se puede manipular, dividiendo un cambio para esquivar el conteo o inflándolo, así que trátala como una alarma de humo. El tamaño es un insumo más para decidir cuánto puede hacer un agente por su cuenta (ver [revisión por impacto](#bots)), no la respuesta completa.
+
+```bash title="scripts/pr-size.sh: el presupuesto de tamaño, como compuerta" lines="37 lines"
+#!/usr/bin/env bash
+# Size of a change: lines added plus lines removed, against the base branch.
+# Warns above PR_SIZE_WARN. Fails above PR_SIZE_MAX unless the PR body has a written reason.
+# Lockfiles and anything under generated/ do not count. Test lines count too, and are shown separately.
+set -euo pipefail
+base="${1:-origin/main}"
+warn="${PR_SIZE_WARN:-400}"
+max="${PR_SIZE_MAX:-1000}"
+git rev-parse --verify --quiet "$base" >/dev/null ||
+  { echo "pr-size: '$base' not found. Fetch it, or pass the base ref as the first argument." >&2; exit 1; }
+
+skip=(':(exclude,glob)**/*.lock' ':(exclude,glob)**/*-lock.*' ':(exclude,glob)**/go.sum' ':(exclude,glob)**/generated/**')
+stats=$(git diff --numstat "$base"...HEAD -- . "${skip[@]}")
+total=$(awk '$1 ~ /^[0-9]+$/ { n += $1 + $2 } END { print n + 0 }' <<<"$stats")
+# Same test-file pattern as scripts/no-test-weakening.sh: keep both in sync.
+tests=$(awk '$1 ~ /^[0-9]+$/ && $3 ~ /(^|\/)(tests|__tests__)\/|\.(test|spec)\.|_test\.|(^|\/)test_[^\/]*\.py$/ { n += $1 + $2 } END { print n + 0 }' <<<"$stats")
+summary="pr-size: $total changed lines ($tests in tests)"
+
+if (( total > max )); then
+  if grep -Eq '^Size exception: .{20,}' <<<"${PR_BODY:-}"; then
+    echo "$summary, over the $max limit, allowed by the written exception in the PR." >&2
+    exit 0
+  fi
+  if [[ -z "${CI:-}" ]]; then
+    # No PR yet, so no PR body to check for an exception. Report and let the
+    # local hook pass; the limit is enforced for real once CI has the body.
+    echo "$summary, over the $max limit. No PR body to check yet — add a line when you open the PR: Size exception: <why it cannot be split>" >&2
+    exit 0
+  fi
+  echo "$summary, over the $max limit. Split it, or add a line to the PR: Size exception: <why it cannot be split>" >&2
+  exit 1
+fi
+if (( total > warn )); then
+  echo "$summary, over the $warn-line warning level. Look for a slice that can merge on its own." >&2
+  exit 0
+fi
+echo "$summary, within budget."
+```
+
+```yaml title=".github/workflows/ci.yml: dale a la compuerta de tamaño el cuerpo del pull request" lines="3 lines"
+      - run: pnpm validate
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+```
+
+<Small>Probado en repositorios git desechables: pasa en 120 líneas, advierte en 500, falla en 1,200 en CI, reporta el mismo cambio que supera el límite en lugar de fallar cuando `CI` no está definida, pasa una vez que hay una excepción por escrito en `PR_BODY` (y falla con una de una sola palabra, en CI), ignora los lockfiles y todo lo que esté bajo `generated/`, cuenta una línea reescrita como una agregada más una eliminada, y avisa claramente cuando falta la referencia base. Necesita git y awk. Para ejecutarlo dentro de `validate`, descomenta su línea en `scripts/validate.sh`; un pase no imprime nada ahí, así que la advertencia se muestra donde se ejecuta el script directamente, como hace el [skill create-pr](#skills). El cuerpo del pull request le llega a través de `env`, no pegado en el script, así que una descripción no puede inyectar comandos. CI ya hace checkout del historial completo, que es lo que necesita la comparación contra la base. `CI` la define automáticamente GitHub Actions y la mayoría de los demás sistemas de CI.</Small>
+
+### Higiene de flags
+
+Un flag es un branch que no borraste. Si se dejan sin atención, los flags se acumulan, y cada uno duplica los estados en los que puede estar un cambio. Los flags difieren en cuánto tiempo deben vivir, y eso decide quién los elimina.
+
+| Kind | Lives for | Removed? |
+|---|---|---|
+| Release | Días a semanas | Sí, en cuanto la funcionalidad esté completamente activa |
+| Experimento | Horas a semanas | Sí, cuando termina el experimento |
+| Ops | Días a semanas | Sí, una vez que pasó la condición contra la que protege |
+| Kill switch | De larga duración | No. Se mantiene a propósito: ver [deploy](#deploy) |
+| Permiso | Meses a años | No. Controla una funcionalidad mediante compuerta según el nivel de usuario |
+
+La mayoría de los flags de ops son de corta duración, como los flags de release y de experimento; el [artículo de Fowler sobre feature toggles](https://martinfowler.com/articles/feature-toggles.html) señala solo "a small number of long-lived 'Kill Switches'" como la excepción que se mantiene a propósito. Cuatro controles mantienen baja la deuda, todos tomados de ese artículo, que trata un toggle como inventario con un costo de mantenimiento:
+
+- **Una tarea de eliminación, creada junto con el flag.** La limpieza queda en el backlog antes de que el flag salga.
+- **Una fecha de vencimiento**, guardada junto con el flag.
+- **Una bomba de tiempo.** El build falla cuando un flag sobrevive a su fecha.
+- **Un tope en la cantidad.** Un flag nuevo implica eliminar uno viejo.
+
+Otros tres son propuestas propias de esta guía, no vienen de ese artículo. Convierte la bomba de tiempo en una compuerta de `validate`, para que un flag vencido falle como cualquier otro rojo. Trata la eliminación de un flag como una tarea rutinaria para un agente: es pequeña, mecánica y verificable. Y pregúntale al [grafo de código](#graph) por las referencias que le quedan a un flag antes de borrarlo.
+
+```json title="flags.json: cada flag dice qué es, quién es su dueño, y cuándo se va" lines="5 lines"
+{
+  "newCheckoutFlow": { "type": "release", "owner": "payments", "expires": "2026-11-01" },
+  "paymentsV2Rollout": { "type": "ops", "owner": "payments", "expires": "2026-10-15" },
+  "killPaymentsV2": { "type": "kill_switch", "owner": "payments" }
+}
+```
+
+```bash title="scripts/flag-expiry.sh: la bomba de tiempo, como compuerta" lines="15 lines"
+#!/usr/bin/env bash
+# Fails when a release, experiment or ops flag is past its expiry date.
+# Kill switches and permission flags are meant to stay, so they are ignored.
+set -euo pipefail
+today=$(date +%F)
+expired=$(jq -r --arg today "$today" '
+  to_entries[]
+  | select(.value.type == "release" or .value.type == "experiment" or .value.type == "ops")
+  | select((.value.expires // "0000-00-00") < $today)
+  | "\(.key): \(.value.expires // "no expiry date"), owner \(.value.owner // "unknown")"' flags.json)
+if [[ -n $expired ]]; then
+  echo "Flags past their expiry. Remove them, or extend the date on purpose:" >&2
+  echo "$expired" >&2
+  exit 1
+fi
+```
+
+<Small>Ejecutado contra datos de muestra con `jq` 1.7: pasa cuando los flags de release, experimento y ops están dentro de fecha, ignora los kill switches y los flags de permiso, y nombra un flag vencido y uno sin fecha. Necesita `jq` y un `flags.json` con la forma del de arriba. Un flag de release, experimento u ops sin fecha cuenta como vencido, lo cual obliga a que cada uno de esos declare una fecha. Para usarlo, descomenta la línea `flags` en [validate.sh](#gates).</Small>

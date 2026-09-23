@@ -1,0 +1,42 @@
+eyebrow: Lean · Agile · Agentic way of working
+title: Twenty-six pillars, read at walking pace
+lede: 'The minimum viable agentic engineering setup: the baseline every AI-assisted project needs, what each piece is, why it earns its place, and copy-ready templates your team can adapt.'
+pencilDoors: choose your own way in →
+doors:
+  - id: pain
+    kind: I have a problem
+    label: Something hurts right now
+    hint: Match it to a pillar
+  - id: browse
+    kind: I am curious
+    label: Show me all twenty-six
+    hint: Peek at any of them
+  - id: guided
+    kind: Walk me through
+    label: Take me stop by stop
+    hint: Twenty-six stops, about an hour
+  - id: story
+    kind: Tell me a story
+    label: Follow one change
+    hint: From idea to production, one safeguard at a time
+panels:
+  pain: Tick what your team actually feels. The spreads below narrow to the pillars that answer it — the rest stay one click away.
+  browse: "No order, no tiers: the pillars sit under what they do. Click one for a peek where you stand; open it fully only if it earns the trip."
+  guided: Twenty-six stops, about an hour. A marker follows you down the page and keeps your place; leave it at any point.
+bands:
+  - title: Groundwork
+    blurb: Day one. Five small pieces that make every later piece cheaper.
+    pencil: start here — everything else assumes these
+  - title: Guardrails
+    blurb: 'Make bad output hard to ship: remote checks that mirror the local ones, a branching model agents can reason about, skills that turn the conventions into one-step actions, and controls that stop an agent reaching green by changing the check.'
+    pencil: seven pillars, one page each
+  - title: Memory & context
+    blurb: Sessions forget. These pillars decide what gets remembered, where it lives, how little of it needs to be loaded to be useful, and where the trust boundary sits for what comes in from outside.
+    pencil: seven pillars on what to remember, and where
+  - title: Scale
+    blurb: 'Once the floor holds, these pieces let a team and its agents work in parallel without losing coherence: domain agents, tiered review, a shared plan, a production gate with a kill switch, whether the setup earns its keep, a check that keeps the setup itself honest, and a fast ramp for the next person.'
+    pencil: seven more, for when you scale
+footer:
+  kicker: This is a floor, not a finish line
+  text: 'Pick the pillars that fit your team''s actual pain, not all of them at once. Lean, agile, agentic: the baseline stays small so the work can stay fast.'
+  pencil: take what hurts, leave the rest

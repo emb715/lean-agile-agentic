@@ -1,0 +1,100 @@
+---
+id: sessions
+sourceHash: 34d36807e05e
+---
+<Columns n={2}>
+
+<Box tone="a" k="Opción A" title="Resumen de traspaso">
+
+Escribe un resumen breve y estructurado. Pégalo como el primer mensaje de una sesión nueva.
+
+</Box>
+
+<Box tone="a" k="Opción B" title="Exportar y etiquetar">
+
+Exporta la transcripción de la sesión a un archivo. Empieza una sesión nueva y etiqueta ese archivo como contexto.
+
+</Box>
+
+</Columns>
+
+<Small>Haz el traspaso cuando cambies de agente, cuando cambies de dominio, cuando el contexto esté cargado de callejones sin salida, o cuando la tarea cambie de forma.</Small>
+
+<Note>
+
+**El mejor traspaso es el que nunca escribes.** Cuando el trabajo vive en un issue (un issue, una sesión, un PR), los planes, hallazgos y callejones sin salida quedan en los comentarios del issue a medida que ocurren, y el issue *es* el traspaso. Cualquier agente puede retomarlo porque nada necesario vive en una ventana de contexto. Usa la plantilla de abajo para trabajo sin ticket o exploratorio.
+
+</Note>
+
+```md title="docs/handoff-template.md" lines="9 lines"
+# Handoff: <task> · &lt;date&gt;
+
+**Goal** One sentence.
+**Done** What is finished, with commit or PR links.
+**State** Branch, uncommitted files, which gates are red.
+**Decisions made** Each one, and whether it needs an ADR (y/n).
+**Next** The next three steps, in order.
+**Don't redo** Dead ends already ruled out, and why.
+**Pointers** Issue link, related ADRs, session export path.
+```
+
+### Guardar el traspaso antes de la compactación
+
+El hook `PreCompact` se ejecuta justo antes de que se compacte el contexto (Claude Code resume la conversación anterior para liberar espacio de contexto), ya sea que lo hayas pedido tú (`manual`) o lo haya decidido Claude Code (`auto`). El hook puede bloquear la compactación por completo, con el código de salida 2 o una respuesta `"decision": "block"`. Lo que no puede hacer es cambiar qué conserva la compactación una vez que se ejecuta, y solo recibe la ruta a la transcripción, que se escribe de forma asíncrona y puede ir por detrás de la sesión en vivo. Este script nunca bloquea: una compactación `auto` se dispara porque se alcanzó el límite de contexto, y bloquearla solo haría que la siguiente solicitud fallara. Así que el script guarda solo lo que puede saber con certeza, y un segundo hook devuelve el archivo: `SessionStart` con el matcher `compact` agrega a la sesión, como contexto, todo lo que imprime.
+
+<Example label={"EL FLUJO COMPLETO"}>
+
+<Flow steps={[{"label":"Compactación pendiente","sub":"manual o auto"},{"label":"PreCompact","sub":"save-handoff.sh","kind":"g"},{"label":"Archivo escrito","sub":"docs/handoffs/"},{"label":"SessionStart","sub":"matcher: compact","kind":"g"},{"label":"Contexto restaurado","sub":"impreso en la sesión"}]} arrows={["→","→","→","→"]} />
+
+</Example>
+
+```json title=".claude/settings.json (extracto): guardar antes de compactar, cargar después" lines="10 lines"
+{
+  "hooks": {
+    "PreCompact": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/save-handoff.sh" } ] }
+    ],
+    "SessionStart": [
+      { "matcher": "compact", "hooks": [ { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/load-handoff.sh" } ] }
+    ]
+  }
+}
+```
+
+```bash title=".claude/hooks/save-handoff.sh: escribe lo que un script puede saber" lines="23 lines"
+#!/usr/bin/env bash
+# PreCompact hook. It could block compaction (exit 2) but deliberately doesn't: an auto-compact at the context limit must not fail. So it saves only what a script knows for sure.
+set -uo pipefail
+in=$(cat)
+session=$(jq -r '.session_id // "unknown"' <<<"$in")
+transcript=$(jq -r '.transcript_path // "unknown"' <<<"$in")
+root=${CLAUDE_PROJECT_DIR:-$PWD}
+dir="$root/docs/handoffs"; mkdir -p "$dir"
+out="$dir/$(date +%F)-${session:0:8}.md"
+branch=$(git -C "$root" branch --show-current 2>/dev/null)
+{
+  echo "# Handoff: ${branch:-no branch} · $(date +%F)"
+  echo
+  echo "**State** Saved automatically before compaction. Branch: ${branch:-none}."
+  echo "Uncommitted:"
+  git -C "$root" status --short 2>/dev/null | sed 's/^/- /'
+  echo "Recent commits:"
+  git -C "$root" log --oneline -5 2>/dev/null | sed 's/^/- /'
+  echo
+  echo "**Pointers** Transcript: $transcript (may lag the live session)"
+} >"$out"
+echo "$out" >"$dir/.latest"
+exit 0
+```
+
+```bash title=".claude/hooks/load-handoff.sh: lo devuelve después de la compactación" lines="5 lines"
+#!/usr/bin/env bash
+# SessionStart hook, matcher "compact": whatever this prints is added to the session as context.
+latest="${CLAUDE_PROJECT_DIR:-$PWD}/docs/handoffs/.latest"
+[[ -f $latest && -f $(<"$latest") ]] && cat "$(<"$latest")"
+exit 0
+```
+
+<Small>El script llena solo **Estado** y **Punteros** de la plantilla de arriba: el branch, los archivos sin commit, los commits recientes, y dónde está la transcripción. **Objetivo, Hecho, Decisiones tomadas, Siguiente** y **No rehacer** necesitan criterio, así que quedan con el agente o con una persona; cuando el trabajo vive en un issue, ya están ahí. `docs/handoffs/` es espacio de borrador, así que agrégalo a `.gitignore`.</Small>
+
+<Small>Ambos scripts se probaron contra un payload de muestra de `PreCompact` en un repositorio temporal, y `save-handoff.sh` también fuera de un repositorio git, donde igual escribe un archivo; `load-handoff.sh` no imprime nada cuando no se guardó nada. El cableado del hook en sí no se probó en una sesión en vivo, así que pruébalo con `/compact` antes de confiar en él. El comportamiento descrito aquí viene de la [referencia de hooks](https://code.claude.com/docs/en/hooks). Un traspaso también se puede verificar contra el PR en el que termina: mira la verificación de intención bajo [revisión de PR](#bots).</Small>

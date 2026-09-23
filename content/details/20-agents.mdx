@@ -1,0 +1,37 @@
+---
+id: agents
+---
+
+<Orchestrator top="orchestrator" topText={"plans · dispatches · merges summaries · never edits code"} arrow="↓ ↓ ↓" agents={[{"name":"api-agent","scope":"src/api, src/services, src/repos","subs":["explore","tests"]},{"name":"ui-agent","scope":"src/web, design tokens, a11y","subs":["explore","review"]},{"name":"infra-agent","scope":"migrations, workflows, config","subs":["explore","plan"]}]}>Each agent's context stays small. The orchestrator's stays small too, because it only reads summaries.</Orchestrator>
+
+```md title=".claude/agents/api-agent.md" lines="13 lines"
+---
+name: api-agent
+description: Owns everything under src/api, src/services and src/repos. Use for endpoint, service and repository work.
+tools: Read, Grep, Glob, Edit, Bash
+model: sonnet
+---
+You own the API domain and nothing else.
+
+Before editing, load the ADR lines in docs/decisions/INDEX.md that govern the paths you touch.
+Run `pnpm validate` before reporting done.
+
+Report back in under 200 words: files changed, gate result, open questions.
+Do not paste diffs or command output into your report.
+```
+
+<Columns n={2}>
+
+<Box tone="a" k="Do">
+
+Split by domain boundary, not by task type. Give every agent an explicit file scope and a short report format. Match the model to the job.
+
+</Box>
+
+<Box tone="w" k="Don't">
+
+Switch agents mid-conversation (see [sessions](#sessions)). Create an agent per ticket. Split work so small the coordination costs more than the context it saves.
+
+</Box>
+
+</Columns>

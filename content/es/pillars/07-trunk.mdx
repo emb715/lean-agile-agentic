@@ -1,0 +1,24 @@
+---
+id: trunk
+sourceHash: ff4a3943006b
+tierLabel: Entrega
+name: Desarrollo basado en trunk
+short: Desarrollo basado en trunk
+blurb: Los branches cortos mantienen a los agentes cerca de producción
+rule: Los branches de corta duración y los feature flags mantienen a los agentes trabajando contra lo que realmente se está enviando a producción.
+goal: Cada cambio es pequeño y de corta duración, de modo que se puede revisar correctamente y la imagen que tiene el agente del código coincide con lo que se está enviando.
+why:
+  label: ¿por qué?
+  text: Las compuertas en cada merge mantienen trunk listo para release, que es lo que te permite eliminar el branch de estabilización (un branch que se mantiene abierto solo para preparar un release antes de las verificaciones finales). Los flags permiten que el trabajo sin terminar se envíe a oscuras — fusionado a trunk pero oculto hasta que se activa — en lugar de envejecer en un branch.
+detailLabel: 6 plantillas · 3 tablas
+guide:
+  why:
+    label: ¿por qué tan corto?
+    text: Las compuertas en cada merge mantienen trunk listo para release, que es lo que te permite eliminar el branch de estabilización (un branch que se mantiene abierto solo para preparar un release antes de las verificaciones finales). Los flags permiten que el trabajo sin terminar se envíe a oscuras — fusionado a trunk pero oculto hasta que se activa — en lugar de envejecer en un branch.
+  pointer: los límites y la compuerta
+  mark: lo que realmente se está enviando
+  fold: Referencia · qué significa "de corta duración", límites de tamaño, flags
+---
+Un solo trunk, branches de corta duración. Los agentes trabajan mejor contra un branch que siempre está cerca de lo que realmente se está enviando. Un branch de larga duración es contexto desactualizado esperando para desviar a uno.
+
+El tiempo es la mitad de la corta duración. El tamaño es la otra mitad: un cambio demasiado grande para revisar correctamente espera en una cola, y esa espera es un branch de larga duración con otro nombre. Los agentes facilitan escribir más de lo que una persona puede revisar con cuidado, así que los límites, y una compuerta que los hace cumplir, están en el detalle de abajo.

@@ -1,0 +1,14 @@
+---
+interface Agent { name: string; scope: string; subs: string[] }
+const { top, topText, arrow, agents } = Astro.props as { top: string; topText: string; arrow: string; agents: Agent[] };
+---
+<div class="orch">
+  <div class="o-top"><b>{top}</b><span>{topText}</span></div>
+  <div class="o-ar" aria-hidden="true">{arrow}</div>
+  <div class="o-cols">
+    {agents.map((a) => (
+      <div class="o-a"><b>{a.name}</b><span>{a.scope}</span><div class="subs">{a.subs.map((s) => <i>{s}</i>)}</div></div>
+    ))}
+  </div>
+  <p class="cap"><slot /></p>
+</div>

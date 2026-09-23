@@ -1,0 +1,23 @@
+---
+import '../styles/fonts';
+import { viewHref, VIEWS, type Locale, type View } from '../i18n';
+interface Props { title: string; description: string; view: View; locale?: Locale }
+const { title, description, view, locale = 'en' } = Astro.props;
+---
+<!doctype html>
+<html lang={locale} data-view={view}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FBFAF7'/%3E%3Crect x='30' y='30' width='40' height='40' fill='none' stroke='%2312766B' stroke-width='4'/%3E%3C/svg%3E" />
+    {VIEWS.filter((v) => v !== view).map((v) => <link rel="alternate" href={viewHref(locale, v)} title={`The ${v} view of the same content`} />)}
+    <link rel="alternate" hreflang={locale === 'en' ? 'es' : 'en'} href={viewHref(locale === 'en' ? 'es' : 'en', view)} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,11 @@
+# sourceHash: abaa97175d70
+- label: El agente actúa
+  desc: El agente necesita el nombre de una clave de API, así que decide leer el archivo .env.
+- label: PreToolUse
+  desc: El harness se detiene antes de ejecutar la herramienta y le entrega la llamada al hook como JSON por stdin.
+- label: exit 2
+  desc: El script ve una ruta que termina en .env, escribe un motivo en stderr y sale con código 2.
+- label: Bloqueado
+  desc: El Read nunca se ejecuta. stderr vuelve al agente, para que sepa por qué y qué hacer a continuación.
+- label: El agente se adapta
+  desc: El agente lee el archivo de ejemplo. El hook lo permite, exit 0, y el trabajo continúa.

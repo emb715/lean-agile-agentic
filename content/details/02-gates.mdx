@@ -1,0 +1,136 @@
+---
+id: gates
+---
+
+```json title="package.json" lines="9 lines"
+{
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --bail 1",
+    "validate": "bash scripts/validate.sh"
+  }
+}
+```
+
+<Small>`packageManager` pins the pnpm version. `pnpm/action-setup` in [CI/CD](#ci) needs either this field or an explicit `version:` input — without one, the action fails.</Small>
+
+```text title=".nvmrc" lines="1 line"
+24
+```
+
+<Small>`actions/setup-node` in [CI/CD](#ci) reads this file via `node-version-file`. One file, read by CI and by any local version manager (`nvm use`).</Small>
+
+```bash title="scripts/validate.sh" lines="46 lines"
+#!/usr/bin/env bash
+# Runs every gate in parallel. The first one to fail stops the rest.
+set -uo pipefail
+set -m                          # job control: each gate gets its own process group, so it can be stopped whole
+MAX_LINES="${MAX_LINES:-20}"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+names=(); pids=()
+
+gate() {                        # gate <name> <command...>
+  local name=$1; shift
+  ( "$@" >"$tmp/$name.log" 2>&1; echo $? >"$tmp/$name.rc" ) &
+  names+=("$name"); pids+=($!)
+}
+
+gate steering  bash scripts/steering-drift.sh
+gate adr       bash scripts/adr-drift.sh
+gate tickets   bash scripts/no-ticket-refs.sh
+# gate tests-kept bash scripts/no-test-weakening.sh
+# gate permsdrift bash scripts/permissions-drift.sh
+# gate codeowners bash scripts/check-codeowners.sh
+# gate arch       pnpm --silent check:arch
+# gate flags      bash scripts/flag-expiry.sh
+# gate size       bash scripts/pr-size.sh
+gate lint      pnpm --silent lint
+gate typecheck pnpm --silent typecheck
+gate test      pnpm --silent test
+
+# Poll for the first failure. (macOS ships bash 3.2, which has no `wait -n`.)
+while :; do
+  pending=0
+  for i in "${!names[@]}"; do
+    n=${names[$i]}
+    if [[ ! -s $tmp/$n.rc ]]; then pending=1; continue; fi
+    [[ $(<"$tmp/$n.rc") == 0 ]] && continue
+    set +m                      # stop bash printing "Terminated" job notices into the report
+    stopped=""
+    for j in "${!names[@]}"; do
+      [[ -s $tmp/${names[$j]}.rc ]] || { kill -TERM -- "-${pids[$j]}" 2>/dev/null; wait "${pids[$j]}" 2>/dev/null; stopped="$stopped ${names[$j]}"; }
+    done
+    echo "validate: '$n' failed.${stopped:+ Stopped before finishing:$stopped.}" >&2
+    head -n "$MAX_LINES" "$tmp/$n.log" >&2
+    exit 1
+  done
+  (( pending )) || exit 0
+  sleep 0.1
+done
+```
+
+<Small>`validate` is the only name anyone needs to remember. It starts every gate at once and stops at the first one to fail: it stops the rest, prints that gate's first 20 lines, and names the gates it stopped. To adapt it, change the gate lines. The six commented lines are the optional checks from later sections. It polls for the first failure instead of using `wait -n`, which the bash that ships with macOS (3.2) does not have. It was run against sample gates on that bash: an all-green run, an early failure with slower gates still running (they were stopped, with no processes left behind), two gates failing together, and a command that does not exist.</Small>
+
+### Stop at the first failure
+
+Every gate, script and hook in this guide stops at the first error and reports only that one — or, where a tool can't stop mid-run (a test binary that must finish, a script that needs to check every path), caps its output instead. A long report costs context and invites fixing five things at once. The price is one fix per run, which is why the gates run in parallel: the wait for a red is the time of the fastest failing gate, not the sum of every gate before it, and the first one to fail stops the rest.
+
+| Tool | Stop at the first failure |
+|---|---|
+| Vitest | `--bail 1` |
+| pytest | `-x` |
+| go test | `-failfast`: no new tests start after the first failure |
+| Gradle | `--fail-fast` |
+| cargo test | The default. It stops after the first failing test binary; tests inside one binary still finish |
+| ESLint, ruff, mypy, tsc | No such option. `validate.sh` caps the output instead |
+| commitlint | No such option. It checks one short message |
+
+<Small>ESLint's row cites its CLI docs. The ruff, mypy and tsc cells are the authors' observation from running `--help` on each, not a citation to their docs. Tools not listed weren't checked. With gates in parallel, "first" means first in time. When two gates are red at the same moment, the one listed earlier in `validate.sh` is reported, and a rerun can name a different gate if the timing changes. Either one is a real failure to fix.</Small>
+
+### Same gate, any stack
+
+| Stack | Lint | Types | Tests | Runner |
+|---|---|---|---|---|
+| TypeScript | `eslint` | `tsc --noEmit` | `vitest run --bail 1` | pnpm / bun |
+| Python | `ruff check` | `mypy` or `pyright` | `pytest -x` | uv / make |
+| Go | `golangci-lint run` | `go vet ./...` | `go test -failfast ./...` | make / just |
+| Rust | `cargo clippy -- -D warnings` | `cargo check` | `cargo test` | cargo / just |
+| JVM | `checkstyle` / `spotless` | compiler | `gradle test --fail-fast` | gradle / maven |
+
+### One script, three callers
+
+<Columns n={3}>
+
+<Box tone="a" k="Agent" title="Stop hook">
+
+Runs before the agent says "done", so it hears about red while it can still fix it. See [hooks](#hooks).
+
+</Box>
+
+<Box tone="a" k="Developer" title="Pre-push">
+
+Runs before code leaves the machine. Configured below with lefthook. Skips the size gate — it needs the PR body, which doesn't exist yet — and lets [CI/CD](#ci) run it instead.
+
+</Box>
+
+<Box tone="a" k="Remote" title="CI">
+
+Runs before merge. Same script, so the same result. See [CI/CD](#ci).
+
+</Box>
+
+</Columns>
+
+```yaml title="lefthook.yml — local gates for humans and agents alike" lines="9 lines"
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm commitlint --edit {1}
+
+pre-push:
+  commands:
+    validate:
+      run: pnpm validate
+```

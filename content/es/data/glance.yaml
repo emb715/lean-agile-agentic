@@ -1,0 +1,136 @@
+sourceHash: 823c3bb5a998
+eyebrow: Resumen
+title: La línea base de un vistazo
+intro: Cada pilar, agrupado en cuatro niveles según el orden de adopción sugerido. Cada uno tiene un lugar en el repo, algo que lo hace cumplir y una falla que evita.
+rows:
+  - id: steering
+    label: Documento guía
+    lives: '`AGENTS.md`'
+    enforced: Presupuesto de líneas + verificación de desviación
+    prevents: Contexto inflado, instrucciones obsoletas
+  - id: gates
+    label: Compuertas de validación
+    lives: '`package.json`'
+    enforced: Pre-push, CI, hook Stop
+    prevents: Commits con código roto
+  - id: commits
+    label: Reglas de commits
+    lives: Configuración de `commitlint`
+    enforced: Hook commit-msg
+    prevents: Historial ilegible, notas de release manuales
+  - id: hooks
+    label: Hooks
+    lives: '`.claude/settings.json`'
+    enforced: Códigos de salida
+    prevents: Reglas que el modelo omite en silencio
+  - id: permissions
+    label: Permisos
+    lives: '`docs/PERMISSIONS.md`'
+    enforced: Sandbox, CODEOWNERS, identidad del agente
+    prevents: Agentes tocando lo que no deben
+  - id: ci
+    label: CI/CD
+    lives: '`.github/workflows`'
+    enforced: Etapas que fallan en cerrado
+    prevents: Merges sin verificar
+  - id: trunk
+    label: Trunk-based
+    lives: '`main` + branches cortos'
+    enforced: Verificaciones de merge, feature flags
+    prevents: Branches obsoletos, merges dolorosos
+  - id: skills
+    label: Skills
+    lives: '`.claude/skills/`'
+    enforced: Se invocan por tarea
+    prevents: PR y commits inconsistentes
+  - id: cleancode
+    label: Código limpio
+    lives: Tipos, enlaces a ADR
+    enforced: Verificación de diff
+    prevents: Deterioro de los comentarios, IDs de tickets en el código
+  - id: testint
+    label: Integridad de las pruebas
+    lives: Verificación de diff en CI
+    enforced: Reglas ask, CODEOWNERS
+    prevents: Llegar a verde debilitando las verificaciones
+  - id: arch
+    label: Compuerta de arquitectura
+    lives: Configuración del linter de límites
+    enforced: Linter en `validate`
+    prevents: Violaciones de capas, imports circulares
+  - id: devcontainer
+    label: Devcontainer
+    lives: '`.devcontainer/`'
+    enforced: Contenedor, firewall
+    prevents: '"Funciona en mi máquina", exposición de secretos del host'
+  - id: adrs
+    label: ADR
+    lives: '`docs/decisions/`'
+    enforced: Globs de INDEX + verificación de desviación
+    prevents: Decisiones que se vuelven a discutir
+  - id: sessions
+    label: Sesiones
+    lives: Plantilla de traspaso
+    enforced: Hook PreCompact, hábito
+    prevents: Contexto perdido, agentes mezclados
+  - id: graph
+    label: Grafo de código
+    lives: Indexador (MCP)
+    enforced: Hook SessionStart
+    prevents: Búsquedas que consumen muchos tokens
+  - id: vdocs
+    label: Documentación versionada
+    lives: MCP de documentación, `llms.txt`
+    enforced: Regla en el documento guía
+    prevents: Skills de stack desactualizados, APIs obsoletas
+  - id: memory
+    label: Banco de memoria
+    lives: Almacén de memoria (MCP)
+    enforced: Entradas con fecha, marcas de obsolescencia
+    prevents: Conocimiento tribal perdido
+  - id: supply
+    label: Cadena de suministro y entradas
+    lives: Workflow + política de salida de red
+    enforced: Revisión de dependencias, preguntar antes
+    prevents: Paquetes malos, instrucciones inyectadas
+  - id: where
+    label: '¿Dónde vive este dato?'
+    lives: Sin archivo propio
+    enforced: Tres preguntas de clasificación
+    prevents: Datos archivados en el lugar equivocado
+  - id: agents
+    label: Agentes
+    lives: '`.claude/agents/`'
+    enforced: Orquestador
+    prevents: Una sola ventana de contexto sobrecargada
+  - id: bots
+    label: Revisión de PR y autonomía
+    lives: Jobs de CI + etiquetas
+    enforced: Verificaciones obligatorias según el impacto
+    prevents: Código generado sin revisar
+  - id: tracker
+    label: Flujo de issues
+    lives: Tracker de issues
+    enforced: Plantillas de issues
+    prevents: Especificaciones locales huérfanas
+  - id: deploy
+    label: Deploy y kill switches
+    lives: Entornos de deploy
+    enforced: Aprobadores obligatorios, revocación de tokens
+    prevents: Cambios en producción sin supervisión
+  - id: metrics
+    label: Métricas y evals
+    lives: Dashboards, conjunto de replay
+    enforced: Revisión programada
+    prevents: No saber si la configuración funciona
+  - id: meta
+    label: Meta y desviación
+    lives: Verificador de línea base
+    enforced: CI programado
+    prevents: Deterioro de la configuración
+  - id: onboarding
+    label: Onboarding
+    lives: '`ONBOARDING.md`'
+    enforced: Retroalimentación de quienes se incorporan
+    prevents: Puesta al día lenta
+footnote: 'El orden de los niveles es una sugerencia, no una regla: elige los pilares que atiendan el problema real de tu equipo, no todos a la vez.'

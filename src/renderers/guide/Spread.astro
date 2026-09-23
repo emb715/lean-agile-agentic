@@ -1,0 +1,58 @@
+---
+import type { Pillar } from '../../lib/site';
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { inlineMd } from '../../lib/data';
+import { mdxComponents } from '../../components/content';
+import DetailOutline from '../../components/DetailOutline.astro';
+import { renderDetail } from '../../lib/site';
+import { ui, fmt, type Locale } from '../../i18n';
+interface Props { pillar: Pillar; detail?: CollectionEntry<'details'>; locale?: Locale }
+const { pillar: p, detail, locale = 'en' } = Astro.props;
+const t = ui(locale);
+const { Content: Body } = await render(p);
+const R = detail ? await renderDetail(detail) : null;
+const Detail = R?.Content ?? null;
+const d = p.data;
+const g = d.guide ?? {};
+const why = g.why ?? d.why;                       // the Guide's margin note wins; Baseline's why is the fallback
+const badge = d.n !== undefined ? String(d.n).padStart(2, '0') : '?';
+// highlight the Guide's marker phrase when it occurs in the rule (decoration; removed by CSS with flourish off)
+let lead = inlineMd(d.rule);
+if (g.mark && lead.includes(g.mark)) lead = lead.replace(g.mark, `<span class="mk">${g.mark}</span>`);
+const foldLabel = g.fold ?? (d.detailLabel ? fmt(t.detailWith, { label: d.detailLabel }) : t.detail);
+---
+<article id={d.id} class="spread dt" data-spread={d.id} lang={p.untranslated ? 'en' : undefined}>
+  <div class="gutter" data-beat="1">
+    <span class="gnum" title={d.badge ?? undefined}>{badge}</span>
+    <div class="gline"></div>
+  </div>
+  <div class="g-main">
+    <div class="kick" data-beat="1"><span class="t">{d.tierLabel}</span>{p.untranslated && <span class="untr" lang={locale}>{t.untranslated}</span>}<h2>{d.name}</h2></div>
+    <p class="goal" data-beat="2"><svg data-ink class="tgt" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><circle cx="8" cy="8" r="2.5" fill="currentColor"></circle></svg><span class="l">{t.goal}</span><span set:html={inlineMd(d.goal)} /></p>
+    <p class="lead" data-beat="2" set:html={lead} />
+    <div class="gbody dt" data-beat="3"><Body components={mdxComponents} /></div>
+    {Detail && (
+      <div class="foldwrap" data-beat="3">
+        {g.pointer && (
+          <div class="ptr" data-ink>
+            <span class="hand">{g.pointer}</span>
+            <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M4 2 C2 14 8 22 17 27" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"></path><path d="M17 27 L10 26" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"></path><path d="M17 27 L14 21" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"></path></svg>
+          </div>
+        )}
+        <details class="fold" data-fold="1">
+          <summary><span>{foldLabel}</span><span class="open" aria-hidden="true">{t.open}</span></summary>
+          <div class="fold-body dt sec"><DetailOutline items={R!.outline} locale={locale} /><Detail components={mdxComponents} /></div>
+        </details>
+      </div>
+    )}
+  </div>
+  <aside class="margin" data-beat="3">
+    {why && (
+      <div class="mnote"><span class="l">{why.label}</span><p set:html={inlineMd(why.text)} /></div>
+    )}
+    {d.sources.length > 0 && (
+      <div class="msrc"><span class="lbl">{t.sources}</span>{d.sources.map((s) => <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>)}</div>
+    )}
+  </aside>
+</article>

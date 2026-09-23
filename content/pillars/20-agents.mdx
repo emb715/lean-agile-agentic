@@ -1,0 +1,25 @@
+---
+id: agents
+'n': 20
+order: 20
+tier: 3
+tierLabel: Agents
+name: Dedicated Agents & an Orchestrator
+short: Agents & orchestration
+blurb: Domain agents keep every context window small
+rule: Give each agent a domain, and let an orchestrator keep the main context small.
+goal: Each agent works inside one domain, and no context window carries more than its job needs.
+why:
+  label: why?
+  text: A shared context window is a scarce resource, and exploration, test output and search noise fill it fast. Anthropic's own multi-agent research system keeps that noise inside each subagent and returns only a condensed report to the lead agent, which is the trade this pillar makes at repo scale.
+sources:
+  - label: Create custom subagents
+    url: https://code.claude.com/docs/en/sub-agents
+  - label: Building effective AI agents
+    url: https://www.anthropic.com/engineering/building-effective-agents
+  - label: How we built our multi-agent research system
+    url: https://www.anthropic.com/engineering/multi-agent-research-system
+detailLabel: 1 template
+---
+
+Give each agent a domain, and put an orchestrator in front that dispatches subagents. The point is to protect the main context window: exploration, test output and search noise stay inside a subagent, and only a short summary comes back.

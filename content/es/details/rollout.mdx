@@ -1,0 +1,50 @@
+---
+id: rollout
+sourceHash: e4d66d645b3c
+label: Orden de implementación, qué medir y 13 antipatrones
+---
+### Una implementación que funciona
+
+1. **Empieza con un [hook](#hooks) y una [compuerta](#gates).** Prueba el patrón en un solo repo antes de escalarlo.
+2. **Agrega juntos los pilares del Nivel 0**, en un solo PR: [documento guía](#steering), `validate`, [lint de commits](#commits), el [hook](#hooks) de `.env`, y un [`PERMISSIONS.md`](#permissions) escrito.
+3. **¿Lo estás adoptando en un repo existente? Hazlo con trinquete.** Instala las [compuertas](#gates) en modo de solo reporte (la verificación corre y registra las fallas, pero todavía no bloquea nada) y registra las violaciones de hoy como línea base que solo puede achicarse (el conteo requerido arranca en el total de hoy y cada arreglo lo baja; ninguna violación nueva puede subirlo). El código nuevo y el modificado se sujeta al estándar; el código viejo no. Haz obligatoria la verificación en cuanto esté en verde, que lo está de inmediato. Pon en cuarentena las pruebas inestables (márcalas para que una falla conocida como inestable no bloquee, sin borrar la prueba) antes de correr agentes sin supervisión.
+4. **Avanza al Nivel 1 cuando el Nivel 0 se mantenga en verde** durante un par de semanas. [CI](#ci) refleja la compuerta local; los [skills](#skills) envuelven las convenciones.
+5. **Agrega el Nivel 2 cuando las sesiones empiecen a repetirse.** Esa es la señal de que la [memoria](#memory) es el cuello de botella, no el tooling.
+6. **Agrega el Nivel 3 cuando más de una persona o agente trabaje en paralelo.** No antes — excepto el seguimiento de la [aprobación de deploy](#deploy) y la [tasa de correcciones posteriores](#metrics), que aplican desde el primer deploy a producción, sin importar el nivel.
+7. **Revisa esto como un [ADR](#adrs) propio.** Reemplázalo cuando cambie la línea base.
+
+### Mide lo que está funcionando
+
+<Small>Rastrea primero la tasa de correcciones posteriores, luego la latencia de aprobación contra el tamaño del diff. [Métricas y evals](#metrics) tiene el conjunto completo, qué te dice cada una, y por qué las alarmas iniciales son suposiciones hasta que las hayas medido.</Small>
+
+### Antipatrones
+
+<Antipatterns>
+
+<Anti bad={"Un AGENTS.md de 600 líneas"}>Todo se carga siempre. Divide en hooks, ADR y skills.</Anti>
+
+<Anti bad={"Reglas que el modelo \"debería\" seguir"}>Todo lo que nombra un evento se convierte en un hook.</Anti>
+
+<Anti bad={"Archivos locales de PRD y specs en el repo"}>Divide la fuente de verdad en dos. Mantén un solo lugar compartido que lean tanto personas como agentes: el [tracker](#tracker).</Anti>
+
+<Anti bad={"Editar los ADR en el lugar"}>Destruye el historial de razonamiento. Reemplázalos en su lugar.</Anti>
+
+<Anti bad={"Cambiar de agente a mitad de la conversación"}>El nuevo agente hereda supuestos, no razones. Haz un traspaso y reinicia.</Anti>
+
+<Anti bad={"Skills que le enseñan a programar al modelo"}>Opinión de esta guía: los modelos más nuevos los vuelven obsoletos, y mientras tanto necesitan mantenimiento constante.</Anti>
+
+<Anti bad={"Cinco bots que comentan todo"}>El ruido se ignora. Un trabajo por bot, asignado según el impacto.</Anti>
+
+<Anti bad={"Permisos escritos solo en prosa o en hooks"}>Una sesión puede omitir o editar ambos. Pon un control debajo del agente.</Anti>
+
+<Anti bad={"El agente puede editar sus propias compuertas"}>Eventualmente lo hará. CODEOWNERS en las rutas de las compuertas, sin la identidad del agente.</Anti>
+
+<Anti bad={"El agente hace commits como una persona"}>Sin rastro de auditoría y sin manera de revocarlo solo. Dale su propia identidad.</Anti>
+
+<Anti bad={"Un kill switch que nadie ha ensayado"}>Descubres que no funciona durante el incidente.</Anti>
+
+<Anti bad={"Skills de stack que repiten la documentación de las librerías"}>Se pudren en cada cambio de versión. Trae la documentación de la versión instalada.</Anti>
+
+<Anti bad={"Un validate que toma minutos"}>Se termina omitiendo. Corre las compuertas en paralelo y recorta las pruebas lentas.</Anti>
+
+</Antipatterns>

@@ -1,0 +1,43 @@
+---
+id: devcontainer
+---
+
+```json title=".devcontainer/devcontainer.json" lines="14 lines"
+{
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  "remoteUser": "node",
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude"
+  },
+  "postCreateCommand": "corepack enable && pnpm install --frozen-lockfile"
+}
+```
+
+<Small>The `claude-code` feature tag pins the install script, not the Claude Code release. The volume keeps sign-in across rebuilds; `CLAUDE_CONFIG_DIR` makes Claude Code keep its account file inside that volume. Swap the image and home directory for your stack. Use a tag from the image's docs — 22, 24, or 26 at the time of writing. Any tool that supports the Dev Containers spec can use the file: VS Code, Codespaces, JetBrains. This image's Node version and the one CI reads from `.nvmrc` must agree — pin the same number in both places.</Small>
+
+<Note>
+
+**This minimal config has no egress control.** Nothing here blocks outbound network access. Egress allowlisting is a separate step — the firewall row in the table below — not something this template gives you by default.
+
+</Note>
+
+### What it gives you, mapped to the controls
+
+| Control | How the container helps |
+|---|---|
+| No host secrets | Don't mount `~/.ssh` or cloud credential files. Pass repository-scoped or short-lived tokens through `containerEnv` or your platform's secrets. |
+| Egress allowlist | The reference container adds an `init-firewall.sh` script and the `NET_ADMIN` and `NET_RAW` capabilities to limit outbound traffic. Anthropic ships it as a working example, not a maintained base image. Your own network policy works too. |
+| Read-only mounts | Mount gate paths such as `.github/` read-only on top of the workspace. `mounts` accepts Docker `--mount` syntax, which has a read-only option. The nested mount is untested here: check it on your runtime. |
+| Same toolchain | A pinned image plus `postCreateCommand` means `pnpm validate` runs the same for the human and the agent. It matches CI too, once the image's Node version and CI's `.nvmrc` agree. |
+
+<Note>
+
+**Fewer prompts is not a free pass.** Inside a container running as a non-root user, `--dangerously-skip-permissions` is possible for unattended work. But it does not stop a malicious project from exfiltrating anything reachable inside the container, including the stored Claude Code credentials. Use it only on repositories you trust, pair it with the egress limits above, and stop others from using it with `permissions.disableBypassPermissionsMode` in managed settings.
+
+</Note>

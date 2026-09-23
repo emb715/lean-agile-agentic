@@ -1,0 +1,63 @@
+---
+id: arch
+sourceHash: 285070b1730e
+---
+| Stack | Herramienta | Ejecutar |
+|---|---|---|
+| TypeScript / JavaScript | dependency-cruiser (o eslint-plugin-boundaries) | `depcruise src --config .dependency-cruiser.js` |
+| Python | import-linter | `lint-imports` |
+| JVM | ArchUnit, como una prueba normal | `gradle test` |
+| Go | depguard, a través de golangci-lint | `golangci-lint run` |
+
+```js title=".dependency-cruiser.js" lines="18 lines"
+module.exports = {
+  forbidden: [
+    {
+      name: 'routes-not-to-repos',
+      comment: 'Routes call services. Only services call repos.',
+      severity: 'error',
+      from: { path: '^src/routes/' },
+      to: { path: '^src/repos/' },
+    },
+    {
+      name: 'repos-not-to-services',
+      severity: 'error',
+      from: { path: '^src/repos/' },
+      to: { path: '^src/services/' },
+    },
+    { name: 'no-circular', severity: 'error', from: {}, to: { circular: true } },
+  ],
+}
+```
+
+```toml title="pyproject.toml (import-linter)" lines="18 lines"
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Routes must not import repos directly"
+type = "forbidden"
+source_modules = ["app.routes"]
+forbidden_modules = ["app.repos"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Lower layers never import higher ones"
+type = "layers"
+layers = [
+    "app.routes",
+    "app.services",
+    "app.repos",
+]
+```
+
+<Small>Un contrato `layers` permite que una capa superior importe cualquier capa inferior, así que `routes → repos` lo pasa. El contrato `forbidden` cierra ese hueco. `allow_indirect_imports = true` evita que la cadena legítima route → service → repo cuente como una violación. Ambos comportamientos se verificaron ejecutando la herramienta.</Small>
+
+```text title="ArchUnit (JVM)" lines="4 lines"
+@ArchTest
+static final ArchRule routesDoNotTouchRepos =
+    noClasses().that().resideInAPackage("..routes..")
+        .should().dependOnClassesThat().resideInAPackage("..repos..");
+```
+
+<Small>Una vez que tus límites estén declarados, agrega el comando como `check:arch` y descomenta su línea en `scripts/validate.sh`. Luego elimina la línea correspondiente de AGENTS.md: una regla que una compuerta ya hace cumplir solo consume contexto de más y eventualmente contradirá a la compuerta.</Small>

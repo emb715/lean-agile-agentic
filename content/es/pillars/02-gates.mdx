@@ -1,0 +1,22 @@
+---
+id: gates
+sourceHash: 5d044d38de71
+tierLabel: Cumplimiento
+name: Compuertas de validación
+short: Compuertas de validación
+blurb: Un comando que dice verde, antes de cualquier PR
+rule: Un comando, `validate`, corre todas las compuertas en paralelo y se detiene en la primera falla.
+goal: Cualquiera, persona o agente, obtiene un verde o rojo confiable de un solo comando, lo bastante rápido para que nadie lo omita.
+why:
+  label: ¿por qué?
+  text: 'Local y remoto nunca deben estar en desacuerdo. Cuando pre-push y CI llaman al mismo script, "funciona en mi máquina" se vuelve raro — una observación de correr esta configuración, no una garantía, ya que el sistema operativo, la versión de Node y las cachés igual pueden diferir. Mantén `validate` lo bastante rápido para que nadie, persona o agente, sienta la tentación de omitirlo: corre las compuertas en paralelo, así la espera por un rojo dura solo lo que tarda la compuerta que falla más rápido, y mantén las pruebas lentas fuera del ciclo antes de recurrir a un segundo script.'
+detailLabel: 3 plantillas · 2 tablas
+guide:
+  why:
+    label: ¿por qué un solo nombre?
+    text: Cuando local y remoto llaman al mismo script, "funciona en mi máquina" deja de ser una categoría de problema. Mantenlo lo bastante rápido para que nadie sienta la tentación de omitirlo.
+  pointer: la conexión en sí
+  mark: validate
+  fold: Plantilla · conectando validate a git y al agente
+---
+Lint, verificación de tipos, pruebas unitarias y cualquier verificación específica del proyecto: automatizadas, y obligatorias antes de que un PR pueda hacer merge, mediante [verificaciones de estado obligatorias](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) en el branch. Un ejecutor de paquetes (pnpm, yarn, bun) lee un script de `package.json`: `validate`. Ese es el nombre que todo lo demás invoca.

@@ -1,0 +1,38 @@
+---
+id: arch
+'n': 11
+order: 11
+tier: 1
+tierLabel: Enforcement
+name: Architecture as a Gate
+short: Architecture as a gate
+blurb: Layer rules as failing builds, not prose
+rule: Turn layer rules into a linter, so the build fails when an import crosses a boundary.
+goal: 'A layer rule cannot be broken quietly: crossing a boundary fails the build.'
+why:
+  label: why?
+  text: This is the "Gates over guidelines" principle applied to design. Keep prose for what really needs judgment, like naming, tradeoffs and what to reuse. Anything that reduces to "X must not depend on Y" belongs in a linter.
+sources:
+  - label: dependency-cruiser
+    url: https://github.com/sverweij/dependency-cruiser
+  - label: eslint-plugin-boundaries
+    url: https://github.com/javierbrea/eslint-plugin-boundaries
+  - label: 'Import Linter: layers contract'
+    url: https://github.com/seddonym/import-linter/blob/main/docs/contract_types/layers.md
+  - label: 'Import Linter: contract types'
+    url: https://import-linter.readthedocs.io/en/v2.7/contract_types.html
+  - label: ArchUnit user guide
+    url: https://www.archunit.org/userguide/html/000_Index.html
+  - label: depguard
+    url: https://github.com/OpenPeeDeeP/depguard
+detailLabel: 3 templates · 1 table
+guide:
+  why:
+    label: gates, applied to design
+    text: 'Keep prose for what really needs judgment: naming, tradeoffs, what to reuse. Anything that reduces to “X must not depend on Y” belongs in a linter.'
+  pointer: the rule, in config
+  mark: the build fails when an import crosses a boundary
+  fold: Template · one layer contract
+---
+
+"Route calls service, service calls repo" reads like a rule that needs judgment. It usually doesn't. Layer boundaries are import rules, and a boundary linter fails the build the moment an import crosses one. That turns a line of AGENTS.md into a check, so you can delete the line.
