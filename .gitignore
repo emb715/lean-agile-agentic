@@ -27,6 +27,3 @@ playwright-report/
 .snapberry/
 .claude/launch.json
 .claude/settings.local.json
-
-# local planning material, deliberately not committed
-docs/
