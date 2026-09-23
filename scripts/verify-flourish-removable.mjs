@@ -9,7 +9,7 @@ import * as cheerio from 'cheerio';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-agentic-noflourish-'));
 try {
-  for (const f of ['content', 'src', 'public', 'astro.config.mjs', 'tsconfig.json', 'package.json']) fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });
+  for (const f of ['content', 'src', 'public', 'astro.config.mjs', 'tsconfig.json', 'package.json']) if (fs.existsSync(path.join(ROOT, f))) fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });   // public/ is empty, so a fresh checkout has none
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(tmp, 'node_modules'));
   fs.rmSync(path.join(tmp, 'src/styles/flourish.css')); fs.rmSync(path.join(tmp, 'src/scripts/flourish.ts'));
   execFileSync(process.execPath, [path.join(ROOT, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: tmp, stdio: 'pipe' });
