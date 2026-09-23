@@ -41,6 +41,18 @@ async function open(view, { reduced = false, width = 1280, height = 900, scheme 
   await page.goto(`${base}/${view}/`, { waitUntil: 'networkidle' });
   return { ctx, page, log, close: () => ctx.close() };
 }
+// Sideways scroll at phone width, measured once the page has settled (fonts loaded, two frames drawn), so a slow runner
+// does not catch a look mid-swap. Returns the overflow in px and, when there is some, the widest offenders to name in the failure.
+const sideways = (page) => page.evaluate(async () => {
+  await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const W = document.documentElement.clientWidth, over = document.documentElement.scrollWidth - innerWidth;
+  if (over <= 1) return { over, who: '' };
+  const clipped = (e) => { for (let x = e.parentElement; x; x = x.parentElement) if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(x).overflowX)) return true; return false; };
+  const who = [...document.querySelectorAll('body *')].map((e) => [e, e.getBoundingClientRect()]).filter(([e, b]) => b.width && b.right > W + 0.5 && !clipped(e))
+    .sort((a, b) => b[1].right - a[1].right).slice(0, 3)
+    .map(([e, b]) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : ''} +${Math.round(b.right - W)}px "${(e.textContent || '').trim().slice(0, 30)}"`).join('; ');
+  return { over, who };
+});
 // wait until the (smooth) scroll has stopped moving, then report where it ended
 const settle = async (page) => { let last = -1, same = 0; for (let i = 0; i < 80 && same < 4; i++) { await page.waitForTimeout(100); const y = await page.evaluate(() => scrollY); same = y === last ? same + 1 : 0; last = y; } return last; };
 const instant = (page) => page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
@@ -447,7 +459,7 @@ for (const loc of ['', 'es/']) {
     const r = await np.evaluate(() => ({ pv: document.querySelectorAll('.appendix .pv').length, vis: getComputedStyle(document.querySelector('.appendix')).display !== 'none', dead: [...document.querySelectorAll('a[data-pillar], .ledger a')].filter((a) => !document.getElementById(a.getAttribute('href').slice(1))).length, chapters: [...document.querySelectorAll('.chapter')].every((c) => getComputedStyle(c).display !== 'none') }));
     ok(r.pv === 26 && r.vis && r.dead === 0 && r.chapters, `${tag}: without JavaScript every chapter shows and every pillar link lands on its appendix entry (${JSON.stringify(r)})`); await ctx.close(); }
   const ph = await open(`${loc}story`, { width: 375, height: 800 }); await ph.page.click('[data-mode="full"]');
-  ok(await ph.page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${tag}: no sideways scroll at 375px`);
+  { const sw = await sideways(ph.page); ok(sw.over <= 1, `${tag}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
   await ph.page.locator('#chapter-green .open[data-pillar="gates"]').click(); await ph.page.locator('[data-reader]').waitFor(); await ph.page.waitForTimeout(300);
   ok((await ph.page.locator('[data-reader]').evaluate((e) => e.getBoundingClientRect().width)) === 375 && await ph.page.evaluate(() => { const b = document.querySelector('[data-r-body]'); return b.scrollWidth - b.clientWidth <= 1; }), `${tag}: the reader fills a 375px phone with no sideways scroll`);
   ph.log.forEach((l) => failures.push(`${tag} (phone): ${l}`)); await ph.close();
@@ -485,7 +497,7 @@ for (const loc of ['', 'es/']) {
     const ph = await open(`${loc}story`, { width: 375, height: 800 });
     let phClickable = await clickFast(ph.page.locator('[data-mode="full"]'), `${tag} look ${look}: the full mode toggle never became clickable on phone`);
     phClickable = phClickable && await clickFast(ph.page.locator(`[data-look-set="${look}"]`), `${tag} look ${look}: the ${look} look toggle never became clickable on phone`);
-    if (phClickable) ok(await ph.page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${tag} look ${look}: no sideways scroll at 375px`);
+    if (phClickable) { const sw = await sideways(ph.page); ok(sw.over <= 1, `${tag} look ${look}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
     await ph.close();
   }
 }
@@ -590,7 +602,7 @@ for (const view of ['plain', 'guide']) {
   log.forEach((l) => failures.push(`es ${view}: ${l}`)); await close();
   // phone width + accessibility, light and dark
   const ph = await open(`es/${view}`, { width: 375, height: 800 });
-  ok(await ph.page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `es ${view}: no sideways scroll at 375px`);
+  { const sw = await sideways(ph.page); ok(sw.over <= 1, `es ${view}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
   ph.log.forEach((l) => failures.push(`es ${view} (phone): ${l}`)); await ph.close();
   for (const scheme of ['light', 'dark']) {
     const a = await open(`es/${view}`, { scheme }); await a.page.click(`[data-theme-set="${scheme}"]`);
@@ -618,7 +630,7 @@ for (const view of ['plain', 'guide']) {
     await page.click('[data-theme-set="dark"]'); ok(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', `${view}: theme switch works`);
     log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
     const ph = await open(view, { width: 375, height: 800 });
-    ok(await ph.page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${view}: no sideways scroll at 375px`);
+    { const sw = await sideways(ph.page); ok(sw.over <= 1, `${view}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
     ph.log.forEach((l) => failures.push(`${view} (phone): ${l}`)); await ph.close();
     for (const scheme of ['light', 'dark']) {
       const a = await open(view, { scheme }); await a.page.click(`[data-theme-set="${scheme}"]`);

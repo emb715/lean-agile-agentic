@@ -17,6 +17,7 @@ A bilingual (English and Latin American Spanish) reference guide of 26 pillars f
 ## Quick start
 
 ```bash
+nvm use          # Node 24, pinned in .nvmrc (CI uses the same file)
 pnpm install
 pnpm dev          # http://localhost:4321
 pnpm build
