@@ -159,7 +159,7 @@ flow:
   steps:
     - who: human
       t: Shape
-      v: 'Roadmap to project to milestone to issue. The issue is agent-ready: one outcome, mechanically checkable criteria, out of scope, expected size, governing ADRs.'
+      v: 'Issues first, grouped upward into milestone, project and roadmap. Each issue is agent-ready: one outcome, mechanically checkable criteria, out of scope, expected size, governing ADRs.'
       pillars: [tracker]
     - who: agent
       t: Plan on the issue, then stop

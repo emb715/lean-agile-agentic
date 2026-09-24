@@ -1,4 +1,4 @@
-sourceHash: af255c0c32d6
+sourceHash: ec71c36ed73b
 title: Lean Agentic Agile, en una página
 description: 'Todo el método en una sola lectura: los valores de Lean Agile, lo que los agentes cambian de ellos, dónde vive cada documento y cómo fluye un cambio de la idea a producción sin que el equipo lo pierda de vista.'
 hero:
@@ -134,7 +134,7 @@ flow:
   legend: { human: Una persona decide, agent: El agente trabaja, gate: Una compuerta lo hace cumplir }
   steps:
     - t: Dar forma
-      v: 'De la hoja de ruta al proyecto, al hito y al issue. El issue está listo para agentes: un resultado, criterios verificables mecánicamente, fuera de alcance, tamaño esperado, ADRs que lo gobiernan.'
+      v: 'Primero los issues, agrupados hacia arriba en hito, proyecto y hoja de ruta. Cada issue está listo para agentes: un resultado, criterios verificables mecánicamente, fuera de alcance, tamaño esperado, ADRs que lo gobiernan.'
     - t: Planificar en el issue, y detenerse
       v: 'Archivos tocados, interfaces cambiadas, pruebas nombradas según los criterios, lo que deliberadamente no se hace. La lista de archivos es la estimación de tamaño: divide ahora, antes de que exista código. Una persona aprueba.'
     - t: Construir
