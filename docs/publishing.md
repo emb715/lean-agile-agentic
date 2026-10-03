@@ -8,11 +8,13 @@ In the repository: **Settings → Pages → Build and deployment → Source: Git
 
 ## What the workflow does
 
-1. **validate:** `pnpm install --frozen-lockfile` then `pnpm validate` — translations and story first (they need no build), then the build, then one parallel pool for everything else: types, browser tests in the runner's Chrome, and the flourish, base-path and overview-guard checks. Node 24. A red anywhere stops the deploy.
-2. **build:** `astro build --site "$PAGES_SITE" --base "$PAGES_BASE"` via the official `withastro/action`, uploaded as the Pages artifact.
-3. **deploy:** `actions/deploy-pages`.
+The same three stages as `pnpm validate` on a laptop, and nothing else; the runner has two cores, so the third stage is spread over several runners.
 
-Each job depends on the previous one (`needs:`), so a failed `validate` blocks `build`, and a failed `build` blocks `deploy`.
+1. **build:** `pnpm preflight` (translations, story, content contracts, the worker's gate: all source, no build), then `pnpm build` at the root for the e2e runners, uploaded as a short-lived artifact, then `astro build --site "$PAGES_SITE" --base "$PAGES_BASE" --outDir dist-pages`, uploaded as the Pages artifact. Both builds come from the same checkout, so what is deployed is what was gated. The job also asks `node scripts/e2e.mjs --plan` which groups exist.
+2. **e2e `<group>`:** one job per group, in parallel, each `node scripts/e2e.mjs --group <id>` against the downloaded build with its own Chrome: types, browser tests, base path, flourish, the overview guard. The groups are declared in `scripts/e2e.mjs` next to the tasks, domain-aligned and balanced by measured time, so a red job names the view it checks and no runner idles while another still works. The workflow never names a task or a domain: a task added to the script is in the next run with no edit here. Every group runs to the end and reports.
+3. **deploy:** `actions/deploy-pages`, once every group is green.
+
+Each stage depends on the previous one (`needs:`), so a failed `build` runs no e2e job, and a red in any group blocks `deploy`. Node 24 everywhere, from `.nvmrc`. Billed minutes are about the same as one runner doing the whole pool (the work is the same, plus ~12s of setup per runner); the wall-clock is the longest group instead of the sum. A manual run (`workflow_dispatch`) can set `lanes` to re-measure the runner's knee; it is 2.
 
 ## Where it ends up
 

@@ -42,6 +42,8 @@ Three steps, cheapest first, stopping at the first failing step:
 
 Iterating on one view: `node scripts/e2e.mjs --domain overview` (or `--task story-en`) runs that subset only; add `--bail` to stop as soon as something fails. `--lanes N` overrides how many run at once.
 
+CI (`.github/workflows/pages.yml`) runs the same three stages: preflight and the build on one runner, then the e2e pool across several runners at once, one per group (`node scripts/e2e.mjs --group <id>`; the groups are declared in `e2e.mjs` and the workflow asks for them with `--plan`, so it never names a task), then the deploy. See `docs/publishing.md`.
+
 ## Repository layout
 
 ```

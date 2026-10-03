@@ -1,4 +1,9 @@
-# Publishes the site to GitHub Pages: validate, build with the right base path, deploy.
+# Publishes the site to GitHub Pages. The same three stages as `pnpm validate` on a laptop -- preflight, build,
+# then the e2e pool -- and nothing else. The runner has two cores, so the pool is spread over several runners,
+# one per GROUP; which groups exist is asked of scripts/e2e.mjs (`--plan`), never written here, so a task added
+# there is in the next run with no edit to this file. Each stage needs the one before it green; within the e2e
+# stage every group runs to the end and reports (CI pays nothing for a full report). The Pages build is made in
+# the same job as the gated build, from the same checkout, so what is deployed is what was gated.
 # One-time setup: repository Settings -> Pages -> Build and deployment -> Source: GitHub Actions. See docs/publishing.md.
 name: pages
 
@@ -8,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       lanes:
-        description: 'e2e lanes on the runner (empty = the runner decides; see E2E_LANES in scripts/e2e.mjs)'
+        description: 'e2e lanes per runner (empty = the runner decides; measured knee is 2, see E2E_LANES in scripts/e2e.mjs)'
         required: false
         default: ''
 
@@ -28,35 +33,57 @@ env:
   PAGES_BASE: ${{ vars.PAGES_BASE || (endsWith(github.repository, '.github.io') && '/' || format('/{0}', github.event.repository.name)) }}
 
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc   # the same major version as local development (nvm use)
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm validate          # types, translations, build, browser tests (the runner's Chrome), base path
-        env:
-          E2E_LANES: ${{ inputs.lanes }}   # only a manual run sets this; a push leaves it empty
-
+  # Stages 1 and 2: the source gates, then the build -- once at the root for the e2e runners, once under the
+  # Pages base for deploy. The job also asks e2e.mjs for the group list the next stage fans out over.
   build:
-    needs: validate
     runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.plan.outputs.groups }}
     steps:
       - uses: actions/checkout@v7
-      - uses: withastro/action@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm preflight           # translations, story, content contracts, the worker's own gate -- all source, no build
+      - run: pnpm build               # the build the e2e runners test, at the root base
+      - id: plan
+        run: echo "groups=$(node scripts/e2e.mjs --plan)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+          if-no-files-found: error
+      - run: pnpm exec astro build --site "$PAGES_SITE" --base "$PAGES_BASE" --outDir dist-pages
         env:
           # the hosted Ask worker's /ask URL (worker/, docs/publishing.md); unset, the desk offers search and own-key only
           PUBLIC_ASK_ENDPOINT: ${{ vars.ASK_ENDPOINT }}
+      - uses: actions/upload-pages-artifact@v5
         with:
-          node-version: 24            # keep in step with .nvmrc
-          build-cmd: pnpm exec astro build --site "$PAGES_SITE" --base "$PAGES_BASE"
+          path: dist-pages
+
+  # Stage 3: the e2e pool, one runner per group (scripts/e2e.mjs, GROUPS). Types, browser tests in the runner's
+  # Chrome, base path, flourish, the overview guard. fail-fast is off on purpose: a red in one group must not
+  # cancel the others, or the second failure is only found on the next run.
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    name: e2e ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.build.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - run: node scripts/e2e.mjs --group "${{ matrix.group }}"
+        env:
+          E2E_LANES: ${{ inputs.lanes }}   # only a manual run sets this; a push leaves it empty
 
   deploy:
-    needs: build
+    needs: e2e                        # every group green, or no deploy
     runs-on: ubuntu-latest
     environment:
       name: github-pages

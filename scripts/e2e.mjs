@@ -18,11 +18,12 @@ const DIST = path.resolve(import.meta.dirname, '../dist');
 // child process per task, LANES at a time, buffers each child's output and flushes it in registration order.
 // With `--lane <id>` it IS a lane: its own HTTP server on its own free port, its own browser, one task.
 // `--domain <name>` or `--task <id>` orchestrates a subset -- the fast loop when you are iterating on one view.
+// `--group <id>` orchestrates one of the GROUPS below, which is how CI spreads this pool over several runners.
 // Lanes share nothing but the read-only dist/ snapshot, so a lane's navigation, storage and console cannot
 // reach another's. Splitting is a partition of the work, never a reduction of it: every task any invocation
 // skips is a task some other lane runs, and the default run still runs all of them.
 const ARG = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : (process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? null); };
-const LANE = ARG('lane'), WANT_DOMAIN = ARG('domain'), WANT_TASK = ARG('task');
+const LANE = ARG('lane'), WANT_DOMAIN = ARG('domain'), WANT_TASK = ARG('task'), WANT_GROUP = ARG('group');
 // A browser lane is worth more than one core -- it costs a renderer plus a browser process -- so when every
 // task here drove a browser, a lane count equal to the core count thrashed: measured on a 10-core machine,
 // 4 lanes 84.5s, 5 lanes 79.2s, 6 lanes 66.6s, 7 lanes 71.8s, 8 lanes 77.3s, a knee at 0.6 of the cores.
@@ -80,8 +81,10 @@ async function teardown() {
 // document. The Overview is six (five live iframes, lazy), and on it networkidle is a RACE in the browser's own
 // accounting: measured on the built site under a 6x CPU throttle, the same navigation reached idle in 1.3s on one
 // run and never in 60s on the next, with no request in flight and no network event for 40s. The Pages runner
-// (4 vCPUs, 4 lanes) lost that race on three deploys running; a 10-core Mac never did. So the Overview opens on
-// `load`, and the checks that need the frames wait for the frames (see the slider step in the overview task).
+// (2 cores, 2 lanes) lost that race on three deploys running; a 10-core Mac never did. So EVERY open of the
+// Overview says `until: 'load'`, and the checks that need the frames wait for the frames (see the slider step
+// in the overview task). An open of it that forgets is a flake waiting for a slow day: the phone-width open
+// forgot, and lost the race the first time the runner was asked for three lanes.
 async function open(view, { reduced = false, width = 1280, height = 900, scheme = 'light', until = 'networkidle' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: reduced ? 'reduce' : 'no-preference', colorScheme: scheme });
   const page = await ctx.newPage();
@@ -90,8 +93,8 @@ async function open(view, { reduced = false, width = 1280, height = 900, scheme 
   page.on('pageerror', (e) => log.push(`pageerror: ${e.message}`));
   page.on('requestfailed', (r) => log.push(`requestfailed: ${r.url()}`));
   page.on('response', (r) => { if (r.status() >= 400) log.push(`http ${r.status()}: ${r.url()}`); });
-  // 60s, not Playwright's 30s: the Overview is six pages in one (five live iframes), and on the Pages runner (4 shared
-  // vCPUs, 4 lanes of Chrome, one static server) networkidle on it took longer than 30s once and failed the deploy.
+  // 60s, not Playwright's 30s: the Overview is six pages in one (five live iframes), and on the Pages runner (2 shared
+  // cores, 2 lanes of Chrome, one static server) networkidle on it took longer than 30s once and failed the deploy.
   // A real hang still fails, a minute later; a slow runner no longer does. What this does not change is the budget
   // that matters locally: a page that needs the extra time here is a page to look at.
   await page.goto(`${base}/${view}/`, { waitUntil: until, timeout: 60000 });
@@ -1346,13 +1349,15 @@ task('overview', 'overview', 30328, async () => {
     await page.click('[data-theme-set="dark"]'); ok(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', `${view}: theme switch works`);
     { const c = await swipe(); ok(c >= 4.5, `${view} dark: the swipe pair carries its own text (${c}:1)`); }
     log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
-    const ph = await open(view, { width: 375, height: 800 });
+    // `load`, like every other open of this view: networkidle is a race here (see open()). Measured under 3 lanes
+    // on the Pages runner, this open was the one that lost it. Nothing below reads the frames.
+    const ph = await open(view, { width: 375, height: 800, until: 'load' });
     { const sw = await sideways(ph.page); ok(sw.over <= 1, `${view}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
     { const h = await ph.page.locator('.sl figcaption a').evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().height * 10) / 10));
       ok(h.length === 5 && h.every((x) => x >= 24), `${view}: the five slide CTAs clear a 24px target at 375px (${h.join(', ')})`); }
     ph.log.forEach((l) => failures.push(`${view} (phone): ${l}`)); await ph.close();
     for (const scheme of ['light', 'dark']) {
-      const a = await open(view, { scheme }); await a.page.click(`[data-theme-set="${scheme}"]`);
+      const a = await open(view, { scheme, until: 'load' }); await a.page.click(`[data-theme-set="${scheme}"]`);
       const res = await new AxeBuilder({ page: a.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       const v = res.violations.filter((x) => ['serious', 'critical'].includes(x.impact));
       ok(v.length === 0, `${view} ${scheme}: axe ${v.map((x) => `${x.id}(${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
@@ -1578,11 +1583,36 @@ task('types', 'types', 7500, async () => {
   ok(r.status === 0, `astro check: exited ${r.status}\n${out.split('\n').map((l) => '     ' + l).join('\n')}`);
 }, { web: false, first: true });
 
+// ---------------------------------------------------------------- groups
+// CI runs this pool on several runners at once, one per group, and asks THIS FILE which groups exist (`--plan`
+// prints the job matrix as JSON) rather than naming any task or domain in YAML. That keeps one description of
+// the gate for a laptop, an agent and CI: a task added above is in the next CI run with no other edit, and a
+// domain left out of a group stops every orchestrator invocation right here, before anything runs. Groups are
+// domain-aligned, so a red job names the view it checks, and balanced by lane-time measured on the Pages
+// runner (2026-10-03, 2 lanes: story 149s, verify 81, overview 71, desk 70, guide 58, plain 56, method 37,
+// types 10). Balance is what keeps the fan-out free: billed minutes are the pool's lane-time, which is fixed,
+// plus ~12s of setup per runner, plus whatever a lane spends idle while another runner still works. Three
+// lanes on that runner were measured too: every task ~2x slower, 403s against 267s. Two is its knee.
+// Re-balance when the costs above move; a new domain goes where the sums stay closest.
+const GROUPS = [['story'], ['desk', 'overview'], ['verify', 'method', 'types'], ['plain', 'guide']].map((domains) => ({ id: domains.join('+'), domains }));
+{
+  const domains = [...new Set(tasks.map((t) => t.domain))], placed = GROUPS.flatMap((g) => g.domains);
+  const missing = domains.filter((d) => !placed.includes(d)), unknown = placed.filter((d) => !domains.includes(d)), twice = placed.filter((d, i) => placed.indexOf(d) !== i);
+  if (missing.length || unknown.length || twice.length) {
+    console.log(`groups: every domain must sit in exactly one group -- not placed: [${missing}], no such domain: [${unknown}], placed twice: [${twice}]`);
+    process.exit(1);
+  }
+}
+if (process.argv.includes('--plan')) { console.log(JSON.stringify(GROUPS.map((g) => g.id))); process.exit(0); }
+
 // ---------------------------------------------------------------- run
 if (process.argv.includes('--list')) {
   for (const d of [...new Set(tasks.map((t) => t.domain))]) console.log(`${d.padEnd(9)} ${tasks.filter((t) => t.domain === d).map((t) => t.id).join(' ')}`);
+  console.log(`\ngroups (CI, one runner each; --group <id>): ${GROUPS.map((g) => g.id).join('  ')}`);
   process.exit(0);
 }
+const group = WANT_GROUP ? GROUPS.find((g) => g.id === WANT_GROUP) : null;
+if (WANT_GROUP && !group) { console.log(`no group "${WANT_GROUP}" -- try --list`); process.exit(1); }
 
 if (LANE) {
   // one task, in this process. A lane that throws is a failure, not a silent zero-check pass.
@@ -1596,8 +1626,8 @@ if (LANE) {
   process.exit(failures.length ? 1 : 0);
 }
 
-const picked = tasks.filter((t) => (!WANT_DOMAIN || t.domain === WANT_DOMAIN) && (!WANT_TASK || t.id === WANT_TASK));
-if (!picked.length) { console.log(`nothing matches ${WANT_DOMAIN ? `--domain ${WANT_DOMAIN}` : `--task ${WANT_TASK}`} -- try --list`); process.exit(1); }
+const picked = tasks.filter((t) => (!group || group.domains.includes(t.domain)) && (!WANT_DOMAIN || t.domain === WANT_DOMAIN) && (!WANT_TASK || t.id === WANT_TASK));
+if (!picked.length) { console.log(`nothing matches ${WANT_DOMAIN ? `--domain ${WANT_DOMAIN}` : WANT_TASK ? `--task ${WANT_TASK}` : `--group ${WANT_GROUP}`} -- try --list`); process.exit(1); }
 
 // the one snapshot, built before any lane starts and read-only to all of them
 if (!fs.existsSync(DIST)) { console.log('no dist/ to test -- run `pnpm build` first'); process.exit(1); }

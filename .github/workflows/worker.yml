@@ -1,6 +1,6 @@
 # Deploys the hosted Ask worker (worker/) to Cloudflare when its code or the shared core changes.
 # Off until the repository variable WORKER_DEPLOY is "true" and the two secrets exist (docs/publishing.md); the
-# worker's own gate (scripts/verify-worker.mjs) already ran inside pages.yml's validate before this starts.
+# worker's own gate (scripts/verify-worker.mjs) already ran in pages.yml's preflight step before this starts.
 name: worker
 
 on:

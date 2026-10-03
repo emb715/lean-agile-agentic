@@ -1,6 +1,6 @@
 ---
 id: ci
-sourceHash: 45c68b6075ce
+sourceHash: 8077b7346cad
 ---
 <Example label={"PIPELINE"}>
 
@@ -56,7 +56,7 @@ jobs:
       - run: echo "deploy preview here"
 ```
 
-<Small>Mantén el paralelismo dentro de `validate` en lugar de dividir sus compuertas en jobs de CI separados: el job entonces ejecutaría algo distinto del script que corre tu laptop, y los dos podrían no coincidir. Las etapas siguen siendo secuenciales, y cada una todavía necesita que la anterior termine en verde.</Small>
+<Small>Divide `validate` entre jobs de CI solo si el propio script reparte la división. Un job que ejecuta un subconjunto nombrado en YAML está corriendo algo que tu laptop nunca corre, y los dos se desvían la primera vez que se agrega una compuerta. Haz que el script imprima la matriz de jobs (`--plan`) y ejecute un grupo por job (`--group`): CI entonces corre la misma compuerta, por partes, y una compuerta nueva entra en la siguiente ejecución sin editar el YAML. Vale la pena cuando el runner tiene menos núcleos que tu laptop, que es el caso habitual. Las etapas siguen siendo secuenciales, y cada una todavía necesita que la anterior termine en verde.</Small>
 
 <Small>Los tipos predeterminados de `pull_request` en GitHub son `opened`, `synchronize` y `reopened`. Este workflow agrega `labeled`, de modo que aplicar la etiqueta `preview` ejecuta el job sin esperar al siguiente push, y `edited`, de modo que editar el cuerpo del PR vuelve a ejecutar la [compuerta de tamaño](#gates) que alimenta. `pnpm/action-setup@v6` necesita una entrada `version:` o el campo `packageManager` en `package.json`; `actions/setup-node@v7` lee `.nvmrc` para la versión de Node. Ambos se definen una sola vez, bajo [compuertas de validación](#gates).</Small>
 
