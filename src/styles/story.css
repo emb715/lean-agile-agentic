@@ -23,6 +23,8 @@ a:hover{text-decoration-thickness:2px}
 .seg>*:last-child{border-right:0}
 .seg a:hover,.seg button:not([aria-pressed="true"]):hover{background:var(--line)}
 .seg [aria-pressed="true"],.seg [aria-current]{background:var(--tx);color:var(--bg);cursor:default}
+/* five view labels no longer fit one row at phone width: tighten instead of wrapping (a wrapped seg breaks its shared border) */
+@media (max-width:420px){.seg>*{padding-inline:8px;letter-spacing:.04em}}
 
 .s-head h1{font:500 clamp(48px,9vw,112px)/.94 var(--font-serif);letter-spacing:-.035em;margin:clamp(30px,5vw,64px) 0 22px;max-width:11ch;text-wrap:balance}
 .s-lede{font:italic 400 clamp(22px,2.7vw,31px)/1.32 var(--font-serif);color:var(--tx2);margin:0;max-width:34ch}

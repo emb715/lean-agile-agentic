@@ -1,0 +1,99 @@
+---
+// The comic cut: the Story's twelve chapters as drawings, and nothing else. The panels themselves are decoration — every
+// line inside one is repeated as real text in the caption underneath, and the chapter it retells is one link away. This
+// page deliberately carries no pillars: it is the way in, not the reference.
+import '../../styles/tokens.story.css';
+import '../../styles/fonts.story';
+import '../../styles/story.css';
+import '../../styles/story.looks.css';   // the page wears the comic look, so its chrome matches the drawings it frames
+import '../../styles/comic.css';
+import Document from '../../layouts/Document.astro';
+import ComicPanel from './comic/ComicPanel.astro';
+import ComicCover from './comic/ComicCover.astro';
+import { loadAll } from '../../lib/site';
+import { isTranslated, castVars } from '../../lib/data';
+import { castFill } from '../../lib/cast';
+import { themeInit } from '../../lib/theme';
+import { ui, fmt, viewHref, panelsHref, type Locale } from '../../i18n';
+
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const S = await loadAll(locale);
+const story = S.story;
+const first = story.cast[0];
+const L = isTranslated('panels.yaml', locale) && isTranslated('story.yaml', locale) ? undefined : 'en';
+const fill = castFill(first);
+const zone = new Map(story.zones.map((z) => [z.id, z.name]));
+const panelOf = new Map(S.panels.chapters.map((p) => [p.id, p]));
+// the drawing's own order is the story's order: a panel exists for a chapter or the chapter goes uncaptioned, never both
+const strip = story.chapters.map((c, i) => ({ c, i, n: String(i + 1).padStart(2, '0'), panel: panelOf.get(c.id) }));
+const clientData = { cast: story.cast, ui: t, locale, casts: S.panels.casts };
+---
+<Document title={t.panelsTitle} description={story.intro.lede} view="story" locale={locale} self={panelsHref(locale === 'en' ? 'es' : 'en')}>
+  <script slot="head" is:inline set:html={themeInit() + `document.documentElement.setAttribute('data-look','comic')`} />
+  <style slot="head" is:inline set:html={`:root{${castVars(S.panels.casts[0])}}`}></style>
+  <a class="skip" href="#main">{t.skipContent}</a>
+
+  <div class="s-wrap">
+    <header class="s-head">
+      <div class="s-top">
+        <span class="s-eyebrow" lang={L}>{story.intro.eyebrow}</span>
+        <div class="s-controls">
+          <nav class="seg" aria-label={t.viewLabel}>
+            <a href={viewHref(locale, 'overview')} data-switch="overview">{t.viewOverview}</a>
+            <a href={viewHref(locale, 'method')} data-switch="method">{t.viewMethod}</a>
+            <a href={viewHref(locale, 'plain')} data-switch="plain">{t.viewPlain}</a>
+            <a href={viewHref(locale, 'guide')} data-switch="guide">{t.viewGuide}</a>
+            <a href={viewHref(locale, 'story')} data-switch="story">{t.viewStory}</a>
+          </nav>
+          <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
+          <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={panelsHref(l)} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
+        </div>
+      </div>
+      <div class="s-hero">
+        <div>
+          <h1>{t.panelsHeading}</h1>
+          <p class="s-lede">{t.panelsLede}</p>
+          {L && <span class="untr" lang={locale}>{t.untranslated}</span>}
+        </div>
+        <a class="s-read" href={viewHref(locale, 'story')} data-switch="story">{t.panelsBack}</a>
+      </div>
+      <div class="s-tools">
+        <div class="seg"><button type="button" data-play aria-pressed="false" aria-label={t.panelsPlayAria}><span data-play-label>{t.panelsPlay}</span></button></div>
+        <label class="s-speed"><span>{t.panelsSpeed}</span><input type="range" data-speed min="0" max="16" step="1" value="3" aria-label={t.panelsSpeed} /><output data-speed-out>{fmt(t.panelsSeconds, { n: '4' })}</output></label>
+        <p class="s-cast"><span data-cast-line>{fmt(t.storyCast, { team: first.team, agent: first.agent })}</span><button type="button" data-cast-next>{t.storyAnother}</button></p>
+      </div>
+      <p class="s-note">{t.panelsNote}</p>
+    </header>
+
+    <main id="main">
+      <div class="strip" role="list" aria-label={t.panelsAria}>
+        <figure role="listitem">
+          <ComicCover copy={S.panels.cover} cast={first} />
+          <figcaption><b>{t.panelsCover}</b><span lang={L}>{story.intro.title}</span></figcaption>
+        </figure>
+        {strip.map(({ c, n, panel }) => (
+          <figure role="listitem" id={`panel-${c.id}`}>
+            {panel && <ComicPanel copy={panel} cast={first} n={n} />}
+            <figcaption>
+              <b>{fmt(t.storyChapter, { n })} · <span lang={L}>{zone.get(c.zone)}</span></b><span lang={L}>{c.title}</span>
+              {panel && <span class="say" lang={L} set:html={fill(panel.caption)} />}
+              {panel && panel.bubbles.length > 0 && <span class="said" lang={L} set:html={panel.bubbles.map((b) => `“${fill(b)}”`).join(' ')} />}
+              <a href={`${viewHref(locale, 'story')}#chapter-${c.id}`}>{t.panelsRead} →</a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </main>
+  </div>
+
+  <div class="s-ctl" data-ctl hidden role="group" aria-label={t.panelsPlayAria}>
+    <button type="button" class="s-pause" data-play>{t.panelsPause}</button>
+    <span class="s-count" data-count aria-live="off"></span>
+    <button type="button" class="s-nextp" data-next>{t.panelsNext}</button>
+  </div>
+
+  <script type="application/json" id="site-data" set:html={JSON.stringify(clientData)} />
+  <script>import '../../scripts/panels';</script>
+</Document>

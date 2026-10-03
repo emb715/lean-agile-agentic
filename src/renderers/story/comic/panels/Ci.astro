@@ -1,0 +1,32 @@
+---
+// Chapter panel 07 — ported from the Retro Comic Panels design. Geometry is literal; every line of prose comes from panels.yaml.
+import type { PanelCopy } from '../../../../lib/data';
+interface Props { p: PanelCopy; n: string }
+const { p, n } = Astro.props;
+---
+<div style="position:absolute;left:0;right:0;top:230px;height:160px">
+<div style="position:absolute;left:150px;top:10px;width:500px;height:220px;border-radius:50%;border:10px solid oklch(0.8 0.05 205);border-bottom-color:transparent;border-left-color:transparent"></div>
+<div style="position:absolute;left:28px;bottom:0;width:42px;height:126px;border-radius:21px 21px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:84px;bottom:0;width:150px;height:76px;border-radius:75px 75px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:256px;bottom:0;width:18px;height:150px;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:228px;top:28px;width:74px;height:18px;border-radius:9px;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:330px;bottom:0;width:62px;height:104px;border-radius:31px 31px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:420px;bottom:0;width:190px;height:92px;border-radius:95px 95px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:628px;bottom:0;width:38px;height:134px;border-radius:19px 19px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:696px;bottom:0;width:24px;height:112px;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:676px;top:52px;width:64px;height:14px;border-radius:7px;background:oklch(0.77 0.07 215)"></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:64px;background:oklch(0.7 0.07 300);border-top:4px solid #1d1b18"></div>
+<div style="position:absolute;left:-10px;top:330px;width:820px;height:28px;background:#1d1b18;border-radius:14px"></div>
+<div style="position:absolute;left:0;top:358px;width:800px;height:24px;display:flex;justify-content:space-around"><div style="width:24px;height:24px;border-radius:50%;background:#9a958a;border:4px solid #1d1b18"></div><div style="width:24px;height:24px;border-radius:50%;background:#9a958a;border:4px solid #1d1b18"></div><div style="width:24px;height:24px;border-radius:50%;background:#9a958a;border:4px solid #1d1b18"></div><div style="width:24px;height:24px;border-radius:50%;background:#9a958a;border:4px solid #1d1b18"></div><div style="width:24px;height:24px;border-radius:50%;background:#9a958a;border:4px solid #1d1b18"></div><div style="width:24px;height:24px;border-radius:50%;background:#9a958a;border:4px solid #1d1b18"></div></div>
+<div style="position:absolute;left:70px;top:246px;width:130px;height:84px;background:oklch(0.76 0.08 70);border:4px solid #1d1b18;display:flex;align-items:center;justify-content:center;font-family:var(--cp-mono);font-weight:700;font-size:16px">PR #128</div>
+<div style="position:absolute;left:270px;top:100px;width:250px;height:234px;background:#b9b3a6;border:5px solid #1d1b18;border-radius:10px 10px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center">
+<div style="font-family:'Bangers',sans-serif;font-size:52px;line-height:1">CI</div>
+<div style="width:100%;background:#1d1b18;color:oklch(0.8 0.16 145);font-family:var(--cp-mono);font-weight:700;font-size:15px;padding:8px 10px;border-radius:4px">$ pnpm validate</div>
+<div style="display:flex;gap:10px"><div style="width:26px;height:26px;border-radius:50%;background:oklch(0.7 0.16 145);border:4px solid #1d1b18"></div><div style="width:26px;height:26px;border-radius:50%;background:#7f7a70;border:4px solid #1d1b18"></div></div>
+</div>
+<div style="position:absolute;left:300px;top:270px;width:190px;height:60px;background:#1d1b18;border-radius:6px 6px 0 0"></div>
+<div style="position:absolute;left:542px;top:250px;width:120px;height:80px;background:oklch(0.76 0.08 70);border:4px solid #1d1b18;display:flex;align-items:center;justify-content:center"><div class="cp-bang" style="width:44px;height:44px;border-radius:50%;background:oklch(0.7 0.16 145);border:4px solid #1d1b18;display:flex;align-items:center;justify-content:center;font-family:'Bangers',sans-serif;font-size:26px">OK</div></div>
+<div class="cp-say" style="position:absolute;left:560px;top:110px;background:#fff;border:4px solid #1d1b18;padding:8px 12px;font-weight:700;font-size:16px;line-height:1.25;max-width:200px;transform:rotate(3deg)"><Fragment set:html={p.bubbles[0]} /></div>
+<div class="cp-cap" style="position:absolute;left:16px;top:16px;max-width:520px;background:oklch(0.86 0.15 92);border:4px solid #1d1b18;box-shadow:4px 4px 0 #1d1b18;padding:10px 14px;font-weight:700;font-size:19px;line-height:1.2;text-transform:uppercase"><Fragment set:html={p.caption} /></div>
+<div class="cp-num" style="position:absolute;right:16px;top:14px;--cp-rot:3deg;background:#1d1b18;color:#f7f2e6;font-family:'Righteous',sans-serif;font-size:28px;padding:2px 14px;border-radius:999px;transform:rotate(3deg)">{n}</div>

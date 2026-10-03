@@ -5,18 +5,24 @@ import '../../styles/content.css';
 import '../../styles/widgets.css';
 import '../../styles/story.css';
 import '../../styles/story.looks.css';
+import '../../styles/comic.css';
 import Document from '../../layouts/Document.astro';
 import DetailOutline from '../../components/DetailOutline.astro';
 import Scorecard from '../../components/Scorecard.astro';
 import { render } from 'astro:content';
 import { loadAll, renderDetail } from '../../lib/site';
-import { plainText, inlineMd, isTranslated } from '../../lib/data';
+import { plainText, inlineMd, isTranslated, castVars } from '../../lib/data';
 import { mdxComponents } from '../../components/content';
 import { themeInit } from '../../lib/theme';
-import { ui, fmt, viewHref, type Locale } from '../../i18n';
+import { castFill } from '../../lib/cast';
+import ComicPanel from './comic/ComicPanel.astro';
+import ComicCover from './comic/ComicCover.astro';
+import { ui, fmt, viewHref, lookHref, panelsHref, LOOKS, type Locale, type Look } from '../../i18n';
 
-interface Props { locale?: Locale }
-const { locale = 'en' } = Astro.props;
+/** `look` is the route's own look: /story/ is the night desk, /story/comic/ is the comic. It wins over whatever the
+ *  reader last chose, so a shared link shows what it promised; the toggle still swaps looks and rewrites the address. */
+interface Props { locale?: Locale; look?: Look }
+const { locale = 'en', look = 'night' } = Astro.props;
 const t = ui(locale);
 const S = await loadAll(locale);
 const story = S.story;
@@ -31,10 +37,9 @@ const order = chapters.flatMap((c) => c.pillars);                          // th
 
 // scenes hold {team} {Team} {agent}; the first cast member is the server-rendered default, story.ts picks another at random
 const first = story.cast[0];
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const fill = (s: string) => esc(s).replace(/\{(team|Team|agent)\}/g, (_, k) =>
-  k === 'agent' ? `<span data-agent>${esc(first.agent)}</span>` : k === 'Team' ? `<span data-team data-cap>${esc(cap(first.team))}</span>` : `<span data-team>${esc(first.team)}</span>`);
+const fill = castFill(first);
+// the comic's panels ship on every look: they are 6kB over the wire and the look can change without a reload
+const panelOf = new Map(S.panels.chapters.map((p) => [p.id, p]));
 
 const tierLine = (id: string) => fmt(t.tierN, { n: byId.get(id)!.data.tier });
 const ledger = chapters.flatMap((c) => c.pillars.filter((id) => prevents.get(id)).map((id) => ({ id, c: c.i, z: c.z, text: prevents.get(id)! })));
@@ -46,10 +51,16 @@ const views = await Promise.all(order.map(async (id) => {
   const det = S.details.get(id); const R = det ? await renderDetail(det) : null;
   return { id, p, d, Body, Detail: R?.Content ?? null, outline: R?.outline ?? [], ch: chapterOf.get(id)! };
 }));
-const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checklist };
+// the look toggle rewrites the address to the look's own route, so what the reader sees and what they can share agree
+const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checklist, lookHrefs: Object.fromEntries(LOOKS.map((k) => [k, lookHref(locale, k)])), casts: S.panels.casts };
 ---
 <Document title={t.storyTitle} description={story.intro.lede} view="story" locale={locale}>
-  <script slot="head" is:inline set:html={themeInit() + `try{var m=localStorage.getItem('lean-agentic-story');document.documentElement.setAttribute('data-story',m==='short'?'short':'full')}catch(e){document.documentElement.setAttribute('data-story','full')}try{var k=localStorage.getItem('lean-agentic-look');document.documentElement.setAttribute('data-look',/^(newspaper|comic|night)$/.test(k)?k:'night')}catch(e){document.documentElement.setAttribute('data-look','night')}`} />
+  <script slot="head" is:inline set:html={themeInit() + `try{var m=localStorage.getItem('lean-agentic-story');document.documentElement.setAttribute('data-story',m==='short'?'short':'full')}catch(e){document.documentElement.setAttribute('data-story','full')}` +
+    // a named look route states its look and remembers it; /story/ has no look in its address, so it honours the last choice
+    (look === 'night'
+      ? `try{var k=localStorage.getItem('lean-agentic-look');document.documentElement.setAttribute('data-look',/^(newspaper|comic|night)$/.test(k)?k:'night')}catch(e){document.documentElement.setAttribute('data-look','night')}`
+      : `document.documentElement.setAttribute('data-look','${look}');try{localStorage.setItem('lean-agentic-look','${look}')}catch(e){}`)} />
+  <style slot="head" is:inline set:html={`:root{${castVars(S.panels.casts[0])}}`}></style>
   <a class="skip" href="#main">{t.skipContent}</a>
 
   <div class="s-wrap">
@@ -58,6 +69,7 @@ const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checkl
         <span class="s-eyebrow" lang={L}>{story.intro.eyebrow}</span>
         <div class="s-controls">
           <nav class="seg" aria-label={t.viewLabel}>
+            <a href={viewHref(locale, 'overview')} data-switch="overview">{t.viewOverview}</a>
             <a href={viewHref(locale, 'method')} data-switch="method">{t.viewMethod}</a>
             <a href={viewHref(locale, 'plain')} data-switch="plain">{t.viewPlain}</a>
             <a href={viewHref(locale, 'guide')} data-switch="guide">{t.viewGuide}</a>
@@ -67,17 +79,23 @@ const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checkl
           <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'story')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
         </div>
       </div>
-      <h1 lang={L}>{story.intro.title}</h1>
-      <p class="s-lede" lang={L}>{story.intro.lede}</p>
-      {L && <span class="untr" lang={locale}>{t.untranslated}</span>}
+      <div class="s-hero">
+        <div>
+          <h1 lang={L}>{story.intro.title}</h1>
+          <p class="s-lede" lang={L}>{story.intro.lede}</p>
+          {L && <span class="untr" lang={locale}>{t.untranslated}</span>}
+        </div>
+        <a class="s-read" href={panelsHref(locale)} data-panels>{t.panelsLink}</a>
+      </div>
       <div class="s-tools">
         <div class="seg" role="group" aria-label={t.storyLength}>
           <button type="button" data-mode="short" aria-pressed="false">{t.storyShort}</button>
           <button type="button" data-mode="full" aria-pressed="true">{t.storyFull}</button>
         </div>
+
         <p class="s-cast"><span data-cast-line>{fmt(t.storyCast, { team: first.team, agent: first.agent })}</span><button type="button" data-cast-next>{t.storyAnother}</button></p>
         <div class="seg" role="group" aria-label={t.storyLook} data-looks>
-          {([['newspaper', t.lookNewspaper], ['comic', t.lookComic], ['night', t.lookNight]] as const).map(([k, n]) => <button type="button" data-look-set={k} aria-pressed={k === 'night' ? 'true' : 'false'}>{n}</button>)}
+          {([['newspaper', t.lookNewspaper], ['comic', t.lookComic], ['night', t.lookNight]] as const).map(([k, n]) => <button type="button" data-look-set={k} data-look-href={lookHref(locale, k)} aria-pressed={k === look ? 'true' : 'false'}>{n}</button>)}
         </div>
       </div>
       <details class="s-how">
@@ -89,6 +107,8 @@ const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checkl
         <p class="s-lensnote" lang={L}>{story.intro.lensesNote}</p>
       </details>
     </header>
+
+    <div class="s-cover"><ComicCover copy={S.panels.cover} cast={first} /></div>
 
     <nav class="s-strip" aria-label={t.storyPipeline}>
       <ol>{story.zones.map((z, zi) => <li><a href={`#zone-${z.id}`} data-zone-link={zi} lang={L}><b>{String(zi + 1).padStart(2, '0')}</b>{z.name}</a></li>)}</ol>
@@ -108,6 +128,7 @@ const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checkl
                 <article class="chapter" id={`chapter-${c.id}`} data-chapter={c.i} aria-labelledby={`chapter-${c.id}-title`}>
                   <div class="ch-head"><span class="ch-n">{fmt(t.storyChapter, { n: String(c.i + 1).padStart(2, '0') })}</span><span class="lens" data-lens={c.lens} title={story.intro.lensesNote}>{lensName[c.lens]}</span></div>
                   <h3 id={`chapter-${c.id}-title`} lang={L}>{c.title}</h3>
+                  {panelOf.has(c.id) && <ComicPanel copy={panelOf.get(c.id)!} cast={first} n={String(c.i + 1).padStart(2, '0')} />}
                   <p class="scene" lang={L} set:html={fill(c.scene)} />
                   <div class="rows">
                     {c.pillars.map((id) => {

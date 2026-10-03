@@ -1,0 +1,12 @@
+---
+// The comic's cover: the same 800x450 stage as a chapter panel, in the story's own colours. Decorative — the page's
+// own h1 and lede say what this says, so assistive technology is spared a wall of absolutely positioned divs.
+import type { CoverCopy } from '../../../lib/data';
+import { castFill, type CastMember } from '../../../lib/cast';
+import Cover from './panels/Cover.astro';
+
+interface Props { copy: CoverCopy; cast: CastMember }
+const { copy, cast } = Astro.props;
+const p = { ...copy, starring: castFill(cast)(copy.starring) };
+---
+<div class="cp" aria-hidden="true"><div class="cp-stage" data-cover><Cover p={p} /></div></div>

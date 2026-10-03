@@ -4,9 +4,9 @@
 import { $$, $1, readData, reduceMotion, initTheme, initViewSwitch, initCopy, initMore, initWalk } from './common';
 import { initScorecard } from './scorecard';
 import { fmt } from '../i18n/format';
-import type { Checklist } from '../lib/data';
+import type { Checklist, CastPalette } from '../lib/data';
 
-interface Data { cast: { team: string; agent: string }[]; ui: Record<string, string>; locale: string; order: string[]; checklist: Checklist }
+interface Data { cast: { team: string; agent: string }[]; ui: Record<string, string>; locale: string; order: string[]; checklist: Checklist; lookHrefs: Record<string, string>; casts: CastPalette[] }
 const D = readData<Data>();
 const html = document.documentElement;
 initTheme(); initViewSwitch(); initCopy(); initMore(); initWalk(); initScorecard(D.checklist);
@@ -20,24 +20,40 @@ const setMode = (m: 'short' | 'full') => {
 };
 $$('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as 'short' | 'full')));
 
-// ---- look: a comparison while the Story's design is being chosen (remembered per browser)
+// ---- look: each look also has its own address, so swapping one rewrites the address to match. The two can disagree only
+// for as long as this line takes to run: whatever the page ended up wearing is what the URL then says it is wearing.
 const LOOKS = ['newspaper', 'comic', 'night'];
-const setLook = (k: string) => {
+const setLook = (k: string, push = true) => {
   html.dataset.look = k;
   try { localStorage.setItem('lean-agentic-look', k); } catch { /* storage may be blocked */ }
   $$('[data-look-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lookSet === k)));
+  const href = D.lookHrefs?.[k];
+  if (push && href && new URL(href, location.href).pathname !== location.pathname) history.replaceState(null, '', href + location.hash);
   update();
 };
 $$('[data-look-set]').forEach((b) => b.addEventListener('click', () => setLook(b.dataset.lookSet!)));
-$$('[data-look-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lookSet === (LOOKS.includes(html.dataset.look ?? '') ? html.dataset.look : 'night'))));
+{ // /story/ wears whatever the reader last chose, so on arrival the address is corrected to name that look, not left lying
+  const k = LOOKS.includes(html.dataset.look ?? '') ? html.dataset.look! : 'night';
+  html.dataset.look = k;
+  $$('[data-look-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lookSet === k)));
+  const href = D.lookHrefs?.[k];
+  if (href && new URL(href, location.href).pathname !== location.pathname) history.replaceState(null, '', href + location.hash);
+}
 
 // ---- a random illustrative team, stable for the visit, changeable on request
+// the panels are drawn in the team's own colours: four custom properties, repainted rather than re-rendered
+const paint = (i: number) => {
+  const p = D.casts?.[i]; if (!p) return;
+  const s = document.documentElement.style;
+  s.setProperty('--cp-bot', p.bot); s.setProperty('--cp-one', p.one); s.setProperty('--cp-two', p.two); s.setProperty('--cp-three', p.three);
+};
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const show = (i: number) => {
   const c = D.cast[i];
   $$('[data-team]').forEach((e) => { e.textContent = e.hasAttribute('data-cap') ? cap(c.team) : c.team; });
   $$('[data-agent]').forEach((e) => { e.textContent = c.agent; });
   $1('[data-cast-line]')!.textContent = fmt(D.ui.storyCast, { team: c.team, agent: c.agent });
+  paint(i);
   try { sessionStorage.setItem('lean-agentic-cast', String(i)); } catch { /* storage may be blocked */ }
 };
 let cast = -1;

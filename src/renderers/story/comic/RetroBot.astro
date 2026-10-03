@@ -1,0 +1,58 @@
+---
+// The comic's one recurring character, drawn in CSS so it costs no image request and inherits no raster at any scale.
+// Geometry is a fixed 120x170 box scaled by `size`; the panels place it with an absolute `style`.
+export type Mood = 'neutral' | 'happy' | 'focus' | 'worried' | 'shocked';
+interface Props { mood?: Mood; armL?: number; armR?: number; look?: number; size?: number; flip?: boolean; color?: string; style?: string }
+// the shell takes the agent's colour from the cast, so the robot on the page is the agent the page is talking about
+const { mood = 'neutral', armL = -45, armR = -45, look = 0, size = 1, flip = false, color = 'var(--cp-bot)', style = '' } = Astro.props;
+
+const alert = mood === 'worried' || mood === 'shocked';          // the dial swings and the lamp turns red when something is wrong
+const eyeL = 34 + look * 5, eyeR = 60 + look * 5;                // `look` slides both eyes together, -1 left to 1 right
+const xf = `translateX(${flip ? 120 * size : 0}px) scale(${flip ? -size : size},${size})`;
+const ink = '#1d1b18';
+---
+<div style={`position:relative;width:${120 * size}px;height:${170 * size}px;${style}`}>
+  <div style={`position:absolute;left:0;top:0;width:120px;height:170px;transform-origin:0 0;transform:${xf}`}>
+    <div style={`position:absolute;left:30px;top:-6px;width:4px;height:22px;background:${ink};transform:rotate(-24deg)`}></div>
+    <div style={`position:absolute;left:86px;top:-6px;width:4px;height:22px;background:${ink};transform:rotate(24deg)`}></div>
+    <div style={`position:absolute;left:20px;top:-14px;width:14px;height:14px;border-radius:50%;background:oklch(0.63 0.2 32);border:3px solid ${ink}`}></div>
+    <div style={`position:absolute;left:86px;top:-14px;width:14px;height:14px;border-radius:50%;background:oklch(0.86 0.15 92);border:3px solid ${ink}`}></div>
+    <div style={`position:absolute;left:52px;top:136px;width:16px;height:12px;background:#9a958a;border:4px solid ${ink}`}></div>
+    <div style={`position:absolute;left:43px;top:138px;width:34px;height:34px;border-radius:50%;background:#3a3732;border:4px solid ${ink}`}><div style="position:absolute;left:7px;top:7px;width:12px;height:12px;border-radius:50%;background:#9a958a"></div></div>
+    <div style={`position:absolute;left:-2px;top:86px;width:34px;height:14px;border-radius:7px;background:#b9c3c9;border:4px solid ${ink};transform-origin:100% 50%;transform:rotate(${armL}deg)`}><div style={`position:absolute;left:-14px;top:-8px;width:20px;height:22px;border-radius:50%;border:4px solid ${ink};border-right-color:transparent;transform:rotate(-20deg)`}></div></div>
+    <div style={`position:absolute;left:88px;top:86px;width:34px;height:14px;border-radius:7px;background:#b9c3c9;border:4px solid ${ink};transform-origin:0 50%;transform:rotate(${-armR}deg)`}><div style={`position:absolute;right:-14px;top:-8px;width:20px;height:22px;border-radius:50%;border:4px solid ${ink};border-left-color:transparent;transform:rotate(20deg)`}></div></div>
+    <div style={`position:absolute;left:18px;top:70px;width:84px;height:72px;border-radius:20px 20px 30px 30px;background:${color};border:4px solid ${ink};overflow:hidden`}><div style="position:absolute;right:0;top:0;width:26px;height:100%;background:rgba(29,27,24,.18)"></div><div style={`position:absolute;left:0;right:0;top:40px;height:4px;background:${ink}`}></div></div>
+    <div style={`position:absolute;left:30px;top:80px;width:24px;height:24px;border-radius:50%;background:#f7f2e6;border:3px solid ${ink}`}><div style={`position:absolute;left:8px;top:2px;width:3px;height:10px;background:oklch(0.63 0.2 32);transform-origin:50% 100%;transform:rotate(${alert ? 70 : -30}deg)`}></div></div>
+    <div style={`position:absolute;left:62px;top:84px;width:8px;height:8px;border-radius:50%;background:${alert ? 'oklch(0.63 0.2 32)' : 'oklch(0.7 0.16 145)'};border:2px solid ${ink}`}></div>
+    <div style={`position:absolute;left:74px;top:84px;width:8px;height:8px;border-radius:50%;background:oklch(0.86 0.15 92);border:2px solid ${ink}`}></div>
+    <div style={`position:absolute;left:46px;top:54px;width:28px;height:7px;border-radius:4px;background:#b9c3c9;border:3px solid ${ink}`}></div>
+    <div style={`position:absolute;left:46px;top:62px;width:28px;height:7px;border-radius:4px;background:#b9c3c9;border:3px solid ${ink}`}></div>
+    <div style={`position:absolute;left:8px;top:4px;width:104px;height:56px;border-radius:16px;background:${color};border:4px solid ${ink};overflow:hidden`}><div style="position:absolute;right:0;top:0;width:22px;height:100%;background:rgba(29,27,24,.18)"></div></div>
+    <div style={`position:absolute;left:18px;top:12px;width:72px;height:40px;border-radius:40% / 50%;background:#22363a;border:4px solid ${ink};overflow:hidden`}><div style="position:absolute;left:6px;top:4px;width:18px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);transform:rotate(-20deg)"></div></div>
+    <div style={`position:absolute;left:96px;top:18px;width:8px;height:8px;border-radius:50%;background:${ink}`}></div>
+    <div style={`position:absolute;left:96px;top:32px;width:8px;height:8px;border-radius:50%;background:${ink}`}></div>
+    {mood === 'neutral' && <>
+      <div style={`position:absolute;left:${eyeL}px;top:22px;width:11px;height:16px;border-radius:50%;background:oklch(0.88 0.17 150)`}></div>
+      <div style={`position:absolute;left:${eyeR}px;top:22px;width:11px;height:16px;border-radius:50%;background:oklch(0.88 0.17 150)`}></div>
+    </>}
+    {mood === 'happy' && <>
+      <div style={`position:absolute;left:${eyeL}px;top:25px;width:14px;height:10px;border-top:4px solid oklch(0.88 0.17 150);border-radius:8px 8px 0 0`}></div>
+      <div style={`position:absolute;left:${eyeR}px;top:25px;width:14px;height:10px;border-top:4px solid oklch(0.88 0.17 150);border-radius:8px 8px 0 0`}></div>
+      <div style="position:absolute;left:44px;top:38px;width:20px;height:6px;border-bottom:3px solid oklch(0.88 0.17 150);border-radius:0 0 10px 10px"></div>
+    </>}
+    {mood === 'focus' && <>
+      <div style={`position:absolute;left:${eyeL}px;top:28px;width:14px;height:5px;border-radius:3px;background:oklch(0.88 0.17 150)`}></div>
+      <div style={`position:absolute;left:${eyeR}px;top:28px;width:14px;height:5px;border-radius:3px;background:oklch(0.88 0.17 150)`}></div>
+    </>}
+    {mood === 'worried' && <>
+      <div style={`position:absolute;left:${eyeL}px;top:26px;width:14px;height:5px;border-radius:3px;background:oklch(0.86 0.15 92);transform:rotate(-18deg)`}></div>
+      <div style={`position:absolute;left:${eyeR}px;top:26px;width:14px;height:5px;border-radius:3px;background:oklch(0.86 0.15 92);transform:rotate(18deg)`}></div>
+      <div style="position:absolute;left:46px;top:38px;width:16px;height:4px;border-radius:2px;background:oklch(0.86 0.15 92)"></div>
+    </>}
+    {mood === 'shocked' && <>
+      <div style={`position:absolute;left:${eyeL}px;top:20px;width:14px;height:14px;border-radius:50%;border:3px solid oklch(0.86 0.15 92)`}></div>
+      <div style={`position:absolute;left:${eyeR}px;top:20px;width:14px;height:14px;border-radius:50%;border:3px solid oklch(0.86 0.15 92)`}></div>
+      <div style="position:absolute;left:49px;top:36px;width:10px;height:10px;border-radius:50%;background:oklch(0.86 0.15 92)"></div>
+    </>}
+  </div>
+</div>

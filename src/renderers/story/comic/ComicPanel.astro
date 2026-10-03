@@ -1,0 +1,31 @@
+---
+// One drawn chapter panel. The art is a fixed 800x450 stage scaled to whatever width it is given, so the drawing never
+// reflows and never has to be redrawn per breakpoint. It carries no claim the chapter's own prose does not already make,
+// so it is hidden from assistive technology: a reader who cannot see it loses a picture, not a chapter.
+import type { PanelCopy } from '../../../lib/data';
+import { castFill, type CastMember } from '../../../lib/cast';
+import Issue from './panels/Issue.astro';
+import Context from './panels/Context.astro';
+import Boundary from './panels/Boundary.astro';
+import Rules from './panels/Rules.astro';
+import Commit from './panels/Commit.astro';
+import Green from './panels/Green.astro';
+import Ci from './panels/Ci.astro';
+import Review from './panels/Review.astro';
+import Production from './panels/Production.astro';
+import Measure from './panels/Measure.astro';
+import Drift from './panels/Drift.astro';
+import Next from './panels/Next.astro';
+
+/** Keyed by story.yaml's chapter id, so a chapter without a panel is a build error, not a silent gap. */
+const BY_ID = { issue: Issue, context: Context, boundary: Boundary, rules: Rules, commit: Commit, green: Green, ci: Ci, review: Review, production: Production, measure: Measure, drift: Drift, next: Next };
+
+interface Props { copy: PanelCopy; cast: CastMember; n: string }
+const { copy, cast, n } = Astro.props;
+const fill = castFill(cast);
+const Art = BY_ID[copy.id as keyof typeof BY_ID];
+if (!Art) throw new Error(`panels.yaml has a panel "${copy.id}" with no drawing in src/renderers/story/comic/panels`);
+// the panel takes its prose already filled: a drawing never learns about the cast, it prints what it is handed
+const p = { ...copy, caption: fill(copy.caption), bubbles: copy.bubbles.map(fill) };
+---
+<div class="cp" aria-hidden="true"><div class="cp-stage"><Art p={p} n={n} /></div></div>

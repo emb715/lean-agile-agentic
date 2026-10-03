@@ -1,0 +1,51 @@
+---
+// Chapter panel 12 — ported from the Retro Comic Panels design. Geometry is literal; every line of prose comes from panels.yaml.
+import type { PanelCopy } from '../../../../lib/data';
+import RetroBot from '../RetroBot.astro';
+interface Props { p: PanelCopy; n: string }
+const { p, n } = Astro.props;
+---
+<div style="position:absolute;left:0;right:0;top:230px;height:160px">
+<div style="position:absolute;left:150px;top:10px;width:500px;height:220px;border-radius:50%;border:10px solid oklch(0.8 0.05 205);border-bottom-color:transparent;border-left-color:transparent"></div>
+<div style="position:absolute;left:28px;bottom:0;width:42px;height:126px;border-radius:21px 21px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:84px;bottom:0;width:150px;height:76px;border-radius:75px 75px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:256px;bottom:0;width:18px;height:150px;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:228px;top:28px;width:74px;height:18px;border-radius:9px;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:330px;bottom:0;width:62px;height:104px;border-radius:31px 31px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:420px;bottom:0;width:190px;height:92px;border-radius:95px 95px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:628px;bottom:0;width:38px;height:134px;border-radius:19px 19px 0 0;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:696px;bottom:0;width:24px;height:112px;background:oklch(0.77 0.07 215)"></div>
+<div style="position:absolute;left:676px;top:52px;width:64px;height:14px;border-radius:7px;background:oklch(0.77 0.07 215)"></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:64px;background:oklch(0.7 0.07 300);border-top:4px solid #1d1b18"></div>
+<div style="position:absolute;left:40px;top:96px;width:170px;height:290px;background:#fffbe9;border:6px solid #1d1b18;border-bottom:none"></div>
+<div style="position:absolute;left:204px;top:96px;width:40px;height:290px;background:oklch(0.55 0.12 255);border:5px solid #1d1b18;transform:skewY(-14deg);transform-origin:left top"></div>
+<div style="position:absolute;left:70px;top:174px;width:110px;height:210px">
+<div style="position:absolute;left:10px;top:62px;width:94px;height:120px;border-radius:40px 40px 10px 10px;background:oklch(0.86 0.15 92);border:4px solid #1d1b18"></div>
+<div style="position:absolute;left:84px;top:84px;width:70px;height:22px;border-radius:11px;background:oklch(0.86 0.15 92);border:4px solid #1d1b18;transform:rotate(-10deg);transform-origin:left center"></div>
+<div style="position:absolute;left:30px;top:0;width:54px;height:60px;border-radius:50%;background:oklch(0.82 0.07 60);border:4px solid #1d1b18"></div>
+<div style="position:absolute;left:20px;top:-8px;width:74px;height:40px;border-radius:36px 36px 8px 20px;background:oklch(0.55 0.1 40);border:4px solid #1d1b18"></div>
+<div style="position:absolute;left:50px;top:32px;width:6px;height:9px;border-radius:3px;background:#1d1b18"></div><div style="position:absolute;left:68px;top:32px;width:6px;height:9px;border-radius:3px;background:#1d1b18"></div>
+<div style="position:absolute;left:28px;top:178px;width:22px;height:32px;background:#1d1b18"></div><div style="position:absolute;left:64px;top:178px;width:22px;height:32px;background:#1d1b18"></div>
+</div>
+<div style="position:absolute;left:240px;top:206px;width:170px;background:#fff;border:4px solid #1d1b18;border-radius:6px;padding:6px 8px;font-family:var(--cp-mono);font-weight:700;font-size:13px;transform:rotate(-5deg)">ONBOARDING.md</div>
+<div style="position:absolute;left:252px;top:246px;width:180px;background:#fff;border:4px solid #1d1b18;border-radius:6px;padding:6px 8px;font-family:var(--cp-mono);font-weight:700;font-size:13px;transform:rotate(3deg)">CONTRIBUTORS.md</div>
+<div style="position:absolute;left:420px;top:174px;width:110px;height:210px">
+<div style="position:absolute;left:10px;top:62px;width:94px;height:120px;border-radius:40px 40px 10px 10px;background:var(--cp-one);border:4px solid #1d1b18"></div>
+<div style="position:absolute;left:-50px;top:84px;width:76px;height:22px;border-radius:11px;background:var(--cp-one);border:4px solid #1d1b18;transform:rotate(-12deg);transform-origin:right center"></div>
+<div style="position:absolute;left:30px;top:0;width:54px;height:60px;border-radius:50%;background:oklch(0.82 0.07 60);border:4px solid #1d1b18"></div>
+<div style="position:absolute;left:26px;top:-6px;width:62px;height:26px;border-radius:32px 32px 6px 6px;background:#1d1b18"></div>
+<div style="position:absolute;left:38px;top:28px;width:6px;height:9px;border-radius:3px;background:#1d1b18"></div><div style="position:absolute;left:56px;top:28px;width:6px;height:9px;border-radius:3px;background:#1d1b18"></div>
+<div style="position:absolute;left:28px;top:178px;width:22px;height:32px;background:#1d1b18"></div><div style="position:absolute;left:64px;top:178px;width:22px;height:32px;background:#1d1b18"></div>
+</div>
+<div style="position:absolute;left:570px;top:84px;width:190px;background:#fff;border:5px solid #1d1b18;border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+<div style="font-family:var(--cp-mono);font-weight:700;font-size:14px">{p.notes.scorecard}</div>
+<div class="cp-step" style="--cp-i:0;display:flex;gap:10px;align-items:center;font-family:var(--cp-mono);font-weight:700;font-size:14px"><div style="width:20px;height:20px;border:3px solid #1d1b18;background:oklch(0.7 0.16 145)"></div>{p.notes.tiers[0]}</div>
+<div class="cp-step" style="--cp-i:1;display:flex;gap:10px;align-items:center;font-family:var(--cp-mono);font-weight:700;font-size:14px"><div style="width:20px;height:20px;border:3px solid #1d1b18;background:oklch(0.7 0.16 145)"></div>{p.notes.tiers[1]}</div>
+<div class="cp-step" style="--cp-i:2;display:flex;gap:10px;align-items:center;font-family:var(--cp-mono);font-weight:700;font-size:14px"><div style="width:20px;height:20px;border:3px solid #1d1b18;background:oklch(0.86 0.15 92)"></div>{p.notes.tiers[2]}</div>
+<div class="cp-step" style="--cp-i:3;display:flex;gap:10px;align-items:center;font-family:var(--cp-mono);font-weight:700;font-size:14px"><div style="width:20px;height:20px;border:3px solid #1d1b18"></div>{p.notes.tiers[3]}</div>
+</div>
+<RetroBot mood="happy" armL={-40} armR={60} look={1} size={0.78} flip style="position:absolute;left:640px;top:287px" />
+<div class="cp-say" style="position:absolute;left:300px;top:110px;background:#fff;border:4px solid #1d1b18;border-radius:20px;padding:8px 14px;font-weight:700;font-size:18px"><Fragment set:html={p.bubbles[0]} /><div style="position:absolute;left:130px;bottom:-11px;width:18px;height:18px;background:#fff;border-right:4px solid #1d1b18;border-bottom:4px solid #1d1b18;transform:rotate(45deg)"></div></div>
+<div class="cp-cap" style="position:absolute;left:16px;top:16px;max-width:520px;background:oklch(0.86 0.15 92);border:4px solid #1d1b18;box-shadow:4px 4px 0 #1d1b18;padding:10px 14px;font-weight:700;font-size:19px;line-height:1.2;text-transform:uppercase"><Fragment set:html={p.caption} /></div>
+<div class="cp-num" style="position:absolute;right:16px;top:14px;--cp-rot:3deg;background:#1d1b18;color:#f7f2e6;font-family:'Righteous',sans-serif;font-size:28px;padding:2px 14px;border-radius:999px;transform:rotate(3deg)">{n}</div>
