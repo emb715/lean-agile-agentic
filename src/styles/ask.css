@@ -34,12 +34,4 @@
 .desk .ask-cite:hover{border-color:var(--acc)}
 .desk .ask-foot{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 
-/* The key drawer sits in the footer slot; closed, it is one quiet line */
-.desk .ask-key{display:block}
-.desk .ask-key summary{cursor:pointer;list-style:none;padding:4px 0}
-.desk .ask-key summary::-webkit-details-marker{display:none}
-.desk .ask-key summary::before{content:"+ ";color:var(--d-tx3)}
-.desk .ask-key[open] summary::before{content:"− "}
-.desk .ask-key-body{display:flex;flex-direction:column;gap:8px;padding-top:8px}
-.desk .ask-remember{font-size:13px;flex-wrap:nowrap}
-.desk .ask-remember input{width:auto}
+

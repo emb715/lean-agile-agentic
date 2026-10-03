@@ -39,7 +39,9 @@ const mk = (over = {}) => {
     if (String(url).endsWith('/ask/index.json')) return new Response(JSON.stringify(index), { status: 200 });
     calls.push({ url: String(url), body: JSON.parse(init.body) });
     if (model.status !== 200) return new Response('{"error":{"message":"bad key"}}', { status: model.status });
-    return new Response(model.events.map((e) => `event: x\ndata: ${e}\n\n`).join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    // one chunk per event, as the real API sends them: a single chunk hid the pull-that-enqueues-nothing stall
+    const enc = new TextEncoder();
+    return new Response(new ReadableStream({ start(c) { model.events.forEach((e) => c.enqueue(enc.encode(`event: x\ndata: ${e}\n\n`))); c.close(); } }), { status: 200, headers: { 'content-type': 'text/event-stream' } });
   };
   return { env, ctx, kv, calls, model, fetchFn, setAllow: (v) => { allow = v; }, settle: () => Promise.all(waits) };
 };
@@ -85,6 +87,13 @@ const events = async (res) => (await res.text()).split('\n\n').filter(Boolean).m
   ok(!JSON.stringify(ev).includes('message_start') && !JSON.stringify(ev).includes('content_block_delta'), 'nothing of the upstream protocol leaks into the stream');
   const d = new Date().toISOString().slice(0, 10);
   ok(f.kv.get(`ip:${d}:1.2.3.4`) === '1' && f.kv.get(`day:${d}`) === '1', `both counters moved by one (${[...f.kv]})`); }
+// ---- an upstream that never closes the socket after message_stop (a proxy did): the answer still ends with "done"
+{ const f = mk(); const open = f.fetchFn; f.fetchFn = async (u, i) => { if (!String(u).startsWith('https://api.anthropic.com/')) return open(u, i); f.calls.push({ url: String(u), body: JSON.parse(i.body) });
+    const enc = new TextEncoder(); const body = new ReadableStream({ start(c) { f.model.events.forEach((e) => c.enqueue(enc.encode(`data: ${e}\n\n`))); /* and never close() */ } });
+    return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } }); };
+  const r = await handle(req({ q: 'what is the one validate command', locale: 'en' }), f.env, f.ctx, f.fetchFn);
+  const ev = await Promise.race([events(r), new Promise((res) => setTimeout(() => res('hung'), 3000))]);
+  ok(Array.isArray(ev) && ev.at(-1)?.type === 'done', `message_stop ends the answer even when the upstream socket stays open (${Array.isArray(ev) ? ev.map((e) => e.type) : ev})`); }
 // ---- the model says no: the reader hears it as an event, the request is not counted twice
 { const f = mk(); f.model.status = 401; const r = await handle(req({ q: 'what is the one validate command', locale: 'en' }), f.env, f.ctx, f.fetchFn); const ev = await events(r); await f.settle();
   ok(r.status === 200 && ev[0]?.type === 'hits' && ev[1]?.type === 'error' && ev[1].status === 401 && f.kv.size === 0, `an upstream failure is an error event, and not counted (${ev.map((e) => e.type)})`); }

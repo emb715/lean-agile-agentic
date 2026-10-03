@@ -1,6 +1,6 @@
 # Publishing to GitHub Pages
 
-The site is fully static (`astro build` writes plain HTML, CSS and JS to `dist/`), so GitHub Pages serves it as is. Nothing in it needs a server. That includes the desk's Ask tab: its index is two static JSON files (`/ask/index.json` and `/es/ask/index.json`) written by `astro build`, and chat sends the reader's own Anthropic key straight from the browser to Anthropic, so the site stays static with no proxy and no secret of its own. The one optional exception is the hosted Ask worker below: a separate deploy with the owner's key, which the site uses only when told its address.
+The site is fully static (`astro build` writes plain HTML, CSS and JS to `dist/`), so GitHub Pages serves it as is. Nothing in it needs a server. That includes the desk's Ask tab: its index is two static JSON files (`/ask/index.json` and `/es/ask/index.json`) written by `astro build`, and ranking runs in the browser, so the site has no proxy and no secret of its own. Written answers are the one optional exception: the hosted Ask worker below, a separate deploy with the owner's key, which the site uses only when told its address. No key is ever asked of a reader.
 
 ## Repository setting to flip
 
@@ -47,7 +47,7 @@ Then two repository settings (Settings → Secrets and variables → Actions):
 
 | Setting | Value | Effect |
 |---|---|---|
-| variable `ASK_ENDPOINT` | the worker's URL plus `/ask` | the next Pages build offers hosted answers; unset, the desk offers search and own-key only |
+| variable `ASK_ENDPOINT` | the worker's URL plus `/ask` | the next Pages build offers written answers; unset, the desk's Ask tab is search |
 | variable `WORKER_DEPLOY` = `true`, secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` | | `.github/workflows/worker.yml` redeploys the worker when `worker/` or the shared core changes |
 
 `SITE_ORIGIN` and `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` name the site the worker reads its index from and the pages allowed to call it; a custom domain goes in both. `FLOOR` overrides the retrieval floor for one deployment (empty means the shared constant, 5). To pause answers without a deploy: `npx wrangler deploy --var ASK_DISABLED:1` (the desk shows "answers are paused" and keeps searching). A preview can be pointed at any worker from the browser console with `localStorage.setItem('lean-agentic-ask-endpoint', 'https://…/ask')`, which is also how the e2e gate exercises the browser's half of the protocol against a routed fake.

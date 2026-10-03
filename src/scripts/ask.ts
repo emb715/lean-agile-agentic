@@ -1,23 +1,21 @@
-// The Ask pane (docs/desk.md, "Ask pane"): search first, chat second. The index is a static JSON the build wrote;
-// ranking is BM25 in the browser (src/lib/ask-core.mjs, shared with the hosted worker), so a reader with no key
-// still gets the passages. Written answers come one of two ways: the reader's own Anthropic key, straight from the
-// browser, or the site's hosted worker with the owner's key, rate-limited, when the build was given its address.
-// The reader's key wins when both exist: it costs the owner nothing. Loaded lazily by desk-mount.ts.
+// The Ask pane (docs/desk.md, "Ask pane"): search first, an answer second. The index is a static JSON the build
+// wrote; ranking is BM25 in the browser (src/lib/ask-core.mjs, shared with the hosted worker), so every reader gets
+// the passages. A written answer comes from the site's hosted worker (worker/index.mjs), with the owner's key and
+// the owner's limits, when the build was given its address; without one the pane is search. No key is ever asked of
+// the reader: a key pasted into a page is a key copied into a page. Loaded lazily by desk-mount.ts.
 import '../styles/ask.css';
 import type { Desk } from './desk';
 import type { DeskContext, DeskHooks } from './desk-mount';
 import type { AskIndex, AskChunk, AskPillar } from '../lib/ask-index';
-import { ranker, systemPrompt, FLOOR, type Ranker } from '../lib/ask-core.mjs';
+import { ranker, FLOOR, type Ranker } from '../lib/ask-core.mjs';
 import { $1, uiStrings } from './common';
 import { fmt } from '../i18n/format';
 
 export interface AskHooks extends DeskHooks { saveNote(text: string, quote?: string, anchor?: string): void }
 
-const KEY = 'lean-agentic-ask-key';
 const HKEY = 'lean-agentic-ask-history';
 const EKEY = 'lean-agentic-ask-endpoint';   // a per-browser override of the hosted endpoint: the owner pointing a preview at a worker, and the gate
 const HMAX = 20;
-const MODEL = 'claude-sonnet-5';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const tokens = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
@@ -56,34 +54,15 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     <div data-ask-history class="ask-hist"></div>
     <div data-ask-msgs class="ask-msgs"></div>
     <div data-ask-results class="ask-results"></div>
-    <div data-ask-sources class="ask-sources"></div>
-    <details class="ask-key d-foot">
-      <summary class="d-kicker">${esc(U.askKeyLabel)}</summary>
-      <div class="ask-key-body">
-        <input data-ask-key type="password" autocomplete="off" aria-label="${esc(U.askKeyLabel)}">
-        <label class="d-row ask-remember"><input data-ask-key-remember type="checkbox"> ${esc(U.askKeyRemember)}</label>
-        <div class="d-row"><button type="button" class="dbtn primary" data-ask-key-save>${esc(U.askKeySave)}</button><button type="button" class="dbtn quiet" data-ask-key-forget>${esc(U.askKeyForget)}</button></div>
-        <p class="d-muted">${esc(U.askKeyHint)}</p>
-      </div>
-    </details>`;
+    <div data-ask-sources class="ask-sources"></div>`;
   const q = $1<HTMLInputElement>('[data-ask-q]', pane)!;
   const mode = $1('[data-ask-mode]', pane)!, status = $1('[data-ask-status]', pane)!;
   const msgs = $1('[data-ask-msgs]', pane)!, results = $1('[data-ask-results]', pane)!, sources = $1('[data-ask-sources]', pane)!;
-  const keyIn = $1<HTMLInputElement>('[data-ask-key]', pane)!, remember = $1<HTMLInputElement>('[data-ask-key-remember]', pane)!;
   const hist = $1('[data-ask-history]', pane)!;
 
-  // ---- the key: session by default, local when the reader asks to be remembered; never anywhere else
-  const store = (remembered: boolean) => (remembered ? localStorage : sessionStorage);
-  const readKey = () => { try { return localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } };
-  const writeKey = (k: string, remembered: boolean) => {
-    try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); if (k) store(remembered).setItem(KEY, k); } catch { /* storage may be blocked */ }
-  };
+  // the worker's address: the build's, or this browser's override (a preview pointed at a staging worker; the gate)
   const endpoint = (() => { try { return localStorage.getItem(EKEY) ?? ctx.askEndpoint; } catch { return ctx.askEndpoint; } })();
-  const syncMode = () => { mode.textContent = readKey() ? U.askWithKey : endpoint ? U.askHosted : U.askSearchOnly; };
-  try { remember.checked = !!localStorage.getItem(KEY); } catch { /* storage may be blocked */ }
-  keyIn.value = readKey(); syncMode();
-  $1('[data-ask-key-save]', pane)!.addEventListener('click', () => { writeKey(keyIn.value.trim(), remember.checked); syncMode(); });
-  $1('[data-ask-key-forget]', pane)!.addEventListener('click', () => { writeKey('', false); keyIn.value = ''; remember.checked = false; syncMode(); });
+  mode.textContent = endpoint ? U.askHosted : U.askSearchOnly;
 
   // ---- earlier questions: newest first, one entry per wording, the answer kept with it once there is one.
   // The list is the pane's empty state: it shows on open and after "New question", and steps aside for an answer.
@@ -203,23 +182,6 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     return { out, grow, fail, end, signal: ctl.signal, text: () => text };
   };
 
-  // the reader's own key, straight to Anthropic: the whole prompt goes as one system string
-  const direct = async (question: string, hits: AskChunk[], key: string) => {
-    const t = begin(question);
-    try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST', signal: t.signal,
-        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: MODEL, max_tokens: 700, stream: true, system: systemPrompt(index!, hits, ctx.locale), messages: [{ role: 'user', content: question }] }),
-      });
-      if (!res.ok || !res.body) throw new Error(`${res.status} ${res.statusText}`.trim());
-      await readSse(res.body, (j) => {
-        if (j.type === 'content_block_delta' && (j.delta as { type?: string; text?: string })?.type === 'text_delta') t.grow(String((j.delta as { text?: string }).text ?? ''));
-        if (j.type === 'error') throw new Error(String((j.error as { message?: string })?.message ?? 'error'));
-      });
-      t.end(hits);
-    } catch (e) { t.fail(e); }
-  };
   // the hosted worker: it ranks on its own and streams `hits`, `text`..., `done` (or `none` under the floor, or `error`)
   const hosted = async (question: string, hits: AskChunk[]) => {
     const t = begin(question);
@@ -239,7 +201,7 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     } catch (e) { t.fail(e); }
   };
 
-  /** One question: rank, show the passages, then replay the answer the history kept, or get a new one the way this page can. */
+  /** One question: rank, show the passages, then replay the answer the history kept, or ask the worker when there is one. */
   function ask(question: string, stored?: string) {
     if (!question || !rank) return;
     ctl?.abort(); msgs.replaceChildren(); say(''); hist.hidden = true;   // the history is the pane's empty state: it yields the room to the answer
@@ -247,9 +209,8 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     renderHits(hits, rank.terms(question));
     if (stored) { turn(U.askYou, 'me').textContent = question; finishReply(turn(U.askClaude, 'ai'), question, stored, hits); remember1(question); return; }
     remember1(question);
-    const key = readKey();
-    if (key && hits.length) void direct(question, hits, key);
-    else if (endpoint && hits.length) { if ((ranked[0]?.score ?? 0) < FLOOR) say(U.askNoAnswer); else void hosted(question, hits); }
+    // the floor is checked here too, so a question the worker would refuse never leaves the page
+    if (endpoint && hits.length) { if ((ranked[0]?.score ?? 0) < FLOOR) say(U.askNoAnswer); else void hosted(question, hits); }
   }
   $1<HTMLFormElement>('[data-ask-form]', pane)!.addEventListener('submit', (e) => { e.preventDefault(); ask(q.value.trim()); });
   $1('[data-ask-clear]', pane)!.addEventListener('click', () => { ctl?.abort(); q.value = ''; results.replaceChildren(); sources.replaceChildren(); msgs.replaceChildren(); say(''); hist.hidden = false; q.focus(); });

@@ -88,20 +88,33 @@ export async function handle(request, env, ctx, fetchFn = fetch) {
   ctx.waitUntil(bump());
   // Anthropic's stream, re-framed: only the text deltas and the usage go out, nothing else of the upstream protocol
   const reader = upstream.body.getReader(); const dec = new TextDecoder(); const enc = new TextEncoder();
-  let buf = '', out = 0;
+  let buf = '', out = 0, ended = false;
   const stream = new ReadableStream({
     start(c) { c.enqueue(enc.encode(sse({ type: 'hits', ids: hits.map((x) => x.id) }))); },
     async pull(c) {
-      const { value, done } = await reader.read();
-      if (done) { console.log(JSON.stringify({ at: 'done', ms: Date.now() - t0, out, locale: p.locale, top: Math.round(top) })); c.enqueue(enc.encode(sse({ type: 'done' }))); c.close(); return; }
-      buf += dec.decode(value, { stream: true });
-      const events = buf.split('\n\n'); buf = events.pop() ?? '';
-      for (const ev of events) for (const line of ev.split('\n')) {
-        if (!line.startsWith('data:')) continue;
-        let j; try { j = JSON.parse(line.slice(5).trim()); } catch { continue; }
-        if (j.type === 'content_block_delta' && j.delta?.type === 'text_delta') c.enqueue(enc.encode(sse({ type: 'text', text: j.delta.text })));
-        if (j.type === 'message_delta' && j.usage?.output_tokens) out = j.usage.output_tokens;
-        if (j.type === 'error') c.enqueue(enc.encode(sse({ type: 'error', message: j.error?.message ?? 'error' })));
+      // The answer ends at the protocol's own end marker, message_stop, not at the socket's close: a proxy in
+      // front of Anthropic can hold the connection open after the last event. The socket closing first still
+      // ends it, for a stream cut short.
+      const finish = () => { if (ended) return; ended = true; console.log(JSON.stringify({ at: 'done', ms: Date.now() - t0, out, locale: p.locale, top: Math.round(top) })); c.enqueue(enc.encode(sse({ type: 'done' }))); c.close(); reader.cancel().catch(() => {}); };
+      // A pull MUST enqueue or close before it returns. Per the streams spec, a pull that returns having done
+      // neither is not called again while the same read is pending -- and an upstream chunk that carries only
+      // message_start or message_delta enqueues nothing. Measured: the reader's panel got every word, then waited
+      // forever for "done". So this loops over upstream chunks until it has something to say.
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) return finish();
+        buf += dec.decode(value, { stream: true });
+        const events = buf.split('\n\n'); buf = events.pop() ?? '';
+        let said = false;
+        for (const ev of events) for (const line of ev.split('\n')) {
+          if (!line.startsWith('data:')) continue;
+          let j; try { j = JSON.parse(line.slice(5).trim()); } catch { continue; }
+          if (j.type === 'content_block_delta' && j.delta?.type === 'text_delta') { c.enqueue(enc.encode(sse({ type: 'text', text: j.delta.text }))); said = true; }
+          if (j.type === 'message_delta' && j.usage?.output_tokens) out = j.usage.output_tokens;
+          if (j.type === 'error') { c.enqueue(enc.encode(sse({ type: 'error', message: j.error?.message ?? 'error' }))); said = true; }
+          if (j.type === 'message_stop') return finish();
+        }
+        if (said) return;
       }
     },
     cancel() { reader.cancel().catch(() => {}); },
