@@ -23,6 +23,10 @@ playwright-report/
 .env
 .env.*
 
+# wrangler's local state for the hosted Ask worker (worker/)
+.wrangler/
+worker/node_modules
+
 # local-only tool settings (not shared across checkouts)
 .snapberry/
 .claude/launch.json

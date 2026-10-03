@@ -5,7 +5,8 @@ import type { Desk } from './desk';
 import { initAnnotate, type AnnotateHooks } from './annotate';
 
 /** Written into #site-data by the renderer as `desk`. */
-export interface DeskContext { view: 'plain' | 'guide'; locale: 'en' | 'es'; askIndex: string }
+/** `askEndpoint` is the hosted worker's /ask URL (PUBLIC_ASK_ENDPOINT at build time), or '' when the site runs without one. */
+export interface DeskContext { view: 'plain' | 'guide'; locale: 'en' | 'es'; askIndex: string; askEndpoint: string }
 
 export interface DeskHooks {
   pillarName(id: string): string;

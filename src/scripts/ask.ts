@@ -1,11 +1,13 @@
 // The Ask pane (docs/desk.md, "Ask pane"): search first, chat second. The index is a static JSON the build wrote;
-// ranking is BM25 in the browser, so a reader with no key still gets the passages. A reader who brings an
-// Anthropic key gets an answer written from those passages and nothing else, streamed straight from the browser;
-// no server of ours ever sees the key or the question. Loaded lazily by desk-mount.ts on the first visit to the tab.
+// ranking is BM25 in the browser (src/lib/ask-core.mjs, shared with the hosted worker), so a reader with no key
+// still gets the passages. Written answers come one of two ways: the reader's own Anthropic key, straight from the
+// browser, or the site's hosted worker with the owner's key, rate-limited, when the build was given its address.
+// The reader's key wins when both exist: it costs the owner nothing. Loaded lazily by desk-mount.ts.
 import '../styles/ask.css';
 import type { Desk } from './desk';
 import type { DeskContext, DeskHooks } from './desk-mount';
 import type { AskIndex, AskChunk, AskPillar } from '../lib/ask-index';
+import { ranker, systemPrompt, FLOOR, type Ranker } from '../lib/ask-core.mjs';
 import { $1, uiStrings } from './common';
 import { fmt } from '../i18n/format';
 
@@ -13,47 +15,30 @@ export interface AskHooks extends DeskHooks { saveNote(text: string, quote?: str
 
 const KEY = 'lean-agentic-ask-key';
 const HKEY = 'lean-agentic-ask-history';
+const EKEY = 'lean-agentic-ask-endpoint';   // a per-browser override of the hosted endpoint: the owner pointing a preview at a worker, and the gate
 const HMAX = 20;
-const TOP = 6;
-/** An earlier question, with the answer it got when there was a key: replaying it needs no key and no request. */
+const MODEL = 'claude-sonnet-5';
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const tokens = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** An earlier question, with the answer it got when there was one: replaying it needs no key and no request. */
 interface Past { q: string; t: number; a?: string }
 const loadPast = (): Past[] => { try { const d = JSON.parse(localStorage.getItem(HKEY) ?? 'null'); return d?.v === 1 && Array.isArray(d.items) ? d.items : []; } catch { return []; } };
 const savePast = (items: Past[]) => { try { localStorage.setItem(HKEY, JSON.stringify({ v: 1, items })); } catch { /* storage may be blocked */ } };
-const MODEL = 'claude-sonnet-5';
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-// ---------------------------------------------------------------- ranking
-/** Lowercase, diacritics off (NFD, then drop the combining marks) so "validación" and "validacion" are one word,
- *  split on anything that is not a letter or digit so `validate.sh` yields `validate`. */
-const tokens = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-
-interface Ranker { search(q: string): { chunk: AskChunk; score: number }[]; terms(q: string): string[] }
-/** BM25 (k1 = 1.2, b = 0.75) over chunk text. A query token of four letters or more also matches every indexed
- *  term it is a prefix of, so "valid" finds validate, validation and validate.sh; shorter tokens match exactly,
- *  because a two-letter prefix matches half the vocabulary. */
-function ranker(chunks: AskChunk[]): Ranker {
-  const k1 = 1.2, b = 0.75;
-  const docs = chunks.map((c) => tokens(c.text));
-  const avg = docs.reduce((n, d) => n + d.length, 0) / (docs.length || 1);
-  const post = new Map<string, Map<number, number>>();          // term -> doc -> tf
-  docs.forEach((d, i) => d.forEach((t) => { let m = post.get(t); if (!m) post.set(t, (m = new Map())); m.set(i, (m.get(i) ?? 0) + 1); }));
-  const vocab = [...post.keys()];
-  const expand = (q: string) => q.length >= 4 ? vocab.filter((t) => t.startsWith(q)) : post.has(q) ? [q] : [];
-  return {
-    terms: (q) => [...new Set(tokens(q))],
-    search(q) {
-      const score = new Map<number, number>();
-      for (const t of new Set(tokens(q))) {
-        // the expansion is one "term": its df is the docs any variant appears in, its tf their sum
-        const tf = new Map<number, number>();
-        for (const v of expand(t)) for (const [d, n] of post.get(v)!) tf.set(d, (tf.get(d) ?? 0) + n);
-        if (!tf.size) continue;
-        const idf = Math.log(1 + (docs.length - tf.size + 0.5) / (tf.size + 0.5));
-        for (const [d, f] of tf) score.set(d, (score.get(d) ?? 0) + idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * docs[d].length / avg)));
-      }
-      return [...score].sort((a, c) => c[1] - a[1]).slice(0, TOP).map(([d, s]) => ({ chunk: chunks[d], score: s }));
-    },
-  };
+/** Server-sent events, by hand: blank-line separated, `data: {json}` lines; `onEvent` gets each parsed one. */
+async function readSse(body: ReadableStream<Uint8Array>, onEvent: (j: Record<string, unknown>) => void) {
+  const reader = body.getReader(); const dec = new TextDecoder(); let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const events = buf.split('\n\n'); buf = events.pop() ?? '';
+    for (const ev of events) for (const line of ev.split('\n')) {
+      if (!line.startsWith('data:')) continue;
+      let j; try { j = JSON.parse(line.slice(5).trim()); } catch { continue; }
+      onEvent(j);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- the pane
@@ -63,7 +48,7 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
   pane.innerHTML = `
     <form data-ask-form class="ask-form">
       <label class="ask-q"><span class="sr-only">${esc(U.askPlaceholder)}</span>
-        <input data-ask-q type="search" name="q" aria-label="${esc(U.askPlaceholder)}" placeholder="${esc(U.askPlaceholder)}" autocomplete="off" enterkeyhint="search"></label>
+        <input data-ask-q type="search" name="q" aria-label="${esc(U.askPlaceholder)}" placeholder="${esc(U.askPlaceholder)}" autocomplete="off" enterkeyhint="search" maxlength="500"></label>
       <div class="d-row end"><button type="button" class="dbtn quiet" data-ask-clear>${esc(U.askClear)}</button><button type="submit" class="dbtn primary">${esc(U.askSend)}</button></div>
     </form>
     <p class="d-muted" data-ask-mode></p>
@@ -87,7 +72,21 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
   const keyIn = $1<HTMLInputElement>('[data-ask-key]', pane)!, remember = $1<HTMLInputElement>('[data-ask-key-remember]', pane)!;
   const hist = $1('[data-ask-history]', pane)!;
 
-  // ---- earlier questions: newest first, one entry per wording, the answer kept with it once there is one
+  // ---- the key: session by default, local when the reader asks to be remembered; never anywhere else
+  const store = (remembered: boolean) => (remembered ? localStorage : sessionStorage);
+  const readKey = () => { try { return localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } };
+  const writeKey = (k: string, remembered: boolean) => {
+    try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); if (k) store(remembered).setItem(KEY, k); } catch { /* storage may be blocked */ }
+  };
+  const endpoint = (() => { try { return localStorage.getItem(EKEY) ?? ctx.askEndpoint; } catch { return ctx.askEndpoint; } })();
+  const syncMode = () => { mode.textContent = readKey() ? U.askWithKey : endpoint ? U.askHosted : U.askSearchOnly; };
+  try { remember.checked = !!localStorage.getItem(KEY); } catch { /* storage may be blocked */ }
+  keyIn.value = readKey(); syncMode();
+  $1('[data-ask-key-save]', pane)!.addEventListener('click', () => { writeKey(keyIn.value.trim(), remember.checked); syncMode(); });
+  $1('[data-ask-key-forget]', pane)!.addEventListener('click', () => { writeKey('', false); keyIn.value = ''; remember.checked = false; syncMode(); });
+
+  // ---- earlier questions: newest first, one entry per wording, the answer kept with it once there is one.
+  // The list is the pane's empty state: it shows on open and after "New question", and steps aside for an answer.
   let past = loadPast();
   const remember1 = (q0: string, a?: string) => {
     const old = past.find((p) => p.q === q0);
@@ -110,18 +109,6 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     hist.append(k, ul, clear);
   }
 
-  // ---- the key: session by default, local when the reader asks to be remembered; never anywhere else
-  const store = (remembered: boolean) => (remembered ? localStorage : sessionStorage);
-  const readKey = () => { try { return localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } };
-  const writeKey = (k: string, remembered: boolean) => {
-    try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); if (k) store(remembered).setItem(KEY, k); } catch { /* storage may be blocked */ }
-  };
-  const syncMode = () => { mode.textContent = readKey() ? U.askWithKey : U.askSearchOnly; };
-  try { remember.checked = !!localStorage.getItem(KEY); } catch { /* storage may be blocked */ }
-  keyIn.value = readKey(); syncMode();
-  $1('[data-ask-key-save]', pane)!.addEventListener('click', () => { writeKey(keyIn.value.trim(), remember.checked); syncMode(); });
-  $1('[data-ask-key-forget]', pane)!.addEventListener('click', () => { writeKey('', false); keyIn.value = ''; remember.checked = false; syncMode(); });
-
   // ---- the index: fetched once, ranked in the browser
   let rank: Ranker | null = null; let index: AskIndex | null = null;
   const say = (s: string) => { status.textContent = s; status.hidden = !s; };
@@ -131,6 +118,7 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     .catch(() => say(U.askOffline));
 
   const pillarOf = (id: string) => index?.pillars.find((p) => p.id === id);
+  const chunkOf = (id: string) => index?.chunks.find((c) => c.id === id);
   const go = (a: HTMLAnchorElement, anchor: string) => { a.href = `#${anchor}`; a.dataset.askGo = ''; a.addEventListener('click', (e) => { e.preventDefault(); hooks.scrollToId(anchor); }); };
 
   /** The first ~220 characters of a passage, matched words wrapped in <mark>. Built from text nodes, never
@@ -170,18 +158,8 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     renderSources(sources, [...new Set(hits.map((h) => h.pillar))].map(pillarOf).filter((p): p is AskPillar => !!p));
   };
 
-  // ---- chat: the reader's key, straight to Anthropic, answers only from the passages just ranked
+  // ---- the answer: a turn for the reader, a turn for Claude; the reply's citations become jump links
   let ctl: AbortController | null = null;
-  const lang = ctx.locale === 'es' ? 'Spanish' : 'English';
-  const system = (hits: AskChunk[]) => [
-    'You answer questions about a software method for working with coding agents. The method is these pillars (number, name, rule, goal):',
-    ...(index?.pillars ?? []).map((p) => `${p.num} ${p.name}: ${p.rule} Goal: ${p.goal}`),
-    '', 'Passages retrieved for this question, each tagged with its id:',
-    ...hits.map((c) => `[${c.id}]\n${c.text}`),
-    '', `Answer in ${lang}. Use only the passages above; do not add knowledge from elsewhere. Cite inline with the passage id in square brackets, e.g. [${hits[0]?.id ?? 'pillar/section'}].`,
-    'When the passages do not cover the question, say plainly that the method does not cover it. Keep the answer under 200 words.',
-  ].join('\n');
-
   const turn = (who: string, cls: string) => {
     const m = document.createElement('div'); m.className = `ask-msg ${cls}`;
     const k = document.createElement('p'); k.className = 'd-kicker'; k.textContent = who;
@@ -204,7 +182,7 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     }
   };
   /** A finished answer: citations linked, the cited pillars' sources, the not-fetched line, save as note. Shared by
-   *  a reply just streamed and one replayed from the history. */
+   *  a reply just streamed (either way) and one replayed from the history. */
   const finishReply = (out: HTMLElement, question: string, text: string, hits: AskChunk[]) => {
     renderReply(out, text, hits);
     const foot = document.createElement('div'); foot.className = 'ask-foot';
@@ -214,55 +192,68 @@ export function initAsk(desk: Desk, ctx: DeskContext, hooks: AskHooks) {
     save.addEventListener('click', () => hooks.saveNote(text, question));
     foot.append(nf, save); out.parentElement!.append(foot);
   };
-  const stream = async (question: string, hits: AskChunk[], key: string) => {
+  const begin = (question: string) => {
     ctl?.abort(); ctl = new AbortController();
     turn(U.askYou, 'me').textContent = question;
     const out = turn(U.askClaude, 'ai'); out.textContent = U.askThinking; out.classList.add('thinking');
     let text = '';
-    try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST', signal: ctl.signal,
-        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: MODEL, max_tokens: 700, stream: true, system: system(hits), messages: [{ role: 'user', content: question }] }),
-      });
-      if (!res.ok || !res.body) throw new Error(`${res.status} ${res.statusText}`.trim());
-      // SSE by hand: events are blank-line separated, each with `data: {json}`; only text deltas matter here
-      const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
-      for (;;) {
-        const { value, done } = await reader.read(); if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const events = buf.split('\n\n'); buf = events.pop() ?? '';
-        for (const ev of events) for (const line of ev.split('\n')) {
-          if (!line.startsWith('data:')) continue;
-          try {
-            const j = JSON.parse(line.slice(5).trim());
-            if (j.type === 'content_block_delta' && j.delta?.type === 'text_delta') { text += j.delta.text; out.classList.remove('thinking'); out.textContent = text; }
-            if (j.type === 'error') throw new Error(j.error?.message ?? 'error');
-          } catch (e) { if (e instanceof SyntaxError) continue; throw e; }
-        }
-      }
-      finishReply(out, question, text, hits); remember1(question, text);
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return;
-      out.classList.remove('thinking'); out.textContent = fmt(U.askError, { error: (e as Error).message });
-    }
+    const grow = (t: string) => { text += t; out.classList.remove('thinking'); out.textContent = text; };
+    const fail = (e: unknown) => { if ((e as Error).name === 'AbortError') return; out.classList.remove('thinking'); out.textContent = fmt(U.askError, { error: (e as Error).message }); };
+    const end = (hits: AskChunk[]) => { finishReply(out, question, text, hits); remember1(question, text); };
+    return { out, grow, fail, end, signal: ctl.signal, text: () => text };
   };
 
-  // ---- wiring
-  /** One question: rank, show the passages, then either replay the answer the history kept or ask for a new one. */
+  // the reader's own key, straight to Anthropic: the whole prompt goes as one system string
+  const direct = async (question: string, hits: AskChunk[], key: string) => {
+    const t = begin(question);
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST', signal: t.signal,
+        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: MODEL, max_tokens: 700, stream: true, system: systemPrompt(index!, hits, ctx.locale), messages: [{ role: 'user', content: question }] }),
+      });
+      if (!res.ok || !res.body) throw new Error(`${res.status} ${res.statusText}`.trim());
+      await readSse(res.body, (j) => {
+        if (j.type === 'content_block_delta' && (j.delta as { type?: string; text?: string })?.type === 'text_delta') t.grow(String((j.delta as { text?: string }).text ?? ''));
+        if (j.type === 'error') throw new Error(String((j.error as { message?: string })?.message ?? 'error'));
+      });
+      t.end(hits);
+    } catch (e) { t.fail(e); }
+  };
+  // the hosted worker: it ranks on its own and streams `hits`, `text`..., `done` (or `none` under the floor, or `error`)
+  const hosted = async (question: string, hits: AskChunk[]) => {
+    const t = begin(question);
+    try {
+      const res = await fetch(endpoint, { method: 'POST', signal: t.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: question, locale: ctx.locale }) });
+      if (res.status === 429 || res.status === 503) { t.out.parentElement!.remove(); say(res.status === 429 ? U.askLimited : U.askOff); return; }
+      if (!res.ok || !res.body) throw new Error(`${res.status} ${res.statusText}`.trim());
+      let got = hits;
+      await readSse(res.body, (j) => {
+        // the worker ranked on its own; when its list is not the page's (a newer index, a different floor), the page shows the worker's
+        if (j.type === 'hits' && Array.isArray(j.ids)) { const own = (j.ids as string[]).map(chunkOf).filter((c): c is AskChunk => !!c); if (own.length && (own.length !== hits.length || own.some((c, i) => c.id !== hits[i]?.id))) { got = own; renderHits(got, rank!.terms(question)); } }
+        if (j.type === 'text') t.grow(String(j.text ?? ''));
+        if (j.type === 'none') { t.out.parentElement!.remove(); say(U.askNoAnswer); }
+        if (j.type === 'error') throw new Error(String(j.message ?? j.status ?? 'error'));
+      });
+      if (t.text()) t.end(got);
+    } catch (e) { t.fail(e); }
+  };
+
+  /** One question: rank, show the passages, then replay the answer the history kept, or get a new one the way this page can. */
   function ask(question: string, stored?: string) {
     if (!question || !rank) return;
-    ctl?.abort(); msgs.replaceChildren(); hist.hidden = true;   // the history is the pane's empty state: it yields the room to the answer
-    const hits = rank.search(question).map((h) => h.chunk);
+    ctl?.abort(); msgs.replaceChildren(); say(''); hist.hidden = true;   // the history is the pane's empty state: it yields the room to the answer
+    const ranked = rank.search(question); const hits = ranked.map((h) => h.chunk);
     renderHits(hits, rank.terms(question));
     if (stored) { turn(U.askYou, 'me').textContent = question; finishReply(turn(U.askClaude, 'ai'), question, stored, hits); remember1(question); return; }
     remember1(question);
     const key = readKey();
-    if (key && hits.length) void stream(question, hits, key);
+    if (key && hits.length) void direct(question, hits, key);
+    else if (endpoint && hits.length) { if ((ranked[0]?.score ?? 0) < FLOOR) say(U.askNoAnswer); else void hosted(question, hits); }
   }
   $1<HTMLFormElement>('[data-ask-form]', pane)!.addEventListener('submit', (e) => { e.preventDefault(); ask(q.value.trim()); });
-  renderPast();
-  $1('[data-ask-clear]', pane)!.addEventListener('click', () => { ctl?.abort(); q.value = ''; results.replaceChildren(); sources.replaceChildren(); msgs.replaceChildren(); hist.hidden = false; q.focus(); });
+  $1('[data-ask-clear]', pane)!.addEventListener('click', () => { ctl?.abort(); q.value = ''; results.replaceChildren(); sources.replaceChildren(); msgs.replaceChildren(); say(''); hist.hidden = false; q.focus(); });
   // "Ask about this" in the Notes pane: seed the question with the quote, let the reader finish the sentence
-  desk.el.addEventListener('desk:ask', (e) => { q.value = String((e as CustomEvent<{ quote?: string }>).detail?.quote ?? ''); q.focus(); });
+  desk.el.addEventListener('desk:ask', (e) => { q.value = String((e as CustomEvent<{ quote?: string }>).detail?.quote ?? '').slice(0, 500); q.focus(); });
+  renderPast();
 }

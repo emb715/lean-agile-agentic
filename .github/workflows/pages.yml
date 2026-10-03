@@ -41,6 +41,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: withastro/action@v6
+        env:
+          # the hosted Ask worker's /ask URL (worker/, docs/publishing.md); unset, the desk offers search and own-key only
+          PUBLIC_ASK_ENDPOINT: ${{ vars.ASK_ENDPOINT }}
         with:
           node-version: 24            # keep in step with .nvmrc
           build-cmd: pnpm exec astro build --site "$PAGES_SITE" --base "$PAGES_BASE"

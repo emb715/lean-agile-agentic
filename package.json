@@ -18,6 +18,7 @@
     "break": "node scripts/verify-overview-break.mjs",
     "i18n": "node scripts/verify-i18n.mjs",
     "content": "node scripts/verify-content.mjs",
+    "worker": "node scripts/verify-worker.mjs",
     "i18n:stamp": "node scripts/i18n-stamp.mjs"
   },
   "dependencies": {

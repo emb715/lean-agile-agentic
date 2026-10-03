@@ -35,7 +35,7 @@ const index = Object.fromEntries(pillars.map((p) => [p.id, {
 }]));
 const { Content: Rollout } = await S.render(S.details.get('rollout')!);
 // `desk`: what annotate.ts and ask.ts need -- the view and locale a note was made in, and where this language's Ask index was built
-const clientData = { pillars: index, pains: painsG, order, checklist: S.checklist, tourName: t.tourName, total: order.length, ui: t, locale, desk: { view: 'guide', locale, askIndex: `${prefix(locale)}/ask/index.json` } };
+const clientData = { pillars: index, pains: painsG, order, checklist: S.checklist, tourName: t.tourName, total: order.length, ui: t, locale, desk: { view: 'guide', locale, askIndex: `${prefix(locale)}/ask/index.json`, askEndpoint: import.meta.env.PUBLIC_ASK_ENDPOINT ?? '' } };
 const head = themeInit(FLOURISH);
 ---
 <Document title={t.guideTitle} description={guide.lede} view="guide" locale={locale}>

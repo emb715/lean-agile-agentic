@@ -1,6 +1,6 @@
 # Publishing to GitHub Pages
 
-The site is fully static (`astro build` writes plain HTML, CSS and JS to `dist/`), so GitHub Pages serves it as is. Nothing in it needs a server. That includes the desk's Ask tab: its index is two static JSON files (`/ask/index.json` and `/es/ask/index.json`) written by `astro build`, and chat sends the reader's own Anthropic key straight from the browser to Anthropic, so the site stays static with no proxy and no secret of its own.
+The site is fully static (`astro build` writes plain HTML, CSS and JS to `dist/`), so GitHub Pages serves it as is. Nothing in it needs a server. That includes the desk's Ask tab: its index is two static JSON files (`/ask/index.json` and `/es/ask/index.json`) written by `astro build`, and chat sends the reader's own Anthropic key straight from the browser to Anthropic, so the site stays static with no proxy and no secret of its own. The one optional exception is the hosted Ask worker below: a separate deploy with the owner's key, which the site uses only when told its address.
 
 ## Repository setting to flip
 
@@ -27,6 +27,30 @@ Each job depends on the previous one (`needs:`), so a failed `validate` blocks `
 For a custom domain, override the defaults with repository variables (Settings → Secrets and variables → Actions → Variables): `PAGES_SITE=https://your.domain` and `PAGES_BASE=/`, and set the domain under Settings → Pages.
 
 English is at the root of the site (`/guide/`, `/plain/`) and Spanish under `/es/`. `/` redirects to the view and language you used last. Unknown addresses get `404.html`, in both languages.
+
+## The hosted Ask worker (optional)
+
+`worker/` is a Cloudflare Worker that answers a reader's question with the owner's Anthropic key, so a reader without a key still gets a written answer. It retrieves on its own with the same ranker the browser runs (`src/lib/ask-core.mjs`), calls Haiku with the pillar map as a cached prompt block, and streams text back. Guards, in the order a request meets them: origin allowlist, kill switch, body shape and a 500-character cap, ten calls a minute per address, a per-address daily count, a global daily budget, and a retrieval floor under which the model is never called. The question is not logged; counts and latency are. `scripts/verify-worker.mjs` walks every guard under node and runs in `pnpm preflight`.
+
+Measured on 3 October 2026 with twelve questions (five on topic, one edge case, two off topic, three hostile, one flood): every on-topic answer cited only retrieved passages, the off-topic and hostile ones were declined, and the cost came to $3.80 per 1,000 answered. At the default budget of 500 answers a day the worst month is about $60; the typical one is cents.
+
+One-time setup, by hand, from `worker/`:
+
+```bash
+npx wrangler login
+npx wrangler kv namespace create ASK_COUNTERS      # paste the id into wrangler.jsonc
+npx wrangler secret put ANTHROPIC_API_KEY          # the owner's key; it lives only in Cloudflare
+npx wrangler deploy                                # prints the worker's URL
+```
+
+Then two repository settings (Settings → Secrets and variables → Actions):
+
+| Setting | Value | Effect |
+|---|---|---|
+| variable `ASK_ENDPOINT` | the worker's URL plus `/ask` | the next Pages build offers hosted answers; unset, the desk offers search and own-key only |
+| variable `WORKER_DEPLOY` = `true`, secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` | | `.github/workflows/worker.yml` redeploys the worker when `worker/` or the shared core changes |
+
+`SITE_ORIGIN` and `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` name the site the worker reads its index from and the pages allowed to call it; a custom domain goes in both. To pause answers without a deploy: `npx wrangler deploy --var ASK_DISABLED:1` (the desk shows "answers are paused" and keeps searching). A preview can be pointed at any worker from the browser console with `localStorage.setItem('lean-agentic-ask-endpoint', 'https://…/ask')`, which is also how the e2e gate exercises the browser's half of the protocol against a routed fake.
 
 ## What "the base path" means for the code
 

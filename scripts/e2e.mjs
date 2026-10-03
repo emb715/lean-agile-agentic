@@ -75,7 +75,13 @@ async function teardown() {
   if (ownRoot) fs.rmSync(SERVE_ROOT, { recursive: true, force: true });
 }
 
-async function open(view, { reduced = false, width = 1280, height = 900, scheme = 'light' } = {}) {
+// `until`: what the navigation waits for. networkidle is the default and the right one for a page that is one
+// document. The Overview is six (five live iframes, lazy), and on it networkidle is a RACE in the browser's own
+// accounting: measured on the built site under a 6x CPU throttle, the same navigation reached idle in 1.3s on one
+// run and never in 60s on the next, with no request in flight and no network event for 40s. The Pages runner
+// (4 vCPUs, 4 lanes) lost that race on three deploys running; a 10-core Mac never did. So the Overview opens on
+// `load`, and the checks that need the frames wait for the frames (see the slider step in the overview task).
+async function open(view, { reduced = false, width = 1280, height = 900, scheme = 'light', until = 'networkidle' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: reduced ? 'reduce' : 'no-preference', colorScheme: scheme });
   const page = await ctx.newPage();
   const log = [];
@@ -87,7 +93,7 @@ async function open(view, { reduced = false, width = 1280, height = 900, scheme 
   // vCPUs, 4 lanes of Chrome, one static server) networkidle on it took longer than 30s once and failed the deploy.
   // A real hang still fails, a minute later; a slow runner no longer does. What this does not change is the budget
   // that matters locally: a page that needs the extra time here is a page to look at.
-  await page.goto(`${base}/${view}/`, { waitUntil: 'networkidle', timeout: 60000 });
+  await page.goto(`${base}/${view}/`, { waitUntil: until, timeout: 60000 });
   return { ctx, page, log, close: () => ctx.close() };
 }
 // Sideways scroll at phone width, measured once the page has settled (fonts loaded, two frames drawn), so a slow runner
@@ -961,7 +967,49 @@ for (const view of ['plain', 'guide']) task(`desk-${view}`, 'desk', 9000, async 
     ok(await page.locator('[data-ask-history]').isVisible() && await page.locator('[data-ask-hist]').count() === 1 && (await page.locator('[data-ask-hist]').textContent()) === 'validate', `${tag}: "New question" shows the history with the question in it`);
     await page.click('[data-ask-hist]');
     ok(await page.locator('[data-ask-hit]').first().waitFor({ timeout: 8000 }).then(() => true, () => false) && await page.locator('[data-ask-history]').isHidden(), `${tag}: an earlier question asks again and the history steps aside again`);
-    { const h = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('lean-agentic-ask-history')); } catch { return null; } }); ok(h?.v === 1 && h.items?.[0]?.q === 'validate', `${tag}: the history is stored (${JSON.stringify(h)?.slice(0, 80)})`); }
+    // ---- the hosted answer. The page is told a worker's address through the per-browser override the owner uses to
+    // point a preview at a staging worker; the worker itself is played by a route, so what is proved here is the
+    // browser's half of the protocol (worker/index.mjs's half is scripts/verify-worker.mjs): the mode line, the
+    // posted body, hits re-rendered from the worker's ids, text streamed into a turn with its citation linked, the
+    // answer joining the history, and the two refusals (429, under-the-floor) landing as a status line, not a turn.
+    const gates = idx.chunks.find((c) => c.pillar === 'gates');
+    let hosted = 'answer'; const posted = [];
+    await page.route('https://ask.test/ask', (route) => {
+      const req = route.request();
+      const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: H });
+      posted.push(JSON.parse(req.postData() ?? '{}'));
+      if (hosted === '429') return route.fulfill({ status: 429, headers: H, contentType: 'application/json', body: '{"error":"a few questions a minute, please"}' });
+      const ev = (o) => `data: ${JSON.stringify(o)}\n\n`;
+      const body = hosted === 'none' ? ev({ type: 'hits', ids: [gates.id] }) + ev({ type: 'none' })
+        : ev({ type: 'hits', ids: [gates.id] }) + ev({ type: 'text', text: 'From the method: run ' }) + ev({ type: 'text', text: `validate [${gates.id}].` }) + ev({ type: 'done' });
+      return route.fulfill({ status: 200, headers: H, contentType: 'text/event-stream', body });
+    });
+    await page.evaluate(() => localStorage.setItem('lean-agentic-ask-endpoint', 'https://ask.test/ask'));
+    await page.reload({ waitUntil: 'networkidle' }); await instant(page); await opener.click(); await page.click('[data-desk-tab="ask"]');
+    await page.waitForFunction(() => document.querySelector('[data-ask-status]')?.hidden === true, null, { timeout: 15000 }).catch(() => {});
+    ok((await page.locator('[data-ask-mode]').textContent()).trim() === ui.askHosted, `${tag}: with a worker and no key the pane says answers are hosted`);
+    // a QUESTION, not the one word: "validate" alone scores 2.3 against a floor of 5, so the browser (rightly) says
+    // no answer and never calls the worker -- the first run of this gate proved the floor that way
+    const QH = 'what is the one validate command';
+    await page.locator('[data-ask-q]').fill(QH); await page.locator('[data-ask-form]').evaluate((f) => f.requestSubmit());
+    const aiTurn = page.locator('[data-ask-msgs] .ask-msg.ai');
+    const streamed = await aiTurn.locator('a.ask-cite').first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+    ok(streamed, `${tag}: the worker's text streams into Claude's turn and its citation becomes a link (status: "${(await page.locator('[data-ask-status]').textContent()).trim()}")`);
+    ok(posted.length === 1 && posted[0].q === QH && posted[0].locale === locale, `${tag}: the worker gets the question and the page's language, nothing else (${JSON.stringify(posted[0])})`);
+    if (streamed) ok((await aiTurn.textContent()).includes('From the method: run validate') && (await aiTurn.locator('a.ask-cite').getAttribute('href')) === `#${gates.anchor}`, `${tag}: the citation points at the worker's hit (${await aiTurn.locator('a.ask-cite').getAttribute('href')})`);
+    ok(await page.locator('[data-ask-hit]').count() === 1 && (await page.locator('[data-ask-hit]').getAttribute('data-ask-hit')) === gates.id, `${tag}: the passages shown are the worker's, re-rendered from its ids`);
+    ok(await page.locator('[data-ask-msgs] .ask-foot .dbtn').count() === 1, `${tag}: a hosted answer can be saved as a note like any other`);
+    await page.click('[data-ask-clear]');
+    ok(await page.locator('[data-ask-hist][data-answered]').count() >= 1, `${tag}: the hosted answer is kept with its question`);
+    hosted = '429'; await page.locator('[data-ask-q]').fill(QH); await page.locator('[data-ask-form]').evaluate((f) => f.requestSubmit());
+    ok(await page.locator('[data-ask-status]').waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false) && (await page.locator('[data-ask-status]').textContent()).trim() === ui.askLimited && await aiTurn.count() === 0, `${tag}: a 429 is one status line, no turn, and the passages stay`);
+    hosted = 'none'; await page.click('[data-ask-clear]'); await page.locator('[data-ask-q]').fill(QH); await page.locator('[data-ask-form]').evaluate((f) => f.requestSubmit());
+    ok(await page.waitForFunction((s) => document.querySelector('[data-ask-status]')?.textContent.trim() === s, ui.askNoAnswer, { timeout: 5000 }).then(() => true, () => false) && await aiTurn.count() === 0, `${tag}: "none" from the worker is the no-answer line, no turn`);
+    await page.evaluate(() => localStorage.removeItem('lean-agentic-ask-endpoint')); await page.unroute('https://ask.test/ask');
+    // the 429 above was asked for, and Chrome logs a refused fetch as an error: those lines are the test's own, not the page's
+    for (let i = log.length - 1; i >= 0; i--) if (log[i].includes('ask.test') || log[i].includes('status of 429')) log.splice(i, 1);
+    { const h = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('lean-agentic-ask-history')); } catch { return null; } }); ok(h?.v === 1 && h.items?.some((i) => i.q === 'validate'), `${tag}: the history is stored (${JSON.stringify(h)?.slice(0, 80)})`); }
     // a hit is a jump: scrolled from the top so the move is the link's, not left over from the note above
     await page.evaluate(() => scrollTo(0, 0));
     if (await clickFast(page.locator('a[data-ask-go]').first(), `${tag}: the first hit's link never became clickable`)) await settle(page);
@@ -1103,7 +1151,7 @@ task('overview', 'overview', 30328, async () => {
   // Stepping through every snap target (with settle time) puts each lazy image inside Chrome's load margin.
   const h1s = {};
   for (const view of ['overview', 'es/overview']) {
-    const { page, log, close } = await open(view, { reduced: true }); await instant(page);
+    const { page, log, close } = await open(view, { reduced: true, until: 'load' }); await instant(page);
     const pre = view.startsWith('es/') ? '/es' : '';
     const SUM = sumOf(view.startsWith('es/') ? 'es' : 'en');
     h1s[view] = (await page.locator('main h1').textContent()).trim();
@@ -1197,6 +1245,10 @@ task('overview', 'overview', 30328, async () => {
     await page.evaluate(() => document.getElementById('how').scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(300);
     for (const f of [0.25, 0.5, 0.75, 1]) { await page.locator('.sl-track').evaluate((t, x) => { t.scrollLeft = (t.scrollWidth - t.clientWidth) * x; }, f); await page.waitForTimeout(350); }
+    // the frames are a state to wait for, not a clock: every live slide has a complete document before it is read.
+    // (The page opened on `load`, not networkidle -- see open() -- so this is where the frames are waited for.)
+    ok(await page.waitForFunction(() => { const fs = [...document.querySelectorAll('#how .sl-frame')]; return fs.length === 5 && fs.every((f) => { try { return f.contentDocument?.readyState === 'complete' && f.contentDocument.body.children.length > 0; } catch { return false; } }); }, null, { timeout: 45000 }).then(() => true, () => false),
+      `${view}: the five live frames all reach a complete document once scrolled into reach`);
     // A slide shows its view one of two ways now: a captured PNG, or the view itself in an iframe. The shape
     // the caption and CTA have to hold is the same either way, and so is "the picture arrived" -- for a live
     // slide that means a frame with a document in it, with a real description beside it, since an aria-hidden
@@ -1306,11 +1358,11 @@ task('overview', 'overview', 30328, async () => {
       await a.close();
     }
   }
-  { const { page, close } = await open('overview');
+  { const { page, close } = await open('overview', { until: 'load' });
     ok((await page.locator('main h1').count()) === 1 && (await page.locator('main h1').textContent()).trim().length > 10 && await page.locator('.ov-untr').count() === 0, 'overview: the h1 is present and no untranslated tag in English');
     ok((await page.locator('[data-lang="es"]').getAttribute('href')) === '/es/overview/', 'overview: the language switch links to the Spanish page');
     await close(); }
-  { const { page, close } = await open('es/overview');
+  { const { page, close } = await open('es/overview', { until: 'load' });
     // The Spanish Overview is translated (content/es/data/overview.yaml), so the honest-fallback machinery must
     // be OFF: no "not translated" tag, and no lang="en" override on main. This asserted the opposite while the
     // overlay did not exist -- the tag was correct then, and is a lie now. The mechanism itself is still live
@@ -1340,7 +1392,7 @@ task('overview', 'overview', 30328, async () => {
     ok(r.slides === 5 && r.laid && r.arrows && r.scrollable && r.broken === 0, `overview (no JS): the five slides render and scroll natively, arrows hidden, anchors resolve (${JSON.stringify(r)})`);
     ok(r.themeGroup === 'none', `overview (no JS): the theme group is out of the accessibility tree, not just invisible (display=${r.themeGroup})`); await ctx.close(); }
   // a chip takes the reader to the Guide, but the back-to-method box must not: this trip began on Overview, not Method
-  { const { page, log, close } = await open('overview');
+  { const { page, log, close } = await open('overview', { until: 'load' });
     await Promise.all([page.waitForURL(/\/guide\/#tracker$/), page.locator('a.pill[href$="#tracker"]').first().click()]);
     await page.waitForLoadState('networkidle'); await page.waitForTimeout(250);
     ok(new URL(page.url()).pathname === '/guide/' && new URL(page.url()).hash === '#tracker', `overview trip: the chip landed on the pillar in the Guide (${page.url()})`);
@@ -1379,7 +1431,7 @@ task('overview', 'overview', 30328, async () => {
     const page = await ctx.newPage();
     const shots = [];
     page.on('response', (r) => { if (r.url().endsWith('.png')) shots.push(`${r.url().split('/').pop()}:${r.status()}`); });
-    await page.goto(`${base}/${view}/`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}/${view}/`, { waitUntil: 'load' });   // the Overview never waits for networkidle: see open()
     const load = await page.evaluate(() => {
       const one = (i) => ({ loading: i.getAttribute('loading'), prio: i.getAttribute('fetchpriority') });
       return { imgs: [...document.querySelectorAll('.sl img')].map(one), frames: [...document.querySelectorAll('.sl iframe')].map(one), y: scrollY };
@@ -1426,7 +1478,7 @@ task('analytics', 'overview', 9000, async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await ctx.addInitScript(() => { window.__ev = []; window.gtag = (kind, name, params) => { if (kind === 'event') window.__ev.push([name, params]); }; });
     const page = await ctx.newPage();
-    await page.goto(`${base}/${view}/`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}/${view}/`, { waitUntil: 'load' });   // the Overview never waits for networkidle: see open()
     // every CTA in here navigates; the click is the measured thing, the navigation is not
     await page.evaluate(() => document.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault())));
     return { ctx, page, ev: () => page.evaluate(() => window.__ev) };
@@ -1438,7 +1490,7 @@ task('analytics', 'overview', 9000, async () => {
     const page = await ctx.newPage();
     const tag = [];
     page.on('request', (r) => { if (r.url().includes('googletagmanager.com')) tag.push(r.url()); });
-    await page.goto(`${base}/overview/`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}/overview/`, { waitUntil: 'load' }); await page.waitForTimeout(500);   // see open(); the half second is for a tag that would have been requested at load
     const live = await page.evaluate(() => typeof window.gtag);
     ok(tag.length === 0 && live === 'undefined', `analytics: the tag does not load on localhost -- the suite is not a reader (requests ${tag.length}, gtag ${live})`);
     await ctx.close();

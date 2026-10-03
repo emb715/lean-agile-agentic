@@ -12,7 +12,7 @@ import { spawn } from 'node:child_process';
 
 // Order here is report order, not run order. Everything in this list must be source-only: a gate that needs
 // dist/ belongs in e2e.mjs, which serves a snapshot of it.
-const GATES = ['verify-i18n', 'verify-story', 'verify-content'];
+const GATES = ['verify-i18n', 'verify-story', 'verify-content', 'verify-worker'];
 
 const run = (gate) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(import.meta.dirname, `${gate}.mjs`)], { stdio: ['ignore', 'pipe', 'pipe'] });

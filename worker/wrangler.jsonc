@@ -1,0 +1,25 @@
+// The hosted Ask worker (worker/index.mjs). Deploy from this directory: `npx wrangler deploy`.
+// One-time setup, by hand, documented in docs/publishing.md:
+//   npx wrangler kv namespace create ASK_COUNTERS          -> paste the id below
+//   npx wrangler secret put ANTHROPIC_API_KEY              -> the owner's key, never in this file
+// Then set the site's ASK_ENDPOINT repository variable to this worker's URL plus /ask.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "lean-agentic-ask",
+  "main": "index.mjs",
+  "compatibility_date": "2026-09-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // where the built site serves /ask/index.json and /es/ask/index.json; the worker reads the index from there
+    "SITE_ORIGIN": "https://emb715.github.io/lean-agile-agentic",
+    // the pages allowed to call: the production site, and a preview on localhost for the owner
+    "ALLOWED_ORIGINS": "https://emb715.github.io,http://localhost:4321,http://localhost:4399",
+    "MODEL": "claude-haiku-4-5-20251001",
+    "MAX_DAY": "500",      // answered questions a day, all readers together: a hard stop, about $2 at Haiku's price
+    "MAX_IP_DAY": "50",    // answered questions a day for one address
+    "ASK_DISABLED": "0"    // "1" turns the worker off without a deploy: `npx wrangler deploy --var ASK_DISABLED:1`
+  },
+  // ten calls a minute per address, before any counter is read
+  "ratelimits": [{ "name": "RL", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+  "kv_namespaces": [{ "binding": "KV", "id": "<paste the id from `wrangler kv namespace create ASK_COUNTERS`>" }]
+}
