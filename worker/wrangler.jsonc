@@ -17,6 +17,7 @@
     "MODEL": "claude-haiku-4-5-20251001",
     "MAX_DAY": "500",      // answered questions a day, all readers together: a hard stop, about $2 at Haiku's price
     "MAX_IP_DAY": "50",    // answered questions a day for one address
+    "FLOOR": "",           // retrieval floor; empty means the shared constant in src/lib/ask-core.mjs (5)
     "ASK_DISABLED": "0"    // "1" turns the worker off without a deploy: `npx wrangler deploy --var ASK_DISABLED:1`
   },
   // ten calls a minute per address, before any counter is read

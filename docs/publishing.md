@@ -50,7 +50,7 @@ Then two repository settings (Settings → Secrets and variables → Actions):
 | variable `ASK_ENDPOINT` | the worker's URL plus `/ask` | the next Pages build offers hosted answers; unset, the desk offers search and own-key only |
 | variable `WORKER_DEPLOY` = `true`, secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` | | `.github/workflows/worker.yml` redeploys the worker when `worker/` or the shared core changes |
 
-`SITE_ORIGIN` and `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` name the site the worker reads its index from and the pages allowed to call it; a custom domain goes in both. To pause answers without a deploy: `npx wrangler deploy --var ASK_DISABLED:1` (the desk shows "answers are paused" and keeps searching). A preview can be pointed at any worker from the browser console with `localStorage.setItem('lean-agentic-ask-endpoint', 'https://…/ask')`, which is also how the e2e gate exercises the browser's half of the protocol against a routed fake.
+`SITE_ORIGIN` and `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` name the site the worker reads its index from and the pages allowed to call it; a custom domain goes in both. `FLOOR` overrides the retrieval floor for one deployment (empty means the shared constant, 5). To pause answers without a deploy: `npx wrangler deploy --var ASK_DISABLED:1` (the desk shows "answers are paused" and keeps searching). A preview can be pointed at any worker from the browser console with `localStorage.setItem('lean-agentic-ask-endpoint', 'https://…/ask')`, which is also how the e2e gate exercises the browser's half of the protocol against a routed fake.
 
 ## What "the base path" means for the code
 

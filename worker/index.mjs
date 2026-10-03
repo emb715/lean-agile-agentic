@@ -14,7 +14,7 @@ import { ranker, pillarMap, passages, parseQuestion, FLOOR } from '../src/lib/as
 const MAX_OUT = 400;
 const DEFAULTS = { MODEL: 'claude-haiku-4-5-20251001', MAX_DAY: '500', MAX_IP_DAY: '50' };
 
-/** @typedef {{ ANTHROPIC_API_KEY: string; SITE_ORIGIN: string; ALLOWED_ORIGINS: string; MODEL?: string; MAX_DAY?: string; MAX_IP_DAY?: string; ASK_DISABLED?: string; RL: { limit(o: { key: string }): Promise<{ success: boolean }> }; KV: { get(k: string): Promise<string | null>; put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void> } }} Env */
+/** @typedef {{ ANTHROPIC_API_KEY: string; SITE_ORIGIN: string; ALLOWED_ORIGINS: string; MODEL?: string; MAX_DAY?: string; MAX_IP_DAY?: string; ASK_DISABLED?: string; FLOOR?: string; RL: { limit(o: { key: string }): Promise<{ success: boolean }> }; KV: { get(k: string): Promise<string | null>; put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void> } }} Env */
 
 const day = () => new Date().toISOString().slice(0, 10);
 const cors = (/** @type {string} */ origin) => ({ 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' });
@@ -62,8 +62,10 @@ export async function handle(request, env, ctx, fetchFn = fetch) {
   const ranked = ix.rank.search(p.q); const hits = ranked.map((r) => r.chunk);
   const top = ranked[0]?.score ?? 0;
   const head = { 'content-type': 'text/event-stream', 'cache-control': 'no-store', ...H };
-  // below the floor the model is never called: the reader gets the ids anyway, and a plain "no answer"
-  if (top < FLOOR) return new Response(sse({ type: 'hits', ids: hits.map((c) => c.id) }) + sse({ type: 'none' }), { status: 200, headers: head });
+  // below the floor the model is never called: the reader gets the ids anyway, and a plain "no answer".
+  // The floor is the shared constant unless the deployment sets its own (a knob, and what the gate turns).
+  const floor = env.FLOOR !== undefined && env.FLOOR !== '' ? Number(env.FLOOR) : FLOOR;
+  if (top < floor) return new Response(sse({ type: 'hits', ids: hits.map((c) => c.id) }) + sse({ type: 'none' }), { status: 200, headers: head });
 
   // the counters go up when a question reaches the model, not when it is asked: a refused one costs nothing
   const bump = async () => { await Promise.all([env.KV.put(ipKey, String(Number(ipN ?? 0) + 1), { expirationTtl: 86400 }), env.KV.put(dayKey, String(Number(dayN ?? 0) + 1), { expirationTtl: 86400 })]); };

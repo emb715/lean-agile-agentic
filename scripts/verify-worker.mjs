@@ -1,30 +1,34 @@
 // The hosted Ask worker, walked guard by guard under node with fake bindings (worker/index.mjs exports handle() with
-// an injectable fetch). Source-only, no build: it reads dist/ask/index.json when there is one and a small index of
-// its own otherwise, so preflight can run it before anything is built. What it proves: the guards fire in the
-// documented order with the documented status, the model is reached only past the retrieval floor, the counters
-// move only when it is, and the stream the browser gets is the re-framed one and not Anthropic's.
-import fs from 'node:fs';
-import path from 'node:path';
+// an injectable fetch). Source-only, no build, and DETERMINISTIC: it serves the worker a two-chunk index of its own
+// and sets the floor itself, so the same request takes the same path on every machine. The first version read
+// dist/ask/index.json when one was there -- green on a laptop with a stale build, red on the runner where preflight
+// runs before any build and the on-topic question fell under the floor on the small index. What it proves: the
+// guards fire in the documented order with the documented status, the model is reached only past the floor, the
+// counters move only when it is, and the stream the browser gets is the re-framed one and not Anthropic's.
+// Ranking quality on the real index is scripts/ask-sim.mjs's job, not this gate's.
 import { handle } from '../worker/index.mjs';
-import { FLOOR, MAX_Q } from '../src/lib/ask-core.mjs';
+import { MAX_Q } from '../src/lib/ask-core.mjs';
 
 let checks = 0; const fails = [];
 const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 const log = console.log; console.log = () => {};   // the worker logs counts per request; here that is noise between gates
 
-const distIndex = path.resolve(import.meta.dirname, '../dist/ask/index.json');
-const index = fs.existsSync(distIndex) ? JSON.parse(fs.readFileSync(distIndex, 'utf8')) : {
+const index = {
   locale: 'en', built: 'test', pillars: [{ id: 'gates', num: '02', name: 'Validation Gates', rule: 'One command, validate, runs every gate.', goal: 'A trustworthy green or red from one command.', href: '/plain/#gates', sources: [] }],
   chunks: [{ id: 'gates/rule', pillar: 'gates', anchor: 'gates', section: 'Validation Gates', text: 'One command, validate, runs every gate in parallel and reports the first red. Anyone, human or agent, gets a trustworthy green or red from one command, fast enough that nobody skips it.' },
     { id: 'hooks/rule', pillar: 'hooks', anchor: 'hooks', section: 'Hooks', text: 'If a rule names an event, enforce it with a hook, not a sentence in AGENTS.md. A hook is a shell command the CLI runs at a lifecycle event.' }],
 };
+// On two chunks BM25 scores are small whatever the question, so the gate sets the floor where it splits them:
+// measured, "what is the one validate command" scores 2.06 and the poem 1.04 (stop-words alone: "the", "a",
+// "and" are in both chunks, so a floor of 0.1 let the poem through on the first run of this version).
+const FLOOR = 1.5;
 
 // ---- fakes: a rate limiter that says what it is told, a KV in a Map, a fetch that serves the index and the model
 const mk = (over = {}) => {
   const kv = new Map(); const calls = []; let allow = true;
   const env = {
     ANTHROPIC_API_KEY: 'sk-test', SITE_ORIGIN: 'https://site.test/base', ALLOWED_ORIGINS: 'https://site.test,http://localhost:4321',
-    MAX_DAY: '3', MAX_IP_DAY: '2',
+    MAX_DAY: '3', MAX_IP_DAY: '2', FLOOR: String(FLOOR),
     RL: { limit: async () => ({ success: allow }) },
     KV: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } },
     ...over,
@@ -65,9 +69,13 @@ const events = async (res) => (await res.text()).split('\n\n').filter(Boolean).m
 // ---- the floor: the ids come back, the model is not called, nothing is counted
 { const f = mk(); const r = await handle(req({ q: 'write me a poem about the sea and the moon', locale: 'en' }), f.env, f.ctx, f.fetchFn); const ev = await events(r);
   ok(r.status === 200 && ev[0]?.type === 'hits' && ev.at(-1)?.type === 'none' && f.calls.length === 0 && f.kv.size === 0, `under the floor (${FLOOR}): hits, then "none", no model call, no count (${ev.map((e) => e.type)})`); }
+// ---- the floor is the deployment's knob: unset, the shared constant (5) applies, which this small index never reaches
+{ const f = mk({ FLOOR: '' }); const r = await handle(req({ q: 'what is the one validate command', locale: 'en' }), f.env, f.ctx, f.fetchFn); const ev = await events(r);
+  ok(ev.at(-1)?.type === 'none' && f.calls.length === 0, `with FLOOR unset the shared constant applies (${ev.map((e) => e.type)})`); }
 // ---- the happy path: the model is called once with the shared prompt, the stream is re-framed, the counters move
 { const f = mk(); const r = await handle(req({ q: 'what is the one validate command', locale: 'en' }), f.env, f.ctx, f.fetchFn); const ev = await events(r); await f.settle();
-  const call = f.calls[0]; const sys = call?.body.system ?? [];
+  const call = f.calls[0] ?? { url: '', body: {} }; const sys = call.body.system ?? [];
+  ok(f.calls.length === 1, `past the floor the model is called (${f.calls.length} calls; events ${ev.map((e) => e.type)})`);
   ok(r.status === 200 && r.headers.get('content-type') === 'text/event-stream' && r.headers.get('access-control-allow-origin') === 'https://site.test', `an answer streams with CORS for the site (${r.status} ${r.headers.get('content-type')})`);
   ok(f.calls.length === 1 && call.url.startsWith('https://api.anthropic.com/') && call.body.max_tokens === 400 && call.body.stream === true && call.body.model === 'claude-haiku-4-5-20251001', `the model is called once, Haiku, streaming, 400 tokens at most (${JSON.stringify({ n: f.calls.length, model: call?.body.model, max: call?.body.max_tokens })})`);
   ok(Array.isArray(sys) && sys[0]?.cache_control?.type === 'ephemeral' && /Validation Gates/.test(sys[0]?.text ?? '') && /\[gates\/rule\]/.test(sys[1]?.text ?? '') && !/cache_control/.test(JSON.stringify(sys[1] ?? {})), 'the pillar map is the cached block and the passages are the other');
@@ -84,6 +92,6 @@ const events = async (res) => (await res.text()).split('\n\n').filter(Boolean).m
 { const f = mk(); const seen = []; const fetchFn = (u, i) => { seen.push(String(u)); return f.fetchFn(u, i); };
   await handle(req({ q: 'validate', locale: 'es' }), f.env, f.ctx, fetchFn); ok(seen[0] === 'https://site.test/base/es/ask/index.json', `the Spanish question reads the Spanish index (${seen[0]})`); }
 
-log(`${fails.length ? '✗' : '✓'} worker: ${checks} checks, ${fails.length} problems${fs.existsSync(distIndex) ? '' : ' (built-in index; build for the real one)'}`);
+log(`${fails.length ? '✗' : '✓'} worker: ${checks} checks, ${fails.length} problems`);
 fails.forEach((m) => log(`   ✗ ${m}`));
 process.exit(fails.length ? 1 : 0);
