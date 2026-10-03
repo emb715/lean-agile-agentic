@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       lanes:
-        description: 'e2e lanes per runner (empty = the runner decides; measured knee is 2, see E2E_LANES in scripts/e2e.mjs)'
+        description: 'e2e lanes per runner (empty = the runner decides; 3 measured slower than 2, see E2E_LANES in scripts/e2e.mjs)'
         required: false
         default: ''
 
@@ -78,6 +78,8 @@ jobs:
         with:
           name: dist
           path: dist
+      # the pool hands out mixed silicon (measured: a 1.5x spread between models), so a slow run names its cause
+      - run: grep -m1 'model name' /proc/cpuinfo
       - run: node scripts/e2e.mjs --group "${{ matrix.group }}"
         env:
           E2E_LANES: ${{ inputs.lanes }}   # only a manual run sets this; a push leaves it empty

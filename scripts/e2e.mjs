@@ -625,14 +625,15 @@ for (const loc of ['', 'es/']) task(loc ? 'story-panels-es' : 'story-panels-en',
   // panels arrive as the reader reaches them -- and a reader who does not want motion is handed the whole strip at once
   { const { page, close } = await open(`${loc}story/panels`);
     const seen = (i) => page.evaluate((i) => { const f = document.querySelectorAll('.strip figure')[i]; return { on: f.classList.contains('in'), opacity: Number(getComputedStyle(f.querySelector('.cp')).opacity) }; }, i);
-    const settled = (i) => page.waitForFunction((i) => Number(getComputedStyle(document.querySelectorAll('.strip figure')[i].querySelector('.cp')).opacity) === 1, i, { timeout: 4000 }).catch(() => {});
+    // The fade-in is the state to wait for, and the wait IS the check: a 4s wait whose timeout was swallowed, followed
+    // by an instant read, failed on the slower runners in the Pages pool (Milan, Ice Lake) three times in six runs
+    // while the faster ones (Genoa) never did. 15s is a budget a real regression still fails within.
+    const settled = (i) => page.waitForFunction((i) => Number(getComputedStyle(document.querySelectorAll('.strip figure')[i].querySelector('.cp')).opacity) === 1, i, { timeout: 15000 }).then(() => true, () => false);
     ok(await page.evaluate(() => document.querySelector('.strip').hasAttribute('data-anim')), `${tag}: the strip is animated`);
-    await settled(0);
-    ok((await seen(0)).opacity === 1, `${tag}: the first panel is there without scrolling`);
+    ok(await settled(0), `${tag}: the first panel is there without scrolling (opacity ${(await seen(0)).opacity} after 15s)`);
     ok((await seen(8)).opacity === 0, `${tag}: a panel further down waits to be reached`);
     await page.evaluate(() => document.querySelectorAll('.strip figure')[8].scrollIntoView());
-    await settled(8);
-    ok((await seen(8)).opacity === 1, `${tag}: reaching a panel brings it in`);
+    ok(await settled(8), `${tag}: reaching a panel brings it in (opacity ${(await seen(8)).opacity} after 15s)`);
     await close(); }
   { const { page, close } = await open(`${loc}story/panels`, { reduced: true });
     const r = await page.evaluate(() => ({ anim: document.querySelector('.strip').hasAttribute('data-anim'), faded: [...document.querySelectorAll('.strip .cp')].filter((e) => Number(getComputedStyle(e).opacity) < 1).length }));
@@ -683,12 +684,16 @@ task('story-play', 'story', 23000, async () => {
   await page.click('[data-next]');
   // Wait for the NEW panel's count, not for any digits: the old panel (2s pace) still shows its last tenths for a
   // moment after the click, and a slow machine reads those as t0 -- then the fresh 32s count reads as "running up".
-  // CI failed exactly this way, 0.6 -> 31.6, twice in a row, on a 4-vCPU runner where a 10-core Mac never did.
-  await page.waitForFunction(() => Number((document.querySelector('[data-count]')?.textContent ?? '').replace(/[^\d.]/g, '')) > 10, null, { timeout: 6000 }).catch(() => {});
+  // CI failed exactly this way, 0.6 -> 31.6, on the Pages runner where a 10-core Mac never did. A first wait for
+  // "> 10" was not enough: on the slowest runners the old timer's last write landed AFTER the new count had shown
+  // (0.6 -> 31.5 again), so the wait is for two consecutive reads that are both the new count and not rising --
+  // a state the stale write cannot satisfy -- and the decrease is waited for too, not sampled on a clock.
+  const fresh = await page.waitForFunction(() => { const v = Number((document.querySelector('[data-count]')?.textContent ?? '').replace(/[^\d.]/g, '')); const p = window.__e2ePrev; window.__e2ePrev = v; return v > 10 && p > 10 && v <= p; }, null, { timeout: 15000, polling: 200 }).then(() => true, () => false);
   const t0 = await left(); const w = new Set([(await ctl()).width]);
   for (let i = 0; i < 6; i++) { await page.waitForTimeout(170); w.add((await ctl()).width); }
+  const fell = fresh && await page.waitForFunction((t0) => Number((document.querySelector('[data-count]')?.textContent ?? '').replace(/[^\d.]/g, '')) < t0, t0, { timeout: 5000 }).then(() => true, () => false);
   const t1 = await left();
-  ok(t1 < t0, `play: the count runs down (${t0} -> ${t1})`);
+  ok(fell, `play: the count runs down (${fresh ? `${t0} -> ${t1}` : `the new panel's count never settled above 10 in 15s (reads ${t0}, ${t1})`})`);
   ok(w.size === 1, `play: the controls keep one width while the count changes (${[...w].join(', ')})`);
 
   // a tab the reader has left is not a tab they are reading
@@ -1594,6 +1599,9 @@ task('types', 'types', 7500, async () => {
 // plus ~12s of setup per runner, plus whatever a lane spends idle while another runner still works. Three
 // lanes on that runner were measured too: every task ~2x slower, 403s against 267s. Two is its knee.
 // Re-balance when the costs above move; a new domain goes where the sums stay closest.
+// One more measured fact, so nobody chases it again: the pool hands out mixed silicon. Six identical jobs, same
+// minute: AMD EPYC 9V45 (x3) ran story-en in 49-51s; EPYC 7763, EPYC 9V74 and Xeon 8370C in 76-83s. A 1.5x
+// spread between two runs of the same commit is the lottery, not a regression. CI prints the model it drew.
 const GROUPS = [['story'], ['desk', 'overview'], ['verify', 'method', 'types'], ['plain', 'guide']].map((domains) => ({ id: domains.join('+'), domains }));
 {
   const domains = [...new Set(tasks.map((t) => t.domain))], placed = GROUPS.flatMap((g) => g.domains);
