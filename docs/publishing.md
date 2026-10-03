@@ -8,7 +8,7 @@ In the repository: **Settings → Pages → Build and deployment → Source: Git
 
 ## What the workflow does
 
-1. **validate:** `pnpm install --frozen-lockfile` then `pnpm validate` (types, translations, build, browser tests in the runner's Chrome, flourish and base-path checks, on Node 24). A red anywhere stops the deploy.
+1. **validate:** `pnpm install --frozen-lockfile` then `pnpm validate` — translations and story first (they need no build), then the build, then one parallel pool for everything else: types, browser tests in the runner's Chrome, and the flourish, base-path and overview-guard checks. Node 24. A red anywhere stops the deploy.
 2. **build:** `astro build --site "$PAGES_SITE" --base "$PAGES_BASE"` via the official `withastro/action`, uploaded as the Pages artifact.
 3. **deploy:** `actions/deploy-pages`.
 

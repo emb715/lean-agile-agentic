@@ -4,15 +4,17 @@ A bilingual (English and Latin American Spanish) reference guide of 26 pillars f
 
 ## The four views
 
+- **`/overview/`**: the home and the short version: what the method is, what applying the pillars yields, one highlight per seat on the team, and the ways into the guide. Its copy is `content/data/overview.yaml`.
 - **`/plain/`**: the dense reference. No decoration, a light/dark switch.
 - **`/guide/`**: an annotated reading design covering all 26 pillars. Its hand-drawn decoration is a separate, removable layer.
-- **`/story/`**: the life of one change, from idea to production, told as twelve chapters in five zones (Frame, Build, Deliver, Learn, Grow). A pillar opens in the Story's own reading drawer; no link leaves the page. Three interchangeable looks (Night desk, Newspaper, Comic) share the same underlying structure.
+- **`/story/`**: the life of one change, from idea to production, told as twelve chapters in five zones (Frame, Build, Deliver, Learn, Grow). A pillar opens in the Story's own reading drawer; no link leaves the page. Three interchangeable looks share the same underlying structure, and each has an address: `/story/` is the night desk, `/story/newspaper/` and `/story/comic/` are the other two. The look toggle still swaps looks in place, and rewrites the address to match. The comic look adds a drawn panel to every chapter.
+  - **`/story/panels/`**: the comic cut — the cover and the twelve panels on their own, each with its chapter one link away. The drawings are CSS, not images: a panel is one 800×450 stage scaled to the width it is given, hidden from assistive technology, and every line inside one is repeated as real text underneath. Panel prose is `content/data/panels.yaml` (`content/es/data/panels.yaml` in Spanish); the drawings live in `src/renderers/story/comic/`. That file also carries one colour palette per cast member, so picking another team repaints the agent and its three teammates — four custom properties, set server-side for the first cast and rewritten by the cast switcher.
 
-**`/method/`**, the default view, is the map above the other three: the whole method on one page, from the Lean Agile side (what agents change, Lean Agile translated, where every fact lives, the flow of one change, team visibility, the principles, the adoption tiers). Its copy is `content/data/method.yaml`; pillar names, principles and tiers come from the shared content, and every pillar chip opens that pillar in the Guide. A pillar chip there opens the pillar in the Guide, which then shows a "Back to the method" box in its top-left corner that returns the reader to the same place on the Method page. It is first in every view switch, and its Spanish copy is `content/es/data/method.yaml`.
+**`/method/`** is the map above the other views: the whole method on one page, from the Lean Agile side (what agents change, Lean Agile translated, where every fact lives, the flow of one change, team visibility, the principles, the adoption tiers). Its copy is `content/data/method.yaml`; pillar names, principles and tiers come from the shared content, and every pillar chip opens that pillar in the Guide. A pillar chip there opens the pillar in the Guide, which then shows a "Back to the method" box in its top-left corner that returns the reader to the same place on the Method page. It is second in every view switch, and its Spanish copy is `content/es/data/method.yaml`.
 
 `/` opens whichever view you used last (Method by default). The header switch keeps your current pillar when you change view.
 
-**Spanish** (Latin American) lives under `/es/method/`, `/es/plain/`, `/es/guide/` and `/es/story/`: all 26 pillars, the method page, the story and the site text are translated, awaiting a native review. Anything untranslated falls back to English and is tagged.
+**Spanish** (Latin American) lives under `/es/overview/`, `/es/method/`, `/es/plain/`, `/es/guide/` and `/es/story/` (with the Story's look routes and `/es/story/panels/` under it): all 26 pillars, the method page, the story, the comic panels and the site text are translated, awaiting a native review. Anything untranslated falls back to English and is tagged.
 
 ## Quick start
 
@@ -21,20 +23,24 @@ nvm use          # Node 24, pinned in .nvmrc (CI uses the same file)
 pnpm install
 pnpm dev          # http://localhost:4321
 pnpm build
-pnpm validate     # the one gate: types, i18n, story, build, e2e, flourish removable, base path
+pnpm validate     # the one gate: i18n, story, build, then everything else in parallel (types, e2e, flourish removable, base path, overview guard)
 ```
 
 ### What `pnpm validate` checks, in order
 
-Stops at the first failure:
+Three steps, cheapest first, stopping at the first failing step:
 
-1. `astro check` — types and the content schema.
-2. `verify-i18n` — the Spanish content matches the English content's structure.
-3. `verify-story` — every pillar is the subject of exactly one chapter in the Story, and its prose invents no numbers.
-4. `astro build`.
-5. `e2e` — drives your installed Chrome (no browser download); every view loads with zero console errors and every interaction works.
-6. `verify-flourish-removable` — the Guide still builds as a standard page with its decoration layer deleted.
-7. `verify-base-path` — a build under a sub-path (as on a GitHub project site) has no broken or base-less link.
+1. `preflight` (`pnpm preflight`, ~0.3s) — the gates that read source and need no build at all, run together so all three report:
+   - `verify-i18n` — the Spanish content matches the English content's structure, and no translation was made from an older English version.
+   - `verify-story` — every pillar is the subject of exactly one chapter in the Story, its prose invents no numbers, and the comic draws every chapter once, in the same order.
+   - `verify-content` — the contracts that span more than one file: every pillar carries the fields all five views render (including the `guide` block the Guide's annotation layer needs), every `guide.mark` is a literal slice of its own language's `rule`, every pillar is sourced or labelled as the guide's own, the themes and the glance table each account for every pillar exactly once, every cross-reference resolves, and every English data file has a Spanish overlay.
+2. `astro build`.
+3. `e2e` (`pnpm e2e`) — everything else, as a pool of ~22 independent tasks grouped into domains (`node scripts/e2e.mjs --list`). One read-only snapshot of `dist/`, then as many lanes at a time as the machine has cores, each lane its own process with its own server and its own Chrome (your installed one; no browser download). Unlike steps 1–2 this does **not** stop at the first failure: every task runs, every failure is reported, and each lane prints its verdict the moment it lands rather than waiting for the slowest one.
+   - `types` — `astro check`, types and the content schema. A task and not a step of its own, because it needs neither the browser nor the built site, so in the pool it costs nothing; it is started first so a type error is the first thing you hear.
+   - one or more tasks per view (`plain`, `guide`, `story`, `method`, `overview`) — the page loads with zero console errors, every interaction works, no sideways scroll at phone width, no serious axe violation, in both languages.
+   - `verify` — `base-path` (a build under a sub-path, as on a GitHub project site, has no broken or base-less link), `flourish` (the Guide still builds as a standard page with its decoration layer deleted) and `ov-break-1..4` (the Overview hero's build-time guard rejects a bad split — 14 cases, each its own build, so it runs as four shards).
+
+Iterating on one view: `node scripts/e2e.mjs --domain overview` (or `--task story-en`) runs that subset only; add `--bail` to stop as soon as something fails. `--lanes N` overrides how many run at once.
 
 ## Repository layout
 
@@ -43,7 +49,7 @@ content/                THE SOURCE OF TRUTH (edit these)
   pillars/NN-id.mdx      frontmatter + body prose
   details/NN-id.mdx      the folded detail (templates, tables, diagrams)
   pages/problem.mdx      the one prose page
-  data/*.yaml            site copy, the method page, pains, tours, checklist, principles, glance, sources, hook walkthrough, guide copy, story
+  data/*.yaml            site copy, the method page, pains, tours, checklist, principles, glance, sources, hook walkthrough, guide copy, story, comic panels
   es/                     Spanish overlay: pillars/, details/, pages/, data/ (only translated fields; the rest falls back to English)
 src/
   content.config.ts       schema: every pillar is validated at build
@@ -53,10 +59,11 @@ src/
   plugins/                rehype plugins: code folds, the detail outline, external-link handling
   components/content/     Box, Columns, Note, Flow, Orchestrator, Tree, Anti… (usable in MDX without importing)
   renderers/plain|guide|story/  the page renderers; none owns any pillar text
+  renderers/story/comic/  the comic panels: one component per chapter, drawn in CSS, and the robot that appears in them
   pages/                  Astro routes, including the `es/` mirror
-  styles/                 tokens.plain|guide|story.css, content.css (shared), plain.css, guide.css, story.css, story.looks.css, flourish.css
-  scripts/                behaviour: common, scorecard, plain, guide, sheet, story, flourish
-scripts/                  verify-i18n, verify-story, i18n-skeleton, i18n-assemble, i18n-stamp, e2e, verify-flourish-removable, verify-base-path
+  styles/                 tokens.plain|guide|story.css, content.css (shared), plain.css, guide.css, story.css, story.looks.css, comic.css, flourish.css
+  scripts/                behaviour: common, scorecard, plain, guide, sheet, story, panels, flourish
+scripts/                  preflight (verify-i18n, verify-story, verify-content), e2e (the task pool), project-copy (shared by the gates that build a copy), verify-base-path, verify-flourish-removable, verify-overview-break, i18n-skeleton, i18n-assemble, i18n-stamp
 ```
 
 ### Writing a pillar
