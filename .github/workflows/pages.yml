@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      lanes:
+        description: 'e2e lanes on the runner (empty = the runner decides; see E2E_LANES in scripts/e2e.mjs)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -34,6 +39,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm validate          # types, translations, build, browser tests (the runner's Chrome), base path
+        env:
+          E2E_LANES: ${{ inputs.lanes }}   # only a manual run sets this; a push leaves it empty
 
   build:
     needs: validate

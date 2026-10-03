@@ -31,7 +31,8 @@ const LANE = ARG('lane'), WANT_DOMAIN = ARG('domain'), WANT_TASK = ARG('task');
 // split. Re-measured on the same 10-core machine: 6 lanes 94.6s, 8 lanes 75.8s, 10 lanes 72.1s, 12 lanes 72.9s.
 // Flat from 10, so the knee is now ~1.0 of the cores. One knob: `--lanes N` or E2E_LANES, for a machine whose
 // knee is somewhere else. Re-measure this whenever the browser/non-browser mix changes again.
-const LANES = Math.max(1, Number(ARG('lanes') ?? process.env.E2E_LANES ?? Math.max(2, os.availableParallelism())));
+// An EMPTY E2E_LANES is "unset", not "zero": CI passes it through from an optional workflow input, which is '' by default.
+const LANES = Math.max(1, Number(ARG('lanes') ?? (process.env.E2E_LANES || undefined) ?? Math.max(2, os.availableParallelism())));
 
 // `cost` is this task's measured sequential time in ms. It is a scheduling hint and nothing else: the pool
 // starts the slowest tasks first so the tail does not decide the wall-clock. Being stale costs a few seconds.
