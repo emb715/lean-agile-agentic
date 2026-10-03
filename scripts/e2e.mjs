@@ -905,11 +905,16 @@ task('method', 'method', 21709, async () => {
   { const top = async (v, sel) => { const { page, close } = await open(v); const y = await page.evaluate((q) => Math.round(document.querySelector(q).getBoundingClientRect().top), sel); await close(); return y; };
     const g = await top('guide', '.g-top'), pl = await top('plain', '.topbar');
     ok(Math.abs(g - pl) <= 2, `guide: the header bar sits as close to the top as in Plain (${g} vs ${pl})`); }
-  // the root opens Overview unless the reader chose another view
+  // The root opens the Overview, full stop. It used to honour a remembered view, which read as a courtesy
+  // and was not: every switcher link and every CTA on the Overview wrote that memory, so a reader who
+  // followed one link from the front door never saw the front door again. The stale key is set here on
+  // purpose -- a reader who used the site before this changed still has one in their browser, and it must
+  // not be able to reach past this. The language memory is a different thing and still decides the prefix.
   { const ctx = await browser.newContext(); const page = await ctx.newPage();
-    await page.goto(`${base}/`); await page.waitForURL(/\/overview\/$/); ok(true, 'root: opens Overview by default');
-    await page.evaluate(() => localStorage.setItem('lean-agentic-view', 'plain')); await page.goto(`${base}/`); await page.waitForURL(/\/plain\/$/); ok(true, 'root: a remembered view still wins');
-    await page.evaluate(() => localStorage.removeItem('lean-agentic-view')); await page.goto(`${base}/es/`); await page.waitForURL(/\/es\/overview\/$/); ok(true, 'es root: opens Overview');
+    await page.goto(`${base}/`); await page.waitForURL(/\/overview\/$/); ok(true, 'root: opens Overview');
+    await page.evaluate(() => localStorage.setItem('lean-agentic-view', 'plain')); await page.goto(`${base}/`); await page.waitForURL(/\/overview\/$/); ok(true, 'root: a view remembered from before this changed does not win');
+    await page.evaluate(() => localStorage.setItem('lean-agentic-lang', 'es')); await page.goto(`${base}/`); await page.waitForURL(/\/es\/overview\/$/); ok(true, 'root: the remembered language still decides which Overview');
+    await page.evaluate(() => { localStorage.removeItem('lean-agentic-view'); localStorage.removeItem('lean-agentic-lang'); }); await page.goto(`${base}/es/`); await page.waitForURL(/\/es\/overview\/$/); ok(true, 'es root: opens the Spanish Overview');
     await ctx.close(); }
 });
 

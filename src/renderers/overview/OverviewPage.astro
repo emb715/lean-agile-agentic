@@ -383,12 +383,13 @@ const sumLines = (() => {
       track.querySelectorAll<HTMLImageElement>('img').forEach((i) => { i.draggable = false; });
       track.addEventListener('dragstart', (e) => e.preventDefault());
       // A swipe that ends on a caption CTA must not navigate — and must not be allowed to REACH that
-      // link's own click listener either. common.ts binds a bubble-phase click to every [data-switch],
-      // the five slide CTAs included, that writes localStorage['lean-agentic-view'] before navigation, so
-      // a bubble-phase preventDefault() runs too late: the reader would be sent to the Guide on their next
-      // visit to the site root because they swiped a carousel. Capture phase + stopPropagation() is what
-      // gets ahead of it. Armed only by a gesture that actually moved, and disarmed by whichever comes
-      // first: the click it was armed for, or the next pointerdown.
+      // link's own click listener either. common.ts binds a bubble-phase click to every [data-switch], the
+      // five slide CTAs included, so a bubble-phase preventDefault() runs too late: the listener has
+      // already had the click. It used to write the reader's remembered view, which sent them to the Guide
+      // on their next visit to the site root because they swiped a carousel; it now reports a way_in, so
+      // the cost of being late is a measurement of a journey nobody took. Capture phase +
+      // stopPropagation() is what gets ahead of it. Armed only by a gesture that actually moved, and
+      // disarmed by whichever comes first: the click it was armed for, or the next pointerdown.
       let swallow = false;
       track.addEventListener('click', (e) => { if (!swallow) return; swallow = false; e.preventDefault(); e.stopPropagation(); }, true);
       // THE SETTLE. Letting go used to be the whole animation: removing [data-drag] put `x mandatory`

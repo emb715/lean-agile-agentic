@@ -141,8 +141,10 @@ export function initViewSwitch() {
   // view_switch from both firing on a single click -- the two questions are different ("the offer worked"
   // vs "I am browsing the shelf"), so counting one click as both would answer neither.
   const place = (a: Element) => a.closest('.ov-cta') ? 'hero' : a.closest('.sl') ? 'carousel' : a.closest('#deeper, .ov-more') ? 'deeper' : 'content';
+  // No `lean-agentic-view` write any more: the root opens the Overview whatever the reader read last (see
+  // src/pages/index.astro), so the key had no reader left, and a value written for nobody is a value that
+  // will be read again one day by accident.
   document.querySelectorAll<HTMLAnchorElement>('[data-switch]').forEach((a) => {
-    a.addEventListener('click', () => { try { localStorage.setItem('lean-agentic-view', a.dataset.switch!); } catch { /* storage may be blocked */ } });
     a.addEventListener('click', () => a.closest('nav')
       ? track('view_switch', { to: a.dataset.switch })
       : track('way_in', { to: a.dataset.switch, place: place(a), label: (a.textContent ?? '').trim().slice(0, 60), at: a.getAttribute('href')?.split('#')[1] }));

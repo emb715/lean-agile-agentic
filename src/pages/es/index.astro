@@ -1,6 +1,6 @@
 ---
-// Opens the view the reader used last, in Spanish; every view is also directly linkable.
-const DEFAULT_VIEW = 'overview';
+// The Spanish root opens the Spanish Overview, always -- see the English root for why the remembered view
+// went. No language read here: a reader who is on /es/ has already said which language this is.
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!doctype html>
@@ -8,11 +8,9 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
   <head>
     <meta charset="utf-8" />
     <title>Lean Agentic</title>
-    <meta http-equiv="refresh" content={`0; url=${BASE}/es/${DEFAULT_VIEW}/`} />
-    <script is:inline define:vars={{ DEFAULT_VIEW, BASE }}>
-      var v = DEFAULT_VIEW;
-      try { var s = localStorage.getItem('lean-agentic-view'); if (s === 'overview' || s === 'method' || s === 'plain' || s === 'guide' || s === 'story') v = s; } catch (e) {}
-      location.replace(BASE + '/es/' + v + '/' + location.hash);
+    <meta http-equiv="refresh" content={`0; url=${BASE}/es/overview/`} />
+    <script is:inline define:vars={{ BASE }}>
+      location.replace(BASE + '/es/overview/' + location.hash);
     </script>
   </head>
   <body><p><a href={`${BASE}/es/overview/`}>Empieza aquí · el resumen</a> · <a href={`${BASE}/es/method/`}>El método en una página</a> · <a href={`${BASE}/es/guide/`}>Vista Guía</a> · <a href={`${BASE}/es/plain/`}>Vista Simple</a></p></body>

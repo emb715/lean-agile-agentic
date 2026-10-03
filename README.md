@@ -12,7 +12,7 @@ A bilingual (English and Latin American Spanish) reference guide of 26 pillars f
 
 **`/method/`** is the map above the other views: the whole method on one page, from the Lean Agile side (what agents change, Lean Agile translated, where every fact lives, the flow of one change, team visibility, the principles, the adoption tiers). Its copy is `content/data/method.yaml`; pillar names, principles and tiers come from the shared content, and every pillar chip opens that pillar in the Guide. A pillar chip there opens the pillar in the Guide, which then shows a "Back to the method" box in its top-left corner that returns the reader to the same place on the Method page. It is second in every view switch, and its Spanish copy is `content/es/data/method.yaml`.
 
-`/` opens whichever view you used last (Method by default). The header switch keeps your current pillar when you change view.
+`/` opens the Overview, and remembers only which language you chose. The header switch keeps your current pillar when you change view.
 
 **Spanish** (Latin American) lives under `/es/overview/`, `/es/method/`, `/es/plain/`, `/es/guide/` and `/es/story/` (with the Story's look routes and `/es/story/panels/` under it): all 26 pillars, the method page, the story, the comic panels and the site text are translated, awaiting a native review. Anything untranslated falls back to English and is tagged.
 

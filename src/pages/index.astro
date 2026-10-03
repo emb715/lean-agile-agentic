@@ -1,6 +1,10 @@
 ---
-// Opens the view the reader used last (and the language they chose); every view is also directly linkable.
-const DEFAULT_VIEW = 'overview';
+// The root opens the Overview, always. It used to open whichever view the reader used last, which sounds
+// like a courtesy and was not: every view switch and every CTA on the Overview wrote that memory, so a
+// reader who followed one link from the front door never saw the front door again. The Overview IS the
+// short version of everything behind it -- it is the right place to arrive, and the four views are one
+// click from it. The language the reader chose is still remembered: that is a property of the reader, not
+// a guess about where they want to be.
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!doctype html>
@@ -8,12 +12,10 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
   <head>
     <meta charset="utf-8" />
     <title>Lean Agentic</title>
-    <meta http-equiv="refresh" content={`0; url=${BASE}/${DEFAULT_VIEW}/`} />
-    <script is:inline define:vars={{ DEFAULT_VIEW, BASE }}>
-      var v = DEFAULT_VIEW;
-      try { var s = localStorage.getItem('lean-agentic-view'); if (s === 'overview' || s === 'method' || s === 'plain' || s === 'guide' || s === 'story') v = s; } catch (e) {}
+    <meta http-equiv="refresh" content={`0; url=${BASE}/overview/`} />
+    <script is:inline define:vars={{ BASE }}>
       var l = ''; try { l = localStorage.getItem('lean-agentic-lang') === 'es' ? '/es' : ''; } catch (e) {}
-      location.replace(BASE + l + '/' + v + '/' + location.hash);
+      location.replace(BASE + l + '/overview/' + location.hash);
     </script>
   </head>
   <body><p><a href={`${BASE}/overview/`}>Start here · the overview</a> · <a href={`${BASE}/method/`}>The method on one page</a> · <a href={`${BASE}/guide/`}>Guide view</a> · <a href={`${BASE}/plain/`}>Plain view</a></p></body>
