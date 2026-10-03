@@ -83,7 +83,11 @@ async function open(view, { reduced = false, width = 1280, height = 900, scheme 
   page.on('pageerror', (e) => log.push(`pageerror: ${e.message}`));
   page.on('requestfailed', (r) => log.push(`requestfailed: ${r.url()}`));
   page.on('response', (r) => { if (r.status() >= 400) log.push(`http ${r.status()}: ${r.url()}`); });
-  await page.goto(`${base}/${view}/`, { waitUntil: 'networkidle' });
+  // 60s, not Playwright's 30s: the Overview is six pages in one (five live iframes), and on the Pages runner (4 shared
+  // vCPUs, 4 lanes of Chrome, one static server) networkidle on it took longer than 30s once and failed the deploy.
+  // A real hang still fails, a minute later; a slow runner no longer does. What this does not change is the budget
+  // that matters locally: a page that needs the extra time here is a page to look at.
+  await page.goto(`${base}/${view}/`, { waitUntil: 'networkidle', timeout: 60000 });
   return { ctx, page, log, close: () => ctx.close() };
 }
 // Sideways scroll at phone width, measured once the page has settled (fonts loaded, two frames drawn), so a slow runner
@@ -667,7 +671,10 @@ task('story-play', 'story', 23000, async () => {
   // the count runs down, and the cluster does not resize while it does
   await pace(12);                                     // 32s a panel: long enough to watch the count without racing it
   await page.click('[data-next]');
-  await page.waitForFunction(() => /\d/.test(document.querySelector('[data-count]').textContent), null, { timeout: 6000 }).catch(() => {});
+  // Wait for the NEW panel's count, not for any digits: the old panel (2s pace) still shows its last tenths for a
+  // moment after the click, and a slow machine reads those as t0 -- then the fresh 32s count reads as "running up".
+  // CI failed exactly this way, 0.6 -> 31.6, twice in a row, on a 4-vCPU runner where a 10-core Mac never did.
+  await page.waitForFunction(() => Number((document.querySelector('[data-count]')?.textContent ?? '').replace(/[^\d.]/g, '')) > 10, null, { timeout: 6000 }).catch(() => {});
   const t0 = await left(); const w = new Set([(await ctl()).width]);
   for (let i = 0; i < 6; i++) { await page.waitForTimeout(170); w.add((await ctl()).width); }
   const t1 = await left();
