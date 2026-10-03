@@ -1,18 +1,16 @@
 // Proves the decoration layer is separable: copy the project to a temp dir, delete flourish.css and flourish.ts,
 // build, and check the Guide is still complete and comes out as a standard page (notes are otherwise always on).
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import * as cheerio from 'cheerio';
+import { projectCopy, ASTRO_BIN } from './project-copy.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-agentic-noflourish-'));
+const copy = projectCopy('noflourish');
+const tmp = copy.dir;
 try {
-  for (const f of ['content', 'src', 'public', 'astro.config.mjs', 'tsconfig.json', 'package.json']) if (fs.existsSync(path.join(ROOT, f))) fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });   // public/ is empty, so a fresh checkout has none
-  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(tmp, 'node_modules'));
   fs.rmSync(path.join(tmp, 'src/styles/flourish.css')); fs.rmSync(path.join(tmp, 'src/scripts/flourish.ts'));
-  execFileSync(process.execPath, [path.join(ROOT, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: tmp, stdio: 'pipe' });
+  execFileSync(process.execPath, [ASTRO_BIN, 'build'], { cwd: tmp, env: copy.env, stdio: 'pipe' });
   const $ = cheerio.load(fs.readFileSync(path.join(tmp, 'dist/guide/index.html'), 'utf8'));
   const fails = [];
   if ($('article.spread').length !== 26) fails.push(`expected 26 spreads, got ${$('article.spread').length}`);
@@ -26,4 +24,4 @@ try {
 } catch (e) {
   console.log('flourish removable: build failed without the layer\n' + (e.stdout?.toString() || '') + (e.stderr?.toString() || e.message));
   process.exitCode = 1;
-} finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+} finally { copy.remove(); }

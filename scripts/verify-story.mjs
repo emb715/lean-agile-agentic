@@ -44,6 +44,33 @@ if (fs.existsSync(esFile)) {
   ok((es.cast ?? []).length === story.cast.length && es.cast.every((c, i) => c.agent === story.cast[i].agent && /^el equipo [A-Z]\w+$/.test(c.team)), 'es cast: same agents in the same order, teams like "el equipo Kestrel"');
 }
 ok(story.cast.length >= 2 && story.cast.every((c) => /^the [A-Z]\w+ team$/.test(c.team) && /^[A-Z]\w+$/.test(c.agent)), 'cast entries must look like { team: the Kestrel team, agent: Pip }');
-console.log(`story: ${story.chapters.length} chapters, ${story.zones.length} zones, ${ids.length} pillars, ${checks} checks, ${fails.length} problems`);
+
+// The comic cut draws the same twelve chapters. A panel may retell its chapter and may name the files and commands the
+// chapter's pillars name, but it may not wander off: one panel per chapter, in the same order, under the same ids. Panel
+// captions and bubbles are exempt from the no-digits rule -- a drawn screen shows an issue number, a month, a tier.
+const panels = yaml.load(fs.readFileSync(path.join(ROOT, 'content/data/panels.yaml'), 'utf8'));
+const chapterIds = story.chapters.map((c) => c.id);
+ok(panels.casts?.length === story.cast.length, `panels.yaml needs one palette per cast member (${panels.casts?.length ?? 0} for ${story.cast.length})`);
+(panels.casts ?? []).forEach((p, i) => ok(['bot', 'one', 'two', 'three'].every((k) => typeof p[k] === 'string' && p[k].length > 0), `palette ${i} (${story.cast[i]?.agent}): needs bot, one, two and three`));
+// two teams that look the same are one team drawn twice: the point of the palettes is telling them apart
+['bot', 'one', 'two', 'three'].forEach((k) => {
+  const seen = (panels.casts ?? []).map((p) => p[k]);
+  ok(new Set(seen).size === seen.length, `palette colour ${k} is used by more than one team (${seen.join(', ')})`);
+});
+const panelIds = panels.chapters.map((p) => p.id);
+ok(JSON.stringify(panelIds) === JSON.stringify(chapterIds), `panels.yaml must draw every chapter, in the story's order (got ${panelIds.join(', ')})`);
+panels.chapters.forEach((p) => {
+  ok(typeof p.caption === 'string' && p.caption.length > 0, `panel ${p.id}: no caption`);
+  [[p.caption], p.bubbles ?? []].flat().forEach((t) => ok((t.match(/\{[^}]*\}/g) ?? []).every((x) => ['{team}', '{Team}', '{agent}'].includes(x)), `panel ${p.id}: unknown placeholder in "${t.slice(0, 40)}…"`));
+});
+const esPanels = path.join(ROOT, 'content/es/data/panels.yaml');
+if (fs.existsSync(esPanels)) {
+  const es = yaml.load(fs.readFileSync(esPanels, 'utf8'));
+  (es.chapters ?? []).forEach((p) => {
+    ok(chapterIds.includes(p.id), `es panel ${p.id}: not a chapter`);
+    [[p.caption], p.bubbles ?? []].flat().filter(Boolean).forEach((t) => ok(!/\b(de|a) \{team\}/i.test(t), `es panel ${p.id}: "de {team}" would read "de el equipo"; rephrase`));
+  });
+}
+console.log(`story: ${story.chapters.length} chapters, ${story.zones.length} zones, ${ids.length} pillars, ${panels.chapters.length} panels, ${checks} checks, ${fails.length} problems`);
 fails.slice(0, 20).forEach((f) => console.log(' ✗ ' + f));
 process.exit(fails.length ? 1 : 0);

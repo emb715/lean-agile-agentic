@@ -2,19 +2,17 @@
 // build a copy with --base /lean-agentic and check that every root-relative link, script, stylesheet, font and redirect
 // carries the base and points at a file that exists.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import * as cheerio from 'cheerio';
+import { projectCopy, ASTRO_BIN } from './project-copy.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
 const BASE = '/lean-agentic';
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-agentic-base-'));
+const copy = projectCopy('base');
+const tmp = copy.dir;
 const fails = []; let refs = 0;
 try {
-  for (const f of ['content', 'src', 'public', 'astro.config.mjs', 'tsconfig.json', 'package.json']) if (fs.existsSync(path.join(ROOT, f))) fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });
-  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(tmp, 'node_modules'));
-  execFileSync(process.execPath, [path.join(ROOT, 'node_modules/astro/bin/astro.mjs'), 'build', '--site', 'https://example.github.io', '--base', BASE], { cwd: tmp, stdio: 'pipe' });
+  execFileSync(process.execPath, [ASTRO_BIN, 'build', '--site', 'https://example.github.io', '--base', BASE], { cwd: tmp, env: copy.env, stdio: 'pipe' });
   const dist = path.join(tmp, 'dist');
   const exists = (u) => { const p = path.join(dist, decodeURIComponent(u.slice(BASE.length)).split(/[?#]/)[0]); return fs.existsSync(p) && (fs.statSync(p).isFile() || fs.existsSync(path.join(p, 'index.html'))); };
   const check = (from, u) => {
@@ -32,7 +30,7 @@ try {
     $('script:not([src]):not([type="application/json"])').each((_, s) => { const t = $(s).text(); if (/location\.replace/.test(t) && !t.includes(`"${BASE}"`)) fails.push(`${rel}: the redirect script does not carry the base`); });
   }
   for (const f of files.filter((x) => x.endsWith('.css'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/url\(\s*["']?([^"')]+)/g)) check(path.relative(dist, f), m[1]);
-  if (pages.length !== 11) fails.push(`expected 11 pages, found ${pages.length}`);
+  if (pages.length !== 19) fails.push(`expected 19 pages, found ${pages.length}`);
   if (!fs.existsSync(path.join(dist, '404.html'))) fails.push('no 404.html for GitHub Pages');
   const sw = cheerio.load(fs.readFileSync(path.join(dist, 'es/guide/index.html'), 'utf8'))('[data-lang="en"]').attr('href');
   if (sw !== `${BASE}/guide/`) fails.push(`the language switch should return to ${BASE}/guide/, got ${sw}`);
@@ -41,4 +39,4 @@ try {
   process.exitCode = fails.length ? 1 : 0;
 } catch (e) {
   console.log('base path: build failed with --base\n' + (e.stdout?.toString() || '') + (e.stderr?.toString() || e.message)); process.exitCode = 1;
-} finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+} finally { copy.remove(); }
