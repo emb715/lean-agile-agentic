@@ -5,30 +5,75 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import * as yaml from 'js-yaml';
 
 const DIST = path.resolve(import.meta.dirname, '../dist');
+
+// ---------------------------------------------------------------- lanes
+// The suite is a set of named tasks grouped into domains -- one domain per view, plus `verify` for the sibling
+// scripts. With no argument this file is the ORCHESTRATOR: it snapshots dist/ once, then re-runs itself as one
+// child process per task, LANES at a time, buffers each child's output and flushes it in registration order.
+// With `--lane <id>` it IS a lane: its own HTTP server on its own free port, its own browser, one task.
+// `--domain <name>` or `--task <id>` orchestrates a subset -- the fast loop when you are iterating on one view.
+// Lanes share nothing but the read-only dist/ snapshot, so a lane's navigation, storage and console cannot
+// reach another's. Splitting is a partition of the work, never a reduction of it: every task any invocation
+// skips is a task some other lane runs, and the default run still runs all of them.
+const ARG = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : (process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? null); };
+const LANE = ARG('lane'), WANT_DOMAIN = ARG('domain'), WANT_TASK = ARG('task');
+// A browser lane is worth more than one core -- it costs a renderer plus a browser process -- so when every
+// task here drove a browser, a lane count equal to the core count thrashed: measured on a 10-core machine,
+// 4 lanes 84.5s, 5 lanes 79.2s, 6 lanes 66.6s, 7 lanes 71.8s, 8 lanes 77.3s, a knee at 0.6 of the cores.
+// That knee moved. Eight of the tasks now run no browser at all (the verify gates and `types`), which are
+// cheap to overlap, and the suite became throughput-bound rather than tail-bound once the verify lane was
+// split. Re-measured on the same 10-core machine: 6 lanes 94.6s, 8 lanes 75.8s, 10 lanes 72.1s, 12 lanes 72.9s.
+// Flat from 10, so the knee is now ~1.0 of the cores. One knob: `--lanes N` or E2E_LANES, for a machine whose
+// knee is somewhere else. Re-measure this whenever the browser/non-browser mix changes again.
+const LANES = Math.max(1, Number(ARG('lanes') ?? process.env.E2E_LANES ?? Math.max(2, os.availableParallelism())));
+
+// `cost` is this task's measured sequential time in ms. It is a scheduling hint and nothing else: the pool
+// starts the slowest tasks first so the tail does not decide the wall-clock. Being stale costs a few seconds.
+// `first` opts a task OUT of that ordering and starts it before everything else. It is for a task that is cheap
+// but high-signal: slowest-first would schedule it last, which is the worst place for an answer you want early.
+const tasks = [];
+const task = (id, domain, cost, fn, { web = true, first = false } = {}) => tasks.push({ id, domain, cost, fn, web, first });
+
+const failures = []; let checks = 0;
+const ok = (cond, msg) => { checks++; if (!cond) failures.push(msg); };
+// .png is in here for the tour screenshots: without it they were served as application/octet-stream and only
+// decoded because Chrome sniffs content, so "the five slides show a loaded screenshot" passed for the wrong reason.
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml' };
+let base, browser, server, SERVE_ROOT, ownRoot = false;
+
 // serve from a private snapshot, not the live dist/ directory: a concurrent `astro build` (another `pnpm validate`
 // run, a rebuild kicked off mid-suite) overwrites dist/ file-by-file while this server would otherwise still be
 // reading from it, so the browser can get a torn mix of old and new HTML/JS -- that shows up as a page that never
 // settles (an element whose surrounding markup keeps changing shape) rather than a clean pass or a clean failure.
-// Snapshotting once at startup makes this run immune to that race.
-const SERVE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-agentic-e2e-'));
-fs.cpSync(DIST, SERVE_ROOT, { recursive: true });
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml' };
-const server = http.createServer((req, res) => {
-  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  let f = path.join(SERVE_ROOT, p); if (f.endsWith('/')) f = path.join(f, 'index.html');
-  if (!f.startsWith(SERVE_ROOT) || !fs.existsSync(f)) { res.writeHead(404); res.end('nope'); return; }
-  res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
-});
-await new Promise((r) => server.listen(0, r));
-const base = `http://localhost:${server.address().port}`;
-
-const failures = []; let checks = 0;
-const ok = (cond, msg) => { checks++; if (!cond) failures.push(msg); };
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+// Snapshotting once at startup makes this run immune to that race. The orchestrator takes the one snapshot and
+// hands it down through E2E_SERVE_ROOT, so N lanes copy dist/ once between them, not once each, and no lane
+// deletes a directory its siblings are still serving.
+async function setup(web) {
+  if (!web) return;
+  SERVE_ROOT = process.env.E2E_SERVE_ROOT ?? fs.mkdtempSync(path.join(os.tmpdir(), 'lean-agentic-e2e-'));
+  ownRoot = !process.env.E2E_SERVE_ROOT;
+  if (ownRoot) fs.cpSync(DIST, SERVE_ROOT, { recursive: true });
+  server = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let f = path.join(SERVE_ROOT, p); if (f.endsWith('/')) f = path.join(f, 'index.html');
+    if (!f.startsWith(SERVE_ROOT) || !fs.existsSync(f)) { res.writeHead(404); res.end('nope'); return; }
+    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise((r) => server.listen(0, r));   // port 0: the OS hands each lane a free port of its own
+  base = `http://localhost:${server.address().port}`;
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+}
+async function teardown() {
+  if (browser) await browser.close();
+  if (server) server.close();
+  if (ownRoot) fs.rmSync(SERVE_ROOT, { recursive: true, force: true });
+}
 
 async function open(view, { reduced = false, width = 1280, height = 900, scheme = 'light' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: reduced ? 'reduce' : 'no-preference', colorScheme: scheme });
@@ -65,7 +110,7 @@ const clickFast = async (locator, msg, timeout = 8000) => {
 };
 
 // ---------------------------------------------------------------- PLAIN
-{
+task('plain', 'plain', 7630, async () => {
   const { page, log, close } = await open('plain'); await instant(page);
   ok(await page.locator('article.pillar').count() === 26, 'plain: 26 pillars');
   { const nums = await page.locator('article.pillar .pillar-head .num').allTextContents(); ok(nums.length === 26 && nums.every((n, i) => n === String(i + 1).padStart(2, '0')), `plain: pillar numerals run 01 to 26 in order (${nums.slice(17, 21)})`); }
@@ -165,10 +210,10 @@ const clickFast = async (locator, msg, timeout = 8000) => {
   await page.goto(`${base}/plain/#gates`, { waitUntil: 'networkidle' });
   ok((await page.locator('[data-switch="guide"]').getAttribute('href')).endsWith('/guide/#gates'), 'plain: switch keeps #pillar');
   log.forEach((l) => failures.push(`plain: ${l}`)); await close();
-}
+});
 
 // ---------------------------------------------------------------- GUIDE
-{
+task('guide', 'guide', 15114, async () => {
   const { page, log, close } = await open('guide'); await instant(page);
   ok(await page.locator('article.spread').count() === 26, 'guide: 26 spreads');
   { const nums = await page.locator('article.spread .gnum').allTextContents(); ok(nums.length === 26 && nums.every((n, i) => n === String(i + 1).padStart(2, '0')), `guide: pillar numerals run 01 to 26 in order (${nums.slice(17, 21)})`); }
@@ -185,7 +230,10 @@ const clickFast = async (locator, msg, timeout = 8000) => {
     const f = p.parentElement.querySelector('details.fold'), a = p.getBoundingClientRect(), b = f.getBoundingClientRect();
     return { id: p.closest('article').id, inMargin: !!p.closest('.margin'), gap: b.top - a.bottom, text: p.textContent.trim() };
   }));
-  ok(ptrs.length === 12 && ptrs.every((p) => !p.inMargin && p.gap >= 0 && p.gap < 24 && !/below|foot|above/i.test(p.text)), `guide: ${ptrs.length} pointers sit on their fold and name what is in it, not a direction (${ptrs.filter((p) => p.inMargin || p.gap < 0 || p.gap >= 24 || /below|foot|above/i.test(p.text)).map((p) => p.id)})`);
+  // one per spread, not a hardcoded 12: every pillar now carries a `guide.pointer`, and verify-content is what
+  // keeps that true, so the count here follows the spreads on the page rather than a number that goes stale
+  const spreadCount = await page.locator('article.spread').count();
+  ok(ptrs.length === spreadCount && ptrs.every((p) => !p.inMargin && p.gap >= 0 && p.gap < 24 && !/below|foot|above/i.test(p.text)), `guide: ${ptrs.length} of ${spreadCount} spreads have a pointer, and each sits on its fold naming what is in it, not a direction (${ptrs.filter((p) => p.inMargin || p.gap < 0 || p.gap >= 24 || /below|foot|above/i.test(p.text)).map((p) => p.id)})`);
   // theme; the hand-drawn notes are always on, with no switch for them
   ok(await page.locator('[data-flourish-set]').count() === 0 && await page.evaluate(() => document.documentElement.dataset.flourish) === 'on', 'guide: notes are always on and there is no switch');
   ok(await page.evaluate(() => getComputedStyle(document.querySelector('.mk')).backgroundImage.includes('gradient') && getComputedStyle(document.querySelector('.gnum')).transform !== 'none'), 'guide: the marker highlight and the hand-drawn numerals are drawn');
@@ -329,10 +377,10 @@ const clickFast = async (locator, msg, timeout = 8000) => {
   const broken = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((h) => h && !document.getElementById(h)))]);
   ok(broken.length === 0, `guide: unresolved anchors ${broken}`);
   log.forEach((l) => failures.push(`guide: ${l}`)); await close();
-}
+});
 
 // ---------------------------------------------------------------- reduced motion, phone width, accessibility
-for (const view of ['plain', 'guide']) {
+for (const view of ['plain', 'guide']) task(`${view}-a11y`, view, view === 'guide' ? 13700 : 8050, async () => {
   const rm = await open(view, { reduced: true });
   ok(await rm.page.evaluate(() => document.querySelectorAll('[data-staged]').length === 0 && [...document.querySelectorAll('[data-spread]')].every((e) => getComputedStyle(e).opacity === '1')), `${view}: reduced motion shows everything immediately`);
   rm.log.forEach((l) => failures.push(`${view} (reduced motion): ${l}`)); await rm.close();
@@ -364,19 +412,19 @@ for (const view of ['plain', 'guide']) {
     }
     await a.close();
   }
-}
+});
 
 // ---------------------------------------------------------------- STORY
 // A third view: one change from idea to production. Self-contained (a pillar opens in the story's own reader, nothing navigates
 // away), short and full, a random illustrative team, a strip that follows you, a ledger that grows, one chapter per pillar.
-for (const loc of ['', 'es/']) {
+for (const loc of ['', 'es/']) task(loc ? 'story-es' : 'story-en', 'story', 26900, async () => {
   const tag = loc ? 'es story' : 'story'; const path = `/${loc}story/`;
   const { page, log, close } = await open(`${loc}story`); await instant(page);
   ok(await page.locator('.zone').count() === 5 && await page.locator('.chapter').count() === 12, `${tag}: 5 zones and 12 chapters`);
   ok(await page.locator('.untr').count() === 0 && await page.locator('main [lang="en"]').count() === 0, `${tag}: the story's own prose is in the page language, with no untranslated tag`);
   const ids = await page.locator('.chapter .open[data-pillar]').evaluateAll((a) => a.map((x) => x.dataset.pillar));
   ok(ids.length === 26 && new Set(ids).size === 26, `${tag}: all 26 pillars are the subject of exactly one chapter (${ids.length})`);
-  ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.getAttribute('data-switch') ?? 'story').join(',')) === 'method,plain,guide,story', `${tag}: view switch is Method, Plain, Guide, Story`);
+  ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.getAttribute('data-switch') ?? 'story').join(',')) === 'overview,method,plain,guide,story', `${tag}: view switch is Overview, Method, Plain, Guide, Story`);
   { const x = await page.evaluate(() => ['[data-switch]', '[data-theme-set]', '[data-lang]'].map((q) => document.querySelector(q).getBoundingClientRect().left)); ok(x[0] < x[1] && x[1] < x[2], `${tag}: header controls run view, theme, language (${x.map(Math.round)})`); }
   // full is the default (with the chapters showing); short hides them; the choice survives a reload; night is the default look
   ok(await page.locator('.chapter').first().isVisible() && await page.locator('.chips').first().isHidden(), `${tag}: full is the default and shows the chapters`);
@@ -500,19 +548,201 @@ for (const loc of ['', 'es/']) {
     if (phClickable) { const sw = await sideways(ph.page); ok(sw.over <= 1, `${tag} look ${look}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
     await ph.close();
   }
-}
-{ // the other two views point at it, and all three switches read Plain, Guide, Story
+});
+// Each look has an address of its own, and swapping a look in the page rewrites the address to match. A look route must
+// arrive already wearing its look -- before any script runs -- or a shared link flashes the wrong one.
+for (const loc of ['', 'es/']) task(loc ? 'story-looks-es' : 'story-looks-en', 'story', 7400, async () => {
+  const tag = loc ? 'es story' : 'story';
+  for (const [route, look] of [['story/newspaper', 'newspaper'], ['story/comic', 'comic']]) {
+    const { page, log, close } = await open(`${loc}${route}`); await instant(page);
+    ok(await page.evaluate(() => document.documentElement.dataset.look) === look, `${tag}: /${loc}${route}/ is the ${look} look`);
+    ok(await page.locator(`[data-look-set="${look}"][aria-pressed="true"]`).count() === 1, `${tag}: /${loc}${route}/ shows ${look} as the chosen look`);
+    ok(await page.locator('.chapter').count() === 12, `${tag}: /${loc}${route}/ is the whole story, all 12 chapters`);
+    ok(new URL(page.url()).pathname === `/${loc}${route}/`, `${tag}: /${loc}${route}/ keeps its address (${page.url()})`);
+    log.forEach((l) => failures.push(`${tag} ${route}: ${l}`)); await close();
+  }
+  // short, in the comic look, is the strip: the panels stay, the prose and the safeguard rows go
+  { const { page, close } = await open(`${loc}story/comic`); await instant(page);
+    await page.click('[data-mode="short"]');
+    const s = await page.evaluate(() => { const vis = (e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+      const n = (q) => [...document.querySelectorAll(q)].filter(vis).length;
+      return { panels: n('.chapter .cp'), scenes: n('.chapter .scene'), rows: n('.chapter .rows'), chips: n('.chips') }; });
+    ok(s.panels === 12 && s.scenes === 0 && s.rows === 0, `${tag}: short in the comic look keeps all 12 panels and drops the prose (${JSON.stringify(s)})`);
+    await page.click('[data-mode="full"]');
+    ok(await page.locator('.chapter .scene').first().isVisible(), `${tag}: full brings the prose back`);
+    await close(); }
+  // the same choice on a phone, where there are no panels to show, is the pillars as chips -- as in every other look
+  { const ph = await open(`${loc}story/comic`, { width: 375, height: 800 }); await instant(ph.page);
+    await ph.page.click('[data-mode="short"]');
+    ok(await ph.page.locator('.chapter').first().isHidden() && await ph.page.locator('.chips').first().isVisible(), `${tag}: short on a phone is the chips, with no panels`);
+    await ph.close(); }
+  // swapping the look in the page moves the address to that look's route, so what is seen is what can be shared
+  const { page, close } = await open(`${loc}story`); await instant(page);
+  await page.click('[data-look-set="comic"]');
+  ok(new URL(page.url()).pathname === `/${loc}story/comic/`, `${tag}: choosing the comic look rewrites the address (${page.url()})`);
+  await page.click('[data-look-set="night"]');
+  ok(new URL(page.url()).pathname === `/${loc}story/`, `${tag}: choosing the night desk returns to the story's own address (${page.url()})`);
+  await close();
+});
+
+// The comic cut: the twelve chapters as drawings. The drawings are decoration, so everything they say is also real text,
+// and nothing in them is announced to a screen reader.
+for (const loc of ['', 'es/']) task(loc ? 'story-panels-es' : 'story-panels-en', 'story', 9200, async () => {
+  const tag = loc ? 'es panels' : 'panels';
+  for (const scheme of ['light', 'dark']) {
+    const { page, log, close } = await open(`${loc}story/panels`, { scheme }); await instant(page);
+    ok(await page.locator('.strip figure').count() === 13, `${tag} ${scheme}: a cover and twelve chapter panels`);
+    ok(await page.locator('.cp[aria-hidden="true"]').count() === 13, `${tag} ${scheme}: every drawing is hidden from assistive technology`);
+    ok(await page.locator('.strip figcaption .say').count() === 12, `${tag} ${scheme}: every panel's line is also written out as text`);
+    ok(await page.locator('.untr').count() === 0 && await page.locator('main [lang="en"]').count() === 0, `${tag} ${scheme}: the captions are in the page language`);
+    ok(!/\{(team|Team|agent)\}/.test((await page.locator('.strip').textContent())), `${tag} ${scheme}: no placeholder is left in the captions`);
+    ok((await page.locator(`a[href="/${loc}story/"]`).count()) >= 1, `${tag} ${scheme}: there is a way back into the story`);
+    ok((await page.locator('[data-play-label]').textContent()).trim().length > 0 && (await page.locator('[data-speed-out]').textContent()).includes('s'), `${tag} ${scheme}: the play control and the pace are in the page language`);
+    const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const bad = res.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+    ok(bad.length === 0, `${tag} ${scheme}: axe ${bad.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
+    log.forEach((l) => failures.push(`${tag} ${scheme}: ${l}`)); await close();
+  }
+  const ph = await open(`${loc}story/panels`, { width: 375, height: 800 });
+  const sw = await sideways(ph.page);
+  ok(sw.over <= 1, `${tag}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`);
+  await ph.close();
+
+  // panels arrive as the reader reaches them -- and a reader who does not want motion is handed the whole strip at once
+  { const { page, close } = await open(`${loc}story/panels`);
+    const seen = (i) => page.evaluate((i) => { const f = document.querySelectorAll('.strip figure')[i]; return { on: f.classList.contains('in'), opacity: Number(getComputedStyle(f.querySelector('.cp')).opacity) }; }, i);
+    const settled = (i) => page.waitForFunction((i) => Number(getComputedStyle(document.querySelectorAll('.strip figure')[i].querySelector('.cp')).opacity) === 1, i, { timeout: 4000 }).catch(() => {});
+    ok(await page.evaluate(() => document.querySelector('.strip').hasAttribute('data-anim')), `${tag}: the strip is animated`);
+    await settled(0);
+    ok((await seen(0)).opacity === 1, `${tag}: the first panel is there without scrolling`);
+    ok((await seen(8)).opacity === 0, `${tag}: a panel further down waits to be reached`);
+    await page.evaluate(() => document.querySelectorAll('.strip figure')[8].scrollIntoView());
+    await settled(8);
+    ok((await seen(8)).opacity === 1, `${tag}: reaching a panel brings it in`);
+    await close(); }
+  { const { page, close } = await open(`${loc}story/panels`, { reduced: true });
+    const r = await page.evaluate(() => ({ anim: document.querySelector('.strip').hasAttribute('data-anim'), faded: [...document.querySelectorAll('.strip .cp')].filter((e) => Number(getComputedStyle(e).opacity) < 1).length }));
+    ok(!r.anim && r.faded === 0, `${tag}: with reduced motion every panel is drawn from the first paint (${JSON.stringify(r)})`);
+    await close(); }
+});
+
+// The comic plays itself: one panel at a time, at a pace the reader sets, with the way out never out of reach. The
+// paces here are the ladder's own ends and a slow setting, so the task never waits on a clock it could have set itself.
+task('story-play', 'story', 23000, async () => {
+  const { page, log, close } = await open('story/panels');
+  const q = (sel, prop = 'textContent') => page.evaluate(([s, p]) => document.querySelector(s)?.[p] ?? null, [sel, prop]);
+  const ctl = () => page.evaluate(() => { const e = document.querySelector('[data-ctl]'); return { shown: !e.hidden, width: Math.round(e.getBoundingClientRect().width) }; });
+  const centred = () => page.evaluate(() => { const fs = [...document.querySelectorAll('.strip figure')]; let best = -1, d = Infinity;
+    fs.forEach((f, i) => { const r = f.getBoundingClientRect(); const y = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (y < d) { d = y; best = i; } }); return best; });
+  const pace = (i) => page.evaluate((i) => { const s = document.querySelector('[data-speed]'); s.value = String(i); s.dispatchEvent(new Event('input')); }, i);
+  const faded = (i, v) => page.waitForFunction(([i, v]) => Number(getComputedStyle(document.querySelectorAll('.strip figure')[i].querySelector('.cp')).opacity) === v, [i, v], { timeout: 6000 }).then(() => true, () => false);
+  const left = async () => Number((await q('[data-count]')).replace(/[^\d.]/g, ''));
+
+  // the pace dial runs the whole ladder, and the page remembers where it was left
+  ok((await ctl()).shown === false, 'play: the floating controls stay out of the way until the comic is playing');
+  await pace(0); ok(/\b2s\b/.test(await q('[data-speed-out]')), `play: the dial's fast end is 2s a panel (${await q('[data-speed-out]')})`);
+  await pace(16); ok(/\b64s\b/.test(await q('[data-speed-out]')), `play: the dial's slow end is 64s a panel (${await q('[data-speed-out]')})`);
+  ok(Number(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--cp-t'))) <= 1.5, 'play: a panel held for a minute does not get beats to match');
+  await page.reload({ waitUntil: 'networkidle' });
+  ok(/\b64s\b/.test(await q('[data-speed-out]')), 'play: the chosen pace survives a reload');
+
+  // pressing play restarts the panel in front of the reader rather than resuming a timer
+  await pace(0);
+  await page.click('[data-play]');
+  ok((await ctl()).shown === true && (await q('[data-play-label]')) !== null, 'play: the controls follow the comic once it is playing');
+  ok(await page.locator('[data-play][aria-pressed="true"]').count() >= 1, 'play: the button reads as pressed while playing');
+  ok(await faded(0, 0), 'play: the panel in front of the reader is wound back to its first beat');
+  ok(await faded(0, 1), 'play: and is then drawn again');
+
+  // it moves on by itself, and Next cuts the wait short
+  ok(await page.waitForFunction(() => { const fs = [...document.querySelectorAll('.strip figure')]; let best = -1, d = Infinity;
+    fs.forEach((f, i) => { const r = f.getBoundingClientRect(); const y = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (y < d) { d = y; best = i; } }); return best >= 1; }, null, { timeout: 8000 }).then(() => true, () => false),
+    'play: it moves to the next panel on its own');
+  const before = await centred();
+  await page.click('[data-next]');
+  await page.waitForTimeout(1200);
+  ok(await centred() > before, `play: Next moves on without waiting (${before} -> ${await centred()})`);
+  ok((await ctl()).shown === true, 'play: Next does not stop the comic');
+
+  // the count runs down, and the cluster does not resize while it does
+  await pace(12);                                     // 32s a panel: long enough to watch the count without racing it
+  await page.click('[data-next]');
+  await page.waitForFunction(() => /\d/.test(document.querySelector('[data-count]').textContent), null, { timeout: 6000 }).catch(() => {});
+  const t0 = await left(); const w = new Set([(await ctl()).width]);
+  for (let i = 0; i < 6; i++) { await page.waitForTimeout(170); w.add((await ctl()).width); }
+  const t1 = await left();
+  ok(t1 < t0, `play: the count runs down (${t0} -> ${t1})`);
+  ok(w.size === 1, `play: the controls keep one width while the count changes (${[...w].join(', ')})`);
+
+  // a tab the reader has left is not a tab they are reading
+  const held = await left(); const stayed = await centred();
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(1800);
+  const away = await left();
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  ok(away === held, `play: the count stops while the page is left (${held} -> ${away})`);
+  ok(await centred() === stayed, 'play: and the comic is still on the panel it was');
+
+  // the reader taking the wheel back ends it, wherever the button happens to be
+  await page.mouse.wheel(0, 180);
+  await page.waitForTimeout(400);
+  ok((await ctl()).shown === false, 'play: a scroll hands control back and stops the comic');
+  ok(await page.locator('[data-play][aria-pressed="false"]').count() >= 1, 'play: the button reads as unpressed again');
+  log.forEach((l) => failures.push(`play: ${l}`)); await close();
+
+  // with no appetite for motion the comic still plays, it just does not animate its way there
+  const r = await open('story/panels', { reduced: true });
+  await r.page.click('[data-play]');
+  await r.page.waitForTimeout(900);
+  ok(await r.page.evaluate(() => !document.querySelector('[data-ctl]').hidden), 'play: reduced motion still gets a comic it can play');
+  ok(await r.page.evaluate(() => [...document.querySelectorAll('.strip .cp')].every((e) => Number(getComputedStyle(e).opacity) === 1)), 'play: and nothing is ever hidden from it');
+  await r.close();
+});
+
+// Each team is drawn in its own colours. The palettes are content (panels.yaml); this is only about the wiring.
+task('story-cast', 'story', 9000, async () => {
+  const { page, log, close } = await open('story/panels');
+  const casts = await page.evaluate(() => JSON.parse(document.getElementById('site-data').textContent).casts);
+  const cast = await page.evaluate(() => JSON.parse(document.getElementById('site-data').textContent).cast);
+  ok(casts.length === cast.length, `cast: one palette per team (${casts.length} for ${cast.length})`);
+  const now = () => page.evaluate(() => ({
+    agent: document.querySelector('[data-agent]')?.textContent ?? '',
+    bot: getComputedStyle(document.documentElement).getPropertyValue('--cp-bot').trim(),
+    one: getComputedStyle(document.documentElement).getPropertyValue('--cp-one').trim(),
+    drawn: getComputedStyle(document.querySelector('#panel-issue .cp-stage')).getPropertyValue('--cp-bot').trim(),
+  }));
+  // the next team is picked at random, so this walks several of them rather than expecting a cycle; that the six
+  // palettes differ from each other is a fact about panels.yaml, and verify-story is where that is checked
+  const seen = new Set();
+  for (let i = 0; i < cast.length; i++) {
+    const s = await now();
+    const want = casts[cast.findIndex((c) => c.agent === s.agent)];
+    ok(Boolean(want) && s.bot === want.bot && s.one === want.one, `cast: ${s.agent} is drawn in ${s.agent}'s colours (${s.bot} vs ${want?.bot})`);
+    ok(s.drawn === s.bot, `cast: the panels read the same colours the page sets (${s.drawn})`);
+    seen.add(s.bot);
+    await page.click('[data-cast-next]');
+    await page.waitForTimeout(120);
+  }
+  ok(seen.size >= 3, `cast: asking for another team repaints the comic (${seen.size} different teams in ${cast.length} asks)`);
+  // a palette other than the one the page ships with must be just as safe to look at
+  const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const bad = res.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+  ok(bad.length === 0, `cast: axe on a repainted comic ${bad.map((v) => `${v.id}(${v.nodes.length})`).join('; ')}`);
+  log.forEach((l) => failures.push(`cast: ${l}`)); await close();
+});
+
+task('story-links', 'story', 3200, async () => { // the other two views point at it, and all three switches read Plain, Guide, Story
   for (const view of ['plain', 'guide']) {
     const { page, close } = await open(view);
-    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? e.textContent.trim().toLowerCase()).join(',')) === 'method,plain,guide,story', `${view}: view switch is Method, Plain, Guide, Story`);
+    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? e.textContent.trim().toLowerCase()).join(',')) === 'overview,method,plain,guide,story', `${view}: view switch is Overview, Method, Plain, Guide, Story`);
     ok((await page.locator(view === 'guide' ? 'a.door[href="/story/"]' : 'a.route[href="/story/"]').count()) === 1, `${view}: has a way into the story`);
     await close();
   }
-}
+});
 
 // ---------------------------------------------------------------- SPANISH
 // Every pillar is translated (a pillar without a translation falls back to English and is tagged; see verify-i18n). Both views, no console errors.
-for (const view of ['plain', 'guide']) {
+for (const view of ['plain', 'guide']) task(`${view}-es`, view, 11220, async () => {
   const sel = view === 'plain' ? 'article.pillar' : 'article.spread';
   const { page, log, close } = await open(`es/${view}`); await instant(page);
   ok(await page.evaluate(() => document.documentElement.lang) === 'es', `es ${view}: <html lang="es">`);
@@ -612,10 +842,10 @@ for (const view of ['plain', 'guide']) {
     ok(bad.length === 0, `es ${view} ${scheme}: axe ${bad.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
     await a.close();
   }
-}
+});
 
 // ---------------------------------------------------------------- METHOD (the one-page overview, both languages)
-{
+task('method', 'method', 21709, async () => {
   const guideIds = await (async () => { const { page, close } = await open('guide'); const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id)); await close(); return new Set(ids); })();
   for (const view of ['method', 'es/method']) {
     const { page, log, close } = await open(view);
@@ -647,7 +877,7 @@ for (const view of ['plain', 'guide']) {
     await close();
   }
   { const { page, close } = await open('method');
-    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? 'method').join(',')) === 'method,plain,guide,story', 'method: view switch is Method, Plain, Guide, Story');
+    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? 'method').join(',')) === 'overview,method,plain,guide,story', 'method: view switch is Overview, Method, Plain, Guide, Story');
     ok((await page.locator('html').getAttribute('lang')) === 'en' && await page.locator('.m-untr').count() === 0, 'method: no untranslated tag in English');
     await close(); }
   { const { page, close } = await open('es/method');
@@ -675,16 +905,547 @@ for (const view of ['plain', 'guide']) {
   { const top = async (v, sel) => { const { page, close } = await open(v); const y = await page.evaluate((q) => Math.round(document.querySelector(q).getBoundingClientRect().top), sel); await close(); return y; };
     const g = await top('guide', '.g-top'), pl = await top('plain', '.topbar');
     ok(Math.abs(g - pl) <= 2, `guide: the header bar sits as close to the top as in Plain (${g} vs ${pl})`); }
-  // the root opens Method unless the reader chose another view
+  // the root opens Overview unless the reader chose another view
   { const ctx = await browser.newContext(); const page = await ctx.newPage();
-    await page.goto(`${base}/`); await page.waitForURL(/\/method\/$/); ok(true, 'root: opens Method by default');
+    await page.goto(`${base}/`); await page.waitForURL(/\/overview\/$/); ok(true, 'root: opens Overview by default');
     await page.evaluate(() => localStorage.setItem('lean-agentic-view', 'plain')); await page.goto(`${base}/`); await page.waitForURL(/\/plain\/$/); ok(true, 'root: a remembered view still wins');
-    await page.evaluate(() => localStorage.setItem('lean-agentic-view', 'method')); await page.goto(`${base}/es/`); await page.waitForURL(/\/es\/method\/$/); ok(true, 'es root: opens Method');
+    await page.evaluate(() => localStorage.removeItem('lean-agentic-view')); await page.goto(`${base}/es/`); await page.waitForURL(/\/es\/overview\/$/); ok(true, 'es root: opens Overview');
     await ctx.close(); }
+});
+
+// ---------------------------------------------------------------- OVERVIEW (the front door, both languages)
+task('overview', 'overview', 30328, async () => {
+  const guideIds = await (async () => { const { page, close } = await open('guide'); const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id)); await close(); return new Set(ids); })();
+  // the authored result and its authored split, read from the source the renderer reads: the painted lines below
+  // are checked against this, not against each other. The ES page has no Spanish body, so both locales render
+  // these same English strings (the h1-for-h1 fallback check further down is the same fact).
+  // The result row, per locale. It used to be read from the English yaml only and compared against both pages,
+  // which was correct exactly while the Spanish Overview had no overlay and fell back to English copy. It has
+  // one now, so each page is checked against the split its OWN language authored.
+  const sumOf = (locale) => {
+    const rel = locale === 'en' ? 'content/data/overview.yaml' : `content/${locale}/data/overview.yaml`;
+    const f = path.resolve(import.meta.dirname, '..', rel);
+    const own = fs.existsSync(f) ? (yaml.load(fs.readFileSync(f, 'utf8')).hero?.equation?.at(-1) ?? {}) : {};
+    const base = yaml.load(fs.readFileSync(path.resolve(import.meta.dirname, '../content/data/overview.yaml'), 'utf8')).hero.equation.at(-1);
+    return { ...base, ...own };            // an overlay may translate some keys and fall back for the rest
+  };
+  // the slider: five real screenshots that load, each with an alt, a caption and a CTA into that entry point.
+  // Stepping through every snap target (with settle time) puts each lazy image inside Chrome's load margin.
+  const h1s = {};
+  for (const view of ['overview', 'es/overview']) {
+    const { page, log, close } = await open(view, { reduced: true }); await instant(page);
+    const pre = view.startsWith('es/') ? '/es' : '';
+    const SUM = sumOf(view.startsWith('es/') ? 'es' : 'en');
+    h1s[view] = (await page.locator('main h1').textContent()).trim();
+    const secs = await page.locator('main > section.ov-sec').evaluateAll((ss) => ss.map((s) => s.id));
+    ok(secs.join() === 'what,how,seats,deeper,gains', `${view}: five sections in the reading order (${secs.join()})`);
+    ok((await page.locator('main h1').count()) === 1 && h1s[view].length > 10, `${view}: the hero holds one h1`);
+    // ONE assertion over every link on the page, instead of one per group (hero CTAs, slide CTAs, go-deeper):
+    // a per-group check can only verify the links that exist, and the omission this contract fails on is always
+    // the link that does not. href in the view set <=> data-switch, and the attribute names the view it opens.
+    // It cannot rot as sections are added, and common.ts ends a method trip on exactly this attribute.
+    // The lookup is keyed on the href's PATH, not the whole string: the law is "path in the view set <=>
+    // data-switch", and a fragment is not part of a view's identity. The hero CTAs deep-link into the
+    // Guide's doors (/guide/#panel-pain), and a whole-href key reported every one of them as a mismatch.
+    // a.pill is the one family that must NOT carry the attribute even though its path is a view's: a chip
+    // opens a pillar inside the Guide and STARTS a method trip, while common.ts ends a trip on any
+    // [data-switch] click, so a chip that carried one would end the trip it just started. Its own href
+    // contract is the assertion further down. Every other link on the page is held to the law.
+    // A LOOK IS A SUB-PATH OF ITS VIEW, not a second view: /story/comic/ is the Story worn as a comic, so
+    // the specimen chip that opens it names `story`, and a lookup keyed on whole view paths alone reported
+    // it as a link that must carry no attribute at all. The resolver drops one trailing segment when the
+    // path is not itself a view's, which makes the law look-aware without widening the view set it reads.
+    const viewMap = Object.fromEntries(['method', 'plain', 'guide', 'story'].map((v) => [`${pre}/${v}/`, v]));
+    const mismatched = await page.evaluate((map) => {
+      const want = (h) => { const p = h.split('#')[0]; return map[p] ?? map[p.replace(/[^/]+\/$/, '')] ?? null; };
+      return [...document.querySelectorAll('a[href]')]
+        .map((a) => ({ href: a.getAttribute('href'), got: a.getAttribute('data-switch'), want: a.classList.contains('pill') ? null : want(a.getAttribute('href')) }))
+        .filter((x) => x.got !== x.want)
+        .map((x) => `${x.href} carries data-switch=${x.got ?? '(none)'}, expected ${x.want ?? '(none)'}`);
+    }, viewMap);
+    ok(mismatched.length === 0, `${view}: every cross-view link names its view in data-switch, no chip carries one, and no other link does either (${mismatched.slice(0, 3).join('; ')})`);
+    const eq = await page.locator('#what ol.ov-eq > li').evaluateAll((ls) => ({ n: ls.length, sum: ls.map((l) => l.classList.contains('is-sum')).join() }));
+    ok(eq.n === 3 && eq.sum === 'false,false,true', `${view}: the equation is two addends and a sum, the sum last in the markup (${JSON.stringify(eq)})`);
+    // the result paints as two lines and must be heard as one sentence. Asked of the accessibility tree by
+    // role and name, not read off the attribute that happens to supply the name today.
+    const sumText = (await page.locator('#what .ov-eq .is-sum .k').textContent()).replace(/\s+/g, ' ').trim();
+    ok(sumText.length > 10 && await page.getByRole('img', { name: sumText, exact: true }).count() === 1, `${view}: the result is one mark whose name is the unsplit sentence ("${sumText}")`);
+    // the split itself: the first painted line is exactly `break` from the yaml and the lines rejoin into `k`
+    // character for character (nothing dropped, nothing invented), while the name stays the unsplit sentence.
+    // The check above compares the name to the painted text, so it holds whether or not the split happened;
+    // this one fails if the result stops painting as two lines or the split drifts from the authored one.
+    // The build-time half -- every `break` that must make the build throw instead of paint a drifted split --
+    // is scripts/verify-overview-break.mjs: a build that dies never produces HTML for this suite to read.
+    const lines = await page.locator('#what .ov-eq .is-sum .k > span').evaluateAll((ss) => ss.map((s) => s.textContent));
+    const name = await page.locator('#what .ov-eq .is-sum .k').getAttribute('aria-label');
+    ok(lines.length === 2 && lines[0] === SUM.break && lines.join('') === SUM.k && name === SUM.k,
+      `${view}: the result paints the authored split and is named with the whole sentence (lines ${JSON.stringify(lines)}, name "${name}", yaml break "${SUM.break}")`);
+    // the two CTAs land on the Guide AND on a real id inside it. Both used to resolve to the bare
+    // /guide/, which is also what a fragment that resolves to nothing would look like from out here: the
+    // same guarantee a.pill already has (every chip's fragment is an id on the Guide page), extended to
+    // the CTAs, on both locales -- the panel ids are the EN door ids, which the ES overlay does not re-key.
+    // The row is tiered now: five links, of which the first two are the ways in and the three behind them
+    // are specimens of the other views. The door contract is the TIER-ONE pair's alone — a specimen opens
+    // a view, not a door inside the Guide — so the slice is what the law is asserted over, while the count
+    // still holds the whole row and fails if a chip goes missing.
+    const ctas = await page.locator('.ov-cta a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    // Tier one is read off the markup, not counted: `as` in the yaml is what puts an entry on line one and
+    // draws it, so the suite asks the row which links those are rather than re-deriving a slice index that
+    // the content can change under it. Of the three, the two that carry a fragment have to land on a real
+    // door; the third (Open the guide) opens the view's own top, which is the whole point of it.
+    const way = await page.locator('.ov-cta-lead a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    const ctaBad = way.filter((h) => h.split('#')[0] !== `${pre}/guide/` || (h.includes('#') && !guideIds.has(h.split('#')[1])));
+    ok(ctas.length === 6 && way.length === 3 && ctaBad.length === 0, `${view}: the hero row is six links, three of them ways into the Guide, each on a real door or the view's own top (${ctas.join(', ')}; bad: ${ctaBad.join(', ')})`);
+    ok(await page.locator('section#gains').count() === 1 && await page.locator('#gains ul.ov-gains > li').count() === 5, `${view}: the gains section holds five rows`);
+    // NOTHING on this page is fetched up front any more. The eager hint used to sit on slide 1, as the first
+    // image a scroll reached; slides 1 and 2 are live frames now, so the first IMAGE is slide 3 -- two slides
+    // off to the right, inside a horizontal scroller nobody has reached -- and eager on it would fetch a
+    // screenshot for a mat that is not on screen. The live frames are whole pages and are lazy for a larger
+    // version of the same reason. And nothing carries a priority hint: the LCP element is the result's own
+    // text (measured -- see the loading-priority block near the end of this file), so anything that outranks
+    // it in the queue outranks the font and CSS that text is waiting on.
+    const eager = await page.locator('img[loading="eager"], iframe[loading="eager"]').evaluateAll((is) => is.map((i) => {
+      const li = i.closest('.sl');
+      return li ? `sl#${[...li.parentElement.children].indexOf(li) + 1}` : (i.closest('figure')?.className || i.className || i.getAttribute('src'));
+    }));
+    const hinted = await page.locator('img[fetchpriority]').evaluateAll((is) => is.map((i) => `${i.getAttribute('src')}:${i.getAttribute('fetchpriority')}`));
+    ok(eager.length === 0, `${view}: nothing in the carousel is fetched before a scroll reaches it (${JSON.stringify(eager)})`);
+    ok(hinted.length === 0, `${view}: no image front-runs the result text with a priority hint (${JSON.stringify(hinted)})`);
+    const seats = await page.locator('.ov-seat li').allTextContents();
+    ok(seats.length === 4 && seats.every((s) => s.trim().length > 12), `${view}: the seat strip names four seats, one phrase each (${seats.map((s) => s.trim().slice(0, 12))})`);
+    const pills = await page.locator('a.pill').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    const bad = pills.filter((h) => !guideIds.has(h.split('#')[1]) || !h.includes('/guide/'));
+    ok(pills.length > 0 && bad.length === 0, `${view}: every chip opens its pillar in the Guide (${pills.length} chips, bad: ${bad.slice(0, 3)})`);
+    const chipRows = await page.locator('#gains .ov-gains > li').evaluateAll((ls) => ls.map((l) => l.querySelectorAll('a.pill').length));
+    ok(chipRows.length === 5 && chipRows.every((n) => n > 0), `${view}: every gains row carries the chips the check above resolves (${chipRows.join(',')})`);
+    // the slider: five real screenshots that load, each with an alt, a caption and a CTA into that entry point.
+    // Stepping through every snap target (with settle time) puts each lazy image inside Chrome's load margin.
+    // The assertions below measure shape, not strings -- an alt and a caption of some length, a CTA naming a
+    // real view -- so the same pass holds for both languages now that the Spanish page has its own copy.
+    // (The five screenshots themselves are captured from the English pages; scripts/capture-tour.mjs takes no
+    // locale, so the Spanish page shows English screens with Spanish captions around them.)
+    await page.evaluate(() => document.getElementById('how').scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(300);
+    for (const f of [0.25, 0.5, 0.75, 1]) { await page.locator('.sl-track').evaluate((t, x) => { t.scrollLeft = (t.scrollWidth - t.clientWidth) * x; }, f); await page.waitForTimeout(350); }
+    // A slide shows its view one of two ways now: a captured PNG, or the view itself in an iframe. The shape
+    // the caption and CTA have to hold is the same either way, and so is "the picture arrived" -- for a live
+    // slide that means a frame with a document in it, with a real description beside it, since an aria-hidden
+    // iframe contributes no accessible name of its own.
+    const slides = await page.locator('#how .sl').evaluateAll((ls) => ls.map((l) => {
+      const i = l.querySelector('img'), f = l.querySelector('iframe');
+      return {
+        live: !!f,
+        loaded: f ? !!f.contentDocument && f.contentDocument.body.children.length > 0 : !!i && i.complete && i.naturalWidth > 0,
+        alt: (f ? (l.querySelector('.vh')?.textContent ?? '') : (i?.getAttribute('alt') ?? '')).length,
+        rawCap: l.querySelector('.cap')?.textContent ?? '', cta: l.querySelector('figcaption a')?.getAttribute('data-switch') ?? '',
+      };
+    }));
+    ok(slides.length === 5 && slides.every((s) => s.loaded && s.alt > 20 && s.rawCap.length > 20 && !/\*\*/.test(s.rawCap) && ['guide', 'story', 'plain'].includes(s.cta)), `${view}: the five slides show a loaded screenshot or a live view, a description, an inline-markdown caption and a CTA (${JSON.stringify(slides.map((s) => [s.live ? 'live' : 'png', s.loaded, s.alt, s.rawCap.slice(0, 20)]))})`);
+    // The live frames are a picture, not a place to work: pointer events off (a live document inside the drag
+    // track would swallow the gesture), and their own document inert, which is what keeps a reader tabbing the
+    // carousel out of the embedded Guide's header, doors and twenty-six pillars.
+    const live = await page.locator('#how .sl-frame').evaluateAll((fs) => fs.map((f) => ({
+      pe: getComputedStyle(f).pointerEvents, inert: (() => { try { return f.contentDocument.documentElement.inert; } catch { return 'unreachable'; } })(),
+      theme: (() => { try { return f.contentDocument.documentElement.dataset.theme; } catch { return 'unreachable'; } })(),
+      z: Number(f.parentElement.style.getPropertyValue('--sl-z')), lazy: f.getAttribute('loading'),
+    })));
+    // light, whatever the page is wearing: the three screenshots beside them are captured light-only, so a
+    // frame that followed the reader's theme would put two dark prints in a row of five light ones.
+    ok(live.length === 5 && live.every((f) => f.pe === 'none' && f.inert === true && f.lazy === 'lazy' && f.theme === 'light' && f.z > 0.2 && f.z < 1), `${view}: every slide is a sealed picture -- no pointer events, inert document, lazy, light, scaled to the mat (${JSON.stringify(live)})`);
+    // The frame's address is never written to: a #hash in the src, or a replaceState from the embedder,
+    // makes the browser reveal the subframe in every ancestor -- measured, a 995px smooth scroll into the
+    // carousel on load. The two slides that show an opened door press the door instead, which is what a
+    // reader does. This asserts both halves: the doors are open, and the reader is still at the top.
+    const doors = await page.locator('#how .sl-frame').evaluateAll((fs) => fs.map((f) => { try { const d = f.contentDocument, box = d.querySelector('[data-tourbox]'); return `${f.contentWindow.location.hash}|${[...d.querySelectorAll('[data-door][aria-pressed="true"]')].map((b) => b.dataset.door).join(',')}|${box && !box.hidden ? d.querySelector('[data-tour-count]').textContent.trim() : ''}`; } catch { return 'unreachable'; } }));
+    ok(doors.filter((d) => d.includes('|pain|') || d.includes('|guided|')).length === 2 && doors.every((d) => d.startsWith('|')), `${view}: the two door slides are open, and no frame wrote a fragment into its address (${JSON.stringify(doors)})`);
+    // The guided door is a door onto something that has to be RUNNING to be seen: an opened panel with no
+    // tour under way is a picture of the button, not of what the button does. One slide, and only that one.
+    const running = doors.filter((d) => d.split('|')[2]);
+    ok(running.length === 1 && doors.find((d) => d.includes('|guided|')).split('|')[2].length > 0, `${view}: the tour slide shows the tour running, with its marker counting a stop (${JSON.stringify(doors.map((d) => d.split('|')[2]))})`);
+    { const a = await page.locator('.sl-track').getAttribute('aria-label'), p = await page.locator('[data-slide-prev]').getAttribute('aria-label'), n = await page.locator('[data-slide-next]').getAttribute('aria-label');
+      ok([a, p, n].every((x) => x && x.trim().length > 0), `${view}: the slider track and arrows carry real labels (${a}/${p}/${n})`); };
+    const track = page.locator('.sl-track');
+    ok(await page.locator('[data-slide-next]').isDisabled(), `${view}: the next arrow ends disabled, nothing after slide five`);
+    await track.evaluate((t) => { t.scrollLeft = 0; });
+    await page.waitForTimeout(150);
+    ok(await page.locator('[data-slide-prev]').isDisabled(), `${view}: the previous arrow starts disabled`);
+    const x0 = await track.evaluate((t) => t.scrollLeft);
+    await page.click('[data-slide-next]'); await page.waitForTimeout(150);
+    const x1 = await track.evaluate((t) => t.scrollLeft);
+    ok(x1 > x0 + 50, `${view}: the next arrow pages the slider (${Math.round(x0)} -> ${Math.round(x1)})`);
+    ok(!(await page.locator('[data-slide-next]').isDisabled()), `${view}: the next arrow stays enabled mid-track`);
+    await page.click('[data-slide-prev]'); await page.waitForTimeout(150);
+    ok(Math.abs((await track.evaluate((t) => t.scrollLeft)) - x0) < 5, `${view}: the previous arrow pages back`);
+    // an element that becomes disabled while focused loses focus right then, so a keyboard reader paging to
+    // either end was dropped on <body>. The arrow hands focus back to the track; nothing covered that.
+    const focused = () => page.evaluate(() => `${document.activeElement?.tagName.toLowerCase()}.${document.activeElement?.className}`);
+    for (let i = 0; i < 8 && !(await page.locator('[data-slide-next]').isDisabled()); i++) { await page.click('[data-slide-next]'); await page.waitForTimeout(200); }
+    { const f = await focused(); ok(/sl-track/.test(f), `${view}: paging to the end hands focus to the track, not <body> (${f})`); }
+    for (let i = 0; i < 8 && !(await page.locator('[data-slide-prev]').isDisabled()); i++) { await page.click('[data-slide-prev]'); await page.waitForTimeout(200); }
+    { const f = await focused(); ok(/sl-track/.test(f), `${view}: paging back to the start hands focus to the track, not <body> (${f})`); }
+    // THE DRAG SETTLE. Releasing used to be the whole animation: the script put `x mandatory` back and the
+    // browser corrected to the nearest target in one frame, so every release read as a snag -- and a flick
+    // that crossed three quarters of a slide still jumped BACK, because nearest-target knows nothing about
+    // the speed the reader let go at. These three cover the rule that replaced it. Not asserted: the exact
+    // landing slide of a flick. The projection is velocity-based and Playwright's own move timing is the
+    // velocity here, so pinning it to one slide would be gating on the test runner's scheduler.
+    {
+      await track.evaluate((t) => { t.scrollLeft = 0; }); await page.waitForTimeout(250);
+      const box = await track.boundingBox(), y = box.y + box.height / 2;
+      const step = await track.evaluate((t) => t.children[1].offsetLeft - t.firstElementChild.offsetLeft);
+      const at = () => track.evaluate((t) => Math.round(t.scrollLeft));
+      const drag = async (fromX, dx, steps, wait) => {
+        await page.mouse.move(fromX, y); await page.mouse.down();
+        for (let i = 1; i <= steps; i++) { await page.mouse.move(fromX + (dx * i) / steps, y); await page.waitForTimeout(wait); }
+        await page.mouse.up(); await page.waitForTimeout(900);
+      };
+      await drag(box.x + box.width * 0.7, -step * 0.15, 12, 40); // slow and short: a placement, under both thresholds
+      ok(await at() === 0, `${view}: a short slow drag settles back where it started (${await at()})`);
+      await drag(box.x + box.width * 0.7, -320, 8, 8); // fast: a throw
+      const after = await at();
+      ok(after >= step, `${view}: a flick commits forward instead of springing back (${after} >= ${step})`);
+      const settled = await track.evaluate((t) => [getComputedStyle(t).scrollSnapType, t.hasAttribute('data-drag'), Math.round(t.scrollLeft)]);
+      ok(settled[0] === 'x mandatory' && settled[1] === false, `${view}: snap is back on once the track stops, so the arrows and native scroll still work (${settled.join(', ')})`);
+      await track.evaluate((t) => { t.scrollLeft = 0; }); await page.waitForTimeout(200);
+    }
+    const deeper = await page.locator('#deeper .links a').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), sw: a.getAttribute('data-switch') ?? '' })));
+    ok(deeper.length === 4 && deeper.every((l) => l.sw && new RegExp(`^(${view.startsWith('es') ? '/es' : ''}/(method|plain|guide|story)/)$`).test(l.href)), `${view}: the go-deeper links all land on a view (${deeper.map((l) => `${l.sw}:${l.href}`).join(', ')})`);
+    ok(deeper.some((l) => l.sw === 'method'), `${view}: one go-deeper link switches to the Method view`);
+    // the swipe pair (--ov-swipe-ink on --ov-swipe-bg) dresses the result and the active sticker, and the
+    // sticker's is 12px type, so it answers to 4.5:1. Measured as painted, in both themes.
+    const swipe = () => page.evaluate(() => {
+      const s = getComputedStyle(document.querySelector('nav.seg span[aria-current="page"]'));
+      const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => Number(x) / 255).map((x) => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      const a = lum(s.color), b = lum(s.backgroundColor);
+      return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+    });
+    { const c = await swipe(); ok(c >= 4.5, `${view} light: the swipe pair carries its own text (${c}:1)`); }
+    await page.click('[data-theme-set="dark"]'); ok(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', `${view}: theme switch works`);
+    { const c = await swipe(); ok(c >= 4.5, `${view} dark: the swipe pair carries its own text (${c}:1)`); }
+    log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
+    const ph = await open(view, { width: 375, height: 800 });
+    { const sw = await sideways(ph.page); ok(sw.over <= 1, `${view}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
+    { const h = await ph.page.locator('.sl figcaption a').evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().height * 10) / 10));
+      ok(h.length === 5 && h.every((x) => x >= 24), `${view}: the five slide CTAs clear a 24px target at 375px (${h.join(', ')})`); }
+    ph.log.forEach((l) => failures.push(`${view} (phone): ${l}`)); await ph.close();
+    for (const scheme of ['light', 'dark']) {
+      const a = await open(view, { scheme }); await a.page.click(`[data-theme-set="${scheme}"]`);
+      const res = await new AxeBuilder({ page: a.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const v = res.violations.filter((x) => ['serious', 'critical'].includes(x.impact));
+      ok(v.length === 0, `${view} ${scheme}: axe ${v.map((x) => `${x.id}(${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
+      await a.close();
+    }
+  }
+  { const { page, close } = await open('overview');
+    ok((await page.locator('main h1').count()) === 1 && (await page.locator('main h1').textContent()).trim().length > 10 && await page.locator('.ov-untr').count() === 0, 'overview: the h1 is present and no untranslated tag in English');
+    ok((await page.locator('[data-lang="es"]').getAttribute('href')) === '/es/overview/', 'overview: the language switch links to the Spanish page');
+    await close(); }
+  { const { page, close } = await open('es/overview');
+    // The Spanish Overview is translated (content/es/data/overview.yaml), so the honest-fallback machinery must
+    // be OFF: no "not translated" tag, and no lang="en" override on main. This asserted the opposite while the
+    // overlay did not exist -- the tag was correct then, and is a lie now. The mechanism itself is still live
+    // and still gated: `overview:` above checks the English page never shows the tag either.
+    ok(await page.locator('main .ov-untr').count() === 0 && (await page.locator('main').getAttribute('lang')) === null, 'es/overview: the copy is translated, so there is no untranslated tag and no English-fallback lang on main');
+    ok((await page.locator('html').getAttribute('lang')) === 'es' && (await page.locator('nav.seg span[aria-current="page"]').textContent()).trim() === 'Resumen', 'es/overview: the chrome is Spanish and the reading-view segment reads Resumen');
+    ok((await page.locator('[data-lang="en"]').getAttribute('href')) === '/overview/', 'es/overview: the language switch returns to English');
+    await close(); }
+  // The two pages are now two languages, so the h1s must DIFFER. This asserted they were identical, which was
+  // the right check while the Spanish page had no overlay and rendered English copy key for key; keeping it
+  // would mean a Spanish front door could silently revert to English and still pass. Comparing the strings
+  // rather than matching a phrase from either one is still the point: it cannot rot on a reword.
+  ok(h1s['es/overview'] !== h1s.overview && h1s['es/overview'].length > 10 && h1s.overview.length > 10, `es/overview: the hero is Spanish, not the English fallback, h1 for h1 ("${h1s['es/overview']}" vs "${h1s.overview}")`);
+  // without JavaScript the page stays complete: every slide renders and is reachable by scrolling, the
+  // JS-only arrows stay hidden, and every on-page anchor resolves
+  { const ctx = await browser.newContext({ javaScriptEnabled: false }); const np = await ctx.newPage(); await np.goto(`${base}/overview/`);
+    const r = await np.evaluate(() => ({
+      slides: document.querySelectorAll('.sl').length,
+      laid: [...document.querySelectorAll('.sl')].every((s) => s.getBoundingClientRect().width > 0),
+      arrows: [...document.querySelectorAll('.sl-btn')].every((b) => b.hidden),
+      // the theme pair must be GONE from the accessibility tree, not merely invisible: hiding only the two
+      // buttons left their role=group behind as an empty named group for a screen reader to announce
+      themeGroup: (() => { const g = document.querySelector('.seg[role="group"]'); return g ? getComputedStyle(g).display : 'absent'; })(),
+      scrollable: (() => { const t = document.querySelector('.sl-track'); return t.scrollWidth > t.clientWidth; })(),
+      broken: [...document.querySelectorAll('a[href^="#"]')].filter((a) => !document.getElementById(a.getAttribute('href').slice(1))).length,
+    }));
+    ok(r.slides === 5 && r.laid && r.arrows && r.scrollable && r.broken === 0, `overview (no JS): the five slides render and scroll natively, arrows hidden, anchors resolve (${JSON.stringify(r)})`);
+    ok(r.themeGroup === 'none', `overview (no JS): the theme group is out of the accessibility tree, not just invisible (display=${r.themeGroup})`); await ctx.close(); }
+  // a chip takes the reader to the Guide, but the back-to-method box must not: this trip began on Overview, not Method
+  { const { page, log, close } = await open('overview');
+    await Promise.all([page.waitForURL(/\/guide\/#tracker$/), page.locator('a.pill[href$="#tracker"]').first().click()]);
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(250);
+    ok(new URL(page.url()).pathname === '/guide/' && new URL(page.url()).hash === '#tracker', `overview trip: the chip landed on the pillar in the Guide (${page.url()})`);
+    ok((await page.locator('[data-back-method]').count()) === 1 && await page.locator('[data-back-method]').isHidden(), 'overview trip: the back-to-method box stays hidden after a chip from Overview');
+    log.forEach((l) => failures.push('overview trip: ' + l)); await close(); }
+  // What a [data-switch] click is FOR: common.ts ends a method trip on it, and the check above cannot see that
+  // -- no trip is ever written on Overview (initMethodReturn runs on Method only), so the box there is hidden
+  // either way. This drives the trip that exists: Method -> chip -> Guide (box showing) -> switch to Overview
+  // -> switch back to Guide. The stored trip must be gone the moment the reader leaves by a view link, and the
+  // box must not come back. Drop [data-switch] from that selector in common.ts and both of these fail.
+  for (const loc of ['', 'es/']) {
+    const { page, log, close } = await open(`${loc}method`); await instant(page);
+    await Promise.all([page.waitForURL(/\/guide\/#tracker$/), page.locator('#flow a.pill[href$="#tracker"]').first().click()]);
+    await page.waitForLoadState('networkidle');
+    const trip = () => page.evaluate(() => sessionStorage.getItem('lean-agentic-method-return'));
+    ok(await page.locator('[data-back-method]').isVisible() && (await trip()) !== null, `${loc}switch trip: the box shows and the trip is stored before the switch (precondition)`);
+    await Promise.all([page.waitForURL(new RegExp(`/${loc}overview/$`)), page.locator('.g-top [data-switch="overview"]').click()]);
+    { const t = await trip(); ok(t === null, `${loc}overview: leaving the Guide by a data-switch link cleared the stored trip (got ${t})`); }
+    await Promise.all([page.waitForURL(new RegExp(`/${loc}guide/$`)), page.locator('.ov-top [data-switch="guide"]').click()]);
+    await page.waitForLoadState('networkidle');
+    ok(await page.locator('[data-back-method]').isHidden(), `${loc}guide: the back box stays down on a trip that was ended by a data-switch click`);
+    log.forEach((l) => failures.push(`${loc}switch trip: ${l}`)); await close();
+  }
+  // The carousel's loading cost. COVERED: the page pays for NOTHING in it before the reader scrolls -- the
+  // three screenshots lazy with no priority hint, the two live frames lazy too -- and the first screen's PNG
+  // traffic is empty, where it used to be one doors.png.
+  // WHY NO HINT: it is not an LCP candidate. The taped hero print this contract used to describe laid out at
+  // 901px in a 900px fold (1280x900) and at 1019px at 375x800, and the LCP entry was the result's own text
+  // span; the carousel now holds that slot, so the measurement transfers. fetchpriority="high" would bid
+  // against the font and CSS the real LCP element is waiting on, to fetch something nobody has scrolled to.
+  // eager is still right -- it is the first image a scroll reaches -- but first in the queue is not.
+  // NOT COVERED: that the result text wins the first paint. Asserting "the result text is the LCP element"
+  // would freeze a layout accident as a contract. Hence the proxies below, named for what they are.
+  for (const view of ['overview', 'es/overview']) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    const shots = [];
+    page.on('response', (r) => { if (r.url().endsWith('.png')) shots.push(`${r.url().split('/').pop()}:${r.status()}`); });
+    await page.goto(`${base}/${view}/`, { waitUntil: 'networkidle' });
+    const load = await page.evaluate(() => {
+      const one = (i) => ({ loading: i.getAttribute('loading'), prio: i.getAttribute('fetchpriority') });
+      return { imgs: [...document.querySelectorAll('.sl img')].map(one), frames: [...document.querySelectorAll('.sl iframe')].map(one), y: scrollY };
+    });
+    ok(load.imgs.length === 0, `${view}: no slide is a screenshot any more -- all five are the view itself (${JSON.stringify(load.imgs)})`);
+    // The five live slides are whole pages, not pictures of pages: three copies of the Guide, the comic Story
+    // and the Plain view, each with its own CSS, fonts and scripts. Lazy is not an optimisation here, it is
+    // the condition on embedding them at all -- eager, the first screen would fetch five documents for five
+    // mats nobody has scrolled to.
+    ok(load.frames.length === 5 && load.frames.every((s) => s.loading === 'lazy'), `${view}: all five live slides are lazy -- the first screen does not pay for five more pages (${JSON.stringify(load.frames)})`);
+    // AND the reader is still where they loaded: a fragment written into a subframe's address (a #hash in the
+    // src, or a replaceState from the embedder) makes the browser reveal that frame in every ancestor, which
+    // measured as a 995px smooth scroll into the carousel on load. The slides press their door instead.
+    ok(load.y === 0, `${view}: the live slides leave the reader at the top of the page they opened (scrollY ${load.y})`);
+    // NOT COVERED, deliberately: that the clipped slides are still UNfetched here. This used to assert it and
+    // flaked -- Chrome's lazy-load distance scales with its own effective-connection-type estimate, so under
+    // load (or on a fast link) it reaches past the track's overflow and fetches all five, and the assertion
+    // failed for a reason that had nothing to do with this page. Our half of the contract is the markup, and
+    // the lines above are the whole of it. Whether Chrome honours it is Chrome's business.
+    // What survives of the old doors.png traffic test, re-aimed: the carousel costs no screenshot request at
+    // all now, on any load, because there is no <img> left in it to make one. It used to read "doors.png
+    // costs exactly one 200", which was this page's cost back when slide one was a photograph fetched up
+    // front. The five PNGs are still in the repo and still captured by scripts/capture-tour.mjs; a slide that
+    // goes back to being a still shows up here as traffic that this line says should not exist.
+    ok(shots.length === 0, `${view}: the carousel fetches no screenshot at all (png traffic: ${JSON.stringify(shots)})`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------- ANALYTICS
+// Five events, and they exist to answer two questions: which way IN readers take, and whether anyone
+// finishes what they started. The contract this gate holds is NOT "GA4 is configured" -- that is a property
+// ID in a layout and a dashboard nobody here can see. It is that the five events still fire from the five
+// places in the code that are supposed to raise them, with the ids that make them answerable, and that they
+// stay silent where silence is the point. Every one of them is a one-line call next to a behaviour that has
+// its own reasons to be refactored, and a call that quietly stops firing is the failure mode: the numbers do
+// not go wrong, they go missing, and a dashboard reading zero looks exactly like a feature nobody uses.
+// The tag itself never loads in here -- the suite serves on localhost, which is one of the two places
+// Document.astro refuses to measure (see its comment; the other is inside the Overview's frames). So the
+// stub below IS the test rig: track() in common.ts does nothing unless a window.gtag exists, and a stub is
+// indistinguishable from the real one at the only boundary this suite can see.
+task('analytics', 'overview', 9000, async () => {
+  const fresh = async (view) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(() => { window.__ev = []; window.gtag = (kind, name, params) => { if (kind === 'event') window.__ev.push([name, params]); }; });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/${view}/`, { waitUntil: 'networkidle' });
+    // every CTA in here navigates; the click is the measured thing, the navigation is not
+    await page.evaluate(() => document.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault())));
+    return { ctx, page, ev: () => page.evaluate(() => window.__ev) };
+  };
+  // 1. localhost is not a reader. The suite walks every page of a build dozens of times a run, and all of it
+  //    would be traffic. No stub here -- this is the one check that reads the real loader's own decision.
+  {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const tag = [];
+    page.on('request', (r) => { if (r.url().includes('googletagmanager.com')) tag.push(r.url()); });
+    await page.goto(`${base}/overview/`, { waitUntil: 'networkidle' });
+    const live = await page.evaluate(() => typeof window.gtag);
+    ok(tag.length === 0 && live === 'undefined', `analytics: the tag does not load on localhost -- the suite is not a reader (requests ${tag.length}, gtag ${live})`);
+    await ctx.close();
+  }
+  // 2. The Overview's two tiers of CTA and the header switcher. way_in and view_switch are mutually
+  //    exclusive by construction (the switcher is the [data-switch] inside a <nav>); one click counted twice
+  //    would make both numbers unreadable, so the shape of the result is the assertion.
+  {
+    const { ctx, page, ev } = await fresh('overview');
+    await page.click('.ov-cta-lead a:nth-child(2)');
+    await page.click('.sl figcaption a');
+    await page.click('nav.seg a[data-switch="story"]');
+    const e = await ev();
+    const named = e.every(([, p]) => p.view === 'overview' && p.locale === 'en');
+    ok(e.length === 3 && e[0][0] === 'way_in' && e[0][1].place === 'hero' && e[1][0] === 'way_in' && e[1][1].place === 'carousel' && e[2][0] === 'view_switch' && named,
+      `analytics: a hero CTA and a slide CTA are ways in, the header switcher is a switch, and one click raises exactly one event (${JSON.stringify(e.map(([n, p]) => [n, p.place ?? '', p.to]))})`);
+    await ctx.close();
+  }
+  // 3. The Guide: the tour's drop-off curve, which pillars get opened, and what gets taken away.
+  {
+    const { ctx, page, ev } = await fresh('guide');
+    await page.click('[data-door="guided"]'); await page.click('[data-tour-start]'); await page.waitForTimeout(300);
+    await page.click('[data-tour-next]'); await page.waitForTimeout(200);
+    await page.click('#gates .fold > summary'); await page.waitForTimeout(400);
+    // the copy buttons live inside the detail, and the detail is inside the sheet once it is open
+    await page.locator('[data-sheet-dialog] [data-copy]').first().click(); await page.waitForTimeout(200);
+    const e = await ev();
+    const tour = e.filter(([n]) => n === 'tour_progress').map(([, p]) => `${p.stop}/${p.of}:${p.pillar}`);
+    const open = e.find(([n]) => n === 'pillar_open');
+    const copy = e.find(([n]) => n === 'template_copy');
+    ok(tour.length === 2 && tour[0].startsWith('1/26:') && tour[1].startsWith('2/26:'), `analytics: the tour reports the stop it reached, not the button that was pressed (${JSON.stringify(tour)})`);
+    ok(open && open[1].id === 'gates' && copy && copy[1].id.startsWith('gates'), `analytics: opening a pillar and copying a template both name the pillar they are about (${JSON.stringify([open, copy])})`);
+    await ctx.close();
+  }
+  // 4. The Plain view raises the same two events from its own machinery -- and Expand all raises NONE. That
+  //    guard is the reason pillar_open is bound to the summary's click and not to the details' toggle: with
+  //    twenty-six folds, one button would otherwise report twenty-six reads nobody had.
+  {
+    const { ctx, page, ev } = await fresh('plain');
+    await page.locator('details.detail > summary').first().click(); await page.waitForTimeout(150);
+    await page.evaluate(() => document.querySelector('[data-tour-start]').click()); await page.waitForTimeout(300);
+    const before = (await ev()).length;
+    await page.click('[data-toggle-all]'); await page.waitForTimeout(300);
+    const e = await ev();
+    ok(e.filter(([n]) => n === 'pillar_open').length === 1 && e.some(([n, p]) => n === 'tour_progress' && p.tour && p.stop === 1), `analytics: the Plain view names which tour a stop belongs to, and one fold opened by hand is one read (${JSON.stringify(e.map(([n, p]) => [n, p.id ?? p.tour]))})`);
+    ok(e.length === before, `analytics: Expand all is not twenty-six reads -- it raises nothing (${e.length - before} events)`);
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------- VERIFY (the standalone sibling gates)
+// One task per gate, not one lane for all of them. They used to share a single serial lane because each builds
+// a copy of the project that symlinks the real node_modules, so every copy's Astro and Vite caches resolved to
+// ONE shared pair of directories and two overlapping builds raced on re-optimizing them -- an ENOENT rename
+// with nothing to do with the gate under test. scripts/project-copy.mjs now gives each copy a private cache,
+// which is what makes these safe to spread across lanes. verify-overview-break is split further still: it is
+// 14 `astro build`s, so it runs as four shards (see its own header for why it shards rather than forks).
+// At ~42s serial this was the longest lane and set the floor for the whole gate.
+// verify-i18n and verify-story are NOT here: they read source only, so they are `pnpm preflight` and run before
+// the build (scripts/preflight.mjs). What that buys is not the 0.3s they cost in a lane -- it is that a stale
+// translation stamp now fails in under a second instead of after a build and ~90s of browser work.
+// None of these needs a browser or a server; `web: false` spares each one a Chrome launch it would never use.
+const gate = (id, cost, script, args = []) => task(id, 'verify', cost, async () => {
+  const r = spawnSync(process.execPath, [path.join(import.meta.dirname, `${script}.mjs`), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.trimEnd();
+  ok(r.status === 0, `${script}${args.length ? ` ${args.join(' ')}` : ''}: exited ${r.status}\n${out.split('\n').map((l) => '     ' + l).join('\n')}`);
+}, { web: false });
+
+const OV_SHARDS = 4;
+gate('base-path', 4400, 'verify-base-path');
+gate('flourish', 3000, 'verify-flourish-removable');
+for (let k = 1; k <= OV_SHARDS; k++) gate(`ov-break-${k}`, 9000, 'verify-overview-break', ['--shard', `${k}/${OV_SHARDS}`]);
+
+// ---------------------------------------------------------------- TYPES
+// `astro check` -- types and the content schema. It needs no browser, no server and not even the built site, so
+// it is a task here rather than a step in `pnpm validate`: in that serial chain it cost 7.5s of bare wall-clock,
+// and in the pool it disappears inside a 50s lane. It is `first` because slowest-first would schedule the
+// cheapest task LAST, and a type error is something you want to hear about immediately, not at the end.
+// It runs in the real project root, so it uses the real Astro cache -- nothing else in the pool does, because
+// every verify gate works on a copy with a cache of its own.
+task('types', 'types', 7500, async () => {
+  const r = spawnSync(process.execPath, [path.join(import.meta.dirname, '../node_modules/astro/bin/astro.mjs'), 'check'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.trimEnd();
+  ok(r.status === 0, `astro check: exited ${r.status}\n${out.split('\n').map((l) => '     ' + l).join('\n')}`);
+}, { web: false, first: true });
+
+// ---------------------------------------------------------------- run
+if (process.argv.includes('--list')) {
+  for (const d of [...new Set(tasks.map((t) => t.domain))]) console.log(`${d.padEnd(9)} ${tasks.filter((t) => t.domain === d).map((t) => t.id).join(' ')}`);
+  process.exit(0);
 }
 
-await browser.close(); server.close();
-fs.rmSync(SERVE_ROOT, { recursive: true, force: true });
-console.log(`${checks} checks, ${failures.length} failures`);
-failures.slice(0, 30).forEach((f) => console.log(' ✗ ' + f));
-process.exit(failures.length ? 1 : 0);
+if (LANE) {
+  // one task, in this process. A lane that throws is a failure, not a silent zero-check pass.
+  const t = tasks.find((x) => x.id === LANE);
+  if (!t) { console.log(`unknown lane "${LANE}" -- try --list`); process.exit(1); }
+  await setup(t.web);
+  try { await t.fn(); } catch (e) { failures.push(`${t.id}: the lane itself threw -- ${e.stack || e.message}`); }
+  await teardown();
+  failures.forEach((f) => console.log(' ✗ ' + f));
+  console.log(`__E2E_LANE ${t.id} ${checks} ${failures.length}`);
+  process.exit(failures.length ? 1 : 0);
+}
+
+const picked = tasks.filter((t) => (!WANT_DOMAIN || t.domain === WANT_DOMAIN) && (!WANT_TASK || t.id === WANT_TASK));
+if (!picked.length) { console.log(`nothing matches ${WANT_DOMAIN ? `--domain ${WANT_DOMAIN}` : `--task ${WANT_TASK}`} -- try --list`); process.exit(1); }
+
+// the one snapshot, built before any lane starts and read-only to all of them
+if (!fs.existsSync(DIST)) { console.log('no dist/ to test -- run `pnpm build` first'); process.exit(1); }
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-agentic-e2e-'));
+fs.cpSync(DIST, root, { recursive: true });
+const T0 = Date.now();
+const done = new Map();
+// slowest first, so the tail cannot decide the wall-clock -- except for `first` tasks, which jump the queue
+// because they are cheap and high-signal and slowest-first would otherwise run them last (see `task`).
+const queue = [...picked.filter((t) => t.first), ...picked.filter((t) => !t.first).sort((a, b) => b.cost - a.cost)];
+let next = 0;
+
+// A lane's verdict is printed the moment it lands, in completion order, with its failures. Buffering every
+// lane until the slowest one finished meant a failure a 12s lane already knew about was withheld for 90s --
+// which was the whole complaint. The ordered summary still follows at the end, so there is a stable read too.
+const verdictOf = (r) => (r.crashed ? `CRASHED (exit ${r.code})` : r.fails ? `${r.fails} FAILED` : 'ok');
+const live = (t, r) => {
+  console.log(`${r.fails ? '✗' : '✓'} ${t.id.padEnd(14)} ${String(r.checks).padStart(3)} checks  ${(r.ms / 1000).toFixed(1).padStart(5)}s  ${verdictOf(r)}  [${done.size}/${queue.length}, ${((Date.now() - T0) / 1000).toFixed(0)}s in]`);
+  if (r.fails && r.out) console.log(r.out.split('\n').map((l) => '    ' + l).join('\n'));
+};
+
+// --bail: on the first failing lane, stop STARTING tasks. Off by default -- the default run is a gate, and a
+// gate should report everything it can -- and on when you are iterating and only want the next clue.
+// It deliberately does not kill the lanes already in flight. Signalling them looks tidier and is a trap:
+// Playwright installs its own SIGTERM handler, so the signal closes the browser out from under a healthy test,
+// which then reports "Target page, context or browser has been closed" and is counted as a FAILURE that never
+// happened. (Measured: bailing on one real failure fabricated four.) SIGKILL would dodge the handler and
+// orphan the Chrome processes instead. So in-flight lanes are left to finish and report honestly -- a bail
+// costs at most one task's remaining time, and the saving was never there anyway: it is in the tasks not started.
+const BAIL = process.argv.includes('--bail');
+let bailed = false;
+const runLane = (t) => new Promise((resolve) => {
+  const started = Date.now();
+  const child = spawn(process.execPath, [import.meta.filename, '--lane', t.id], {
+    env: { ...process.env, E2E_SERVE_ROOT: root }, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let out = '';                                              // buffered per lane: interleaved lanes are unreadable
+  child.stdout.on('data', (d) => { out += d; });
+  child.stderr.on('data', (d) => { out += d; });
+  child.on('close', (code) => {
+    const m = /^__E2E_LANE \S+ (\d+) (\d+)$/m.exec(out);
+    const r = {
+      ms: Date.now() - started, code,
+      checks: m ? Number(m[1]) : 0,
+      // no marker means the lane died before it could report: count one failure so a crash can never pass
+      fails: m ? Number(m[2]) : 1,
+      out: out.replace(/^__E2E_LANE .*$\n?/m, '').trimEnd(),
+      crashed: !m,
+    };
+    done.set(t.id, r);
+    live(t, r);
+    if (BAIL && r.fails && !bailed) { bailed = true; console.log(`\n--bail: ${t.id} failed, so nothing further will be started (${queue.length - next} tasks). Lanes already running will finish.`); }
+    resolve();
+  });
+});
+const worker = async () => { while (next < queue.length && !bailed) await runLane(queue[next++]); };
+await Promise.all(Array.from({ length: Math.min(LANES, queue.length) }, worker));
+fs.rmSync(root, { recursive: true, force: true });
+
+// The lanes reported themselves as they landed, above, in completion order. This is the same run read back in
+// REGISTRATION order -- a stable read that does not shuffle between runs, and the order the file is written in.
+// Failing lanes get their output here only, not twice: the live pass above already printed it once.
+console.log('');
+let allChecks = 0, allFails = 0, notRun = 0;
+for (const t of picked) {
+  const r = done.get(t.id);
+  if (!r) { notRun++; console.log(`  ${t.id.padEnd(14)}   not run (--bail)`); continue; }
+  allChecks += r.checks; allFails += r.fails;
+  console.log(`  ${t.id.padEnd(14)} ${String(r.checks).padStart(3)} checks  ${(r.ms / 1000).toFixed(1).padStart(5)}s  ${verdictOf(r)}`);
+}
+const lanes = Math.min(LANES, queue.length);
+console.log(`\n${allChecks} checks, ${allFails} failures${notRun ? `, ${notRun} not run` : ''}  [${picked.length} tasks, ${lanes} lanes, ${((Date.now() - T0) / 1000).toFixed(1)}s]`);
+// not running a task is not passing it: a bailed run exits non-zero even if nothing it did run failed
+process.exit(allFails || notRun ? 1 : 0);

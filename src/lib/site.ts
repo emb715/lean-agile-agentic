@@ -1,6 +1,6 @@
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import { loadGuide, loadSite, loadPains, loadTours, loadChecklist, loadThemes, loadPrinciples, loadGlance, loadAdoption, loadSources, loadStory, plainText, mergeLocale } from './data';
+import { loadGuide, loadSite, loadPains, loadTours, loadChecklist, loadThemes, loadPrinciples, loadGlance, loadAdoption, loadSources, loadStory, loadPanels, plainText, mergeLocale } from './data';
 import type { Locale } from '../i18n';
 
 export type Pillar = CollectionEntry<'pillars'> & { untranslated?: boolean };
@@ -29,6 +29,7 @@ export async function loadAll(locale: Locale = 'en') {
     locale, site, guide: loadGuide(locale), pillars, details, pages, byTier,
     pains: loadPains(locale), tours: loadTours(locale), checklist: loadChecklist(locale), themes: loadThemes(locale),
     principles: loadPrinciples(locale), glance: loadGlance(locale), adoption: loadAdoption(locale), sources: loadSources(locale), story: loadStory(locale),
+    panels: loadPanels(locale),
     render,
   };
 }

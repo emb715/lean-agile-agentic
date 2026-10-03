@@ -1,4 +1,4 @@
-import { $$, $1, readData, reduceMotion, initCopy, initMore, initWalk, initViewSwitch, initTheme, initBackToMethod } from './common';
+import { $$, $1, readData, reduceMotion, initCopy, initMore, initWalk, initViewSwitch, initTheme, initBackToMethod, track } from './common';
 import { fmt } from '../i18n/format';
 import { initScorecard } from './scorecard';
 import { initSheet } from './sheet';
@@ -38,11 +38,14 @@ const matches = () => {
   const set = new Set(on.flatMap((p) => p.pillars));
   return D.order.filter((id) => set.has(id));
 };
-$$('[data-door]').forEach((b) => b.addEventListener('click', () => {
-  door = door === b.dataset.door ? null : b.dataset.door!;
+// one implementation of "a door is open": the button toggles, and the hash resolver at the bottom of this
+// file opens one outright for a deep link from the Overview's hero CTAs. null closes all four.
+function openDoor(id: string | null) {
+  door = id;
   $$('[data-door]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.door === door)));
   $$('[data-dpanel]').forEach((p) => { p.hidden = p.dataset.dpanel !== door; });
-}));
+}
+$$('[data-door]').forEach((b) => b.addEventListener('click', () => openDoor(door === b.dataset.door ? null : b.dataset.door!)));
 function applyFilter() {
   const m = matches();
   $$('[data-spread]').forEach((e) => { e.hidden = !!m && !m.includes(e.id); });
@@ -130,10 +133,18 @@ function renderPill() {
   }
   if (mark) $1('[data-bm-label]')!.textContent = fmt(U.backTo, { name: mark.name });
 }
-function tourGo(i: number) { const l = tourList(); tourAt = Math.max(0, Math.min(l.length - 1, i)); renderPill(); scrollToId(l[tourAt], true); }
-$1('[data-tour-start]')!.addEventListener('click', () => { tour = true; tourAt = 0; renderPill(); renderMap(); setTimeout(() => scrollToId(tourList()[0], true), 30); });
+// one call site for "the tour reached a stop", so the drop-off curve counts stops and not button presses:
+// arriving at stop 7 by Next, by a dot, or by starting over is the same fact about the reader.
+function tourGo(i: number) { const l = tourList(); tourAt = Math.max(0, Math.min(l.length - 1, i)); renderPill(); track('tour_progress', { stop: tourAt + 1, of: l.length, pillar: l[tourAt] }); scrollToId(l[tourAt], true); }
+// extracted so the hash resolver can start the tour too: a CTA labelled "Take the tour" that only
+// reveals the start button is not honest about what it does. The button walks you to stop one; the deep
+// link passes false, because there the doors are what the reader should land on (see the resolver below).
+function startTour(walk = true) { tour = true; tourAt = 0; renderPill(); renderMap(); track('tour_progress', { stop: 1, of: tourList().length, pillar: tourList()[0] }); if (walk) setTimeout(() => scrollToId(tourList()[0], true), 30); }
+$1('[data-tour-start]')!.addEventListener('click', () => startTour());
 $1('[data-tour-prev]')!.addEventListener('click', () => tourGo(tourAt - 1));
-$1('[data-tour-next]')!.addEventListener('click', () => { const l = tourList(); if (tourAt >= l.length - 1) { tour = false; tourAt = 0; renderPill(); renderMap(); } else tourGo(tourAt + 1); });
+// finishing is its own fact, and the only one that cannot be read off the stop numbers: a reader who stops
+// at 26 and a reader who presses Finish at 26 look identical in the progress curve.
+$1('[data-tour-next]')!.addEventListener('click', () => { const l = tourList(); if (tourAt >= l.length - 1) { tour = false; tourAt = 0; renderPill(); renderMap(); track('tour_progress', { stop: l.length, of: l.length, pillar: 'finished' }); } else tourGo(tourAt + 1); });
 $1('[data-tour-exit]')!.addEventListener('click', () => { tour = false; tourAt = 0; renderPill(); renderMap(); });
 bm.addEventListener('click', back);
 
@@ -176,6 +187,37 @@ const sheet = initSheet({
     renderMark(); setTimeout(() => scrollToId(to, true), 30);
   },
 });
+// ---------- deep link into a door (/guide/#panel-pain from the Overview's hero CTAs) ----------
+// A fragment on its own cannot reach these panels: they are [hidden], and guide.css makes that
+// display:none !important, so the browser will not even scroll to the target. This is what opens them.
+// JavaScript-only, which costs nothing in parity: the doors are buttons with a click handler and have
+// never had a no-JS path, so there is none to keep. The three values are disjoint from everything
+// sheet.resolveHash accepts (#<pillar>/detail, or an id inside a details.fold), so both resolvers read
+// the same hash and at most one of them recognises it.
+const DOORS: Record<string, string> = { 'panel-pain': 'pain', 'panel-browse': 'browse', 'panel-guided': 'guided' };
+// .g-ways is the block holding the "choose your own way in" label and the row of four doors; the panels
+// sit directly under it. Landing on the panel put the panel's top edge at the top of the screen and both
+// of those off it, so the reader arrived having no sight of what they chose or what else was on offer.
+const ways = $1('.g-ways')!;
+const scrollToDoors = () => scrollTo({ top: Math.max(0, ways.getBoundingClientRect().top + scrollY - 54), behavior: reduceMotion() ? 'auto' : 'smooth' });
+function resolveDoorHash() {
+  const id = location.hash.slice(1);
+  const d = DOORS[id];
+  if (!d) return;
+  openDoor(d);
+  // the guided door: starting the tour is what the reader asked for. It starts without walking to stop
+  // one, so that this last scroll is the only one, whichever of the three doors the link opened.
+  if (d === 'guided') startTour(false);
+  scrollToDoors();
+  // the browser keeps trying to scroll to the fragment while the document loads, and the panel only
+  // becomes findable once openDoor has unhidden it — so on a cold load its scroll lands after this one
+  // and puts the panel's top edge back at the top of the screen. Repeating on load makes this the last
+  // word. On a hashchange the document is already complete and the scroll above is the only one.
+  if (document.readyState !== 'complete') addEventListener('load', scrollToDoors, { once: true });
+}
+addEventListener('hashchange', resolveDoorHash);
+
 renderMap(); onScroll();
 flourish.apply();
 sheet.resolveHash();
+resolveDoorHash();

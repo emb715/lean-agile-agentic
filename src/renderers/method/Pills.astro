@@ -7,6 +7,6 @@ const { ids, pillars, locale, bare = false } = Astro.props;
 const byId = new Map(pillars.map((p) => [p.id, p]));
 const guide = viewHref(locale, 'guide');
 const missing = ids.filter((id) => !byId.has(id));
-if (missing.length) throw new Error(`method.yaml names unknown pillars: ${missing.join(', ')}`);
+if (missing.length) throw new Error(`unknown pillar ids, check the calling page's yaml: ${missing.join(', ')}`);
 ---
 <span class="pills">{!bare && <span class="lbl">{ui(locale).methodPillars}</span>}{ids.map((id) => <a class="pill" href={`${guide}#${id}`}>{byId.get(id)!.data.short}</a>)}</span>

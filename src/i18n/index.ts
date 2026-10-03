@@ -13,8 +13,16 @@ export const ui = (locale: Locale = DEFAULT_LOCALE): UI => dict[locale];
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** English is unprefixed (/plain/), every other locale lives under its code (/es/plain/); both under the base. */
 export const prefix = (locale: Locale) => BASE + (locale === DEFAULT_LOCALE ? '' : `/${locale}`);
-export type View = 'method' | 'plain' | 'guide' | 'story';
-/** Method is the one-page map of the method and the default view; the other three read the 26 pillars. */
-export const VIEWS: View[] = ['method', 'plain', 'guide', 'story'];
+export type View = 'overview' | 'method' | 'plain' | 'guide' | 'story';
+/** Overview is the home, the short version; the other four read the pillars or the method. */
+export const VIEWS: View[] = ['overview', 'method', 'plain', 'guide', 'story'];
 export const viewHref = (locale: Locale, view: View) => `${prefix(locale)}/${view}/`;
 export const methodHref = (locale: Locale) => viewHref(locale, 'method');
+/** The Story is one text in three looks. Each look has an address, so a look can be linked and shared; the toggle in the
+ *  page swaps the look in place and rewrites the address to match, which is why the two can never disagree. */
+export type Look = 'night' | 'newspaper' | 'comic';
+export const LOOKS: Look[] = ['night', 'newspaper', 'comic'];
+/** Night desk is the Story's own address: it is the default, and /story/night/ would be a second name for one page. */
+export const lookHref = (locale: Locale, look: Look) => look === 'night' ? viewHref(locale, 'story') : `${viewHref(locale, 'story')}${look}/`;
+/** The comic cut: the panels on their own, without the pillars. */
+export const panelsHref = (locale: Locale) => `${viewHref(locale, 'story')}panels/`;

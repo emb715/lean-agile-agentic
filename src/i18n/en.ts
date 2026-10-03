@@ -18,6 +18,7 @@ export const en = {
   themePaper: 'paper',
   themeNight: 'night',
   viewStory: 'Story',
+  viewOverview: 'Overview',
   langLabel: 'Language',
   langEn: 'EN',
   langEs: 'ES',
@@ -155,6 +156,23 @@ export const en = {
   readerNext: 'Next pillar',
   readerClose: 'Close · esc',
   storyLens: 'Lens',
+  // the comic cut: the panels on their own
+  panelsTitle: 'The life of one change, drawn · Lean Agentic',
+  panelsHeading: 'The life of one change, drawn',
+  panelsLede: 'The same twelve chapters as a comic. Each panel retells its chapter; the chapter itself, and the safeguard it names, are in the story.',
+  panelsAria: 'The story as comic panels',
+  panelsCover: 'Cover',
+  panelsRead: 'Read the chapter',
+  panelsBack: 'Read the story',
+  panelsLink: 'See it drawn',
+  panelsNote: 'The drawings are decoration: everything they say is written out under each one, and at more length in the story.',
+  panelsPlay: 'Play the comic',
+  panelsPause: 'Pause',
+  panelsPlayAria: 'Play the comic panel by panel',
+  panelsSpeed: 'Pace',
+  panelsSeconds: '{n}s a panel',
+  panelsNext: 'Next',
+  panelsIn: '{n}s',
   // method page (one-page overview)
   viewMethod: 'Method',
   backToMethod: 'Back to the method',
@@ -162,6 +180,11 @@ export const en = {
   methodPillars: 'Pillars',
   routeStory: 'Follow one change',
   routeStoryHint: 'From idea to production, one safeguard at a time',
+  // overview home: the screenshot slider
+  slidesAria: 'How to read the guide, as screenshots',
+  slidesHint: 'Scroll with the left and right arrow keys.',
+  slidePrev: 'Previous slide',
+  slideNext: 'Next slide',
 } as const;
 
 export type UI = { [K in keyof typeof en]: string };

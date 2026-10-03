@@ -1,4 +1,4 @@
-import { $$, $1, readData, scrollToId, initCopy, initMore, initToggleAll, initSpy, initWalk, initViewSwitch, initTheme } from './common';
+import { $$, $1, readData, scrollToId, initCopy, initMore, initToggleAll, initSpy, initWalk, initViewSwitch, initTheme, track } from './common';
 import { initScorecard } from './scorecard';
 import { rankPillars, pickSummary, type PillarLite } from '../lib/logic';
 import type { Pain, Tour, Checklist } from '../lib/data';
@@ -19,6 +19,14 @@ initCopy(); initMore(); initToggleAll(); initWalk(); initViewSwitch(); initTheme
   det.open = true; requestAnimationFrame(() => (m ? el : el).scrollIntoView({ block: 'start' }));
 })();
 initSpy((id) => { $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === id)); });
+// "a pillar was opened" in this view is its detail fold being opened BY HAND. On the summary's click, not
+// on the details' toggle: Expand all flips all twenty-six at once, and twenty-six opens that nobody read
+// would drown the ones somebody did. Only the opening direction counts -- closing is not a second read.
+document.addEventListener('click', (e) => {
+  const s = (e.target as Element).closest('details.detail > summary');
+  const det = s?.parentElement as HTMLDetailsElement | undefined;
+  if (det && !det.open) track('pillar_open', { id: det.closest('article[id]')?.id ?? 'unknown', from: 'fold' });
+});
 
 // ---- peek data: read from the rendered page, like the original ----
 interface Peek { num: string; name: string; tier: string; rule: string; goal: string; body: string; srcs: number }
@@ -122,12 +130,15 @@ function renderTour() {
   }));
   syncStack();
 }
-function tourGo(i: number) { if (!tour) return; tourAt = Math.max(0, Math.min(tour.stops.length - 1, i)); renderTour(); scrollToId(tour.stops[tourAt]); }
+// one call site for "the tour reached a stop", as in the Guide: arriving at stop 7 by Next, by a dot or by
+// starting over is the same fact. `tour` names WHICH tour -- this view has several, the Guide has one.
+function tourGo(i: number) { if (!tour) return; tourAt = Math.max(0, Math.min(tour.stops.length - 1, i)); renderTour(); track('tour_progress', { stop: tourAt + 1, of: tour.stops.length, pillar: tour.stops[tourAt], tour: tour.id }); scrollToId(tour.stops[tourAt]); }
 $$('[data-tour-start]').forEach((b) => b.addEventListener('click', () => {
-  tour = D.tours.find((t) => t.id === b.dataset.tourStart) ?? null; tourAt = 0; closePeek(); renderTour(); if (tour) setTimeout(() => scrollToId(tour!.stops[0]), 40);
+  tour = D.tours.find((t) => t.id === b.dataset.tourStart) ?? null; tourAt = 0; closePeek(); renderTour();
+  if (tour) { track('tour_progress', { stop: 1, of: tour.stops.length, pillar: tour.stops[0], tour: tour.id }); setTimeout(() => scrollToId(tour!.stops[0]), 40); }
 }));
 $1('[data-tour-prev]')!.addEventListener('click', () => tourGo(tourAt - 1));
-$1('[data-tour-next]')!.addEventListener('click', () => { if (tour && tourAt >= tour.stops.length - 1) { tour = null; tourAt = 0; renderTour(); } else tourGo(tourAt + 1); });
+$1('[data-tour-next]')!.addEventListener('click', () => { if (tour && tourAt >= tour.stops.length - 1) { track('tour_progress', { stop: tour.stops.length, of: tour.stops.length, pillar: 'finished', tour: tour.id }); tour = null; tourAt = 0; renderTour(); } else tourGo(tourAt + 1); });
 $1('[data-tour-exit]')!.addEventListener('click', () => { tour = null; tourAt = 0; renderTour(); });
 
 initScorecard(D.checklist);

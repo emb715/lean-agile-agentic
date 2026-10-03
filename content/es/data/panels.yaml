@@ -1,0 +1,56 @@
+# sourceHash: 7ae85fb8b513
+cover:
+  kicker: Una historia Lean Agentic
+  titleA: LA VIDA DE
+  titleB: UN CAMBIO
+  starring: Con {team} y {agent}
+  tag: De la idea a producción
+chapters:
+  - id: issue
+    caption: Una idea se vuelve un issue chico, con verificaciones que una máquina puede correr.
+    bubbles: ['Primero el plan, en el issue.']
+    notes: { scope: 'FUERA DE ALCANCE: UI de facturación' }
+  - id: context
+    caption: '{agent} carga solo lo que coincide. Todo lo demás espera.'
+    bubbles: []
+    notes: { repo: todo el repositorio, match: SOLO CARGA SI COINCIDE }
+  - id: boundary
+    caption: Trabaja dentro de un límite que no puede ensanchar.
+    bubbles: ['Leo. Abro un PR. Nada más.']
+    notes: { box: devcontainer · sin secretos del host, ask: PREGUNTA PRIMERO, never: NUNCA, secrets: SECRETOS }
+  - id: rules
+    caption: Una regla que nombra un evento lleva un hook, no un recordatorio.
+    bubbles: ['Bloqueado. Lee .env.example.']
+    notes: { clack: ¡CLAC! }
+  - id: commit
+    caption: '{agent} commitea como todo {team}: mismas skills, mismo lugar.'
+    bubbles: []
+    notes: {}
+  - id: green
+    caption: Un comando corre todas las compuertas y se detiene en el primer rojo.
+    bubbles: ['Pruebas en rojo. Lo arreglo.']
+    notes: { stop: ¡ALTO! }
+  - id: ci
+    caption: El pull request se encuentra con CI.
+    bubbles: ['El mismo comando que en la laptop. Falla cerrado.']
+    notes: {}
+  - id: review
+    caption: Las rondas baratas filtran primero. Las personas miran donde está el impacto.
+    bubbles: []
+    notes: { round1: ronda 1 · bot, round2: ronda 2 · bot, person: una persona, low: 'impacto: bajo → auto', med: 'impacto: medio', high: 'impacto: ALTO' }
+  - id: production
+    caption: Producción es donde {agent} se detiene.
+    bubbles: ['Tú decides.', 'Aprobado. Detrás de un flag.']
+    notes: { production: PRODUCCIÓN, kill: PARAR, rehearsed: ensayado }
+  - id: measure
+    caption: '¿Valió lo que costó? {Team} cuenta el retrabajo.'
+    bubbles: ['Menos trabajo rehecho, sprint a sprint.']
+    notes: { metric: tasa de arreglos posteriores }
+  - id: drift
+    caption: Una revisión agendada encuentra el óxido, no una caída.
+    bubbles: []
+    notes: { month: +1 MES, stale: ¡VENCIDO! }
+  - id: next
+    caption: Dos archivos cortos, y la próxima persona ya está adentro.
+    bubbles: ['Empieza por estos dos.']
+    notes: { scorecard: tablero, tiers: [Nivel 0, Nivel 1, Nivel 2 · sigue, Nivel 3] }

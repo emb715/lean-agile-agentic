@@ -1,6 +1,6 @@
 ---
 // Opens the view the reader used last, in Spanish; every view is also directly linkable.
-const DEFAULT_VIEW = 'method';
+const DEFAULT_VIEW = 'overview';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <!doctype html>
@@ -11,9 +11,9 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta http-equiv="refresh" content={`0; url=${BASE}/es/${DEFAULT_VIEW}/`} />
     <script is:inline define:vars={{ DEFAULT_VIEW, BASE }}>
       var v = DEFAULT_VIEW;
-      try { var s = localStorage.getItem('lean-agentic-view'); if (s === 'method' || s === 'plain' || s === 'guide' || s === 'story') v = s; } catch (e) {}
+      try { var s = localStorage.getItem('lean-agentic-view'); if (s === 'overview' || s === 'method' || s === 'plain' || s === 'guide' || s === 'story') v = s; } catch (e) {}
       location.replace(BASE + '/es/' + v + '/' + location.hash);
     </script>
   </head>
-  <body><p><a href={`${BASE}/es/method/`}>El método en una página</a> · <a href={`${BASE}/es/guide/`}>Vista Guía</a> · <a href={`${BASE}/es/plain/`}>Vista Simple</a></p></body>
+  <body><p><a href={`${BASE}/es/overview/`}>Empieza aquí · el resumen</a> · <a href={`${BASE}/es/method/`}>El método en una página</a> · <a href={`${BASE}/es/guide/`}>Vista Guía</a> · <a href={`${BASE}/es/plain/`}>Vista Simple</a></p></body>
 </html>

@@ -2,7 +2,7 @@
 // The detail lives once in the page, inside its <details class="fold">, which stays as the no-JS fallback.
 // Opening the sheet MOVES that content into the <dialog>; closing puts it back. Native <dialog> gives the focus
 // trap, Esc and an inert page behind. Deep links: #gates/detail, or any anchor inside a detail (#gates-code-2).
-import { $$, $1, reduceMotion } from './common';
+import { $$, $1, reduceMotion, track } from './common';
 
 export interface SheetHooks {
   info(id: string): { name: string; tierText: string };
@@ -53,6 +53,10 @@ export function initSheet(h: SheetHooks) {
     const info = h.info(id);
     $1('[data-sheet-num]', dlg!)!.textContent = document.querySelector(`#${CSS.escape(id)} .gnum`)?.textContent ?? '';
     $1('[data-sheet-tier]', dlg!)!.textContent = info.tierText; $1('[data-sheet-name]', dlg!)!.textContent = info.name;
+    // "a pillar was opened" in the Guide is the sheet opening on it. Measured here rather than on the
+    // summary that triggers it, because the sheet is also reached by a deep link, by Prev/Next inside the
+    // sheet itself, and by a cross-reference jump -- four doors onto one fact.
+    if (cur?.id !== id) track('pillar_open', { id, from: cur ? 'sheet' : 'page' });
     cur = { id, origin, details, fold };
     if (!dlg!.open) { dlg!.showModal(); html.classList.add('sheet-open'); }
     bodyEl.scrollTop = 0; observe(); updateNav();

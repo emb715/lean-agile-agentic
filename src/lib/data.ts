@@ -45,7 +45,10 @@ export interface Checklist { storageKey: string; sample: string[]; tiers: string
 export interface Theme { name: string; pillars: string[] }
 export interface Principle { title: string; text: string; drivers: { id: string; label: string }[] }
 export interface Principles { eyebrow: string; title: string; intro: string; rules: Principle[] }
-export interface GlanceRow { id: string; label: string; lives: string; enforced: string; prevents: string }
+// No `label`: a row is named by its pillar's own `short`, looked up by `id`. It used to carry a label of its
+// own and 16 of the 26 had drifted from the pillar they name ("Issue workflow" for "Issues to roadmap"), in two
+// languages. One name per pillar, in one place, is the only shape that cannot drift.
+export interface GlanceRow { id: string; lives: string; enforced: string; prevents: string }
 export interface Glance { eyebrow: string; title: string; intro: string; rows: GlanceRow[]; footnote: string }
 export interface Adoption { eyebrow: string; title: string; blurb: string; intro: string }
 export interface SourceEntry { title: string; url: string; publisher: string; use: string; citedIn: { id: string; label: string }[] }
@@ -92,6 +95,61 @@ export interface MethodData {
   adopt: { eyebrow: string; title: string; intro: string };
   more: { title: string; text: string; links: { view: 'plain' | 'guide' | 'story'; t: string; v: string }[] };
 }
+/** The Overview home: the guide's short version. Shares its hero copy vocabulary with MethodData. */
+export interface OverviewData {
+  title: string; description: string;
+  hero: {
+    eyebrow: string; title: string; lede: string;
+    /** `break` splits the last item's `k` into the result's two painted lines: it is the first line's
+     *  text and must be a leading slice of `k` that leaves something behind. The renderer throws
+     *  otherwise, so the copy is never retyped and the accessible name stays the whole string. */
+    equation: { k: string; t: string; v: string; break?: string }[];
+    /** `at` is the id the CTA opens inside the view, appended to the href as a fragment by the page's
+     *  `sw()` helper. Optional: without it the CTA lands on the view's own top.
+     *  No look sub-path: every CTA opens a view's own top-level route, which is what keeps this shape —
+     *  and the hero that reads it — independent of the look sub-paths under /story/.
+     *  `note` is the one quiet line the row carries BENEATH itself, not inside the chip that declares it:
+     *  the first entry to carry one supplies it, so the copy lives next to the view it qualifies.
+     *  No hinge label either: the row's two tiers are two centred lines, so the break carries the
+     *  demotion and a mono "Or" beside the specimens was a third thing to read on their line.
+     *  `as` is both the tier and the drawing: an entry that carries one is a way IN (line one, drawn as it
+     *  says), and an entry without one is a specimen chip (line two). The tiering used to be a count in the
+     *  renderer, which is a number the template and the content had to keep agreeing on. */
+    ctas: { t: string; view: 'method' | 'plain' | 'guide' | 'story'; at?: string; note?: string; as?: 'sticker' | 'drawn' | 'link' }[];
+  };
+  seats: { label: string; note: string; items: { k: string; v: string }[] };
+  gains: { eyebrow: string; title: string; intro: string; note: string; items: { big: string; line: string; pillars: string[] }[] };
+  how: {
+    /** Not painted: the carousel's visually hidden h2, so the region has a name in the heading outline. */
+    title: string;
+    /** `id` is the merge key, not rendered copy: mergeLocale above matches object arrays by `id` when one is
+     *  present, so a future content/es/data/overview.yaml can re-caption a single slide without restating
+     *  the other four in order. No template reads it; a dead-code sweep should leave it alone. */
+    /** `embed` replaces the PNG with the live view in an iframe — same frame, same mat, but rendered rather
+     *  than photographed, so it cannot go stale the way a screenshot does. `img` stays: it is the slide's
+     *  authored still, and dropping `embed` is how a slide goes back to being one.
+     *  `at` is the fragment that puts the embedded view in the state the caption describes. `look` is the
+     *  Story's costume, and the only place on this page a look sub-path is addressed: a frame is a picture
+     *  OF a view, not a link into one. The two are never both set — a look has no doors to deep-link into. */
+    slides: { id: string; img: string; alt: string; caption: string; embed?: { view: 'guide' | 'story' | 'plain'; at?: string; look?: 'newspaper' | 'comic' }; cta: { t: string; view: 'guide' | 'story' | 'plain' } }[];
+  };
+  /** No eyebrow: the band's title IS "Go deeper", so a label above it repeated the heading word for word. */
+  deeper: { title: string; text: string; links: { view: 'method' | 'guide' | 'plain' | 'story'; t: string; v: string }[] };
+}
+/** A comic panel's prose. `notes` are the labels drawn into the scene; the panel component names the keys it reads,
+ *  so a key a panel does not read is dead copy and a key it reads but the yaml lacks is a blank label. */
+export interface PanelCopy { id: string; caption: string; bubbles: string[]; notes: Record<string, string | string[]> }
+export interface CoverCopy { kicker: string; titleA: string; titleB: string; starring: string; tag: string }
+/** The agent's shell and the three teammates, one palette per cast member, in story.yaml's cast order. */
+export interface CastPalette { bot: string; one: string; two: string; three: string }
+export interface Panels { casts: CastPalette[]; cover: CoverCopy; chapters: PanelCopy[] }
+
+/** The palette as the custom properties the panels read. Written server-side for the first cast member and rewritten on
+ *  the element by the cast switcher, so a repaint is four property writes rather than a re-render. */
+export const castVars = (p: CastPalette) => `--cp-bot:${p.bot};--cp-one:${p.one};--cp-two:${p.two};--cp-three:${p.three}`;
+
+export const loadPanels = (locale: Locale = 'en') => read<Panels>('panels.yaml', locale);
+export const loadOverview = (locale: Locale = 'en') => read<OverviewData>('overview.yaml', locale);
 export const loadMethod = (locale: Locale = 'en') => read<MethodData>('method.yaml', locale);
 export const loadStory = (locale: Locale = 'en') => read<StoryData>('story.yaml', locale);
 export const loadGuide = (locale: Locale = 'en') => read<GuideCopy>('guide.yaml', locale);

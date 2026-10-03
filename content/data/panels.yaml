@@ -1,0 +1,74 @@
+# The comic cut of the Story: a cover and one drawn panel per chapter. Only prose lives here — every filename, command, branch
+# and bit of tool chrome in a panel (AGENTS.md, $ pnpm validate, feat(api): add PATCH) is hardcoded in the panel component,
+# because it is an identifier a reader types, not a sentence a translator rewrites.
+#
+# `caption` is the panel's one-line retelling of its chapter: it may not add a claim the chapter does not already make.
+# `bubbles` are what the cast says. `notes` are the labels drawn into the scene. {team}/{Team}/{agent} are filled from
+# story.yaml's cast, the same way the chapters are. scripts/verify-story.mjs checks the ids line up with story.yaml.
+# One palette per cast member in story.yaml, in the same order: the agent's shell and the three teammates who appear in
+# the panels. Switching teams repaints them, so the comic is about the team the page names rather than about one team
+# drawn six times. The Orchard team keeps the original colours. Everything else in a panel -- the sky, the caption boxes,
+# the signs, the newcomer in the last panel -- is fixed: those are the set, not the cast.
+# scripts/verify-story.mjs checks there is exactly one palette per cast member.
+casts:
+  - { bot: oklch(0.72 0.11 170), one: oklch(0.6 0.17 25), two: oklch(0.72 0.14 85), three: oklch(0.58 0.1 260) }    # Kestrel · Pip
+  - { bot: oklch(0.78 0.13 75), one: oklch(0.52 0.15 285), two: oklch(0.68 0.12 200), three: oklch(0.62 0.14 20) }  # Lantern · Juno
+  - { bot: oklch(0.62 0.09 250), one: oklch(0.66 0.16 42), two: oklch(0.63 0.12 160), three: oklch(0.55 0.13 310) } # Harbor · Sable
+  - { bot: oklch(0.72 0.09 235), one: oklch(0.63 0.2 32), two: oklch(0.7 0.16 145), three: oklch(0.55 0.12 255) }   # Orchard · Otto
+  - { bot: oklch(0.76 0.1 200), one: oklch(0.56 0.16 300), two: oklch(0.7 0.13 125), three: oklch(0.6 0.13 55) }    # Fjord · Nova
+  - { bot: oklch(0.68 0.13 310), one: oklch(0.64 0.17 50), two: oklch(0.66 0.11 220), three: oklch(0.6 0.14 150) }  # Atlas · Quill
+cover:
+  kicker: A Lean Agentic story
+  titleA: THE LIFE OF
+  titleB: ONE CHANGE
+  starring: Starring {team} & {agent}
+  tag: From idea to production
+chapters:
+  - id: issue
+    caption: One idea becomes one small issue, with checks a machine can run.
+    bubbles: [Plan on the issue first.]
+    notes: { scope: 'OUT OF SCOPE: billing UI' }
+  - id: context
+    caption: '{agent} packs only what matches. Everything else waits.'
+    bubbles: []
+    notes: { repo: the whole repo, match: LOADS ONLY ON A MATCH }
+  - id: boundary
+    caption: It works inside a boundary it cannot widen.
+    bubbles: [I read. I open a PR. That's it.]
+    notes: { box: devcontainer · no host secrets, ask: ASK FIRST, never: NEVER, secrets: SECRETS }
+  - id: rules
+    caption: A rule that names an event gets a hook, not a reminder.
+    bubbles: [Blocked. Read .env.example instead.]
+    notes: { clack: CLACK! }
+  - id: commit
+    caption: '{agent} commits like the rest of {team}: same skills, same slot.'
+    bubbles: []
+    notes: {}
+  - id: green
+    caption: One command runs every gate and stops at the first red.
+    bubbles: [Tests red. Fixing now.]
+    notes: { stop: STOP! }
+  - id: ci
+    caption: The pull request meets CI.
+    bubbles: [Same command as the laptop. Fails closed.]
+    notes: {}
+  - id: review
+    caption: Cheap rounds filter first. People look where the impact is.
+    bubbles: []
+    notes: { round1: round 1 · bot, round2: round 2 · bot, person: a person, low: 'impact: low → auto', med: 'impact: med', high: 'impact: HIGH' }
+  - id: production
+    caption: Production is where {agent} stops.
+    bubbles: [Your call., Approved. Behind a flag.]
+    notes: { production: PRODUCTION, kill: KILL, rehearsed: rehearsed }
+  - id: measure
+    caption: Did it earn its keep? {Team} counts the rework.
+    bubbles: ['Less redone work, every sprint.']
+    notes: { metric: follow-up fix rate }
+  - id: drift
+    caption: A scheduled check finds the rot, not an outage.
+    bubbles: []
+    notes: { month: +1 MONTH, stale: STALE! }
+  - id: next
+    caption: Two short files, and the next person is in.
+    bubbles: [Start with these two.]
+    notes: { scorecard: scorecard, tiers: [Tier 0, Tier 1, Tier 2 · next, Tier 3] }

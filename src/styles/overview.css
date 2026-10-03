@@ -1,0 +1,533 @@
+/* CSS for the Overview home: the guide's short version. Mirrors method.css patterns.
+   The palette is namespaced --ov-*, declared here in two blocks, so it cannot collide with
+   tokens.guide.css (shared by four other renderers); that file is still imported first and read
+   only for --font-sans / --font-mono / --font-hand and its color-scheme on both themes.
+   Sixteen --ov-* tokens are declared here. Eleven carry a colour of their own: bg, card, tape, ink,
+   ink2, ink3, accent, accent-bg, accent-2, swipe-bg, swipe-ink. Their values are the instrument-panel
+   neutral register and come from that decision, not from the mock this page was drawn against: the ground is
+   achromatic and inert, the card sits one tonal notch off the page rather than being a second
+   material, and exactly one saturated hue is spent on "a decision is offered here" -- which is why the
+   swipe behind the result is the page's only mass of chroma, and what makes it unmissable. Depth is
+   carried by edge (hairline plus hard offset), never by colour, and nothing on this page blurs.
+   The other five are derived: --ov-line and --ov-line2 (alphas of the current theme's ink, the way
+   hairlines are written inline), --ov-edge (the control border, a heavier alpha of the same ink), and
+   --ov-shadow and --ov-press, which are described where they are declared. All five re-derive from
+   --ov-ink, so the two palette blocks below are the only place a colour is ever restated.
+   --ov-shadow used to carry two unrelated recipes at once; it is now one concept (see --ov-press /
+   --ov-shadow below). --ov-accent-bg is the one token in that census nothing consumes: the equation's
+   result stopped being a tinted card and became the swipe pair. Declared, painted by nothing -- it is
+   the ready-made hover tint, an 8% wash of the accent, and it stays. */
+:root{
+  --ov-bg:#F2F2EF;--ov-card:#FFFFFF;--ov-tape:#DEDED8;
+  --ov-ink:#15161A;--ov-ink2:#4A4E57;--ov-ink3:#5F646F;
+  --ov-accent:#2039C9;--ov-accent-bg:#E6EAFB;--ov-accent-2:#0B6E45;
+  --ov-swipe-bg:#BCE62B;--ov-swipe-ink:#15161A;
+  /* TWO SHADOW CONCEPTS, one token each. Neither ever blurs: a shadow on this page is not cast light,
+     it is a second impression of the object's own edge, printed in the desk's ink and offset.
+     --ov-press is the pressed edge: the drawn border extruded, so it takes the FULL ink the border
+     already carries (at an alpha, beside a 100% border, it reads as misregistration). It is the one
+     lift on the page that is perceivable at all in dark. The mock's own recipe for its primary button.
+     --ov-shadow is the paper drop under a print, a mat, a tape strip or a control: ink at an alpha in
+     BOTH themes, the --ov-line idiom below, so there is one weight and no second colour to drift. */
+  --ov-press:2px 2px 0 var(--ov-ink);
+  --ov-shadow:color-mix(in srgb,var(--ov-ink) 18%,transparent);
+  /* Hairlines and the control edge are alphas of the current theme's ink, declared once: --ov-ink is
+     re-bound per theme, so these stay the same weight in both with no second value to drift.
+     --ov-line and --ov-line2 are DECORATIVE ONLY — never border a control, never carry state. Their
+     uses (.ov-sec rules, .ov-gains rows, the seat card's edge, code, and the hairline inside the
+     slider's print mats) either suggest groupings that <section>, <ul> and the headings already convey, or edge
+     content rather than a control, which is why 1.4.11 does not reach them and they may stay soft.
+     --ov-edge is the control border, and the only token allowed to be one: measured against both
+     grounds it carries 3.54:1 on --ov-bg and 3.65:1 on --ov-card in light, 5.01:1 and 4.86:1 in dark,
+     so the three control families it identifies (.seg's nine links and buttons, the two 44px .sl-btn
+     arrows, the four .ov-more .links cards) clear 1.4.11 in both themes. --ov-line2 used to border all
+     three at 1.79:1, which is what this split fixes. */
+  --ov-line:color-mix(in srgb,var(--ov-ink) 18%,transparent);
+  --ov-line2:color-mix(in srgb,var(--ov-ink) 28%,transparent);
+  --ov-edge:color-mix(in srgb,var(--ov-ink) 52%,transparent);
+}
+html[data-theme="dark"]{
+  --ov-bg:#101216;--ov-card:#191C22;--ov-tape:#2E333D;
+  --ov-ink:#ECEDF2;--ov-ink2:#ADB3C0;--ov-ink3:#868D9C;
+  --ov-accent:#8CA2FF;--ov-accent-bg:#1A2142;--ov-accent-2:#7FD6A3;
+  --ov-swipe-bg:#B4DE2A;--ov-swipe-ink:#121509;
+  /* 14%, not 18%: a light-on-dark offset reads louder than a dark-on-light one at equal alpha, so the
+     alpha is picked to match light's MEASURED weight rather than its number — ink at 14% on dark
+     ground is 1.43:1 against --ov-bg and 1.48:1 against --ov-card, where light's 18% is 1.46:1 and
+     1.47:1. The inherited rgba(0,0,0,.55) measured 1.09:1: a black drop on a near-black desk, which is
+     why .sl .shot's lift and .sl-btn's were simply absent in dark. --ov-press carries the only hard
+     lift that needs to be unmissable; a 3:1 control edge, if one is ever wanted here, is --ov-edge. */
+  --ov-shadow:color-mix(in srgb,var(--ov-ink) 14%,transparent);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ov-bg);color:var(--ov-ink);font:16.5px/1.65 var(--font-sans);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+a{color:var(--ov-accent)}
+/* td, dd and code are defensive, not dead: inlineMd() runs the .v and .cap strings through marked, so a
+   future line of yaml copy can emit them without arriving unstyled. Nothing on the page emits them today. */
+p,li,td,dd{text-wrap:pretty}
+code{font:500 .88em var(--font-mono);background:var(--ov-card);border:1px solid var(--ov-line);padding:0 .3em;border-radius:3px}
+::selection{background:var(--ov-swipe-bg);color:var(--ov-swipe-ink)} /* the one cue a UA rule forbids making non-colour, so it takes the swipe pair */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--ov-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section[id]{scroll-margin-top:24px}
+
+.skip{position:absolute;left:-9999px;top:8px;background:var(--ov-bg);color:var(--ov-accent);border:1px solid var(--ov-accent);padding:8px 12px;z-index:100}
+.skip:focus{left:8px}
+/* the WRAPPER, not the two buttons: hiding only [data-theme-set] left the role=group behind as an empty
+   named group in the accessibility tree. .seg[role="group"] is the theme pair alone — the view and
+   language segments are <nav>. Without JS the pair is focusable, announces a pressed state and does nothing. */
+html:not(.js) .seg[role="group"]{display:none}
+
+/* THE READING COLUMN, and the one band allowed to leave it. The column used to be .ov-wrap's own
+   max-width plus its side padding, which made the wrap a hard ceiling on every descendant: the carousel
+   stretched to the column's edge and stopped there, reading as a wide element inside the article rather
+   than as a different kind of space. The cap now sits on the two things that want it — the top bar, and
+   every direct child of <main> — and <main> is a three-track grid whose MIDDLE track is the column, so
+   #how takes grid-column 1/-1 and lands on the viewport's own edges. No vw arithmetic anywhere: 100% of
+   main is the scrollbar-free width where 100vw is not, which is why this cannot overflow the document.
+   --ov-col is the column's CONTENT width, the gutters added on top, so both numbers stay the ones the
+   wrap painted: 1016 + 2x32 = 1080 at desktop, viewport - 2x16 at phone. */
+:root{--ov-col:1016px;--ov-gut:16px}
+@media (min-width:700px){:root{--ov-gut:32px}}
+/* no bottom padding: the last band is full-bleed and filled, and it carries that space as its own
+   padding-bottom (see #gains), so the page ends in the band rather than on a strip of ground below it */
+.ov-wrap{margin:0 auto;padding:clamp(18px,3vw,36px) 0 0}
+/* one recipe for "sit in the column", used by the bar above main, main's own middle track, and the
+   slider's arrow rail — the one part of the full-bleed band that belongs to the reader's column */
+.ov-top,.sl-nav{max-width:calc(var(--ov-col) + var(--ov-gut)*2);margin-inline:auto;padding-inline:var(--ov-gut)}
+main{display:grid;grid-template-columns:minmax(0,1fr) min(var(--ov-col),calc(100% - var(--ov-gut)*2)) minmax(0,1fr)}
+main>*{grid-column:2}
+
+/* top bar */
+/* the bar used to be tight because the hero below it had to put its CTA pair inside a 900px-tall
+   viewport. That budget was given up deliberately: the bar read as glued to the eyebrow under it, and a
+   control strip that touches the headline reads as part of the headline. See the fold note below. */
+.ov-top{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-bottom:clamp(28px,3.2vw,40px)}
+.ov-brand{font:500 12px/1 var(--font-mono);letter-spacing:.08em;color:var(--ov-ink3)}
+.ov-controls{display:flex;flex-wrap:wrap;gap:8px}
+/* sticker pills, not a segmented group: "the one currently true" is marked the same way in all three
+   groups (view, theme, language), and marked four times over — fill, ink border, shadow-lift and tilt
+   — so three of the four cues survive greyscale and e-ink. */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg a,.seg span,.seg button{padding:7px 10px;font:500 12px/1 var(--font-mono);color:var(--ov-ink2);text-decoration:none;background:var(--ov-card);border:1px solid var(--ov-edge);border-radius:3px;cursor:pointer}
+.seg span,.seg button[aria-pressed="true"]{background:var(--ov-swipe-bg);color:var(--ov-swipe-ink);font-weight:600;border-color:var(--ov-ink);box-shadow:var(--ov-press);transform:rotate(-1deg)}
+.seg span{cursor:default}
+.seg a:hover,.seg button:not([aria-pressed="true"]):hover{color:var(--ov-accent);border-color:var(--ov-accent)} /* the active sticker keeps its swipe ink: accent on swipe-bg is 5.82:1 light, 1.54:1 dark */
+
+.ov-untr{font:500 12px/1 var(--font-mono);color:var(--ov-accent-2);margin:0 0 20px}
+
+/* type */
+.ov-eyebrow{font:500 12px/1.4 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ov-accent);margin:0 0 10px}
+/* the hero's eyebrow is the "you are here" marker, so it takes the tape; the one section eyebrow below
+   it (#gains) stays a plain accent label. #deeper has none: its own h2 reads "Go deeper", which is what
+   its eyebrow used to say. Tape on the <p> itself: the markup needs no wrapper.
+   Neither of the two carries a positional digit any more: a hand-maintained "01 ·" in copy the renderer
+   does not generate drifts the moment a section moves, which is exactly what happened here. */
+#what .ov-eyebrow{display:inline-block;background:var(--ov-tape);color:var(--ov-ink);font-weight:600;letter-spacing:.1em;padding:7px 30px;margin-bottom:0;transform:rotate(-1deg);box-shadow:1px 2px 0 var(--ov-shadow);clip-path:polygon(2% 0,100% 4%,98% 96%,0 100%)}
+/* h1 and h2 only: the page renders one h1 and four h2 — one per section after the hero, and the first of
+   them (the carousel's) visually hidden — and its section structure is fixed in the renderer */
+h1,h2{font-family:var(--font-sans);font-weight:600;letter-spacing:-.01em;color:var(--ov-ink);margin:0}
+/* the method's name stays quiet: it is the label on the stage, not the thing on it. The result below
+   is the only display-size element in the hero, which is what makes the hierarchy readable at a glance. */
+h1{font-size:clamp(28px,3.6vw,44px);line-height:1.15;font-weight:700;max-width:24ch;text-wrap:balance;letter-spacing:-.02em;margin-top:14px}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;text-wrap:balance;max-width:24ch}
+.ov-lede{font-size:clamp(16px,1.5vw,17.5px);line-height:1.55;color:var(--ov-ink2);max-width:72ch;margin:14px 0 0}
+.ov-intro{font-size:17.5px;color:var(--ov-ink2);max-width:64ch;margin:14px 0 0}
+
+/* sections */
+.ov-sec{padding-top:clamp(56px,8vw,96px);margin-top:clamp(56px,8vw,96px);border-top:1px solid var(--ov-line)}
+.ov-sec>*+*:not(.ov-intro):not(h1):not(h2):not(.ov-lede):not(.ov-eq):not(.ov-cta):not(.ov-cta-note):not(.ov-seat):not(.ov-slider):not(.ov-gains-note){margin-top:28px}
+
+/* pillar chips */
+.pills{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;vertical-align:middle}
+/* the outline is the rest-state cue a hue-only chip lacks; 6px padding takes the target to 24px, so
+   it no longer leans on SC 2.5.8's inline exception. The fill stays reserved for hover. */
+.pill{font:500 11.5px/1 var(--font-mono);color:var(--ov-accent);border:1px solid var(--ov-accent);padding:6px 8px;border-radius:99px;text-decoration:none;white-space:nowrap}
+.pill:hover{background:var(--ov-accent);color:var(--ov-bg)}
+
+/* hero */
+.ov-hero{padding-top:0;margin-top:0;border-top:0;padding-bottom:8px}
+
+/* HERO EQUATION — two addend slips and their sum, centred in one 860px block so the result lands on the
+   page's middle axis. Three axes live in this hero (left eyebrow/headline, centred result, left CTA);
+   they only hold together because the result is the heaviest thing on the stage and sits on that axis. */
+.ov-eq{list-style:none;padding:0;margin:clamp(20px,2.4vw,28px) auto 0;max-width:960px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.4vw,26px) clamp(14px,2vw,20px)}
+@media (max-width:679px){.ov-eq{grid-template-columns:1fr}}
+/* the sum reads first and spans the row: the two slips below are what it adds up. Reordering is safe
+   here — nothing in the list is focusable, and addends-then-sum reads the same as sum-then-addends. */
+.ov-eq .is-sum{grid-column:1/-1;order:-1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0;border:0;background:none;box-shadow:none;transform:none}
+.ov-eq .is-sum b{background:none;padding:0;transform:none;font:600 11px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ov-ink3)}
+/* THE RESULT: the one place Caveat is allowed on this page — it means "payoff", so nothing else wears it.
+   Sized against both axes: the fold is a height problem, so the stage's anchor answers to vh as well as
+   vw, which is what keeps the CTA pair below it inside a 900px-tall viewport.
+   Both bands are width:100% of a fit-content box and the tilt belongs to the box, not the bands, so they
+   share both vertical edges and one angle: one deliberate mark in two lines, not two floating accidents. */
+.ov-eq .is-sum .k{display:block;width:fit-content;max-width:100%;margin:10px auto 0;font:700 clamp(46px,min(6.6vw,10.4vh),112px)/1.06 var(--font-hand);letter-spacing:.01em;transform:rotate(-.7deg)}
+.ov-eq .is-sum .k span{display:block;width:100%;padding:0 .18em .05em;background:var(--ov-swipe-bg);color:var(--ov-swipe-ink);border-radius:4px}
+.ov-eq .is-sum .k span+span{margin-top:.04em} /* the hairline between the two bands of one mark */
+.ov-eq .is-sum .v{font-size:15.5px;max-width:58ch;margin:16px auto 0}
+/* the addends: small slips that recede under the result, and deliberately not a matched pair — the first
+   is torn, the second taped down — so the row reads as two notes on a desk, not a two-up card template.
+   Neither grows: the whole hierarchy depends on these staying smaller than everything above them. */
+.ov-eq li:not(.is-sum){position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px 16px 16px;background:var(--ov-card);border:1px solid var(--ov-line);box-shadow:3px 4px 0 var(--ov-shadow)}
+/* :not(.is-sum) on both, not just on the shared rule above: at the two-item equation the guard permits,
+   .is-sum is :nth-child(2) and would inherit the taped treatment — the radius, the 9px offset and the
+   ::before strip — across the hero's centrepiece. .is-sum resets padding, border, background, shadow
+   and transform, but a reset cannot undo a pseudo-element it never declares. */
+.ov-eq li:not(.is-sum):nth-child(1){border-radius:12px 4px 10px 6px;transform:rotate(-1deg)}
+.ov-eq li:not(.is-sum):nth-child(2){border-radius:3px;margin-top:9px}
+.ov-eq li:not(.is-sum):nth-child(2)::before{content:'';position:absolute;top:-9px;right:16px;width:74px;height:20px;background:var(--ov-tape);box-shadow:1px 2px 0 var(--ov-shadow);clip-path:polygon(2% 0,100% 4%,98% 96%,0 100%);transform:rotate(4deg)} /* right, so it does not stack on the slip's own tape microlabel */
+.ov-eq b{display:inline-block;background:var(--ov-tape);color:var(--ov-ink);font:600 11px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;transform:rotate(-1.5deg)}
+.ov-eq .k{margin:0;font:700 15px/1.35 var(--font-sans);color:var(--ov-ink)}
+.ov-eq li:not(.is-sum) .k{margin-top:7px}
+.ov-eq .v{font-size:13px;line-height:1.5;color:var(--ov-ink2)}
+
+/* HERO CTAs — two tiers, two centred lines. Line one is the ways IN and descends: the blue sticker is the
+   one primary action, the drawn button beside it is the same door without the claim on attention, and the
+   underlined link is the quietest of the three. Line two is specimens. Which line an entry lands on is
+   read off the content (`look` in overview.yaml), not counted here.
+   The row sits on the RESULT'S axis, not the headline's: the
+   hero used to hold three (left eyebrow and headline, centred result, left CTA row) and the row is the
+   thing that follows the result, so it belongs on the result's. Two axes is the budget; nothing below
+   may introduce a third, which is why the note under the row is centred too rather than left.
+   The two lines are explicit — one flex row per tier inside a column — not a wrap: a wrap put the
+   specimens on their own line only below 1280 and packed all five together above it, so the same page
+   taught two different hierarchies depending on the window.
+   28px between the lines: the two tiers have to read as one block hung under the equation while staying
+   two distinct lines, and at the 14px the old single row carried the 36px chips grouped into the sticker
+   above them instead of reading as the tier below it. 20px cleared the fold but still read as cramped
+   against a 51px sticker; the fold is no longer what sets this number — see the note below the row. */
+.ov-cta{display:flex;flex-direction:column;align-items:center;gap:28px;margin-top:clamp(32px,3.6vw,44px)}
+.ov-cta-lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 26px}
+.ov-btn{display:inline-flex;align-items:center;gap:8px;padding:15px 22px;border-radius:3px;background:var(--ov-accent);border:1px solid var(--ov-accent);color:var(--ov-bg);font:700 15.5px/1 var(--font-sans);text-transform:uppercase;letter-spacing:.04em;text-decoration:none;transform:rotate(-1deg);box-shadow:var(--ov-press)}
+.ov-btn:hover{transform:rotate(0);box-shadow:4px 4px 0 var(--ov-ink)}
+/* no focus override here: currentColor is --ov-bg, which the global ring's 2px offset paints onto the
+   page ground, also --ov-bg — 1.00:1. The inherited --ov-accent ring is the only one that is visible. */
+/* the padding is the target: on its own in a button row this link is not the inline-in-a-sentence
+   case SC 2.5.8 excuses, and a 16px-tall hit area next to a 51px sticker is a miss waiting to happen. */
+.ov-alt{display:inline-flex;align-items:center;gap:8px;padding:6px 2px;font:600 15.5px/1 var(--font-sans);color:var(--ov-ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.ov-alt:hover{color:var(--ov-accent);text-decoration-color:var(--ov-accent)}
+/* THE DRAWN BUTTON — one recipe, two homes: the hero's middle way in, and every slide's CTA in the
+   carousel below. Paper fill, ink border, hard offset — the page's own sticker register, deliberately
+   WITHOUT the sticker's chroma or tilt, so a reader can tell at a glance which of the three is THE action
+   and which are other ways to the same place. (Two tilted blue stickers side by side in the hero, or five
+   down the carousel, would leave the page with no primary action at all.) The 44px floor is the target
+   (SC 2.5.5), and it is the height the border and the offset want anyway. Declared once, because the two
+   have to stay the same object: the hero's drawn button is the promise the carousel's five keep. */
+.ov-draw,.sl figcaption a{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;white-space:nowrap;border:2px solid var(--ov-ink);border-radius:3px;background:var(--ov-card);color:var(--ov-ink);font:700 15.5px/1 var(--font-sans);text-decoration:none;box-shadow:3px 3px 0 var(--ov-shadow)}
+.ov-draw:hover,.sl figcaption a:hover{border-color:var(--ov-accent);color:var(--ov-accent);box-shadow:4px 4px 0 var(--ov-shadow)}
+@media (prefers-reduced-motion:no-preference){.ov-draw,.sl figcaption a{transition:box-shadow .18s ease-out}}
+@media (prefers-reduced-motion:no-preference){.ov-btn{transition:transform .18s ease-out,box-shadow .18s ease-out}}
+/* THE FOLD, at 1440x900. This query used to buy the CTA row a place above it by shaving four gaps to
+   their minimum, and the row's bottom landed at 885. That is no longer the goal: the hero read as
+   compressed — the bar sat on the eyebrow, and the two slips sat on the sticker — and a first screen that
+   fits by crowding the thing it is selling has not fitted either. The three gaps the eye reads as too
+   tight are now loose at every width (bar->hero 32, slips->row 30, tier->tier 28). Measured at 1440x900:
+   tier 1 — the sticker and the tour link, which ARE the way in — still clears the fold at 851, and only
+   the three specimen chips cross it, ending at 915. Fifteen pixels of a row that shows what the other
+   three views look like is the cheapest thing on this screen to put under the fold.
+   What this query still does is hold the EQUATION's internal rhythm tighter at wide widths, where the
+   result's vh-sized type already eats the height: the lede-to-equation step (28 -> 20), the
+   result-to-slips step (26 -> 20) and the result's own sentence (16 -> 10). Those are the gaps inside one
+   object; the three above are the gaps BETWEEN objects, and only the second kind was reading as cramped.
+   The result keeps every pixel of its type, as it always has. */
+@media (min-width:1280px){
+  .ov-cta{margin-top:30px}
+  .ov-top{margin-bottom:32px}
+  .ov-eq{margin-top:20px;row-gap:20px}
+  .ov-eq .is-sum .v{margin-top:10px}
+}
+
+/* TIER 2 — three specimens, not three more CTAs. The row says one thing twice over: here is the way in
+   (a filled, tilted sticker and an underlined link), and here is what the other three views LOOK like.
+   A specimen that competed with the sticker would make the hero a five-button menu and delete the
+   hierarchy the result above it depends on, so all three are 36px, untilted, unfilled where the sticker
+   is filled, and sized to their own text. The costume is the argument: a reader recognises the comic by
+   its frame before reading the label, which is the whole reason these are chips and not a list of links.
+   SELF-CONTAINED. Not one declaration below inherits from comic.css, story.looks.css, tokens.plain.css or
+   tokens.story.css: those files belong to the views these chips depict, they are provisional, and a chip
+   that borrowed from them would re-skin itself the next time one of them moved. The two colours the story
+   chip needs are written here as literals for the same reason — they are this chip's, not that view's.
+   The tiering is carried by the line break and by the register: the three are the second line, and they
+   are shorter, unfilled and untilted next to a filled sticker. A mono "Or" used to carry it in words,
+   and on a centred line of its own it read as a fourth item in the group rather than a label on it.
+   18px between the chips, not 10px: three specimens in three different costumes need the air to read as
+   three objects, and at 10px the comic chip's 5px ink offset landed almost on its neighbour's edge. */
+.ov-cta-more{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 18px}
+/* shrink-to-fit, always: flex:0 0 auto and an inline-flex box, so a chip is as wide as its label in a
+   wrapping row AND in the stacked column at phone width, where a stretched chip would read as a button. */
+.ov-chip{display:inline-flex;align-items:center;flex:0 0 auto;height:36px;padding:0 12px;text-decoration:none;white-space:nowrap}
+/* the tier owns a line at every width now, so no width query puts it there. The one query left is the
+   phone: three chips of three different widths wrap 2+1 inside a 343px column, and a centred 2+1 reads
+   as a mistake, so below 480px they stack into a centred column instead. Declared once on the group
+   that is the tier, as the old flex-basis break was. */
+@media (max-width:479px){.ov-cta-more{flex-direction:column;align-items:center;gap:12px}}
+
+/* the story: frame, fill, hard offset and uppercase weight — the panel register the Story is drawn in.
+   The selector names the VIEW the chip opens, as its two siblings do; it was keyed on `comic` while this
+   chip opened /story/comic/, and the label and destination moved to the view's own route without the
+   costume changing. No new font package — Bangers belongs to the Story's comic look and loading a display
+   face for one 14-character chip is a webfont for a specimen.
+   DARK INVERTS THE FRAME, and this is not a style choice: a #14110A outer border on the dark ground
+   measures 1.01:1 and simply is not there, so in dark the frame is drawn INSIDE the fill, where it has
+   the yellow to be measured against. The padding grows by the 3px the border stopped occupying, so both
+   themes paint the same outer box. The focus ring is pushed to 7px because the chip's own 5px ink offset
+   sits exactly where the global 2px ring lands and swallows it whole. */
+.ov-chip-story{background:#F2C61E;color:#14110A;border:3px solid #14110A;border-radius:0;box-shadow:5px 5px 0 #14110A;font:700 13px/1 var(--font-sans);text-transform:uppercase;letter-spacing:.03em}
+.ov-chip-story:focus-visible{outline-offset:7px}
+html[data-theme="dark"] .ov-chip-story{background:#E8C21C;border-width:0;padding:0 15px;box-shadow:inset 0 0 0 3px #14110A,4px 4px 0 var(--ov-ink)}
+/* the wall of text: mono, transparent, and a ruled swatch standing in for the page it opens. The swatch
+   is decoration with a text equivalent beside it (the label), so it is aria-hidden and painted in
+   currentColor at .55 — it tracks the chip's ink in both themes with no second colour to drift. */
+.ov-chip-plain{gap:8px;background:transparent;color:var(--ov-ink2);border:1px solid var(--ov-edge);border-radius:2px;font:500 12px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.06em}
+.ov-rule{flex:0 0 auto;width:15px;height:11px;opacity:.55;background:repeating-linear-gradient(to bottom,currentColor 0,currentColor 1px,transparent 1px,transparent 3px)}
+/* the dry summary: Georgia, already on every machine, so the method's register costs nothing to quote.
+   THE TEAL IS THE WHOLE BORDER, on all four sides. It used to be a 4px left rule on border:0, which left
+   three of the chip's four sides with no perceivable edge at all — the --paper fill measures ~1.07:1
+   against the page ground in both themes, so the box ended where nothing said it ended — and a
+   side-stripe border is on the forbidden list in PRODUCT.md besides. The serif is already doing the
+   evoking, so the teal does not need to be a mark: 2px of it bounds the chip and measures 4.89:1 in
+   light (#12766B on #F2F2EF) and 9.43:1 in dark (#62C9B8 on #101216). 2px, not 1px — at 1px this chip's
+   edge would be thinner than the plain chip's beside it while being the more saturated of the two, and
+   the border-box height keeps the chip 36px either way. */
+.ov-chip-method{background:var(--paper);color:var(--ov-ink);border:2px solid var(--teal);border-radius:6px;font:600 14.5px/1 Georgia,serif}
+/* the note: one quiet line under the WHOLE row, so it qualifies the row rather than interrupting a chip.
+   UNUSED TODAY — no cta in overview.yaml carries `note`, so this paints nothing; the renderer branch and
+   the `note` field are still there for the next one. Any copy put back here must name its view, because
+   from under five links a bare "this one is dry" has no referent. No warning colour, no glyph, no italic:
+   it is an aside about a reading experience, not a caution about a destination. Centred with the row it
+   belongs to: left-aligned under a centred block it would hang off the group it qualifies and reopen the
+   third axis the centred row just closed. */
+.ov-cta-note{font:400 12.5px/1.4 var(--font-sans);color:var(--ov-ink3);margin:9px auto 0;max-width:60ch;text-align:center}
+
+/* the tape strip: one recipe, one pair of corners, on each of the slider's five prints */
+.tape{position:absolute;top:-10px;width:88px;height:24px;background:var(--ov-tape);box-shadow:1px 2px 0 var(--ov-shadow);clip-path:polygon(2% 0,100% 4%,98% 96%,0 100%)}
+.tape.tl{left:18px;transform:rotate(-4deg)}
+.tape.tr{right:18px;transform:rotate(3deg)}
+
+/* 02 the slider: real screenshots, one entry point per slide.
+   The track scrolls natively; the buttons are JS-only enhancement, so with JavaScript off every slide
+   stays reachable (touch, trackpad, or the track focused with the keyboard) and the scrollbar returns. */
+/* the carousel sits in the slot the deleted hero print used to hold, and takes that print's own gap to
+   the CTAs verbatim: clamp(30px,4vw,48px). The section's inherited 56-96px gap and hairline
+   were tuned for a titled band; above a bare track whose only heading is visually hidden, the rule drew a
+   divider under the hero and left the carousel reading as an orphan. No border, no padding-top, and the
+   whole gap on the section rather than on .ov-slider, so there is one number to tune. */
+/* FULL BLEED, by the grid above: the band spans all three tracks, so the track runs from one viewport
+   edge to the other and the reader leaves the column for the length of the carousel. That is the whole
+   point of it — a different kind of space, not a wider paragraph. */
+#how{grid-column:1/-1;margin-top:clamp(30px,4vw,48px);padding-top:0;border-top:0}
+.ov-slider{position:relative;--ov-sl-in:clamp(10px,1.4vw,20px)}
+/* the leading inset is deliberately NOT the column's gutter (32px at desktop, where the column's own
+   left edge is 212px in at 1440): a first slide that lined up with the column would read as a mistake.
+   scroll-padding matches it, so every snapped slide rests on the same small inset rather than jumping
+   flush to the scrollport edge on the first page. It also keeps the last mat's 3px hard offset on paper. */
+.sl-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;list-style:none;padding:14px var(--ov-sl-in) 2px;margin:0;scroll-padding-inline:var(--ov-sl-in);scrollbar-width:none} /* top padding clears the tape strips, which sit above each print */
+.sl-track::-webkit-scrollbar{display:none}
+html:not(.js) .sl-track{scrollbar-width:auto}
+html:not(.js) .sl-track::-webkit-scrollbar{display:block}
+/* No right-edge fade. A mask anchored to each image dissolves the last 84px of EVERY 860px print,
+   including the slides sitting whole inside the viewport, while the one slide the scrollport actually
+   cuts is hard-cut and unfaded — it marked the wrong slide and tore content inside an intact mat, and
+   below ~880px of track width nothing peeks at all, so on phone and tablet it was damage with no
+   affordance to pay for it. "There is more to the right" is already said three times: the next mat
+   peeking with its tape, the two 44px arrows with Prev disabled on slide one, and the hint above. */
+.sl{flex:0 0 min(100%,860px);scroll-snap-align:start}
+.sl figure{margin:0;display:flex;flex-direction:column;gap:12px}
+/* the taped print: the mat is the frame, and it sits on page ground, so the hairline and the hard
+   offset shadow are measurable. The tour PNGs are captured light-theme only, so nothing may rely on
+   the pixels inside them. No tilt — charm on one print, misalignment on a snapped row of five. */
+.sl .shot{position:relative;background:var(--ov-card);padding:8px;border:1px solid var(--ov-line);border-radius:3px;box-shadow:3px 5px 0 var(--ov-shadow)} /* .tape (above) does the corners */
+.sl img{display:block;width:100%;height:auto;border:1px solid var(--ov-line2);background:var(--ov-card)}
+/* THE LIVE SLIDES. Two of the five are the view itself in an iframe rather than a photograph of it, and
+   they have to sit in the same mat at the same scale as the three PNGs beside them. The frame renders at
+   a fixed 1280px — the desktop layout the PNGs were captured in — and is scaled down to the mat's width;
+   an iframe sized to the mat would render the Guide's 860px layout instead and the row would carry two
+   different page widths. --sl-z is the only part CSS cannot work out: it is width/1280, set by the script.
+   3/2 is the PNGs' own ratio (1200x800), so a live mat and a printed one are the same box.
+   The frame is a picture: pointer-events off, because a live document inside a drag track would swallow
+   the gesture and scroll itself instead. Nothing here paints over it — the mat is the frame. */
+.sl-live{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border:1px solid var(--ov-line2);background:var(--ov-card)}
+.sl-frame{position:absolute;top:0;left:0;width:1280px;height:853.33px;border:0;transform:scale(var(--sl-z,1));transform-origin:0 0;pointer-events:none}
+/* THE CAPTION. It used to be a 14px rail under the print, the CTA pushed to its right edge, both in
+   --ov-ink3 — the quietest ink on the page, under an 860px picture. On a slide whose whole job is to say
+   what is behind the door, the picture was answering the question alone and the sentence that names the
+   door read as a photo credit. So: one column, not a rail (the CTA on its own line is a destination, on
+   the caption's right edge it was a footnote), 16.5px in --ov-ink2, and the lede in each caption carries
+   the full ink. Still smaller than the body lede above it: five of these in a row at body size would
+   outweigh the hero they are meant to follow. */
+.sl figcaption{display:flex;flex-direction:column;align-items:flex-start;gap:14px;font-size:16.5px;line-height:1.5;color:var(--ov-ink2)}
+.sl figcaption .cap{max-width:62ch}
+.sl figcaption strong{color:var(--ov-ink);font-weight:700}
+/* the CTA under each slide is the page's drawn button, declared with the hero's two above — see .ov-draw. */
+@media (max-width:719px){.sl figcaption{font-size:15.5px;gap:12px}.sl figcaption .cap{max-width:100%}}
+/* the arrows sit on the figcaption rail below the track, never on the print: the PNGs are captured
+   light-theme only, so overlaid controls had no measurable ground in either theme, and the focus
+   ring's 2px offset landed on screenshot pixels. Down here the ground is --ov-bg in both themes.
+   The rail keeps the column (the shared cap above) while the track does not: the controls belong to the
+   reader's column, and at 1920 a flex-end rail on a full-bleed band would park them 450px off the text. */
+.sl-nav{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.sl-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ov-edge);background:var(--ov-bg);color:var(--ov-ink);font:16px/1 var(--font-mono);cursor:pointer;box-shadow:2px 2px 0 var(--ov-shadow)}
+.sl-btn:hover{border-color:var(--ov-accent);color:var(--ov-accent)}
+.sl-btn[hidden]{display:none}
+.sl-btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+/* DRAG: the third way to page the track, beside the arrows and native scroll — and like the arrows it is
+   JS-only, so both rules are gated on html.js the way the no-JS rules above are gated on html:not(.js).
+   Nothing here may ship unconditionally: a grab cursor without a drag handler is a promise the page
+   cannot keep, and with JavaScript off the track's returned scrollbar is the affordance instead.
+   [data-drag] is the live gesture AND the settle that follows it: set by the inline script once the
+   pointer passes its slop threshold, and removed only once the track has arrived on its target — on
+   release, on cancel, or when the smooth settle ends. It carries three things at once:
+   - scroll-snap-type:none, which is what makes the drag move at all. With `x mandatory` in force every
+     scrollLeft write is corrected back inside the same frame (measured: a ten-frame probe writing
+     40..400 never moved the track off 0). It is also what lets the script animate the settle: the
+     restore used to BE the settle, and the browser's correction is a jump with no animation, which is
+     what made every release read as a snag. The script now picks the target (nearest, or one to two
+     slides along if the gesture was a flick) and scrolls there smoothly with snap still off, so the
+     restore lands on a track already on target and has nothing to correct. Under
+     prefers-reduced-motion the position is set outright and the restore is immediate, as before.
+   - user-select:none for the gesture only, so dragging across a caption does not paint a selection;
+     at rest the captions stay selectable, which an unconditional rule would take away.
+   - grabbing, so the cursor confirms the gesture took.
+   No touch-action override: on touch the script stands aside entirely and native panning pages the
+   track correctly on its own. */
+html.js .sl-track{cursor:grab}
+html.js .sl-track[data-drag]{cursor:grabbing;scroll-snap-type:none;user-select:none;-webkit-user-select:none}
+
+/* 03 the seat band: four rows on one rail, so a reader finds their own seat in one vertical saccade
+   instead of reading all four lines. A torn card, so it reads as the one piece of paper the four rows
+   share. No margin of its own: it is the band's only block, so the section's own padding-top is the gap.
+   WHAT WAS WRONG: the key and the value were both 15px sans on one baseline, separated by weight, a
+   colon and an ink step of about 2.1:1 light / 1.8:1 dark — below what vision segments by. The four keys
+   measured 175/70/140/90px wide, so the four values began at four different x positions and there was no
+   column to scan. The band's own h2 was 11px/11px against a 41px sourcing footnote: the heading was the
+   weakest object in its own band, and 14px/44px gaps inverted at phone width, where one wrapped seat's
+   24.75px leading exceeded the 14px gap between two seats.
+   THE FIX IS FOUR CHANGES AT ONCE, not one: family (mono against sans), case (upper against sentence),
+   position (its own column on a shared rail) and full --ov-ink against --ov-ink2. Any one of them alone
+   is the 2.1:1 step again. The grid is the .ov-gains row idiom below, already proven on this page.
+   NOT a 2x2 or a row of four cards: one card holding four hairline-separated rows. Finding your seat is
+   a vertical recognition task, and a second axis doubles the search path for nothing. */
+.ov-seat{padding:clamp(18px,2.2vw,24px);background:var(--ov-card);border:1px solid var(--ov-line);border-radius:12px 4px 10px 6px;box-shadow:3px 4px 0 var(--ov-shadow)}
+/* .ov-seat-label is an h2, wearing #what .ov-eyebrow's tape recipe — a class beats the h2 type selector,
+   including its 24ch max-width, which at 13px mono would cut the label mid-phrase. The announcement comes
+   from FIGURE, not scale: a card wearing a tape label is a drawer with its contents named on the front,
+   and the band still contributes no display type. The ink is --ov-ink, not --ov-accent-2: hue is not
+   hierarchy, and that token measures 9.88:1 on card in dark against 6.35:1 in light, so the same element
+   carried opposite perceptual weight per theme. The token stays alive on .ov-untr. text-wrap:balance is
+   what lets the label wrap to two lines INSIDE the tape at phone width. */
+.ov-seat-label{display:inline-block;font:600 13px/1.35 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ov-ink);background:var(--ov-tape);padding:8px 18px;clip-path:polygon(2% 0,100% 4%,98% 96%,0 100%);box-shadow:1px 2px 0 var(--ov-shadow);transform:rotate(-1deg);max-width:100%;margin:0 0 clamp(18px,2vw,22px);text-wrap:balance}
+/* subgrid, not four independent two-column grids: the track is declared once on the ul, so all four role
+   tokens share one x and all four promises share the next, measured identical at every width. gap:0 on
+   the ul because the hairline rows carry the grouping now -- which is also why the phone-width proximity
+   inversion cannot recur at any width: there is no gap left to be out-measured by a wrapped line. */
+.ov-seat ul{list-style:none;display:grid;grid-template-columns:clamp(104px,12vw,148px) minmax(0,1fr);gap:0;margin:0;padding:0}
+.ov-seat li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;column-gap:clamp(18px,2.2vw,28px);row-gap:4px;align-items:baseline;padding:13px 0;border-top:1px solid var(--ov-line)}
+.ov-seat li:last-child{border-bottom:1px solid var(--ov-line)}
+.ov-seat li b{font:600 12.5px/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ov-ink)}
+.ov-seat li>span{font-size:15.5px;line-height:1.5;color:var(--ov-ink2);max-width:60ch}
+/* one column below 559px, and the rows keep their hairlines: the token stacks ABOVE its promise, which is
+   the same reading order, and the rule is what still says where one seat ends. */
+@media (max-width:559px){.ov-seat ul{grid-template-columns:1fr}.ov-seat li{row-gap:3px;padding:14px 0}}
+/* one rule for the two sourcing notes, in the band that owns the first of them */
+.ov-seat-note,.ov-gains-note{font-size:12.5px;color:var(--ov-ink3);margin:12px 0 0;max-width:64ch}
+/* the seat note alone: it sits below the closing hairline, OUTSIDE the register the four rows share, so
+   it is a footnote rather than a fifth row — smaller than the rows it follows, and clear of the rule. */
+.ov-seat-note{font-size:12px;margin-top:16px;max-width:60ch}
+
+/* 04 go deeper — on the page ground, with the page's widest junction above it.
+   No panel: this band was a raised --ov-card sheet, which made it a second material competing with the
+   seat card right above it, and the four link cards inside it were page-ground holes cut out of that
+   sheet. The fill is released (it is spent on the closing band instead), so the four cards are the only
+   raised objects here and the hard offset on each is what says "press me" rather than a tone step.
+   THE EXTRA AIR: everything else on the page takes .ov-sec's clamp(56px,8vw,96px) margin, which at this
+   junction read as two sheets of paper touching — the panel used to zero the margin outright, so the
+   measured gap from the seat card to this heading was 68px at 1440 where every other section break is
+   193px. The margin here is ~1.65x the section rhythm, chosen by eye at both widths: the seat card is a
+   finished object and this is where the page stops explaining and starts offering, so the break has to
+   out-measure the four it sits among without becoming a hole. Measured gap seat card -> h2: 257px at
+   1440 (others 70/193/192), 153px at 375 (others 52/113/112). The hairline stays: the gap alone reads
+   as a gap, the rule is what makes it a boundary. */
+.ov-more{margin-top:clamp(96px,11.2vw,160px)}
+.ov-more>p{color:var(--ov-ink2);max-width:60ch}
+/* no margin-top on .links: its top gap is the section's own *+* law above, which at nine class-weight
+   compounds (0,9,2) outranks this two-class rule (0,2,0) and always did. The declaration that used to
+   sit here read as live and computed to nothing; the gap is 28px, the same as every other block in the
+   section. Excluding .links from that law instead would have grown a :not() chain that already
+   silently outranks any plain two-class rule added below it. */
+.ov-more .links{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:720px){.ov-more .links{grid-template-columns:repeat(2,1fr)}}
+.ov-more .links a{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--ov-edge);border-radius:6px;background:var(--ov-card);text-decoration:none;color:var(--ov-ink2);font-size:14.5px;box-shadow:2px 2px 0 var(--ov-shadow)} /* the hard offset is the "you can press it" cue */
+/* the fill is --ov-card, not --ov-bg: these used to be page-ground cards cut out of a card panel, and
+   with the panel gone that recipe left four objects whose fill was their own ground, lifted by a 1.46:1
+   shadow alone. Inverted, they are raised mats on the page ground — the .sl .shot idiom — and the border
+   is measurable on both sides of itself: --ov-edge is 3.54:1 on --ov-bg and 3.65:1 on --ov-card in light,
+   5.01:1 and 4.86:1 in dark. Text on the new fill: 8.34:1 (ink2) and 8.43:1 (the accent b) in light,
+   8.12:1 and 7.09:1 in dark. */
+.ov-more .links a b{font:600 18px/1.2 var(--font-sans);color:var(--ov-accent)}
+/* FOUR COSTUMES, ONE RULE: hover changes the card's EDGE — its radius and an inset rule — at constant
+   fill, type and size. Nothing reflows, so a pointer crossing the grid cannot shift the card under it,
+   and the four read as one system rather than four effects: each card previews the edge language of the
+   view it opens, which is information a border-colour swap cannot carry. The rest states are untouched.
+   The shared move is the hard offset going 2px -> 4px: the press cue deepening is what says "hover" on
+   all four, so the per-view edge is a second signal and never the only one. Every rule restates that
+   offset because box-shadow is one property and the inset rules ride in the same declaration.
+   --teal, --marker and --paper come from tokens.guide.css, which this page already imports for its three
+   font tokens; they are the Guide's and the Method's own ink, which is the point of quoting them. */
+.ov-more .links a:hover{box-shadow:4px 4px 0 var(--ov-shadow)}
+.ov-more .links a.d-method:hover{border-radius:6px;border-color:var(--teal);box-shadow:inset 0 4px 0 var(--teal),4px 4px 0 var(--ov-shadow)}
+/* the Guide loses its fill and gains the marker stripe it reads by: width:fit-content on the <b> so the
+   stripe ends with the title rather than running the card's width, and full --ov-ink under it because
+   the accent on --marker is not a pair this page measures anywhere else. */
+.ov-more .links a.d-guide:hover{background:transparent;border-color:var(--teal)}
+.ov-more .links a.d-guide:hover b{width:fit-content;color:var(--ov-ink);background:linear-gradient(transparent 62%,var(--marker) 62%)}
+.ov-more .links a.d-plain:hover{border-radius:2px;box-shadow:inset 0 0 0 2px var(--ov-bg),inset 0 0 0 3px var(--ov-line2),4px 4px 0 var(--ov-shadow)}
+.ov-more .links a.d-story:hover{border-radius:0;border-color:var(--ov-ink);box-shadow:inset 0 2px 0 var(--ov-ink),4px 4px 0 var(--ov-shadow)}
+
+/* 05 gains: the result in detail, five rows, last on the page.
+   Two columns, not one inline ribbon: the headline sits ALONE in column one, so the five share a left
+   edge and become a column to scan instead of five paragraphs with a bolder first phrase. It is smaller
+   than the ribbon it replaces (17px, was 19px) — isolation and a shared edge buy the glance, not size.
+   The sentence and the chips both take column two, so all eleven chips share one vertical edge too,
+   where before they started wherever each sentence happened to end (measured x: 32, 163, 194, 219, 467).
+   The chips give up HUE, not structure: they were the band's only chroma and in dark the brightest thing
+   on screen, which spent the strongest signal on the least important element. Shape, border and the mono
+   face are the rest-state cue, and the one mass of chroma on this page stays the hero's result.
+   FULL BLEED, and the page's second one: the band spans all three of main's tracks, exactly the way #how
+   does, so its fill lands on the viewport's own edges with no vw arithmetic anywhere — 100% of main is
+   the scrollbar-free width where 100vw is not, which is why neither band can overflow the document. The
+   section then repeats main's three-track recipe for itself, so the five rows go back into the reader's
+   column while the paint keeps going: the content's left edge measures identical to the seat card's at
+   every width (212px at 1440, 452px at 1920, 16px at 375).
+   The fill is --ov-card, released by #deeper above. Not the swipe: that is the hero result's alone, and
+   this band already holds five headlines and eleven chips. The page is then a rhythm of grounds to read
+   by — ground, full-bleed carousel, card, ground, full-bleed card — and the last band is a different
+   kind of space rather than more of the same paragraph.
+   No hairline at the top: the tone step IS the boundary, and a 1px rule drawn across the whole screen at
+   the exact line where the fill changes reads as a stray mark. Same reason #how drops it.
+   It runs to the document's end: the wrap's bottom padding is now this band's own padding-bottom, so the
+   page closes IN the band instead of leaving a 96px sliver of ground under a band that stops. Symmetric
+   with the top padding, so the band is one even sheet. */
+#gains{grid-column:1/-1;background:var(--ov-card);border-top:0;padding-bottom:clamp(56px,8vw,96px);display:grid;grid-template-columns:minmax(0,1fr) min(var(--ov-col),calc(100% - var(--ov-gut)*2)) minmax(0,1fr)}
+#gains>*{grid-column:2}
+.ov-gains{list-style:none;padding:0;margin:0}
+.ov-gains li{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:6px 32px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--ov-line);font-size:15px;color:var(--ov-ink2)}
+.ov-gains li:first-child{border-top:1px solid var(--ov-line)}
+.ov-gains b{font:600 17px/1.3 var(--font-sans);color:var(--ov-ink)}
+.ov-gains li>span{max-width:62ch}
+/* column 2 explicitly: auto-placement would drop the chips under the headline, not under the sentence */
+.ov-gains .pills{grid-column:2;margin-top:8px}
+.ov-gains .pill{color:var(--ov-ink2);border-color:var(--ov-edge)}
+/* the hover pair, restated for the same reason the rest state above is. That rule ties .pill:hover on
+   specificity and sits after it, so the band's neutral rest INK was winning inside the hover state while
+   the fill still arrived: ink2 on the accent fill measured 1.01:1 in light and 1.14:1 in dark — the one
+   unreadable pair on the page, and the only hover below its floor in either theme. The hover is the base
+   chip's again, nothing invented: fill accent (8.43:1 light / 7.09:1 dark against this band's card
+   ground, so the fill carries the chip's shape), ink --ov-bg at 7.52:1 and 7.79:1, and the border moved
+   onto the fill it edges — an --ov-edge rim left on an accent fill is 1.60:1, a grey misregistration
+   around a blue chip. Still a fill appearing where there was none, so hover is a visible change and not
+   a colour swap; still unlike :focus-visible, which rings the chip from 2px outside it. */
+.ov-gains .pill:hover{color:var(--ov-bg);border-color:var(--ov-accent)}
+@media (max-width:679px){.ov-gains li{grid-template-columns:1fr;gap:4px}.ov-gains .pills{grid-column:1}}

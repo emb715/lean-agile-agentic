@@ -9,6 +9,21 @@ export const $1 = <T extends Element = HTMLElement>(sel: string, root: ParentNod
 export const uiStrings = () => readData<{ ui: Record<string, string> }>().ui;
 export const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** FRAMED — this page is somebody's picture, so it may move itself but it may not move them.
+ *  The Overview embeds whole views as live slides, and Chrome treats a programmatic scroll inside a
+ *  subframe as a request to reveal that scroll in every ancestor: the Guide walking to its own doors
+ *  walked the READER's Overview 995px down into the carousel, smoothly, on load — a page that scrolls
+ *  itself because of a decoration three screens below. Writing scrollTop moves this document and nothing
+ *  above it. Declared here rather than in the embedding page because it is a property of being framed, not
+ *  of being embedded by that one page, and because it has to be in force before any view's own script
+ *  runs — the embedder cannot reach in early enough, and every view imports this module.
+ *  Element-level scrollers (the sheet's chip rail, the Story's zone strip) are left alone: they scroll a
+ *  box inside the page, which is not a scroll of the page. */
+if (window.top !== window.self) {
+  const doc = document.documentElement;
+  window.scrollTo = ((o?: number | ScrollToOptions, y?: number) => { doc.scrollTop = (typeof o === 'object' ? (o?.top ?? doc.scrollTop) : y) ?? 0; }) as typeof window.scrollTo;
+}
+
 /** Light/dark switch: buttons with data-theme-set. The choice is remembered per browser (see lib/theme.ts). */
 export function initTheme() {
   const html = document.documentElement;
@@ -19,6 +34,29 @@ export function initTheme() {
     press();
   }));
   press();
+}
+
+// ---------------------------------------------------------------- ANALYTICS
+// FIVE EVENTS, and they are chosen to answer two questions: which way IN readers take, and whether anyone
+// finishes what they started. Everything else this site could count (how a carousel was paged, how far a
+// page scrolled) describes the furniture, not the reader.
+//   way_in        a reader leaves this view for another, from a CTA inside the content
+//   view_switch   the same move, made from the header's view switcher -- a different intent, so a
+//                 different event: one is "that offer worked", the other is "I am browsing the shelf".
+//                 Mutually exclusive by construction, so one click is never counted twice.
+//   tour_progress the guided tour reached a stop. The drop-off curve is the whole point of it.
+//   pillar_open   a pillar's detail was opened -- which of the twenty-six are actually read.
+//   template_copy a copy button was pressed. The strongest intent signal the site has: somebody took
+//                 something away to use.
+// `view` and `locale` ride on every event, because every question above is asked per view.
+/** No-op unless gtag is loaded, which is the whole fallback: the tag does not load inside the Overview's
+ *  live slides, on localhost, or for a reader with JavaScript off or the tag blocked (see Document.astro).
+ *  Nothing below checks for any of that twice. */
+export function track(event: string, params: Record<string, string | number | undefined> = {}) {
+  const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+  if (typeof g !== 'function') return;
+  const html = document.documentElement;
+  g('event', event, { view: html.dataset.view, locale: html.lang, ...params });
 }
 
 export function scrollToId(id: string, offset = 72) {
@@ -34,6 +72,9 @@ export function initCopy() {
     const pre = b.closest('figure')?.querySelector('pre');
     if (!pre) return;
     const U = uiStrings();
+    // the id of the thing copied is the pillar it belongs to: a template is only interesting as "somebody
+    // took the AGENTS.md skeleton away", never as "a button was pressed".
+    track('template_copy', { id: b.closest('article[id]')?.id ?? b.closest('[id]')?.id ?? 'unknown' });
     const done = (ok: boolean) => { b.textContent = ok ? U.copied : U.copyFail; setTimeout(() => { b.textContent = U.copy; }, 1500); };
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(pre.textContent ?? '').then(() => done(true), () => done(false));
     else done(false);
@@ -93,10 +134,18 @@ export function initWalk() {
 /** Remember the last-used view and keep the reader's place when switching. */
 export function initViewSwitch() {
   // #pillar means something in Plain and the Guide, not in the Story or the Method page: their links never carry a hash, and neither does a link into them
-  const noHash = (v?: string) => v === 'story' || v === 'method';
+  const noHash = (v?: string) => v === 'overview' || v === 'story' || v === 'method';
   const inStory = noHash(document.documentElement.dataset.view);
+  // The switcher is the one [data-switch] that lives in a <nav>: every view's header puts its five view
+  // links in one, and no CTA in any view's content is inside a nav. That is what keeps way_in and
+  // view_switch from both firing on a single click -- the two questions are different ("the offer worked"
+  // vs "I am browsing the shelf"), so counting one click as both would answer neither.
+  const place = (a: Element) => a.closest('.ov-cta') ? 'hero' : a.closest('.sl') ? 'carousel' : a.closest('#deeper, .ov-more') ? 'deeper' : 'content';
   document.querySelectorAll<HTMLAnchorElement>('[data-switch]').forEach((a) => {
     a.addEventListener('click', () => { try { localStorage.setItem('lean-agentic-view', a.dataset.switch!); } catch { /* storage may be blocked */ } });
+    a.addEventListener('click', () => a.closest('nav')
+      ? track('view_switch', { to: a.dataset.switch })
+      : track('way_in', { to: a.dataset.switch, place: place(a), label: (a.textContent ?? '').trim().slice(0, 60), at: a.getAttribute('href')?.split('#')[1] }));
     if (inStory || noHash(a.dataset.switch)) return;
     const sync = () => { const base = a.getAttribute('href')!.split('#')[0]; a.href = base + (location.hash || ''); };
     sync(); addEventListener('hashchange', sync);

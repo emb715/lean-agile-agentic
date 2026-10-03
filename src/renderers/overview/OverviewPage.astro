@@ -1,0 +1,489 @@
+---
+// The Overview home: the guide's short version — the whole method in one screen (hero + equation), the
+// ways in as real screenshots, who it is written for, the deeper views, and the result in detail last.
+// Five sections, in plain DOM order: no CSS `order` reaches any of them, because the carousel's track and
+// its two arrows are focusable and a visual reorder would split the reading order from the tab order.
+// Owns no pillar text: pillar names come from the same content every view reads, and every chip opens
+// that pillar in the Guide.
+import '../../styles/fonts';
+import '../../styles/fonts.hand';
+import '../../styles/tokens.guide.css';
+import '../../styles/overview.css';
+import { themeInit } from '../../lib/theme';
+import { ui, viewHref, lookHref, BASE, type Locale, type View } from '../../i18n';
+import Document from '../../layouts/Document.astro';
+import { loadAll } from '../../lib/site';
+import { loadOverview, inlineMd, isTranslated } from '../../lib/data';
+import Pills from '../method/Pills.astro';
+
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const S = await loadAll(locale);
+const O = loadOverview(locale);
+const copyLang = isTranslated('overview.yaml', locale) ? undefined : 'en';
+const md = (s: string) => inlineMd(s);
+const tour = (f: string) => `${BASE}/tour/${f}`;
+// Cross-view links come from here, never written attribute-by-attribute in the template: href and
+// data-switch must co-vary (common.ts ends a method trip on a [data-switch] click, and the suite reads
+// the attribute to know where a link goes), and one call is what makes it impossible to emit the href
+// and forget the attribute across the fifteen anchors below. Same law as tour() for src + BASE.
+// `at` appends a fragment — the id of the thing in that view the link opens. It is appended HERE and not
+// inside viewHref() so the path stays single-sourced there, and data-switch keeps naming the view alone:
+// the fragment is not part of a view's identity, which is what the suite's href-path ⟺ data-switch law reads.
+const sw = (v: View, at?: string) => ({ href: viewHref(locale, v) + (at ? '#' + at : ''), 'data-switch': v });
+// The hero row is tiered, and the tiering is read off the content, not written into the template: the
+// first two CTAs are the ways in, everything after them is a specimen chip. One source, so adding or
+// removing a chip in yaml cannot leave the template counting to a number the data no longer holds.
+// A way in declares itself with `as` — which is also how it is drawn. The split used to be slice(0, 2), a
+// count the template and the yaml both had to hold; adding a third way in meant editing both, and the one
+// that forgot would have painted a way in as a specimen chip without failing anything.
+const lead = O.hero.ctas.filter((c) => c.as);
+const chips = O.hero.ctas.filter((c) => !c.as);
+const DRAWN = { sticker: 'ov-btn', drawn: 'ov-draw', link: 'ov-alt' } as const;
+// The note belongs to the row, not to the chip that declares it: it paints once, under everything.
+const ctaNote = O.hero.ctas.find((c) => c.note)?.note;
+// Every CTA in the row — both tiers — goes through sw(), because every one of them opens a view's own
+// route. The specimen chips used to be able to name a LOOK instead (/story/comic/), which cost this page
+// an import of lookHref from a module whose look sub-paths are provisional; a chip labelled "Read the
+// story" opening the comic was the last reason that door existed, and it is closed now. The chip's
+// costume is the view it opens, so its class is derived from c.view rather than authored twice.
+// The equation is addends + a result: everything but the last item is an addend, the last is the sum.
+const eq = O.hero.equation;
+if (eq.length < 2) throw new Error(`hero.equation needs at least two items (the addends and the result), got ${eq.length}: check content/data/overview.yaml`);
+const addends = eq.slice(0, -1);
+const sum = eq[eq.length - 1];
+// The result paints as two lines. `break` carries the first line only, so the sentence is written once
+// in yaml and the split cannot drift from it; the element keeps the whole string as its accessible name.
+// Five rejections, one message each: the one message this used to throw named only the prefix case, so
+// an author who broke mid-word was told their prefix was not a prefix. Order matters — the prefix test
+// runs before the trim test, so a LEADING space is reported as "not a leading slice" (it is not one) and
+// only a trailing space reaches the whitespace message. The two painted lines are the raw halves of `k`,
+// so they rejoin into it character for character; the leading space on the second is what CSS strips as
+// leading line whitespace on a display:block span, which is why no separator is emitted.
+const sumLines = (() => {
+  const b = sum.break;
+  if (b === undefined) return [sum.k]; // no break at all: the result paints as one line
+  const bad = (why: string) => new Error(`hero.equation's last item: break ${JSON.stringify(b)} ${why}: check content/data/overview.yaml`);
+  if (b === '') throw bad('is empty — omit the key to paint the result as one line, an empty value is not a default');
+  if (!sum.k.startsWith(b)) throw bad(`must be a leading slice of k ${JSON.stringify(sum.k)}`);
+  const raw = sum.k.slice(b.length);
+  if (!/[\p{L}\p{N}]/u.test(raw)) throw bad(`must be a leading slice of k ${JSON.stringify(sum.k)} and leave real text behind, not ${JSON.stringify(raw)} (no letter, no digit)`);
+  if (b.trim() !== b) throw bad('carries leading or trailing whitespace, so the two painted lines rejoin with a double space');
+  if (!/\s/.test(sum.k.charAt(b.length))) throw bad(`must end on a word boundary, and k ${JSON.stringify(sum.k)} continues with ${JSON.stringify(sum.k.charAt(b.length))} instead of a space`);
+  return [b, raw];
+})();
+---
+<Document title={`${O.title} · Lean Agentic`} description={O.description} view="overview" locale={locale}>
+  <script slot="head" is:inline set:html={themeInit()} />
+  <a class="skip" href="#what">{t.skipContent}</a>
+
+  <div class="ov-wrap">
+    <div class="ov-top">
+      <span class="ov-brand">{t.brand}</span>
+      <div class="ov-controls">
+        <nav class="seg" aria-label={t.viewLabel}>
+          {(['overview', 'method', 'plain', 'guide', 'story'] as const).map((v) => v === 'overview'
+            ? <span aria-current="page">{t.viewOverview}</span>
+            : <a {...sw(v)}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewOverview']}</a>)}
+        </nav>
+        <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
+        <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'overview')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
+      </div>
+    </div>
+
+    <main lang={copyLang}>
+      {copyLang && <p class="ov-untr" lang={locale}>{t.untranslated}</p>}
+
+      <!-- 01 HERO: the whole method in one screen — quiet headline, the result as the centerpiece, the two
+           addends under it, and the ways in above the fold. The row is TIERED across two centred lines:
+           the first two CTAs are the ways in and each opens a named door in the Guide (hero.ctas[].at),
+           not the Guide's top — both used to resolve to the same bare /guide/. The line below them holds
+           three specimen chips, each wearing the view it opens. They are samples, not peer CTAs: five
+           equal buttons would flatten the hierarchy the result above them depends on, which is why they
+           are shorter, unfilled and untilted. The line break is what demotes them, so no hinge word
+           introduces the three — it read as a fourth item on a line of its own. -->
+      <section id="what" class="ov-sec ov-hero">
+        <p class="ov-eyebrow">{O.hero.eyebrow}</p>
+        <h1>{O.hero.title}</h1>
+        <p class="ov-lede">{O.hero.lede}</p>
+        <!-- the equation: two addend slips and the sum. The sum is the stage's anchor, so CSS lifts it
+             above the two slips it adds up; both orders read the same, and nothing here is focusable. -->
+        <ol class="ov-eq">
+          {addends.map((e) => (
+            <li>
+              <b>{e.t}</b>
+              <span class="k">{e.k}</span>
+              <span class="v" set:html={md(e.v)} />
+            </li>
+          ))}
+          <li class="is-sum">
+            <b>{sum.t}</b>
+            {/* role=img + the unsplit string: the two painted lines are one mark, and a reader hears
+                the sentence once instead of two fragments. aria-label on the bare <p> (what the mock
+                did) is a prohibited attribute on role=paragraph and fails axe at serious. */}
+            <p class="k" role="img" aria-label={sum.k}>{sumLines.map((l) => <span>{l}</span>)}</p>
+            <span class="v" set:html={md(sum.v)} />
+          </li>
+        </ol>
+        <!-- One element per tier, so the two lines are the layout and not a wrap that happens to land at
+             one width: the pair and the specimens each own a centred row, at 375 as at 1440. -->
+        <div class="ov-cta">
+          <span class="ov-cta-lead">
+            {lead.map((c) => <a class={DRAWN[c.as!]} {...sw(c.view, c.at)}>{c.t} <span aria-hidden="true">→</span></a>)}
+          </span>
+          {chips.length > 0 && (
+            <span class="ov-cta-more">
+              {chips.map((c) => (
+                <a class={`ov-chip ov-chip-${c.view}`} {...sw(c.view, c.at)}>
+                  {c.view === 'plain' && <span class="ov-rule" aria-hidden="true" />}
+                  {c.t}
+                </a>
+              ))}
+            </span>
+          )}
+        </div>
+        {ctaNote && <p class="ov-cta-note">{ctaNote}</p>}
+      </section>
+
+      <!-- 02 THE CAROUSEL: real screenshots, one entry point per slide. It takes the slot the hero print
+           used to hold, and carries no painted title or intro: the five captions say what each frame is,
+           and a sixth line above them repeated the hero.
+           It keeps its own <section> and its id — #how is an anchor target, and folding a five-slide
+           interactive scroll region with its own labelled track, hint and two controls into the hero
+           would make one section carry everything. Its h2 is visually hidden rather than an aria-label:
+           every other section contributes an h2, so heading navigation is how a screen-reader user
+           discovers these five screenshots exist, and a name on a <section> does not appear there. -->
+      <section id="how" class="ov-sec">
+        <h2 class="vh">{O.how.title}</h2>
+        <div class="ov-slider">
+          <p class="vh" id="sl-hint">{t.slidesHint}</p>
+          <ol class="sl-track" tabindex="0" aria-label={t.slidesAria} aria-describedby="sl-hint">
+            {O.how.slides.map((s, i) => (
+              <li class="sl">
+                <figure>
+                  <div class="shot">
+                    <span class="tape tl" aria-hidden="true" /><span class="tape tr" aria-hidden="true" />
+                    {/* THE LIVE SLIDES. A slide carrying `embed` paints the view itself in an iframe instead
+                        of a photograph of it: same mat, same frame, but it cannot go stale the way a PNG
+                        does, and it is the strongest possible version of "this is what is behind the door".
+                        It is a RENDER, not an embed to work in: pointer-events are off (a live page inside a
+                        drag track would swallow the gesture and scroll itself), and the script below marks
+                        the frame's document inert on load so its links and buttons leave the page's tab
+                        order — a reader tabbing the carousel must not fall into twenty-six pillars of
+                        someone else's document. aria-hidden for the same reason; the caption beside it, and
+                        the visually hidden line below, are what describe the slide.
+                        Fixed 1280px wide and scaled to the mat, so the live slides render the desktop
+                        layout the four PNGs were captured in rather than the 860px one, and the whole row
+                        reads at one scale. The scale factor is the one thing CSS cannot work out on its own.
+                        loading="lazy": the Guide is a whole page, and two of them are not a cost the first
+                        screen may carry. */}
+                    {s.embed ? (
+                      <div class="sl-live">
+                        <iframe
+                          class="sl-frame"
+                          src={s.embed.look ? lookHref(locale, s.embed.look) : viewHref(locale, s.embed.view)}
+                          data-at={s.embed.at}
+                          title={s.alt}
+                          loading="lazy"
+                          tabindex="-1"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    ) : (
+                      /* slide 1 is the page's one eager image and the other four stay lazy. The reason is
+                         the deleted hero print's, inherited whole: it is the first image a scroll reaches,
+                         now that the carousel holds the print's slot. The four behind it are parked inside
+                         a horizontal scroller nobody has reached. No priority hint on any of them: the LCP
+                         entry is the result's own text span (measured), so an image that outranks it in the
+                         queue outranks the font and CSS that text is waiting on. Eager, never first. */
+                      <img src={tour(s.img)} alt={s.alt} width="1200" height="800" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+                    )}
+                    {s.embed && <span class="vh">{s.alt}</span>}
+                  </div>
+                  <figcaption>
+                    <span class="cap" set:html={md(s.caption)} />
+                    <a {...sw(s.cta.view)}>{s.cta.t} <span aria-hidden="true">→</span></a>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ol>
+          <div class="sl-nav">
+            <button type="button" class="sl-btn" data-slide-prev hidden aria-label={t.slidePrev}>←</button>
+            <button type="button" class="sl-btn" data-slide-next hidden aria-label={t.slideNext}>→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 THE SEAT BAND: one phrase per seat. It was a child of the hero until the carousel took the
+           print's slot; a child of #what cannot render after a sibling section, so the strip is its own
+           band now. Its label is the section's h2, wearing the hero's tape strip via .ov-seat-label —
+           the band announces itself by figure, not by size, so it still contributes no display type.
+           The seat and its promise are two elements, not one sentence with a bolder head: they are the
+           two columns of the row's subgrid, which is what puts all four seats on one rail to scan. No
+           colon after the seat — the column break is the separator, and a colon inside a mono token in
+           its own column is punctuation with nothing left to join. -->
+      <section id="seats" class="ov-sec">
+        <div class="ov-seat">
+          <h2 class="ov-seat-label">{O.seats.label}</h2>
+          <ul>
+            {O.seats.items.map((s) => <li><b>{s.k}</b> <span>{s.v}</span></li>)}
+          </ul>
+          <p class="ov-seat-note">{O.seats.note}</p>
+        </div>
+      </section>
+
+      <!-- 04 GO DEEPER: the band's h2 is "Go deeper" itself, so there is no eyebrow above it — the label
+           and the heading were the same two words, read twice. It sits on the page ground now (no panel):
+           the four cards inside it are the band's only raised objects, which is what makes them the thing
+           to press. The extra air above this one junction is in overview.css, on .ov-more. -->
+      <section id="deeper" class="ov-sec ov-more">
+        <h2>{O.deeper.title}</h2>
+        <p>{O.deeper.text}</p>
+        <div class="links">
+          {/* the class names the view, which is what lets each card wear that view's edge on hover:
+              one rule — the edge changes, the fill, type and size do not — in four costumes. */}
+          {O.deeper.links.map((l) => <a class={`d-${l.view}`} {...sw(l.view)}><b>{l.t} →</b><span>{l.v}</span></a>)}
+        </div>
+      </section>
+
+      <!-- 05 GAINS: the result in detail, last. Each row is a two-column grid — the headline alone in
+           column one, so the five share a left edge and read as a column to scan. -->
+      <section id="gains" class="ov-sec">
+        <p class="ov-eyebrow">{O.gains.eyebrow}</p>
+        <h2>{O.gains.title}</h2>
+        <p class="ov-intro">{O.gains.intro}</p>
+        <p class="ov-gains-note">{O.gains.note}</p>
+        <ul class="ov-gains">
+          {O.gains.items.map((g) => <li><b>{g.big}</b> <span>{g.line}</span> <Pills pillars={S.pillars} locale={locale} ids={g.pillars} bare /></li>)}
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    import { initTheme, initViewSwitch, reduceMotion } from '../../scripts/common';
+    initTheme(); initViewSwitch();
+    // Slider arrows: the track already scrolls natively (touch, trackpad, arrow keys once focused);
+    // the buttons are enhancement and stay hidden when JavaScript is off.
+    // THE LIVE SLIDES — two jobs, both of them things CSS cannot do.
+    // SCALE: the frame renders at a fixed 1280px so the live slides show the same desktop layout the three
+    // PNGs beside them were captured in, and is scaled to the mat. The factor is a ratio of two lengths,
+    // which calc() cannot produce, so it is written as a custom property here and on every resize.
+    // INERT: same-origin, so the parent can reach in. Without this a reader tabbing through the carousel
+    // falls into the embedded Guide's own header, doors and twenty-six pillars — a tab trap in all but
+    // name, inside a decoration. aria-hidden on the element hides it from assistive tech; inert on its
+    // document is what takes its contents out of the tab order, and only the second one is reachable from
+    // the markup's side. Reapplied on every load: a frame that navigates itself (it will not, with pointer
+    // events off, but a hashchange counts) would come back live.
+    for (const box of document.querySelectorAll<HTMLElement>('.sl-live')) {
+      const fit = () => box.style.setProperty('--sl-z', String(box.clientWidth / 1280));
+      fit();
+      addEventListener('resize', fit);
+      const frame = box.querySelector('iframe')!;
+      // LIGHT, ALWAYS. Not the reader's theme: the three screenshots beside these two are captured
+      // light-only (see .sl .shot in overview.css), so a frame that followed the page would put two dark
+      // prints in a row of five light ones. A print is a print — the mat is what sits on page ground and
+      // answers to the theme, and what is inside it is the same picture in both. Written in, not inherited:
+      // the frame's own themeInit reads the same localStorage the page does and would otherwise load dark
+      // for a reader who chose dark.
+      // THE FRAME'S URL IS NEVER TOUCHED, and this is the reason: anything that writes a fragment into a
+      // subframe's address — a #hash in the src, a history.replaceState from out here — makes the browser
+      // scroll every ancestor document to reveal that frame. Measured, either one dropped a reader who had
+      // just opened the Overview 995px down into the carousel, smoothly, before they had read a word of the
+      // hero: a page scrolling itself because of a decoration three screens below. (The scroll the embedded
+      // view then does on its OWN behalf is handled inside it, by common.ts.)
+      // So the state is applied by pressing the control that sets it, which is what a reader would do, and
+      // the frame is scrolled to it by writing scrollTop. `data-at` still names the panel, as a link would:
+      // the door that opens it is that name without the prefix. Clicking happens BEFORE inert, since an
+      // inert document is one nothing may operate — including us.
+      const seal = () => {
+        try {
+          const w = frame.contentWindow!, d = frame.contentDocument!.documentElement;
+          d.dataset.theme = 'light';
+          const at = frame.dataset.at;
+          const door = at && w.document.querySelector<HTMLElement>(`[data-door="${at.replace(/^panel-/, '')}"]`);
+          if (door && door.getAttribute('aria-pressed') !== 'true') {
+            door.click();
+            d.scrollTop = Math.max(0, door.getBoundingClientRect().top + d.scrollTop - 54);
+            // One door is a door onto something that has to be RUNNING to be seen: the guided tour is its
+            // marker, and an opened guided panel with no tour under way is a picture of the button, not of
+            // the thing the button does. So the panel's own start control is pressed too, where it has one
+            // — which is the guided panel and nothing else. The tour then walks the frame to its first stop
+            // (30ms later, by its own timer) and the marker rides along, which is the frame this slide
+            // wants: the caption says "twenty-six stops" and the picture counts one of them.
+            w.document.getElementById(at)?.querySelector<HTMLElement>('[data-tour-start]')?.click();
+          }
+          d.inert = true;
+          // THE FRAME KEEPS ITS OWN SCROLL, and this is why scrolling="no" is not on it: a frame that
+          // cannot scroll hands the scroll to its parent, so the embedded Guide walking itself to its
+          // doors walked the READER's page down to the carousel instead — a 995px smooth scroll on load,
+          // from a decoration. Scrollable, the gesture stays inside. The bar is hidden rather than the
+          // scrolling: there is nothing to scroll it with (pointer events are off, the document is inert),
+          // so the bar would be a control that does not work, drawn over a picture.
+          d.style.scrollbarWidth = 'none';
+          // The frame does not scroll the page it is sitting in: that is handled inside the frame, by
+          // common.ts, which every view imports and which runs before any of this. It cannot be done from
+          // out here -- the first scroll a framed view asks for comes before the embedder can reach in.
+        } catch { /* a frame we cannot reach is a frame that cannot take focus from us either */ }
+      };
+      frame.addEventListener('load', seal);
+      seal();
+    }
+    const track = document.querySelector<HTMLElement>('.sl-track');
+    const prev = document.querySelector<HTMLButtonElement>('[data-slide-prev]');
+    const next = document.querySelector<HTMLButtonElement>('[data-slide-next]');
+    if (track && prev && next) {
+      prev.hidden = false; next.hidden = false;
+      const step = () => {
+        const a = track.firstElementChild as HTMLElement | null, b = track.children[1] as HTMLElement | undefined;
+        return a && b ? b.offsetLeft - a.offsetLeft : (a?.offsetWidth ?? track.clientWidth);
+      };
+      const at = () => Math.round(track.scrollLeft / step());
+      // "at the end" is a scroll position, not an index: round(scrollLeft / step) only reaches the last
+      // index while at most one 860px slide fits the scrollport, and the track is full-bleed now — at
+      // 1920 two whole slides fit, the index stops arriving at children.length - 1, and an index-based
+      // test would leave Next silently enabled for ever. This is the case that comment predicted; the
+      // position test is what survives it. The 2px tolerance absorbs subpixel scroll widths.
+      const atEnd = () => track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      // read focus BEFORE disabling: an element that becomes disabled while focused loses focus right
+      // then, so a guard that checks activeElement afterwards always sees <body> and never recovers.
+      // The drag guard is first: press() runs on every scroll event, so it already fires throughout a
+      // drag — which flickered both arrows' disabled state every time the gesture crossed a slide
+      // boundary, and could steal focus back to the track mid-gesture. Standing down for the length of
+      // the gesture costs nothing: restoring snap on release moves the track, which fires one more
+      // scroll, which runs press() on the settled position.
+      const press = () => { if (g?.moved) return; const had = document.activeElement; prev.disabled = at() <= 0; next.disabled = atEnd(); if ((prev.disabled && had === prev) || (next.disabled && had === next)) track.focus({ preventScroll: true }); };
+      const go = (dir: number) => track.scrollBy({ left: dir * step(), behavior: reduceMotion() ? 'auto' : 'smooth' });
+      prev.addEventListener('click', () => go(-1));
+      next.addEventListener('click', () => go(1));
+      track.addEventListener('scroll', () => press(), { passive: true });
+      addEventListener('resize', () => press());
+
+      // DRAG — the third way to page the track, after the arrows and native scroll. Enhancement on top
+      // of an enhancement: the track is natively scrollable without any of this, so nothing below is
+      // reachable with JavaScript off, and every affordance it needs lives behind html.js in overview.css
+      // (the grab cursor, user-select and the snap-off state) rather than in the markup.
+      // POINTER, NOT TOUCH. On touch Chrome hands the gesture to native panning the moment it starts and
+      // cancels the pointer stream — setPointerCapture does not prevent it — and native touch swipe
+      // already pages the track correctly (measured: 0 -> 375 on a 375px viewport). So touch pointers are
+      // ignored outright rather than fought. pointercancel still has to restore snap: a handler that only
+      // restored on pointerup would leave scroll-snap-type off for good after the first touch, silently
+      // changing every later interaction on the page.
+      // `g` is the one live gesture, null between gestures. `moved` only turns true past the slop, so a
+      // plain click is never a drag and never arms the suppressor below. `v` is the pointer's velocity in
+      // px/ms, smoothed, and `lx`/`lt` are the last sample it was measured from.
+      let g: { id: number; x: number; left: number; moved: boolean; v: number; lx: number; lt: number } | null = null;
+      // Native dragging swallows the gesture whole: a drag begun on an image fires dragstart and then
+      // delivers no pointerup and no click at all. A slide is ~96% image, so that was the default outcome
+      // of almost any drag a reader tried. draggable=false takes the UA affordance off the five prints;
+      // the dragstart guard covers what the property cannot — the caption's own link, which is natively
+      // draggable too, and any text inside a caption.
+      track.querySelectorAll<HTMLImageElement>('img').forEach((i) => { i.draggable = false; });
+      track.addEventListener('dragstart', (e) => e.preventDefault());
+      // A swipe that ends on a caption CTA must not navigate — and must not be allowed to REACH that
+      // link's own click listener either. common.ts binds a bubble-phase click to every [data-switch],
+      // the five slide CTAs included, that writes localStorage['lean-agentic-view'] before navigation, so
+      // a bubble-phase preventDefault() runs too late: the reader would be sent to the Guide on their next
+      // visit to the site root because they swiped a carousel. Capture phase + stopPropagation() is what
+      // gets ahead of it. Armed only by a gesture that actually moved, and disarmed by whichever comes
+      // first: the click it was armed for, or the next pointerdown.
+      let swallow = false;
+      track.addEventListener('click', (e) => { if (!swallow) return; swallow = false; e.preventDefault(); e.stopPropagation(); }, true);
+      // THE SETTLE. Letting go used to be the whole animation: removing [data-drag] put `x mandatory`
+      // back and the browser corrected the track to the nearest snap target inside one frame, so every
+      // release ended in a jump — and a flick that crossed three quarters of a slide still jumped BACK,
+      // because mandatory snap rounds to nearest and knows nothing about the speed the reader let go at.
+      // So the script picks the target itself, scrolls there smoothly with snap still off, and only puts
+      // snap back once the track has arrived — at which point the restore has nothing left to correct.
+      // `settling` is the token that keeps a settle from outliving the gesture it belongs to: a new
+      // pointerdown invalidates the pending finish, which would otherwise strip [data-drag] mid-drag.
+      let settling = 0;
+      const settle = (left: number) => {
+        const max = track.scrollWidth - track.clientWidth;
+        const to = Math.max(0, Math.min(max, left));
+        // reduced motion gets the old behaviour, which is the correct one here: the position is right,
+        // and the journey to it is exactly the thing the preference asks us not to animate.
+        if (reduceMotion()) { track.scrollLeft = to; track.removeAttribute('data-drag'); press(); return; }
+        const mine = ++settling;
+        // scrollend is the real signal; the timeout is the fallback for browsers that do not fire it and
+        // for a scrollTo that lands on the pixel the track is already on, which fires no scroll at all.
+        let done = false;
+        const fin = () => {
+          if (done || mine !== settling) return;
+          done = true;
+          track.removeEventListener('scrollend', fin);
+          clearTimeout(timer);
+          track.removeAttribute('data-drag'); // snap comes back onto a track that is already on target
+          press();
+        };
+        const timer = setTimeout(fin, 700);
+        track.addEventListener('scrollend', fin);
+        track.scrollTo({ left: to, behavior: 'smooth' });
+      };
+      const end = () => {
+        if (!g) return;
+        const { id, moved, left: from } = g;
+        // A pointer that stopped moving before it lifted is a placement, not a flick, and pointermove
+        // stops firing while it is held still — so the last velocity sample would otherwise survive the
+        // pause and throw the track the reader had just finished aiming.
+        const v = performance.now() - g.lt > 90 ? 0 : g.v;
+        g = null;
+        if (track.hasPointerCapture(id)) track.releasePointerCapture(id);
+        if (!moved) { track.removeAttribute('data-drag'); return; }
+        swallow = true;
+        const s = step();
+        const base = track.scrollLeft / s;
+        // Two ways to commit to the next slide, because readers page a carousel in two ways. The scroll
+        // moves against the pointer, hence both sign flips.
+        // SPEED: 0.6px/ms is a throw rather than a placement. Below it the reader is positioning the
+        // track by hand and nearest-target is what they asked for; above it, rounding to nearest would
+        // undo a gesture they clearly finished. A throw projects 160ms of its own speed forward and
+        // always carries at least one slide, capped at two: a carousel that runs five slides on one
+        // flick has lost the reader. Not 0.35 — a deliberate 12px-per-frame drag clears that, and a
+        // 120px nudge jumping a whole 880px slide is the same surprise, only in the other direction.
+        // DISTANCE: a quarter of a slide, dragged and released slowly, also commits. Mandatory snap's
+        // own rule is half, and half a slide of holding the mouse down is a long way to go to turn a
+        // page — the quarter is what makes a slow, short, deliberate drag mean what it looks like.
+        const sv = -v, dist = track.scrollLeft - from;
+        let idx = Math.round(base);
+        if (Math.abs(sv) > 0.6) {
+          const dir = sv > 0 ? 1 : -1;
+          const far = Math.round((track.scrollLeft + sv * 160) / s);
+          const least = dir > 0 ? Math.floor(base) + 1 : Math.ceil(base) - 1;
+          idx = dir > 0 ? Math.min(Math.max(far, least), Math.ceil(base) + 2) : Math.max(Math.min(far, least), Math.floor(base) - 2);
+        } else if (Math.abs(dist) > s * 0.25) {
+          idx = dist > 0 ? Math.ceil(base - 0.02) : Math.floor(base + 0.02);
+        }
+        settle(idx * s);
+      };
+      track.addEventListener('pointerdown', (e) => {
+        swallow = false;
+        settling++; // any settle still pending belongs to the gesture before this one
+        if (e.pointerType === 'touch' || e.button !== 0) return;
+        g = { id: e.pointerId, x: e.clientX, left: track.scrollLeft, moved: false, v: 0, lx: e.clientX, lt: performance.now() };
+      });
+      track.addEventListener('pointermove', (e) => {
+        if (!g || e.pointerId !== g.id) return;
+        const dx = e.clientX - g.x;
+        // 6px of slop: below it the pointer is still a click, and arming the drag on the first stray
+        // pixel is what makes a carousel swallow the links inside it.
+        if (!g.moved) { if (Math.abs(dx) < 6) return; g.moved = true; track.setAttribute('data-drag', ''); track.setPointerCapture(g.id); }
+        // Velocity, smoothed 7:3 towards the newest sample. Raw per-event velocity is far too noisy to
+        // threshold on — one stalled frame at the end of a fast drag reads as a stop — and an unweighted
+        // average over the whole gesture reads as a flick long after the reader has slowed down to aim.
+        const now = performance.now(), dt = now - g.lt;
+        if (dt > 0) { g.v = 0.7 * ((e.clientX - g.lx) / dt) + 0.3 * g.v; g.lx = e.clientX; g.lt = now; }
+        track.scrollLeft = g.left - dx;
+      });
+      // up and cancel on the window, lostpointercapture on the track: between them they cover a release
+      // outside the element, a release outside the window, and the browser taking the pointer away. Snap
+      // has to come back on every one of those paths, not just the tidy one.
+      addEventListener('pointerup', end);
+      addEventListener('pointercancel', end);
+      track.addEventListener('lostpointercapture', end);
+      press();
+    }
+  </script>
+</Document>

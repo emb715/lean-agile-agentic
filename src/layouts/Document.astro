@@ -1,8 +1,11 @@
 ---
 import '../styles/fonts';
 import { viewHref, VIEWS, type Locale, type View } from '../i18n';
-interface Props { title: string; description: string; view: View; locale?: Locale }
-const { title, description, view, locale = 'en' } = Astro.props;
+/** `self` is this page's own address when it is not the view's canonical one (a look route, the comic cut); the other
+ *  language's copy of THIS page is then its own address under the other prefix, not the view's front door. */
+interface Props { title: string; description: string; view: View; locale?: Locale; self?: string }
+const { title, description, view, locale = 'en', self } = Astro.props;
+const other: Locale = locale === 'en' ? 'es' : 'en';
 ---
 <!doctype html>
 <html lang={locale} data-view={view}>
@@ -13,8 +16,31 @@ const { title, description, view, locale = 'en' } = Astro.props;
     <meta name="description" content={description} />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FBFAF7'/%3E%3Crect x='30' y='30' width='40' height='40' fill='none' stroke='%2312766B' stroke-width='4'/%3E%3C/svg%3E" />
     {VIEWS.filter((v) => v !== view).map((v) => <link rel="alternate" href={viewHref(locale, v)} title={`The ${v} view of the same content`} />)}
-    <link rel="alternate" hreflang={locale === 'en' ? 'es' : 'en'} href={viewHref(locale === 'en' ? 'es' : 'en', view)} />
+    <link rel="alternate" hreflang={other} href={self ?? viewHref(other, view)} />
     <script is:inline>document.documentElement.classList.add('js')</script>
+    {/* GA4, on every page of the site — and NOT inside the Overview's live slides. Those are five iframes,
+        each one a real page of this same site (the Guide three times over, the comic Story, the Plain view),
+        so without the top-frame test one visit to the Overview would report six page_views, five of them for
+        pages nobody opened, and every engagement metric on those five would be measured on a frame that
+        cannot be interacted with. The guard is the condition on the embeds existing at all, so it lives
+        here, next to the tag, rather than in a comment somewhere else.
+        The tag itself is loaded by the same test: an async <script src> in the markup would be fetched by
+        every frame regardless, and the cheapest version of "do not measure this" is not asking for it.
+        NOT ON LOCALHOST either. The suite serves a build on 127.0.0.1 and walks every page of it dozens of
+        times per run; measured, that is the loudest "reader" this site will ever have, and all of it is us.
+        A hostname test is the one check that cannot be forgotten in a config file somewhere. */}
+    <script is:inline>
+      if (window.top === window.self && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && location.protocol !== 'file:') {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', 'G-7LXMY82CZN');
+        var ga = document.createElement('script');
+        ga.async = true;
+        ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-7LXMY82CZN';
+        document.head.appendChild(ga);
+      }
+    </script>
     <slot name="head" />
   </head>
   <body>

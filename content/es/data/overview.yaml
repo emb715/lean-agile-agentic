@@ -1,0 +1,105 @@
+# sourceHash is stamped by `pnpm i18n:stamp` after this overlay is reviewed against the English source.
+# Spanish overlay for the Overview, the site's front door. Until this file existed the Spanish /es/overview/
+# fell back to English key by key and shipped an English front door.
+#
+# The hero title and the three equation rows are NOT retranslated here: they are the wording already approved
+# in content/es/data/method.yaml (the English overview quotes method.yaml verbatim, so the Spanish must too,
+# or the same sentence reads two ways across two pages). `break` is the first painted line of the result and
+# must be a leading slice of `k` that ends on a word boundary — the renderer throws otherwise.
+#
+# The five screenshots in public/tour/ are captured from the ENGLISH pages (scripts/capture-tour.mjs takes no
+# locale), so every `alt` describes an English screen and quotes the English text a reader can see in it. That
+# is what the image actually shows; translating the quoted headline would describe a screenshot that does not
+# exist. The captions around them are Spanish, because those are this page's own words.
+sourceHash: 0dcd9b0c1c17
+title: Lean Agentic Agile, en resumen
+description: 'La versión corta de la guía Lean Agentic: qué es el método, qué se gana al aplicar sus pilares y cómo leerla completa.'
+hero:
+  eyebrow: Empieza aquí
+  title: Lean Agile, con una opinión sobre los agentes.
+  lede: 'Veintiséis pilares, y la versión de una línea que esta guía hace de ellos: agentes que avanzan rápido porque la configuración hace que sea seguro ir rápido.'
+  # keyed by `id`, never by position: the English equation must stay free to gain or lose a row without this
+  # overlay pairing a Spanish `k` with an English `break` (see the note on the English file)
+  equation:
+    - id: lean
+      k: Lean Agile
+      t: Cómo fluye el trabajo
+      v: Lotes pequeños, un backlog visible, detener la línea ante un defecto, mejorar de forma continua.
+    - id: setup
+      k: Una configuración agéntica con opinión
+      t: Dónde vive cada cosa
+      v: 'Los planes en el tracker, las decisiones y las reglas en el repo, todo lo demás se consulta cuando hace falta. Las compuertas hacen cumplir lo que la prosa solo puede pedir.'
+    - id: result
+      k: Velocidad que el equipo puede ver
+      break: Velocidad que el equipo
+      t: El resultado
+      v: 'Los agentes avanzan rápido dentro de cambios pequeños, revisables y rastreables, y cualquiera puede ver qué está en curso, por qué y quién lo cierra.'
+  ctas:
+    - t: Encuentra tu problema
+    - t: Haz el recorrido
+    - t: Lee la historia
+    - t: Lee el muro de texto
+    - t: Lee el resumen seco
+how:
+  title: Cómo leer la guía
+  slides:
+    - id: doors
+      alt: 'Captura: la parte de arriba de la Guía, con el título "Twenty-six pillars, read at walking pace" sobre una fila de cuatro tarjetas con borde, una por cada forma de entrar.'
+      caption: '**La guía abre con cuatro puertas:** relaciona un problema, hojea los veintiséis, haz el recorrido guiado o sigue un cambio como historia.'
+      cta: { t: Abre la guía }
+    - id: pains
+      alt: 'Captura: las cuatro puertas con la puerta de problemas abierta, dos problemas marcados y una nota que dice "Showing 8 of 26 spreads, in reading order".'
+      caption: '**Marca los problemas que tu equipo siente de verdad** y las páginas se reducen a los pilares que los atienden; el resto queda a un clic.'
+      cta: { t: Encuentra tu problema }
+    - id: tour
+      alt: 'Captura: el recorrido guiado en marcha, con un recuadro de marcador en la esquina contando la parada 1 de 26.'
+      caption: '**Llévame parada por parada:** veintiséis paradas, cerca de una hora. Un marcador guarda tu lugar; déjalo donde quieras.'
+      cta: { t: Haz el recorrido }
+    - id: story
+      alt: 'Captura: la vista Historia con su tira de zonas arriba y un capítulo abierto que muestra qué podría salir mal y qué lo evita.'
+      caption: '**Sigue un cambio:** la vida de un cambio, en doce capítulos. De la idea a producción, un resguardo a la vez.'
+      cta: { t: Lee la historia }
+    - id: plain
+      alt: 'Captura: la vista Simple, los mismos veintiséis pilares como referencia densa, con un riel de contenidos a la izquierda.'
+      caption: '**La referencia densa:** los mismos veintiséis pilares, con sus fuentes y plantillas listas para copiar.'
+      cta: { t: Abre la vista Simple }
+seats:
+  label: Escrita para cada puesto del equipo
+  note: 'Las líneas por puesto son el encuadre propio de esta guía; las prácticas detrás de ellas están documentadas en cada pilar.'
+  items:
+    - k: Producto
+      v: tú y tus interesados nunca son los últimos en enterarse.
+    - k: Ingenieros
+      v: cada sesión empieza sabiendo lo que el equipo sabe.
+    - k: Revisores
+      v: lees lo que sobrevivió a los bots.
+    - k: Recién llegados
+      v: heredas el razonamiento, no solo el código.
+deeper:
+  title: Profundiza
+  text: 'Esta página es la versión corta. Todo el argumento está en una sola página; los mismos veintiséis pilares, con sus fuentes y plantillas listas para copiar, están en tres vistas de lectura.'
+  links:
+    - t: Método
+      v: Todo el argumento en una página.
+    - t: Guía
+      v: Lectura anotada, pilar por pilar.
+    - t: Simple
+      v: La referencia densa, con cada plantilla.
+    - t: Historia
+      v: La vida de un cambio, en doce capítulos.
+gains:
+  eyebrow: El resultado, en detalle
+  title: Lo que se gana al aplicar los pilares
+  intro: Cinco filas, cada una nombrando los pilares en los que se apoya.
+  note: 'Las filas de resultados son el encuadre propio de esta guía; las prácticas detrás de ellas están documentadas en cada pilar.'
+  items:
+    - big: Rápido por construcción
+      line: Lotes pequeños, un backlog visible, detener la línea ante un defecto; la velocidad deja de depender de la vigilancia.
+    - big: Revisiones que leen, no que corren
+      line: Los cambios son pequeños por construcción y los bots se llevan las rondas baratas antes que una persona.
+    - big: Sesiones que empiezan sabiendo
+      line: Las decisiones y las reglas se cargan solo cuando una tarea las toca; el documento guía se mantiene corto.
+    - big: Un trunk en el que puedes confiar
+      line: Las compuertas lo mantienen liberable y los flags esconden lo que no está terminado; hacer merge seguido se vuelve lo normal.
+    - big: Autonomía con evidencia
+      line: Un camino se gana su nivel solo mientras su tasa de correcciones posteriores se mantenga plana.
