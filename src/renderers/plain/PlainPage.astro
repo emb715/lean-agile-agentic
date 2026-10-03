@@ -22,6 +22,8 @@ const S = await loadAll(locale);
 S.pains = S.pains.filter((p) => !p.views || p.views.includes('plain'));
 const { site, byTier, pillars } = S;
 const index = clientIndex(pillars, site.tiers.map((t) => t.label));
+// the glance table names each row from the pillar it points at, so the table and the pillar can never disagree
+const shortOf = new Map(pillars.map((p) => [p.id, p.data.short]));
 const order = pillars.map((p) => p.id);
 const initialPains = ['ignore', 'zero'];
 const picks = rankPillars(initialPains, S.pains, index, order);
@@ -88,6 +90,7 @@ const clientData = { pillars: index, pains: S.pains, tours: S.tours, checklist: 
       <span>{t.brand}</span>
       <div class="controls">
         <nav class="viewswitch" aria-label={t.viewLabel}>
+          <a href={viewHref(locale, 'overview')} data-switch="overview">{t.viewOverview}</a>
           <a href={viewHref(locale, 'method')} data-switch="method">{t.viewMethod}</a>
           <span aria-current="page">{t.viewPlain}</span>
           <a href={viewHref(locale, 'guide')} data-switch="guide">{t.viewGuide}</a>
@@ -187,7 +190,7 @@ const clientData = { pillars: index, pains: S.pains, tours: S.tours, checklist: 
               <thead><tr><th>{t.glancePillar}</th><th>{t.glanceLives}</th><th>{t.glanceEnforced}</th><th>{t.glancePrevents}</th></tr></thead>
               <tbody>
                 {S.glance.rows.map((r) => (
-                  <tr><td><a href={`#${r.id}`}>{r.label}</a></td><td set:html={inlineMd(r.lives)} /><td set:html={inlineMd(r.enforced)} /><td set:html={inlineMd(r.prevents)} /></tr>
+                  <tr><td><a href={`#${r.id}`}>{shortOf.get(r.id)}</a></td><td set:html={inlineMd(r.lives)} /><td set:html={inlineMd(r.enforced)} /><td set:html={inlineMd(r.prevents)} /></tr>
                 ))}
               </tbody>
             </table></div>

@@ -34,15 +34,18 @@ html[data-flourish="off"] [data-ink]{display:none!important}
 .seg a:hover{color:var(--teal);text-decoration:none}
 .seg [aria-pressed="true"],.seg [aria-current]{color:var(--paper);background:var(--teal)}
 .seg .lbl{cursor:default;color:var(--ink4);background:transparent;border-right:1px solid var(--line2)}
+@media (max-width:420px){.seg>*{padding-inline:8px;letter-spacing:.04em}}
 .g-title{font-size:clamp(36px,5.6vw,62px);line-height:1.02;font-weight:600;margin:0;letter-spacing:-.03em;max-width:17ch}
 .g-titlewrap{display:flex;flex-direction:column;gap:2px}
 .g-lede{margin:0;font-size:20px;line-height:1.6;color:var(--ink2);max-width:52ch}
 .g-ways{display:flex;flex-direction:column;gap:12px;padding-top:clamp(8px,2vh,18px)}
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
-.door{display:flex;flex-direction:column;gap:7px;text-align:left;border:1px solid var(--line2);background:transparent;padding:16px 18px 18px;cursor:pointer;min-height:112px;color:var(--ink);font:inherit}
+/* the four doors are a two-second navigational choice, so the phrase is plain sans at reading weight and the
+   kicker steps back out of the way; the border is --ink4 so the card reads as an object the phrase can sit in */
+.door{display:flex;flex-direction:column;gap:7px;text-align:left;border:1px solid var(--ink4);background:transparent;padding:16px 18px 18px;cursor:pointer;min-height:116px;color:var(--ink);font:inherit}
 a.door{text-decoration:none}
-.door .k{font:500 10.5px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink4)}
-.door .l{font-family:var(--hand,var(--font-sans));font-weight:600;font-size:calc(var(--hs,1) * 17px);line-height:1.15;color:var(--ink)}
+.door .k{font:400 10.5px/1 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink4)}
+.door .l{font:600 21px/1.25 var(--font-sans);letter-spacing:-.01em;text-wrap:balance;color:var(--ink)}
 .door .h{font-size:13px;line-height:1.45;color:var(--ink3)}
 .door{transition:border-color .18s ease,background-color .18s ease,transform .18s ease,box-shadow .18s ease}
 @media (hover:hover){
