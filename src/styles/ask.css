@@ -1,0 +1,45 @@
+/* The Ask pane's contents (src/scripts/ask.ts). The shell, inputs and .dbtn/.d-* controls come from desk.css;
+   this file only lays out the form, the hit cards, the chat turns and the key drawer, on the same tokens. */
+.desk .ask-form{display:flex;flex-direction:column;gap:8px}
+.desk .ask-q{display:block}
+.desk .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Hits: one card per passage, on the surface tone so they read as cards against the panel's --bg */
+.desk .ask-results,.desk .ask-sources,.desk .ask-msgs{display:flex;flex-direction:column;gap:8px}
+.desk .ask-results:empty,.desk .ask-sources:empty,.desk .ask-msgs:empty{display:none}
+.desk .ask-hit{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.desk .ask-hit .ask-sec{font-weight:600;text-decoration:none}
+.desk .ask-hit .ask-sec:hover{text-decoration:underline}
+.desk .ask-snip{margin:0;font-size:13px;line-height:1.5;color:var(--d-tx2);overflow-wrap:anywhere}
+.desk .ask-snip mark{background:var(--acc-bg,oklch(from var(--acc) l c h/.18));color:inherit;border-radius:2px;padding:0 1px}
+.desk .ask-srcs{margin:0;padding-left:16px;font-size:12.5px;display:flex;flex-direction:column;gap:3px}
+
+/* Earlier questions: plain text buttons, a dot on the ones that carry an answer to replay */
+.desk .ask-hist{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.desk .ask-hist:empty,.desk .ask-hist[hidden]{display:none}
+.desk .ask-past{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;width:100%}
+.desk .ask-past button{font:400 13px/1.4 var(--font-sans);color:var(--tx);background:transparent;border:0;border-radius:2px;padding:5px 6px 5px 14px;text-align:left;cursor:pointer;width:100%;position:relative;overflow-wrap:anywhere}
+.desk .ask-past button::before{content:"";position:absolute;left:3px;top:.95em;width:5px;height:5px;border-radius:50%;background:var(--line-2)}
+.desk .ask-past button[data-answered]::before{background:var(--acc)}
+.desk .ask-past button:hover,.desk .ask-past button:focus-visible{background:var(--surface);color:var(--acc)}
+
+/* Chat turns: a thin left rule, accent for Claude, so the two voices are told apart without bubbles */
+.desk .ask-msg{border-left:2px solid var(--line-2);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:4px}
+.desk .ask-msg.ai{border-left-color:var(--acc)}
+.desk .ask-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.desk .ask-body p{margin:0 0 .6em;white-space:normal}
+.desk .ask-body p:last-child{margin-bottom:0}
+.desk .ask-body.thinking{color:var(--d-tx2);font-style:italic}
+.desk .ask-cite{font:500 11px/1 var(--font-mono);text-decoration:none;border:1px solid var(--line-2);border-radius:2px;padding:1px 5px;margin:0 2px;vertical-align:middle;white-space:nowrap}
+.desk .ask-cite:hover{border-color:var(--acc)}
+.desk .ask-foot{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+
+/* The key drawer sits in the footer slot; closed, it is one quiet line */
+.desk .ask-key{display:block}
+.desk .ask-key summary{cursor:pointer;list-style:none;padding:4px 0}
+.desk .ask-key summary::-webkit-details-marker{display:none}
+.desk .ask-key summary::before{content:"+ ";color:var(--d-tx3)}
+.desk .ask-key[open] summary::before{content:"− "}
+.desk .ask-key-body{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.desk .ask-remember{font-size:13px;flex-wrap:nowrap}
+.desk .ask-remember input{width:auto}

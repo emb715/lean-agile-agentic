@@ -1,0 +1,37 @@
+/* The Notes pane's contents and the selection toolbar (src/scripts/annotate.ts). The shell (desk.css) owns the panel,
+   the tabs and the shared controls; this file owns what the pane lists, the toolbar that floats over a selection, and
+   the highlight names painted through the CSS Custom Highlight API. A browser without ::highlight shows the page
+   unpainted and the list still works. Colours are the renderers' tokens, with a fallback for a view that lacks one. */
+::highlight(lean-agentic-mark){background-color:var(--acc-bg,oklch(0.6 0.12 175 / .16));text-decoration:underline;text-decoration-color:var(--acc,currentColor)}
+::highlight(lean-agentic-note){background-color:var(--amb-bg,oklch(0.6 0.13 55 / .16));text-decoration:underline dotted;text-decoration-color:var(--amb,currentColor)}
+/* "Go to it": a second's worth of solid colour so the eye lands on the quote, not just on the pillar */
+::highlight(lean-agentic-flash){background-color:var(--amb,oklch(0.8 0.15 55));color:var(--bg,#fff)}
+
+/* The toolbar floats above the selection in viewport coordinates and is re-placed on scroll. It is appended to <body>,
+   or to the Guide's open sheet <dialog> when the selection is in there: a modal dialog makes everything outside it
+   inert, so a toolbar left in <body> could not be clicked while the sheet is open. */
+.ann-bar{position:fixed;z-index:70;display:flex;flex-direction:column;gap:6px;padding:3px;background:var(--surface);color:var(--tx);border:1px solid var(--line-2);border-radius:4px;box-shadow:0 6px 20px var(--shadow,oklch(0 0 0 / .14));font-family:var(--font-sans);max-width:min(360px,calc(100vw - 16px))}
+.ann-bar[hidden]{display:none}
+.ann-bar .ann-acts{display:flex;gap:2px}
+.ann-bar .ann-edit{margin:0 6px 6px;min-width:260px}
+.ann-bar textarea{width:100%;box-sizing:border-box;font:400 13.5px/1.45 var(--font-sans);color:var(--tx);background:var(--bg);border:1px solid var(--line-2);border-radius:2px;padding:8px 10px;resize:vertical;min-height:64px}
+.ann-bar .dbtn{font:500 11.5px/1 var(--font-mono);color:var(--tx);background:transparent;border:1px solid var(--line-2);padding:8px 11px;border-radius:2px;cursor:pointer}
+.ann-bar .dbtn.primary{color:var(--bg);background:var(--acc);border-color:var(--acc)}
+.ann-bar .dbtn.quiet{border-color:transparent;color:var(--d-tx2,var(--tx))}
+.ann-bar .ann-acts button{font:500 11.5px/1 var(--font-mono);color:var(--tx);background:transparent;border:0;border-radius:2px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.ann-bar .ann-acts button:hover,.ann-bar .ann-acts button:focus-visible{color:var(--acc);background:var(--acc-bg,transparent)}
+.ann-bar button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.ann-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* The list */
+.ann-new,.ann-group{display:flex;flex-direction:column;gap:8px}
+.ann-group h3{margin:0}
+.ann-group ul{list-style:none;margin:0;padding:0}
+.ann-item{padding:10px 0;border-top:1px solid var(--line)}
+.ann-item:first-child{border-top:0;padding-top:2px}
+.ann-q{margin:0 0 6px;padding:2px 0 2px 10px;border-left:2px solid var(--acc);color:var(--d-tx2);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.ann-n{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ann-edit{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.ann-item .d-row{gap:2px}
+
+@media print{.ann-bar{display:none}}

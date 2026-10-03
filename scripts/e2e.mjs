@@ -844,6 +844,164 @@ for (const view of ['plain', 'guide']) task(`${view}-es`, view, 11220, async () 
   }
 });
 
+// ---------------------------------------------------------------- DESK (notes + ask, both reading views, both languages)
+// The contract is docs/desk.md. One task per view rather than one per language: the shell, the selection toolbar
+// and the Ask pane are the same code on both routes, and what differs per language (the rule text, the ui
+// strings, the index URL) is read from the page, not hard-coded, so one pass can hold both.
+// The selection is built by hand (a Range over a slice of one text node, then `mouseup`) and not by dragging
+// the mouse: the Guide's rule is split into several text nodes by its <code> and marker spans, and a drag would
+// land on different characters each run as fonts settle. The slice is 30 chars of the first text node that has
+// that many, trimmed of leading space, so `exact` is a plain substring and the stored note is deterministic.
+const RULE = { plain: 'article#gates .rule-line', guide: 'article#gates p.lead', sheet: 'dialog[open] [data-sheet-body]' };   // the rule's own element in each view; the open sheet's adopted detail
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+const selectRule = (page, view) => page.evaluate((q) => {
+  const root = document.querySelector(q); if (!root) return null;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const a = n.data.search(/\S/); if (a < 0 || n.data.length - a < 30) continue;
+    const r = document.createRange(); r.setStart(n, a); r.setEnd(n, a + 30);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    return n.data.slice(a, a + 30);
+  }
+  return null;
+}, RULE[view]);
+// the painted count, or null where the Highlight API is missing (the list still works there; the paint cannot)
+const painted = (page) => page.evaluate(() => ('highlights' in CSS ? (CSS.highlights.get('lean-agentic-mark')?.size ?? 0) : null));
+const axeBad = async (page) => (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+const axeMsg = (bad) => bad.map((v) => `${v.id}(${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ');
+
+for (const view of ['plain', 'guide']) task(`desk-${view}`, 'desk', 9000, async () => {
+  for (const loc of ['', 'es/']) {
+    const tag = `${loc ? 'es ' : ''}desk ${view}`; const locale = loc ? 'es' : 'en';
+    const { page, log, close } = await open(`${loc}${view}`); await instant(page);
+    const ui = await page.evaluate(() => JSON.parse(document.getElementById('site-data').textContent).ui);
+    const desk = page.locator('[data-desk]'), opener = page.locator('[data-desk-open]').first();
+    const items = () => page.locator('[data-ann-item]').count();
+    // closed until asked for: the page is complete without it, and the opener says so
+    ok(await desk.isHidden() && await opener.isVisible() && (await opener.getAttribute('aria-expanded')) === 'false', `${tag}: the desk starts closed and the opener says so`);
+    await opener.click();
+    ok(await desk.isVisible() && (await opener.getAttribute('aria-expanded')) === 'true', `${tag}: the opener shows the desk`);
+    ok((await page.locator('[data-desk-tab="notes"]').getAttribute('aria-selected')) === 'true' && await page.locator('[data-ann-empty]').isVisible(), `${tag}: Notes is the first tab, and says what to do when there is nothing yet`);
+    // ---- highlight: select inside the rule, the toolbar appears, Highlight stores and paints one
+    await page.locator('article#gates').scrollIntoViewIfNeeded(); await settle(page);
+    const picked1 = await selectRule(page, view);
+    ok(picked1 !== null && await page.locator('[data-ann-bar]').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false), `${tag}: selecting text in the rule shows the toolbar ("${picked1}")`);
+    ok(await page.locator('[data-ann="mark"]').count() === 1 && await page.locator('[data-ann="note"]').count() === 1 && await page.locator('[data-ann="ask"]').count() === 1, `${tag}: the toolbar offers highlight, note and ask`);
+    if (await clickFast(page.locator('[data-ann="mark"]'), `${tag}: the highlight button never became clickable`)) await page.locator('[data-ann-item]').first().waitFor({ timeout: 3000 }).catch(() => {});
+    ok(await items() === 1 && (await page.locator('[data-desk-count]').allTextContents()).every((t) => t.trim() === '1'), `${tag}: one highlight is listed and the badge counts it`);
+    { const n = await painted(page); if (n === null) ok(true, `${tag}: skipped: no Highlight API`); else ok(n === 1, `${tag}: the highlight is painted once (${n})`); }
+    // ---- it survives a reload: stored as schema v1, painted again before the desk is opened, and "Go to it" lands on the pillar
+    await page.reload({ waitUntil: 'networkidle' }); await instant(page);
+    const stored = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('lean-agentic-notes')); } catch { return null; } });
+    const it = stored?.items?.[0];
+    ok(stored?.v === 1 && stored.items.length === 1 && it.anchor === 'gates' && it.pillar === 'gates' && it.locale === locale && it.view === view && it.exact === picked1.replace(/\s+/g, ' ').trim() && typeof it.prefix === 'string' && typeof it.suffix === 'string' && typeof it.id === 'string' && typeof it.t === 'number', `${tag}: the note is kept as schema v1, anchored to the pillar, with the selected text (${JSON.stringify(stored)?.slice(0, 160)})`);
+    ok(await page.waitForFunction(() => !('highlights' in CSS) || CSS.highlights.get('lean-agentic-mark')?.size === 1, null, { timeout: 2000 }).then(() => true, () => false), `${tag}: the highlight is painted again on load, before the desk is opened`);
+    await page.evaluate(() => scrollTo(0, 0)); await opener.click();
+    ok(await items() === 1, `${tag}: the list survives the reload`);
+    if (await clickFast(page.locator('[data-ann-go]').first(), `${tag}: "Go to it" never became clickable`)) await settle(page);
+    { const top = await page.locator('article#gates').evaluate((e) => Math.round(e.getBoundingClientRect().top)); ok(top >= 0 && top <= 200, `${tag}: "Go to it" lands on the pillar (top ${top}px)`); }
+    // ---- a quote the page no longer has is kept, and listed as not found rather than dropped
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lean-agentic-notes')); s.items[0].exact = 'zzz not in page zzz'; localStorage.setItem('lean-agentic-notes', JSON.stringify(s)); });
+    await page.reload({ waitUntil: 'networkidle' }); await instant(page); await opener.click();
+    ok(await page.locator('[data-ann-unanchored] [data-ann-item]').count() === 1 && await items() === 1, `${tag}: a changed quote moves to "not found on this page" and is not lost`);
+    { const n = await painted(page); if (n !== null) ok(n === 0, `${tag}: nothing is painted for a quote the page no longer has (${n})`); }
+    // ---- export: a Markdown file, named, with a heading per pillar and the quote as a blockquote
+    const dl = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.click('[data-ann-export]')]).then(([d]) => d, () => null);
+    const md = dl ? fs.readFileSync(await dl.path(), 'utf8') : '';
+    ok(dl !== null && dl.suggestedFilename() === 'lean-agentic-notes.md' && md.includes('## ') && /^> /m.test(md), `${tag}: export downloads lean-agentic-notes.md with a heading and a blockquote (${dl ? dl.suggestedFilename() : 'no download'}: ${JSON.stringify(md.slice(0, 80))})`);
+    // ---- a note: select, Note, write in the toolbar's own composer, Save; the words are listed
+    await page.locator('article#gates').scrollIntoViewIfNeeded(); await settle(page);
+    const picked2 = await selectRule(page, view);
+    ok(picked2 !== null && await page.locator('[data-ann-bar]').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false), `${tag}: selecting again shows the toolbar again`);
+    const bar = page.locator('[data-ann-bar]'), pane = page.locator('[data-desk-pane="notes"]');
+    if (await clickFast(page.locator('[data-ann="note"]'), `${tag}: the note button never became clickable`)) {
+      await bar.locator('textarea').first().waitFor({ timeout: 3000 }).catch(() => {});
+      await bar.locator('textarea').first().fill('remember this');
+      await clickFast(bar.getByRole('button', { name: ui.annSave, exact: true }), `${tag}: the "${ui.annSave}" button never became clickable`);
+    }
+    ok(await page.locator('[data-ann-item]', { hasText: 'remember this' }).count() === 1 && await items() === 2, `${tag}: the note is saved with its words and listed beside the highlight (${await items()} items)`);
+    // ---- a note with no selection, from the pane: filed under the pillar the reader is at (Gates is in view)
+    if (await clickFast(pane.locator('[data-ann-new]'), `${tag}: "New note" never became clickable`)) {
+      await pane.locator('textarea').first().waitFor({ timeout: 3000 }).catch(() => {});
+      await pane.locator('textarea').first().fill('a thought of my own');
+      await clickFast(pane.getByRole('button', { name: ui.annSave, exact: true }), `${tag}: the pane's "${ui.annSave}" button never became clickable`);
+    }
+    { const own = await page.evaluate(() => JSON.parse(localStorage.getItem('lean-agentic-notes')).items.find((n) => n.note === 'a thought of my own'));
+      ok(!!own && own.exact === '' && own.pillar === 'gates' && await items() === 3, `${tag}: a note written from the pane is kept with no quote, under the pillar in view (${JSON.stringify(own)?.slice(0, 120)})`); }
+    // ---- clear all asks first, then empties the list
+    page.once('dialog', (d) => d.accept());
+    await page.click('[data-ann-clear]');
+    ok(await page.locator('[data-ann-empty]').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false) && await items() === 0, `${tag}: "Clear all" empties the list and brings the empty state back`);
+    // ---- Ask: the tab fetches this language's static index once, ranks in the browser, links hits to anchors
+    const indexRes = page.waitForResponse((r) => r.url().endsWith('/ask/index.json'), { timeout: 15000 }).then((r) => r, () => null);
+    await page.click('[data-desk-tab="ask"]');
+    const res = await indexRes;
+    ok(res !== null && res.status() === 200 && res.url().endsWith(`/${loc}ask/index.json`), `${tag}: opening Ask fetches this language's index with a 200 (${res ? `${res.status()} ${res.url()}` : 'no request'})`);
+    const idx = res ? await res.json().catch(() => null) : null;
+    ok(idx?.locale === locale && idx.pillars?.length === 26 && idx.chunks?.length >= 100 && idx.chunks.every((c) => ['id', 'pillar', 'anchor', 'text'].every((k) => typeof c[k] === 'string' && c[k].length > 0)), `${tag}: the index holds 26 pillars and 100+ chunks, each with id, pillar, anchor and text (${idx ? `${idx.pillars?.length} pillars, ${idx.chunks?.length} chunks` : 'no json'})`);
+    ok((await page.locator('[data-ask-mode]').textContent()).trim() === ui.askSearchOnly, `${tag}: with no key the pane says it is search only`);
+    await page.locator('[data-ask-q]').fill('validate');
+    await page.locator('[data-ask-form]').evaluate((f) => f.requestSubmit());   // input or textarea, Enter would mean different things
+    await page.locator('[data-ask-hit]').first().waitFor({ timeout: 8000 }).catch(() => {});
+    const hrefs = await page.locator('a[data-ask-go]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    ok(await page.locator('[data-ask-hit]').count() >= 1 && hrefs.some((h) => h === '#gates' || h.startsWith('#gates-')), `${tag}: "validate" finds passages, one of them in the Gates pillar (${hrefs.slice(0, 4)})`);
+    ok(await page.locator('[data-ask-sources] a[href^="http"]').count() >= 1, `${tag}: the sources behind the pillars found are listed as links`);
+    // the question is kept: once asked it is listed, survives a reload, and clicking it asks again
+    // the history is the pane's empty state: out of the way while an answer is up, back when "New question" clears it
+    ok(await page.locator('[data-ask-history]').isHidden(), `${tag}: the history steps aside while the passages are up`);
+    await page.click('[data-ask-clear]');
+    ok(await page.locator('[data-ask-history]').isVisible() && await page.locator('[data-ask-hist]').count() === 1 && (await page.locator('[data-ask-hist]').textContent()) === 'validate', `${tag}: "New question" shows the history with the question in it`);
+    await page.click('[data-ask-hist]');
+    ok(await page.locator('[data-ask-hit]').first().waitFor({ timeout: 8000 }).then(() => true, () => false) && await page.locator('[data-ask-history]').isHidden(), `${tag}: an earlier question asks again and the history steps aside again`);
+    { const h = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('lean-agentic-ask-history')); } catch { return null; } }); ok(h?.v === 1 && h.items?.[0]?.q === 'validate', `${tag}: the history is stored (${JSON.stringify(h)?.slice(0, 80)})`); }
+    // a hit is a jump: scrolled from the top so the move is the link's, not left over from the note above
+    await page.evaluate(() => scrollTo(0, 0));
+    if (await clickFast(page.locator('a[data-ask-go]').first(), `${tag}: the first hit's link never became clickable`)) await settle(page);
+    { const y = await page.evaluate(() => scrollY); ok(y > 100, `${tag}: a hit's link takes the reader to the passage (scrollY ${y})`); }
+    // ---- the bridge: "Ask about this" on a selection opens Ask with the quote already in the box
+    if (await desk.isHidden()) await opener.click();
+    await page.locator('article#gates').scrollIntoViewIfNeeded(); await settle(page);
+    const picked3 = await selectRule(page, view);
+    ok(picked3 !== null && await page.locator('[data-ann-bar]').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false), `${tag}: selecting shows the toolbar for the ask bridge`);
+    await clickFast(page.locator('[data-ann="ask"]'), `${tag}: "Ask about this" never became clickable`);
+    const seeded = await page.locator('[data-ask-q]').inputValue();
+    ok((await page.locator('[data-desk-tab="ask"]').getAttribute('aria-selected')) === 'true' && seeded.trim().length > 0, `${tag}: "Ask about this" opens Ask with the quote in the box ("${seeded.slice(0, 40)}")`);
+    // ---- the Guide's reading sheet: a modal dialog that adopts the detail; a selection in there gets the toolbar
+    // inside the dialog, Highlight stores it under the sheet's pillar, and it stays painted once the detail goes home
+    if (view === 'guide') {
+      const before = await items();
+      if (await desk.isVisible()) await page.click('[data-desk-close]');   // the panel would cover the summary at this width
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.locator('#gates .fold > summary').click();
+      const dlg = page.locator('[data-sheet-dialog]');
+      ok(await dlg.isVisible(), `${tag}: the Gates detail opens in the sheet`);
+      const pickedS = await selectRule(page, 'sheet');
+      ok(pickedS !== null && await page.locator('dialog[open] [data-ann-bar]').waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false), `${tag}: selecting inside the sheet shows the toolbar inside the dialog ("${pickedS}")`);
+      await clickFast(page.locator('dialog[open] [data-ann="mark"]'), `${tag}: the sheet's highlight button never became clickable`);
+      { const s = await page.evaluate(() => JSON.parse(localStorage.getItem('lean-agentic-notes')).items.at(-1)); ok(s?.pillar === 'gates' && typeof s.anchor === 'string' && s.anchor.startsWith('gates'), `${tag}: a highlight made in the sheet is filed under Gates (${s?.anchor})`); }
+      { const n = await painted(page); if (n !== null) ok(n >= 1, `${tag}: it is painted inside the sheet (${n})`); }
+      await dlg.locator('[data-sheet-close]').click(); await page.waitForTimeout(300);
+      ok(await dlg.isHidden() && await page.locator('[data-ann-item]').count() === before + 1, `${tag}: the sheet closes and the note stays listed`);
+      { const n = await painted(page); if (n !== null) ok(n >= 1, `${tag}: still painted once the detail is back in the page (${n})`); }
+    }
+    // ---- axe with the desk open, on each pane
+    if (await desk.isHidden()) await opener.click(); await page.click('[data-desk-tab="ask"]');
+    { const bad = await axeBad(page); ok(bad.length === 0, `${tag}, Ask open: axe ${axeMsg(bad)}`); }
+    await page.click('[data-desk-tab="notes"]');
+    { const bad = await axeBad(page); ok(bad.length === 0, `${tag}, Notes open: axe ${axeMsg(bad)}`); }
+    log.forEach((l) => failures.push(`${tag}: ${l}`)); await close();
+    // ---- a phone: the desk is a bottom sheet, and opening it adds no sideways scroll
+    const ph = await open(`${loc}${view}`, { width: 375, height: 800 });
+    if (await clickFast(ph.page.locator('[data-desk-open]').first(), `${tag} (phone): the opener never became clickable`)) {
+      await ph.page.locator('[data-desk]').waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+      const sw = await sideways(ph.page); ok(sw.over <= 1, `${tag} (phone): no sideways scroll at 375px with the desk open (${sw.over}px${sw.who ? ': ' + sw.who : ''})`);
+      const w = (await ph.page.locator('[data-desk]').boundingBox())?.width ?? Infinity; ok(w <= 375, `${tag} (phone): the desk fits the phone (${Math.round(w)}px)`);
+    }
+    ph.log.forEach((l) => failures.push(`${tag} (phone): ${l}`)); await ph.close();
+  }
+});
+
 // ---------------------------------------------------------------- METHOD (the one-page overview, both languages)
 task('method', 'method', 21709, async () => {
   const guideIds = await (async () => { const { page, close } = await open('guide'); const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id)); await close(); return new Set(ids); })();

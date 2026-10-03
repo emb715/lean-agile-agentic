@@ -1,15 +1,19 @@
 import { $$, $1, readData, scrollToId, initCopy, initMore, initToggleAll, initSpy, initWalk, initViewSwitch, initTheme, track } from './common';
 import { initScorecard } from './scorecard';
+import { initDesk } from './desk';
+import { mountDesk, type DeskContext } from './desk-mount';
 import { rankPillars, pickSummary, type PillarLite } from '../lib/logic';
 import type { Pain, Tour, Checklist } from '../lib/data';
 import { fmt, plural } from '../i18n/format';
 
 interface PillarInfo extends PillarLite { id: string; num: string; name: string; tierName: string; rule: string; srcs: number }
-interface Data { pillars: Record<string, PillarInfo>; pains: Pain[]; tours: Tour[]; checklist: Checklist; order: string[]; initialPains: string[]; ui: Record<string, string> }
+interface Data { pillars: Record<string, PillarInfo>; pains: Pain[]; tours: Tour[]; checklist: Checklist; order: string[]; initialPains: string[]; ui: Record<string, string>; desk: DeskContext }
 const D = readData<Data>();
 const U = D.ui;
 
 initCopy(); initMore(); initToggleAll(); initWalk(); initViewSwitch(); initTheme();
+// the desk (notes + ask) is optional on top: the page is complete without it, and nothing below depends on it
+mountDesk(initDesk(), D.desk, { pillarName: (id) => D.pillars[id]?.name ?? id, scrollToId: (id) => scrollToId(id) });
 // a link from the Guide (#gates/detail) or to an anchor inside a detail: open that fold and go there
 (() => {
   const raw = decodeURIComponent(location.hash.slice(1)); if (!raw) return;

@@ -1,0 +1,23 @@
+---
+// The reader's desk: one side panel shared by Plain and Guide, with two tabs. "Notes" lists the reader's highlights
+// and notes (src/scripts/annotate.ts fills it); "Ask" is search over the method's text, and chat on top of it when
+// the reader brings an API key (src/scripts/ask.ts fills it). Both panes start empty: the page is complete without
+// them, and the opener is hidden until the script runs (see desk.css, html:not(.js)).
+// The opener is a tab on the right edge of the window, not a header control: it is not navigation, and in the header
+// its label wrapped the Spanish controls onto a second row.
+import type { UI } from '../i18n';
+interface Props { t: UI }
+const { t } = Astro.props;
+---
+<button type="button" class="desk-fab" data-desk-open aria-controls="desk" aria-expanded="false" hidden>{t.deskOpen}<span class="n" data-desk-count></span></button>
+<aside class="desk" id="desk" data-desk hidden aria-label={t.deskAria}>
+  <div class="desk-head">
+    <div class="desk-tabs" role="tablist" aria-label={t.deskAria}>
+      <button type="button" role="tab" id="desk-tab-notes" aria-selected="true" aria-controls="desk-pane-notes" data-desk-tab="notes">{t.deskNotes} <span class="n" data-desk-count>0</span></button>
+      <button type="button" role="tab" id="desk-tab-ask" aria-selected="false" aria-controls="desk-pane-ask" data-desk-tab="ask" tabindex="-1">{t.deskAsk}</button>
+    </div>
+    <button type="button" class="desk-x" data-desk-close aria-label={t.deskClose}>×</button>
+  </div>
+  <div class="desk-pane" id="desk-pane-notes" role="tabpanel" aria-labelledby="desk-tab-notes" data-desk-pane="notes" tabindex="0"></div>
+  <div class="desk-pane" id="desk-pane-ask" role="tabpanel" aria-labelledby="desk-tab-ask" data-desk-pane="ask" tabindex="0" hidden></div>
+</aside>

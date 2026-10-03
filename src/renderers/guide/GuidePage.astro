@@ -2,7 +2,9 @@
 import '../../styles/tokens.guide.css';
 import '../../styles/fonts.hand';
 import { themeInit } from '../../lib/theme';
-import { ui, fmt, viewHref, VIEWS, type Locale } from '../../i18n';
+import { ui, fmt, viewHref, prefix, VIEWS, type Locale } from '../../i18n';
+import Desk from '../../components/Desk.astro';
+import '../../styles/desk.css';
 import { isTranslated } from '../../lib/data';
 import '../../styles/content.css';
 import '../../styles/widgets.css';
@@ -32,7 +34,8 @@ const index = Object.fromEntries(pillars.map((p) => [p.id, {
   tierText: p.data.tierLabel, rule: plainText(p.data.rule), goal: plainText(p.data.goal), blurb: p.data.blurb,
 }]));
 const { Content: Rollout } = await S.render(S.details.get('rollout')!);
-const clientData = { pillars: index, pains: painsG, order, checklist: S.checklist, tourName: t.tourName, total: order.length, ui: t, locale };
+// `desk`: what annotate.ts and ask.ts need -- the view and locale a note was made in, and where this language's Ask index was built
+const clientData = { pillars: index, pains: painsG, order, checklist: S.checklist, tourName: t.tourName, total: order.length, ui: t, locale, desk: { view: 'guide', locale, askIndex: `${prefix(locale)}/ask/index.json` } };
 const head = themeInit(FLOURISH);
 ---
 <Document title={t.guideTitle} description={guide.lede} view="guide" locale={locale}>
@@ -182,6 +185,7 @@ const head = themeInit(FLOURISH);
     </button>
   </div>
 
+  <Desk t={t} />
   <script type="application/json" id="site-data" set:html={JSON.stringify(clientData)} />
   <script>import '../../scripts/guide';</script>
 </Document>

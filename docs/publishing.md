@@ -1,6 +1,6 @@
 # Publishing to GitHub Pages
 
-The site is fully static (`astro build` writes plain HTML, CSS and JS to `dist/`), so GitHub Pages serves it as is. Nothing in it needs a server.
+The site is fully static (`astro build` writes plain HTML, CSS and JS to `dist/`), so GitHub Pages serves it as is. Nothing in it needs a server. That includes the desk's Ask tab: its index is two static JSON files (`/ask/index.json` and `/es/ask/index.json`) written by `astro build`, and chat sends the reader's own Anthropic key straight from the browser to Anthropic, so the site stays static with no proxy and no secret of its own.
 
 ## Repository setting to flip
 
@@ -30,7 +30,7 @@ English is at the root of the site (`/guide/`, `/plain/`) and Spanish under `/es
 
 ## What "the base path" means for the code
 
-On a project site every URL must start with `/lean-agentic/`, not `/`. The places that would otherwise assume the root (the view and language links, and the redirect pages) read `import.meta.env.BASE_URL` instead of hard-coding `/`. `pnpm base` (`scripts/verify-base-path.mjs`) proves this: it builds a copy of the site with `--base /lean-agentic` and checks that every root-relative link, script, stylesheet, font and redirect carries the base and points at a file that actually exists in the build output. It fails the moment a hard-coded `/plain/`-style path sneaks in, and it runs as part of `pnpm validate`.
+On a project site every URL must start with `/lean-agentic/`, not `/`. The places that would otherwise assume the root (the view and language links, the redirect pages, and the URL of the Ask index that each reading view writes into `#site-data` as `desk.askIndex`) read `import.meta.env.BASE_URL` instead of hard-coding `/`. `pnpm base` (`scripts/verify-base-path.mjs`) proves this: it builds a copy of the site with `--base /lean-agentic` and checks that every root-relative link, script, stylesheet, font and redirect carries the base and points at a file that actually exists in the build output. It fails the moment a hard-coded `/plain/`-style path sneaks in, and it runs as part of `pnpm validate`.
 
 Try a project-site build by hand:
 

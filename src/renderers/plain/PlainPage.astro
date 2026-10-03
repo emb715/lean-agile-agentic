@@ -1,7 +1,9 @@
 ---
 import '../../styles/tokens.plain.css';
 import { themeInit } from '../../lib/theme';
-import { ui, fmt, viewHref, VIEWS, type Locale } from '../../i18n';
+import { ui, fmt, viewHref, prefix, VIEWS, type Locale } from '../../i18n';
+import Desk from '../../components/Desk.astro';
+import '../../styles/desk.css';
 import { isTranslated } from '../../lib/data';
 import '../../styles/content.css';
 import '../../styles/plain.css';
@@ -42,7 +44,8 @@ const routes = [
   ['pillar', t.routePillar, t.routePillarHint],
   ['time', t.routeTime, t.routeTimeHint],
 ];
-const clientData = { pillars: index, pains: S.pains, tours: S.tours, checklist: S.checklist, order, initialPains, ui: t, locale };
+// `desk`: what annotate.ts and ask.ts need -- the view and locale a note was made in, and where this language's Ask index was built
+const clientData = { pillars: index, pains: S.pains, tours: S.tours, checklist: S.checklist, order, initialPains, ui: t, locale, desk: { view: 'plain', locale, askIndex: `${prefix(locale)}/ask/index.json` } };
 ---
 <Document title={t.plainTitle} description={site.lede} view="plain" locale={locale}>
   <script slot="head" is:inline set:html={themeInit()} />
@@ -229,6 +232,7 @@ const clientData = { pillars: index, pains: S.pains, tours: S.tours, checklist: 
     </div>
   </div>
 
+  <Desk t={t} />
   <script type="application/json" id="site-data" set:html={JSON.stringify(clientData)} />
   <script>import '../../scripts/plain';</script>
 </Document>

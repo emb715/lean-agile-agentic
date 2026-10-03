@@ -2,10 +2,12 @@ import { $$, $1, readData, reduceMotion, initCopy, initMore, initWalk, initViewS
 import { fmt } from '../i18n/format';
 import { initScorecard } from './scorecard';
 import { initSheet } from './sheet';
+import { initDesk } from './desk';
+import { mountDesk, type DeskContext } from './desk-mount';
 import type { Checklist } from '../lib/data';
 
 interface PillarInfo { id: string; name: string; short: string; tier: number; tierLabel: string; tierText: string; rule: string; goal: string; blurb: string }
-interface Data { pillars: Record<string, PillarInfo>; pains: { id: string; label: string; pillars: string[] }[]; order: string[]; checklist: Checklist; tourName: string; total: number; ui: Record<string, string> }
+interface Data { pillars: Record<string, PillarInfo>; pains: { id: string; label: string; pillars: string[] }[]; order: string[]; checklist: Checklist; tourName: string; total: number; ui: Record<string, string>; desk: DeskContext }
 // The decoration layer's behaviour is optional: without ./flourish.ts these are no-ops (see verify-flourish-removable).
 const layer = import.meta.glob<typeof import('./flourish')>('./flourish.ts', { eager: true });
 const flourish: typeof import('./flourish') = Object.values(layer)[0] ?? ({
@@ -29,6 +31,9 @@ function scrollToId(id: string, spot = false) {
   scrollTo({ top: el.getBoundingClientRect().top + scrollY - 54, behavior: reduceMotion() ? 'auto' : 'smooth' });
   if (spot) setTimeout(() => flourish.spotlight(id), 340);
 }
+// the desk (notes + ask) is optional on top: the page is complete without it, and nothing below depends on it.
+// Its "go to" lands on the pillar's spread (ids inside a folded detail live in the sheet; scrollToId handles the spread only).
+mountDesk(initDesk(), D.desk, { pillarName: (id) => D.pillars[id]?.name ?? id, scrollToId: (id) => { const p = document.getElementById(id); const spread = p?.closest<HTMLElement>('[data-spread]'); scrollToId(spread?.id ?? id, true); } });
 
 // ---------- doors + pain filter ----------
 let door: string | null = null;
