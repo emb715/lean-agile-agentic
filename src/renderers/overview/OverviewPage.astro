@@ -10,7 +10,7 @@ import '../../styles/fonts.hand';
 import '../../styles/tokens.guide.css';
 import '../../styles/overview.css';
 import { themeInit } from '../../lib/theme';
-import { ui, viewHref, lookHref, BASE, type Locale, type View } from '../../i18n';
+import { ui, viewHref, lookHref, VIEWS, BASE, type Locale, type View } from '../../i18n';
 import Document from '../../layouts/Document.astro';
 import { loadAll } from '../../lib/site';
 import { loadOverview, inlineMd, isTranslated } from '../../lib/data';
@@ -83,7 +83,7 @@ const sumLines = (() => {
       <span class="ov-brand">{t.brand}</span>
       <div class="ov-controls">
         <nav class="seg" aria-label={t.viewLabel}>
-          {(['overview', 'method', 'plain', 'guide', 'story'] as const).map((v) => v === 'overview'
+          {VIEWS.map((v) => v === 'overview'
             ? <span aria-current="page">{t.viewOverview}</span>
             : <a {...sw(v)}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewOverview']}</a>)}
         </nav>

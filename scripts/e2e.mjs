@@ -424,7 +424,7 @@ for (const loc of ['', 'es/']) task(loc ? 'story-es' : 'story-en', 'story', 2690
   ok(await page.locator('.untr').count() === 0 && await page.locator('main [lang="en"]').count() === 0, `${tag}: the story's own prose is in the page language, with no untranslated tag`);
   const ids = await page.locator('.chapter .open[data-pillar]').evaluateAll((a) => a.map((x) => x.dataset.pillar));
   ok(ids.length === 26 && new Set(ids).size === 26, `${tag}: all 26 pillars are the subject of exactly one chapter (${ids.length})`);
-  ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.getAttribute('data-switch') ?? 'story').join(',')) === 'overview,method,plain,guide,story', `${tag}: view switch is Overview, Method, Plain, Guide, Story`);
+  ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.getAttribute('data-switch') ?? 'story').join(',')) === 'overview,method,guide,story,plain', `${tag}: view switch is Overview, Method, Guide, Story, Plain`);
   { const x = await page.evaluate(() => ['[data-switch]', '[data-theme-set]', '[data-lang]'].map((q) => document.querySelector(q).getBoundingClientRect().left)); ok(x[0] < x[1] && x[1] < x[2], `${tag}: header controls run view, theme, language (${x.map(Math.round)})`); }
   // full is the default (with the chapters showing); short hides them; the choice survives a reload; night is the default look
   ok(await page.locator('.chapter').first().isVisible() && await page.locator('.chips').first().isHidden(), `${tag}: full is the default and shows the chapters`);
@@ -734,7 +734,7 @@ task('story-cast', 'story', 9000, async () => {
 task('story-links', 'story', 3200, async () => { // the other two views point at it, and all three switches read Plain, Guide, Story
   for (const view of ['plain', 'guide']) {
     const { page, close } = await open(view);
-    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? e.textContent.trim().toLowerCase()).join(',')) === 'overview,method,plain,guide,story', `${view}: view switch is Overview, Method, Plain, Guide, Story`);
+    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? e.textContent.trim().toLowerCase()).join(',')) === 'overview,method,guide,story,plain', `${view}: view switch is Overview, Method, Guide, Story, Plain`);
     ok((await page.locator(view === 'guide' ? 'a.door[href="/story/"]' : 'a.route[href="/story/"]').count()) === 1, `${view}: has a way into the story`);
     await close();
   }
@@ -877,7 +877,7 @@ task('method', 'method', 21709, async () => {
     await close();
   }
   { const { page, close } = await open('method');
-    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? 'method').join(',')) === 'overview,method,plain,guide,story', 'method: view switch is Overview, Method, Plain, Guide, Story');
+    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? 'method').join(',')) === 'overview,method,guide,story,plain', 'method: view switch is Overview, Method, Guide, Story, Plain');
     ok((await page.locator('html').getAttribute('lang')) === 'en' && await page.locator('.m-untr').count() === 0, 'method: no untranslated tag in English');
     await close(); }
   { const { page, close } = await open('es/method');

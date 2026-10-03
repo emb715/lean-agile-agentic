@@ -6,7 +6,7 @@ import '../../styles/fonts.method';
 import '../../styles/tokens.guide.css';
 import '../../styles/method.css';
 import { themeInit } from '../../lib/theme';
-import { ui, viewHref, methodHref, type Locale } from '../../i18n';
+import { ui, viewHref, methodHref, VIEWS, type Locale } from '../../i18n';
 import Document from '../../layouts/Document.astro';
 import { loadAll } from '../../lib/site';
 import { loadMethod, inlineMd, isTranslated } from '../../lib/data';
@@ -30,7 +30,7 @@ const who = M.flow.legend;
       <span class="m-brand">{t.brand}</span>
       <div class="m-controls">
         <nav class="seg" aria-label={t.viewLabel}>
-          {(['overview', 'method', 'plain', 'guide', 'story'] as const).map((v) => v === 'method'
+          {VIEWS.map((v) => v === 'method'
             ? <span aria-current="page">{t.viewMethod}</span>
             : <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewPlain']}</a>)}
         </nav>

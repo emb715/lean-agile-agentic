@@ -17,7 +17,7 @@ import { themeInit } from '../../lib/theme';
 import { castFill } from '../../lib/cast';
 import ComicPanel from './comic/ComicPanel.astro';
 import ComicCover from './comic/ComicCover.astro';
-import { ui, fmt, viewHref, lookHref, panelsHref, LOOKS, type Locale, type Look } from '../../i18n';
+import { ui, fmt, viewHref, lookHref, panelsHref, LOOKS, VIEWS, type Locale, type Look } from '../../i18n';
 
 /** `look` is the route's own look: /story/ is the night desk, /story/comic/ is the comic. It wins over whatever the
  *  reader last chose, so a shared link shows what it promised; the toggle still swaps looks and rewrites the address. */
@@ -69,11 +69,9 @@ const clientData = { cast: story.cast, ui: t, locale, order, checklist: S.checkl
         <span class="s-eyebrow" lang={L}>{story.intro.eyebrow}</span>
         <div class="s-controls">
           <nav class="seg" aria-label={t.viewLabel}>
-            <a href={viewHref(locale, 'overview')} data-switch="overview">{t.viewOverview}</a>
-            <a href={viewHref(locale, 'method')} data-switch="method">{t.viewMethod}</a>
-            <a href={viewHref(locale, 'plain')} data-switch="plain">{t.viewPlain}</a>
-            <a href={viewHref(locale, 'guide')} data-switch="guide">{t.viewGuide}</a>
-            <span aria-current="page">{t.viewStory}</span>
+            {VIEWS.map((v) => v === 'story'
+              ? <span aria-current="page">{t.viewStory}</span>
+              : <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewStory']}</a>)}
           </nav>
           <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
           <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'story')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
