@@ -3,132 +3,106 @@ title: The baseline at a glance
 intro: Every pillar, grouped into four tiers by suggested adoption order. Each has a home in the repo, something that enforces it, and a failure it prevents.
 rows:
   - id: steering
-    label: Steering doc
     lives: '`AGENTS.md`'
     enforced: Line budget + drift check
     prevents: Bloated context, stale instructions
   - id: gates
-    label: Validation gates
     lives: '`package.json`'
     enforced: Pre-push, CI, Stop hook
     prevents: Broken code committed
   - id: commits
-    label: Commit rules
     lives: '`commitlint` config'
     enforced: commit-msg hook
     prevents: Unreadable history, manual release notes
   - id: hooks
-    label: Hooks
     lives: '`.claude/settings.json`'
     enforced: Exit codes
     prevents: Rules the model quietly skips
   - id: permissions
-    label: Permissions
     lives: '`docs/PERMISSIONS.md`'
     enforced: Sandbox, CODEOWNERS, agent identity
     prevents: Agents touching what they shouldn't
   - id: ci
-    label: CI/CD
     lives: '`.github/workflows`'
     enforced: Fail-closed stages
     prevents: Unverified merges
   - id: trunk
-    label: Trunk-based
     lives: '`main` + short branches'
     enforced: Merge checks, flags
     prevents: Stale branches, painful merges
   - id: skills
-    label: Skills
     lives: '`.claude/skills/`'
     enforced: Invoked per task
     prevents: Inconsistent PRs and commits
   - id: cleancode
-    label: Clean code
     lives: Types, ADR links
     enforced: Diff check
     prevents: Comment rot, ticket IDs in code
   - id: testint
-    label: Test integrity
     lives: CI diff check
     enforced: Ask rules, CODEOWNERS
     prevents: Green reached by weakening checks
   - id: arch
-    label: Architecture gate
     lives: Boundary-linter config
     enforced: Linter in `validate`
     prevents: Layer violations, circular imports
   - id: devcontainer
-    label: Devcontainer
     lives: '`.devcontainer/`'
     enforced: Container, firewall
     prevents: '"Works on my machine", host-secret exposure'
   - id: adrs
-    label: ADRs
     lives: '`docs/decisions/`'
     enforced: INDEX globs + drift check
     prevents: Re-litigated decisions
   - id: sessions
-    label: Sessions
     lives: Handoff template
     enforced: PreCompact hook, habit
     prevents: Lost context, mixed agents
   - id: graph
-    label: Code graph
     lives: Indexer (MCP)
     enforced: SessionStart hook
     prevents: Token-heavy lookups
   - id: vdocs
-    label: Versioned docs
     lives: Docs MCP, `llms.txt`
     enforced: Steering rule
     prevents: Stale stack skills, outdated APIs
   - id: memory
-    label: Memory bank
     lives: Memory store (MCP)
     enforced: Dated entries, stale flags
     prevents: Lost tribal knowledge
   - id: supply
-    label: Supply chain & input
     lives: Workflow + egress policy
     enforced: Dependency review, ask-first
     prevents: Bad packages, injected instructions
   - id: where
-    label: Where does this fact live?
     lives: No file of its own
     enforced: Three filing questions
     prevents: Facts filed in the wrong place
   - id: agents
-    label: Agents
     lives: '`.claude/agents/`'
     enforced: Orchestrator
     prevents: One overloaded context window
   - id: bots
-    label: PR review & autonomy
     lives: CI jobs + labels
     enforced: Required checks by impact
     prevents: Unreviewed generated code
   - id: tracker
-    label: Issue workflow
     lives: Issue tracker
     enforced: Issue templates
     prevents: Orphaned local specs
   - id: deploy
-    label: Deploy & kill switches
     lives: Deployment environments
     enforced: Required reviewers, token revocation
     prevents: Unattended production changes
   - id: metrics
-    label: Metrics & evals
     lives: Dashboards, replay set
     enforced: Scheduled review
     prevents: Not knowing if the setup works
   - id: meta
-    label: Meta & drift
     lives: Baseline checker
     enforced: Scheduled CI
     prevents: Configuration rot
   - id: onboarding
-    label: Onboarding
     lives: '`ONBOARDING.md`'
     enforced: New-joiner feedback
     prevents: Slow ramp-up

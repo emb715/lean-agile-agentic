@@ -7,11 +7,11 @@ tierLabel: Enforcement
 name: Validation Gates
 short: Validation gates
 blurb: One command that says green, before any PR
-rule: One command, `validate`, runs every gate in parallel and stops at the first failure.
+rule: One command, `validate`, runs every gate in parallel and reports the first red as soon as any gate finds it.
 goal: Anyone, human or agent, gets a trustworthy green or red from one command, fast enough that nobody skips it.
 why:
   label: why?
-  text: 'Local and remote must never disagree. When pre-push and CI call the same script, "it passed on my machine" becomes rare — an observation from running this setup, not a guarantee, since OS, Node version and caches can still differ. Keep `validate` fast enough that nobody, human or agent, is tempted to skip it: run the gates in parallel, so the wait for a red is only as long as the fastest failing gate, and keep slow tests out of the loop before you reach for a second script.'
+  text: 'Local and remote must never disagree. When pre-push and CI call the same script, "it passed on my machine" becomes rare — an observation from running this setup, not a guarantee, since OS, Node version and caches can still differ. Keep `validate` fast enough that nobody, human or agent, is tempted to skip it: run the gates in parallel, so the wait for a red is the time of the fastest failing gate rather than the sum of the ones before it. Hearing about a red early and stopping the run are separate choices — a script that prints each gate as it lands gives you the first red immediately and the rest anyway. Stop early for the reader who pays context for every line, which is the agent; report in full for the reader who pays nothing, which is CI.'
 sources:
   - label: About protected branches
     url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches

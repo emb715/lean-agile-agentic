@@ -73,9 +73,15 @@ done
 
 <Small>`validate` is the only name anyone needs to remember. It starts every gate at once and stops at the first one to fail: it stops the rest, prints that gate's first 20 lines, and names the gates it stopped. To adapt it, change the gate lines. The six commented lines are the optional checks from later sections. It polls for the first failure instead of using `wait -n`, which the bash that ships with macOS (3.2) does not have. It was run against sample gates on that bash: an all-green run, an early failure with slower gates still running (they were stopped, with no processes left behind), two gates failing together, and a command that does not exist.</Small>
 
-### Stop at the first failure
+### Stop early, or report in full
 
-Every gate, script and hook in this guide stops at the first error and reports only that one — or, where a tool can't stop mid-run (a test binary that must finish, a script that needs to check every path), caps its output instead. A long report costs context and invites fixing five things at once. The price is one fix per run, which is why the gates run in parallel: the wait for a red is the time of the fastest failing gate, not the sum of every gate before it, and the first one to fail stops the rest.
+Two questions get run together here: *when do you hear about a red*, and *does the run stop*. Parallel gates answer the first on their own — the wait for a red is the time of the fastest failing gate, not the sum of every gate before it. Whether the run then stops is a separate choice, and it depends on which of the three callers above is reading.
+
+An agent pays context for every line it reads, so a long report is a real cost and invites fixing five things at once. For the agent's own call, the Stop hook, stop at the first failure and cap the output: the price is one fix per run, and that is the right price when the reader is paying by the line. `validate.sh` above is that variant.
+
+Nobody pays context for a CI log, or for a terminal a person is watching. There a run that reports every gate is worth more than a short one — five reds in one pass is five fixes, not five runs — and a script that prints each gate's result as it lands gives you the first red immediately *and* the rest anyway. To adapt the script that way, drop the kill loop and print each gate as its `.rc` file appears. Keep the per-gate output cap either way: one runaway gate should not drown the other nine.
+
+Between *stages* the answer is always stop, because a stage that runs after a failed one wastes minutes and reviewer attention — that is [CI/CD](#ci)'s "needs" edges, and the same reasoning applies to a local script that builds before it tests. Stop between stages; inside one stage, report.
 
 | Tool | Stop at the first failure |
 |---|---|

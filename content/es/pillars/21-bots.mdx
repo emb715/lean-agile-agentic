@@ -1,6 +1,6 @@
 ---
 id: bots
-sourceHash: 841f204560c7
+sourceHash: 30b43a4c304b
 tierLabel: Revisión
 name: Revisión de PR y Autonomía del Agente, por Impacto
 short: Revisión de PR y autonomía
@@ -11,5 +11,12 @@ why:
   label: ¿por qué?
   text: Los bots son baratos e incansables, los humanos no son ninguna de las dos cosas. Ordénalos para que las rondas baratas filtren primero y el humano vea solo lo que sobrevive. Limita cada bot a un solo trabajo, y elimina cualquier bot cuyos comentarios el equipo haya aprendido a ignorar.
 detailLabel: 4 plantillas · 2 tablas
+guide:
+  why:
+    label: primero las rondas baratas
+    text: Los bots son baratos e incansables; las personas no son ninguna de las dos cosas. Ordénalos para que la persona vea solo lo que sobrevive, y quita cualquier bot que el equipo ya aprendió a ignorar.
+  pointer: cuatro niveles, luego la matriz
+  mark: depende del impacto del cambio
+  fold: Tabla · cuatro niveles de autonomía, y las rondas que gana cada tipo de cambio
 ---
 Dado que ahora mucho código se genera rápido, corre rondas de revisión con distintos criterios antes de que un humano lo mire. Qué rondas corren, y cuánto puede hacer el agente por su cuenta, depende del stack tecnológico y del **impacto** del cambio, no de una regla general.

@@ -28,6 +28,13 @@ sources:
   - label: 'Google Engineering Practices: Small CLs'
     url: https://google.github.io/eng-practices/review/developer/small-cls.html
 detailLabel: 1 template · 1 table
+guide:
+  why:
+    label: invisible otherwise
+    text: A spec that lives only as prose in a chat is invisible to the next session and to review. The tracker is the one place humans and agents can both reach it.
+  pointer: the mapping, then the issue
+  mark: mechanical criteria, one session each
+  fold: Template · the same concepts in any tracker, and an issue an agent can pick up
 ---
 
 This guide's own proposal: don't commit a PRD (product requirements doc), FRD (feature requirements doc), NFRD (non-functional requirements doc) or SPEC to the repo. Keep them in an issue manager instead, so there is one shared place both humans and agents read from and write to, correctable across teams and kept as history. An **ISSUE** is the baseline for every kind of document.

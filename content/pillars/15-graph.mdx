@@ -32,6 +32,13 @@ sources:
   - label: jCodeMunch
     url: https://github.com/jgravelle/jcodemunch-mcp
 detailLabel: 1 template · 2 tables
+guide:
+  why:
+    label: why not grep?
+    text: Grep finds text, not structure — it cannot tell a definition from a caller from a comment. An index turns “what breaks if I change this” into one scoped query instead of opening every hit by hand.
+  pointer: five questions, four ways
+  mark: without reading whole files
+  fold: Reference · the questions an index answers, and four ways to answer them
 ---
 
 Without an index, an agent finds code by reading whole files and grepping repeatedly. That is slow and token-hungry. A code graph indexes symbols, imports and call relationships once, then answers targeted questions with less text than reading whole files. Measure that on your own repo.

@@ -26,6 +26,13 @@ sources:
   - label: Configure the sandboxed Bash tool
     url: https://code.claude.com/docs/en/sandboxing
 detailLabel: 1 template · 1 table
+guide:
+  why:
+    label: assume it works
+    text: 'Prompt injection cannot be filtered out reliably, so design as if it will sometimes succeed. The question for any setup: if this session were hijacked, what could it reach, and who would find out?'
+  pointer: five threats, five controls
+  mark: what they can send out
+  fold: Table · five threats, the control for each, and the layer it sits in
 ---
 
 Three things cross the agent's boundary, and each needs its own control: what it **installs**, what it **reads**, and what it can **send out**. An agent that holds all three at once (private data, untrusted content, and a way to communicate externally) is what Simon Willison calls the "lethal trifecta": an exfiltration path waiting for the right sentence in the right issue.

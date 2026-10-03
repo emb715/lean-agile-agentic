@@ -18,6 +18,13 @@ sources:
   - label: Hooks reference
     url: https://code.claude.com/docs/en/hooks
 detailLabel: 4 templates
+guide:
+  why:
+    label: the forcing function
+    text: Writing “Decisions made” and “Don’t redo” makes the last session’s reasoning explicit. That is exactly what a new session cannot recover from a transcript.
+  pointer: the template, and the hooks
+  mark: hand off only when it doesn't
+  fold: Template · the handoff, saved before compaction and handed back after
 ---
 
 **Avoid switching agents mid-conversation.** The new agent inherits a transcript full of another agent's assumptions and tool calls, and none of the reasons. Instead, do a handoff and start a new session.

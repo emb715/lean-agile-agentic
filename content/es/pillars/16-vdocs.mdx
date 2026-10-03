@@ -1,6 +1,6 @@
 ---
 id: vdocs
-sourceHash: d9eb0006c126
+sourceHash: 335afee2022d
 tierLabel: Contexto
 name: Documentación versionada, no skills de stack
 short: Documentación versionada
@@ -11,5 +11,12 @@ why:
   label: ¿por qué?
   text: Un skill que repite la API de una librería es una copia, y las copias se desvían del original en el siguiente release, mientras que los propios datos de entrenamiento del modelo van atrasados respecto a la versión que realmente instalaste. Obtener la respuesta directamente de la documentación la liga a la versión de tu lockfile, no a la versión que haya revisado por última vez quien escribió el skill.
 detailLabel: 1 plantilla · 1 tabla
+guide:
+  why:
+    label: las copias derivan
+    text: Un skill que repite la API de una librería es una copia, y la copia deriva en el siguiente release. Tu lockfile sabe qué versión corres; el autor de un skill solo sabía cuál revisó.
+  pointer: cuatro fuentes, y dos líneas
+  mark: para la versión instalada
+  fold: Referencia · de dónde obtenerla, y las dos líneas que lo dicen
 ---
 Un skill llamado `react-19-conventions` es documentación de librería que mantienes a mano. Se desactualiza en el siguiente incremento de versión, y el propio conocimiento de entrenamiento del modelo va atrasado respecto a la versión que realmente instalaste. Ambos fallan de la misma manera: código con confianza contra una API que ya cambió.

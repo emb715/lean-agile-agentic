@@ -1,6 +1,6 @@
 ---
 id: metrics
-sourceHash: b4536f531f47
+sourceHash: 5adeff73ea1d
 tierLabel: Medición
 name: Métricas y evals
 short: Métricas y evals
@@ -11,5 +11,12 @@ why:
   label: ¿por qué?
   text: Propuesta propia de esta guía, no la "deployment rework rate" de DORA (la proporción de deployments que no estaban planeados pero ocurren como resultado de un incidente) — una definición distinta, incluida aquí para contrastar. Elige un solo número para empezar, porque detecta una caída que cualquier otra fila puede pasar por alto mientras todavía parece sana.
 detailLabel: 1 tabla
+guide:
+  why:
+    label: empieza con una
+    text: Elige un solo número, porque capta el deterioro que todas las demás filas pueden pasar por alto mientras todo sigue pareciendo sano. Esta es la definición propia de la guía, no la de DORA.
+  pointer: ocho filas, una para empezar
+  mark: la tasa de correcciones posteriores
+  fold: Tabla · ocho métricas, sus alarmas, y con cuál empezar
 ---
 Sin medición no puedes saber qué partes de esta configuración valen lo que cuestan. Indexa todo por **actor**, que es una razón más por la que los agentes necesitan su propia [identidad](#permissions): "los PR del agente" es una consulta, "algunos de estos probablemente eran del agente" no lo es.

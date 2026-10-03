@@ -24,6 +24,13 @@ sources:
   - label: Effective context engineering for AI agents
     url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
 detailLabel: 1 template · 1 table
+guide:
+  why:
+    label: copies drift
+    text: A skill that restates a library’s API is a copy, and the copy drifts at the next release. Your lockfile knows which version you run; a skill’s author only knew which one they checked.
+  pointer: four sources, and two lines
+  mark: for the installed version
+  fold: Reference · where to fetch from, and the two lines that say so
 ---
 
 A skill named `react-19-conventions` is library documentation you maintain by hand. It goes stale at the next version bump, and the model's own training knowledge lags the version you actually installed. Both fail the same way: confident code against an API that has changed.

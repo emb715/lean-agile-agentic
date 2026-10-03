@@ -1,6 +1,6 @@
 ---
 id: meta
-sourceHash: bae2afa75029
+sourceHash: 62a4ea675365
 tierLabel: Mantenimiento
 name: Metaframework y verificaciones de desviación
 short: Metaframework y desviación
@@ -11,5 +11,12 @@ why:
   label: ¿por qué?
   text: La misma idea de "obsolescencia señalable" que se usa para los globs de los ADR, aplicada a la propia configuración. Sin ella, esta guía describe un repo que dejó de existir hace tres meses.
 detailLabel: 4 plantillas · 2 tablas
+guide:
+  why:
+    label: o describe un fantasma
+    text: Sin esto, la guía describe un repo que dejó de existir hace tres meses. La deriva suele ser una decisión antes que un arreglo, y por eso la cierra una persona.
+  pointer: qué verificar, y quién lo cierra
+  mark: evita que la propia configuración se deteriore
+  fold: Plantilla · qué verifica un checker, y el calendario que lo resuelve
 ---
 Un metaframework valida toda esta configuración y mantiene el repo del proyecto fiel a estos valores centrales. Es una plantilla, un verificador y una programación, y el verificador es lo que más importa: la configuración se deteriora en silencio, y la prosa no puede avisarte de que ya pasó.

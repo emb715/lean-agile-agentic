@@ -18,6 +18,13 @@ sources:
   - label: Architectural Decision Records
     url: https://adr.github.io
 detailLabel: 3 templates · 1 table
+guide:
+  why:
+    label: why append-only?
+    text: The body is never rewritten, so the reasoning survives being wrong. A superseded ADR still tells the next reader what was considered, and why it lost.
+  pointer: the index, then the record
+  mark: load only the ones a task touches
+  fold: Template · the index, one record, and the drift check
 ---
 
 Lean docs bound the work and recall the decisions that push the project forward, so nobody makes them twice. Keep one file per type (an ADR is a file, not a paragraph in a wiki). That avoids documentation rot and the cleanup after the fact.

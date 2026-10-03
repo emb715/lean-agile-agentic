@@ -1,6 +1,6 @@
 ---
 id: gates
-sourceHash: 851002c0bf45
+sourceHash: 131e57cd15b6
 ---
 ```json title="package.json" lines="9 lines"
 {
@@ -73,9 +73,15 @@ done
 
 <Small>`validate` es el único nombre que hay que recordar. Inicia todas las compuertas a la vez y se detiene en la primera que falla: detiene el resto, imprime las primeras 20 líneas de esa compuerta y nombra las compuertas que detuvo. Para adaptarlo, cambia las líneas de las compuertas. Las seis líneas comentadas son las verificaciones opcionales de secciones posteriores. Sondea la primera falla en lugar de usar `wait -n`, que el bash que viene con macOS (3.2) no tiene. Se probó contra compuertas de muestra en ese bash: una corrida totalmente verde, una falla temprana con compuertas más lentas todavía en ejecución (se detuvieron, sin procesos abandonados), dos compuertas fallando juntas, y un comando que no existe.</Small>
 
-### Detente en la primera falla
+### Detente pronto, o reporta completo
 
-Toda compuerta, script y hook de esta guía se detiene en el primer error y reporta solo ese, o bien, cuando una herramienta no puede detenerse a mitad de la corrida (un binario de pruebas que debe terminar, un script que necesita revisar cada ruta), limita su salida en su lugar. Un reporte largo cuesta contexto e invita a arreglar cinco cosas a la vez. El precio es un arreglo por corrida, por eso las compuertas corren en paralelo: la espera por un rojo es el tiempo de la compuerta que falla más rápido, no la suma de todas las compuertas anteriores, y la primera en fallar detiene el resto.
+Aquí se confunden dos preguntas: *cuándo te enteras de un rojo* y *si la corrida se detiene*. Las compuertas en paralelo responden la primera por sí solas — la espera por un rojo es el tiempo de la compuerta que falla más rápido, no la suma de todas las anteriores. Que la corrida se detenga o no es una decisión aparte, y depende de cuál de los tres invocadores de arriba está leyendo.
+
+Un agente paga contexto por cada línea que lee, así que un reporte largo es un costo real e invita a arreglar cinco cosas a la vez. Para la llamada del propio agente, el hook Stop, deténte en la primera falla y limita la salida: el precio es un arreglo por corrida, y ese es el precio justo cuando quien lee paga por línea. `validate.sh` de arriba es esa variante.
+
+Nadie paga contexto por un log de CI, ni por una terminal que una persona está mirando. Ahí una corrida que reporta todas las compuertas vale más que una corta — cinco rojos en una pasada son cinco arreglos, no cinco corridas — y un script que imprime el resultado de cada compuerta cuando termina te da el primer rojo de inmediato *y* el resto igual. Para adaptar el script así, quita el bucle que mata los procesos e imprime cada compuerta cuando aparece su archivo `.rc`. Conserva el límite de salida por compuerta en ambos casos: una compuerta desbocada no debería tapar a las otras nueve.
+
+Entre *etapas* la respuesta siempre es detenerse, porque una etapa que corre después de una fallida gasta minutos y atención de quien revisa — eso son las aristas "needs" de [CI/CD](#ci), y el mismo razonamiento aplica a un script local que compila antes de probar. Deténte entre etapas; dentro de una etapa, reporta.
 
 | Tool | Se detiene en la primera falla |
 |---|---|

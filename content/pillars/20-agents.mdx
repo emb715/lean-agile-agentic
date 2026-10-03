@@ -20,6 +20,13 @@ sources:
   - label: How we built our multi-agent research system
     url: https://www.anthropic.com/engineering/multi-agent-research-system
 detailLabel: 1 template
+guide:
+  why:
+    label: noise stays inside
+    text: Exploration, test output and search noise fill a shared window fast. Keep each inside its own subagent and return a condensed report, not the transcript.
+  pointer: one agent, defined
+  mark: keep the main context small
+  fold: Template · one domain agent, start to finish
 ---
 
 Give each agent a domain, and put an orchestrator in front that dispatches subagents. The point is to protect the main context window: exploration, test output and search noise stay inside a subagent, and only a short summary comes back.
