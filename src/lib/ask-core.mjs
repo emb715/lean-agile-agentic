@@ -69,6 +69,8 @@ export const passages = (hits, locale) => [
   '',
   `Answer in ${locale === 'es' ? 'Spanish' : 'English'}. Use only the passages above; do not add knowledge from elsewhere. Cite inline with the passage id in square brackets, e.g. [${hits[0]?.id ?? 'pillar/section'}].`,
   'When the passages do not cover the question, say plainly that the method does not cover it. Keep the answer under 200 words.',
+  // the panel renders text, not markdown: asterisks and hashes would show as typed
+  'Write plain prose in short paragraphs: no markdown, no bold, no headings, no bullet lists.',
 ].join('\n');
 
 /** The whole system prompt as one string (the browser sends it so; the worker splits map and passages to cache the map). */
