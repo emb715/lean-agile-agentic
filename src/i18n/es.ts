@@ -172,7 +172,7 @@ export const es: UI = {
   routeStory: 'Sigue un cambio',
   routeStoryHint: 'De la idea a producción, una salvaguarda a la vez',
   // portada (overview): el carrusel de capturas
-  slidesAria: 'Cómo leer la guía, en capturas',
+  slidesAria: 'Cómo leer la guía: las cinco vistas, cada una en marcha',
   slidesHint: 'Desplázate con las flechas izquierda y derecha.',
   slidePrev: 'Diapositiva anterior',
   slideNext: 'Diapositiva siguiente',

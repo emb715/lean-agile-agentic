@@ -7,11 +7,12 @@
 # or the same sentence reads two ways across two pages). `break` is the first painted line of the result and
 # must be a leading slice of `k` that ends on a word boundary — the renderer throws otherwise.
 #
-# The five screenshots in public/tour/ are captured from the ENGLISH pages (scripts/capture-tour.mjs takes no
-# locale), so every `alt` describes an English screen and quotes the English text a reader can see in it. That
-# is what the image actually shows; translating the quoted headline would describe a screenshot that does not
-# exist. The captions around them are Spanish, because those are this page's own words.
-sourceHash: 0dcd9b0c1c17
+# The five slides are no longer screenshots: each one is the view itself, running in a frame, and on THIS page
+# they are the Spanish views (/es/guide/, /es/story/comic/, /es/plain/). So `alt` -- which is the visually
+# hidden description beside the frame, since the frame itself is hidden from assistive technology -- describes
+# a Spanish screen and quotes the Spanish text a reader can see in it. It used to do the opposite, and had to:
+# the PNGs it described were captured from the English pages only.
+sourceHash: 27c6c970a80a
 title: Lean Agentic Agile, en resumen
 description: 'La versión corta de la guía Lean Agentic: qué es el método, qué se gana al aplicar sus pilares y cómo leerla completa.'
 hero:
@@ -34,7 +35,13 @@ hero:
       break: Velocidad que el equipo
       t: El resultado
       v: 'Los agentes avanzan rápido dentro de cambios pequeños, revisables y rastreables, y cualquiera puede ver qué está en curso, por qué y quién lo cierra.'
+  # POSITIONAL, and that is the hazard: these entries carry no `id`, so mergeLocale pairs them with the
+  # English list by index. An entry added to the English row shifts every Spanish label after it onto the
+  # wrong link, and nothing fails -- the page just lies, in Spanish, with the tail falling back to English.
+  # It has happened once already ("Open the guide" was added first, and this list was not). If the English
+  # row changes, this one changes in the same commit.
   ctas:
+    - t: Abre la guía
     - t: Encuentra tu problema
     - t: Haz el recorrido
     - t: Lee la historia
@@ -44,23 +51,23 @@ how:
   title: Cómo leer la guía
   slides:
     - id: doors
-      alt: 'Captura: la parte de arriba de la Guía, con el título "Twenty-six pillars, read at walking pace" sobre una fila de cuatro tarjetas con borde, una por cada forma de entrar.'
+      alt: 'La Guía al abrirse: el título "Veintiséis pilares, leídos a paso tranquilo" sobre una fila de cuatro tarjetas con borde, una por cada forma de entrar.'
       caption: '**La guía abre con cuatro puertas:** relaciona un problema, hojea los veintiséis, haz el recorrido guiado o sigue un cambio como historia.'
       cta: { t: Abre la guía }
     - id: pains
-      alt: 'Captura: las cuatro puertas con la puerta de problemas abierta, dos problemas marcados y una nota que dice "Showing 8 of 26 spreads, in reading order".'
+      alt: 'La Guía con la puerta de problemas abierta: una grilla de problemas para marcar y una nota que dice "Nada marcado: se muestran las 26 páginas".'
       caption: '**Marca los problemas que tu equipo siente de verdad** y las páginas se reducen a los pilares que los atienden; el resto queda a un clic.'
       cta: { t: Encuentra tu problema }
     - id: tour
-      alt: 'Captura: el recorrido guiado en marcha, con un recuadro de marcador en la esquina contando la parada 1 de 26.'
+      alt: 'La Guía con el recorrido guiado en marcha: una tarjeta que nombra la parada, un botón Siguiente y un marcador contando la parada 1 de 26.'
       caption: '**Llévame parada por parada:** veintiséis paradas, cerca de una hora. Un marcador guarda tu lugar; déjalo donde quieras.'
       cta: { t: Haz el recorrido }
     - id: story
-      alt: 'Captura: la vista Historia con su tira de zonas arriba y un capítulo abierto que muestra qué podría salir mal y qué lo evita.'
+      alt: 'La Historia en su estilo cómic: una portada dibujada que dice "La vida de un cambio", con el selector de estilo y el de extensión debajo.'
       caption: '**Sigue un cambio:** la vida de un cambio, en doce capítulos. De la idea a producción, un resguardo a la vez.'
       cta: { t: Lee la historia }
     - id: plain
-      alt: 'Captura: la vista Simple, los mismos veintiséis pilares como referencia densa, con un riel de contenidos a la izquierda.'
+      alt: 'La vista Simple: los mismos veintiséis pilares como referencia densa, con un riel de contenidos a la izquierda.'
       caption: '**La referencia densa:** los mismos veintiséis pilares, con sus fuentes y plantillas listas para copiar.'
       cta: { t: Abre la vista Simple }
 seats:

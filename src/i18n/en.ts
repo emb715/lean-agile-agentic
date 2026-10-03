@@ -181,7 +181,7 @@ export const en = {
   routeStory: 'Follow one change',
   routeStoryHint: 'From idea to production, one safeguard at a time',
   // overview home: the screenshot slider
-  slidesAria: 'How to read the guide, as screenshots',
+  slidesAria: 'How to read the guide: the five views, each one running',
   slidesHint: 'Scroll with the left and right arrow keys.',
   slidePrev: 'Previous slide',
   slideNext: 'Next slide',

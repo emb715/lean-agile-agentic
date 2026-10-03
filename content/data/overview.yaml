@@ -74,7 +74,7 @@ how:
       img: doors.png
       # the live Guide, in the mat the screenshot used to sit in. `img` stays as the fallback.
       embed: { view: guide }
-      alt: 'Screenshot: the top of the Guide, headline "Twenty-six pillars, read at walking pace" above a row of four bordered cards, one per way in.'
+      alt: 'The Guide as it opens: the headline "Twenty-six pillars, read at walking pace" above a row of four bordered cards, one per way in.'
       caption: '**The guide opens with four doors:** match a pain, browse all twenty-six, take the guided tour, or follow one change as a story.'
       cta: { t: Open the guide, view: guide }
     - id: pains
@@ -82,7 +82,7 @@ how:
       # #panel-pain is what opens the pain door; guide.ts resolves it on load. The ticks the screenshot
       # showed are a reader's own state and have no URL, so the live frame shows the door open and empty.
       embed: { view: guide, at: panel-pain }
-      alt: 'Screenshot: the four doors with the pain door open, two pains ticked, and a note reading "Showing 8 of 26 spreads, in reading order".'
+      alt: 'The Guide with its pain door open: a grid of pains to tick, and a note reading "Nothing ticked -- all 26 spreads showing".'
       caption: '**Tick the pains your team actually feels** and the spreads narrow to the pillars that answer them; the rest stay one click away.'
       cta: { t: Find your pain, view: guide }
     - id: tour
@@ -90,7 +90,7 @@ how:
       # #panel-guided opens the guided door AND starts the tour, so the frame shows the marker counting
       # stop one of twenty-six -- the thing the caption promises, running.
       embed: { view: guide, at: panel-guided }
-      alt: 'Screenshot: the guided tour running, a marker box in the corner counting stop 1 of 26.'
+      alt: 'The Guide with the guided tour running: a card naming the stop, a Next button, and a marker counting stop 1 of 26.'
       caption: '**Take me stop by stop:** twenty-six stops, about an hour. A marker keeps your place; leave it at any point.'
       cta: { t: Take the tour, view: guide }
     - id: story
@@ -100,13 +100,13 @@ how:
       # picture OF a view, not a link into one, so it does not reopen the "the hero links to views" rule
       # above. The CTA under it still opens /story/, which is where a reader picks their own look.
       embed: { view: story, look: comic }
-      alt: 'Screenshot: the Story view with its zone strip on top and a chapter open showing what could go wrong and what stops it.'
+      alt: 'The Story in its comic look: a drawn cover reading "The life of one change", with the look toggle and the short/full switch beneath it.'
       caption: '**Follow one change:** the life of one change, in twelve chapters. From idea to production, one safeguard at a time.'
       cta: { t: Read the story, view: story }
     - id: plain
       img: plain.png
       embed: { view: plain }
-      alt: 'Screenshot: the Plain view, the same twenty-six pillars as a dense reference, a side rail of contents on the left.'
+      alt: 'The Plain view: the same twenty-six pillars as a dense reference, with a side rail of contents on the left.'
       caption: '**The dense reference:** the same twenty-six pillars, with their sources and copy-ready templates.'
       cta: { t: Open the Plain view, view: plain }
 
