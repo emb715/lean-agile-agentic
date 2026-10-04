@@ -1279,10 +1279,14 @@ task('overview', 'overview', 30328, async () => {
       pe: getComputedStyle(f).pointerEvents, inert: (() => { try { return f.contentDocument.documentElement.inert; } catch { return 'unreachable'; } })(),
       theme: (() => { try { return f.contentDocument.documentElement.dataset.theme; } catch { return 'unreachable'; } })(),
       z: Number(f.parentElement.style.getPropertyValue('--sl-z')), lazy: f.getAttribute('loading'),
+      page: document.documentElement.dataset.theme,
     })));
-    // light, whatever the page is wearing: the three screenshots beside them are captured light-only, so a
-    // frame that followed the reader's theme would put two dark prints in a row of five light ones.
-    ok(live.length === 5 && live.every((f) => f.pe === 'none' && f.inert === true && f.lazy === 'lazy' && f.theme === 'light' && f.z > 0.2 && f.z < 1), `${view}: every slide is a sealed picture -- no pointer events, inert document, lazy, light, scaled to the mat (${JSON.stringify(live)})`);
+    // The frame wears what the page wears. This asserted `light` whatever the page was wearing, and the
+    // reason it gave was the three captured-light PNGs beside them -- there are none left (the contract
+    // below asserts the carousel fetches no screenshot at all), so five light windows in five dark mats is
+    // the mismatch now. Read as a pair, not against a literal: the theme is the reader's, so the only
+    // interesting thing is whether the frame agrees with the page it is sitting in.
+    ok(live.length === 5 && live.every((f) => f.pe === 'none' && f.inert === true && f.lazy === 'lazy' && f.theme === f.page && f.z > 0.2 && f.z < 1), `${view}: every slide is a sealed picture -- no pointer events, inert document, lazy, the page's own theme, scaled to the mat (${JSON.stringify(live)})`);
     // The frame's address is never written to: a #hash in the src, or a replaceState from the embedder,
     // makes the browser reveal the subframe in every ancestor -- measured, a 995px smooth scroll into the
     // carousel on load. The two slides that show an opened door press the door instead, which is what a
@@ -1353,6 +1357,16 @@ task('overview', 'overview', 30328, async () => {
     { const c = await swipe(); ok(c >= 4.5, `${view} light: the swipe pair carries its own text (${c}:1)`); }
     await page.click('[data-theme-set="dark"]'); ok(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', `${view}: theme switch works`);
     { const c = await swipe(); ok(c >= 4.5, `${view} dark: the swipe pair carries its own text (${c}:1)`); }
+    // AND the five windows follow it. The frames above were loaded while the page was light, and seal() runs
+    // on load only, so without the observer in OverviewPage they would hold light until a reload -- which is
+    // the whole of what this line covers, and the reason it is here rather than folded into the pair check
+    // above (that one reads a page that has never been toggled). A state to wait for, not a clock: the
+    // observer fires in a microtask after the attribute is written, and nothing says when Playwright looks.
+    // Both halves of what a theme is in there: the attribute the view's CSS reads, AND the pressed state of
+    // the view's own light/dark pair. The frame's initTheme marks those buttons once, at load, and has no
+    // way to know the theme later moved -- which drew a Guide painted for the night with PAPER still lit.
+    ok(await page.waitForFunction(() => [...document.querySelectorAll('#how .sl-frame')].every((f) => { try { const d = f.contentDocument; return d.documentElement.dataset.theme === 'dark' && [...d.querySelectorAll('[data-theme-set]')].every((b) => b.getAttribute('aria-pressed') === String(b.dataset.themeSet === 'dark')); } catch { return false; } }), null, { timeout: 5000 }).then(() => true, () => false),
+      `${view}: switching the page to dark switches the five live slides with it, controls and all`);
     log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
     // `load`, like every other open of this view: networkidle is a race here (see open()). Measured under 3 lanes
     // on the Pages runner, this open was the one that lost it. Nothing below reads the frames.

@@ -267,27 +267,42 @@ const sumLines = (() => {
     initTheme(); initViewSwitch();
     // Slider arrows: the track already scrolls natively (touch, trackpad, arrow keys once focused);
     // the buttons are enhancement and stay hidden when JavaScript is off.
-    // THE LIVE SLIDES — two jobs, both of them things CSS cannot do.
-    // SCALE: the frame renders at a fixed 1280px so the live slides show the same desktop layout the three
-    // PNGs beside them were captured in, and is scaled to the mat. The factor is a ratio of two lengths,
-    // which calc() cannot produce, so it is written as a custom property here and on every resize.
+    // THE LIVE SLIDES — three jobs, all of them things CSS cannot do.
+    // SCALE: the frame renders at a fixed 1280px so every live slide shows the desktop layout rather than
+    // the 860px one the mat's own width would produce, and is scaled to the mat. The factor is a ratio of
+    // two lengths, which calc() cannot produce, so it is written as a custom property here and on resize.
     // INERT: same-origin, so the parent can reach in. Without this a reader tabbing through the carousel
     // falls into the embedded Guide's own header, doors and twenty-six pillars — a tab trap in all but
     // name, inside a decoration. aria-hidden on the element hides it from assistive tech; inert on its
     // document is what takes its contents out of the tab order, and only the second one is reachable from
     // the markup's side. Reapplied on every load: a frame that navigates itself (it will not, with pointer
     // events off, but a hashchange counts) would come back live.
+    // Dressing a frame in the page's theme is two writes, not one: the attribute the view's CSS reads, and
+    // the pressed state of the view's OWN light/dark pair, which initTheme inside the frame set once at load
+    // and has no reason to revisit — nothing in there knows the theme moved. Left alone it is a picture of a
+    // Guide painted for the night with PAPER still lit, which is a bug drawn at full size. Both halves are
+    // what common.ts does on a real press (initTheme: set the attribute, then mark the buttons).
+    const dress = (d: HTMLElement, doc: Document) => {
+      const theme = document.documentElement.dataset.theme ?? 'light';
+      d.dataset.theme = theme;
+      doc.querySelectorAll<HTMLElement>('[data-theme-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme)));
+    };
+    const frames: HTMLIFrameElement[] = [];
     for (const box of document.querySelectorAll<HTMLElement>('.sl-live')) {
       const fit = () => box.style.setProperty('--sl-z', String(box.clientWidth / 1280));
       fit();
       addEventListener('resize', fit);
       const frame = box.querySelector('iframe')!;
-      // LIGHT, ALWAYS. Not the reader's theme: the three screenshots beside these two are captured
-      // light-only (see .sl .shot in overview.css), so a frame that followed the page would put two dark
-      // prints in a row of five light ones. A print is a print — the mat is what sits on page ground and
-      // answers to the theme, and what is inside it is the same picture in both. Written in, not inherited:
-      // the frame's own themeInit reads the same localStorage the page does and would otherwise load dark
-      // for a reader who chose dark.
+      frames.push(frame);
+      // THE READER'S THEME, in the frame as on the page. This said LIGHT, ALWAYS, and the reason it gave was
+      // that the three PNGs beside these two were captured light-only, so a frame following the page would
+      // put two dark prints in a row of five light ones. There are no PNGs left: all five slides are the
+      // view itself (content/data/overview.yaml), and e2e asserts the carousel fetches no screenshot at all.
+      // With the row five frames wide the old rule inverted — a reader who chose dark got five light
+      // windows inside five dark mats, which is the mismatch that argument was written to prevent.
+      // Written in, not inherited: a frame is its own document and runs its own themeInit, which happens to
+      // read the same localStorage key, but "happens to agree" is not a contract. This writes it, and the
+      // observer below rewrites it whenever the page's own theme changes under an already-loaded frame.
       // THE FRAME'S URL IS NEVER TOUCHED, and this is the reason: anything that writes a fragment into a
       // subframe's address — a #hash in the src, a history.replaceState from out here — makes the browser
       // scroll every ancestor document to reveal that frame. Measured, either one dropped a reader who had
@@ -301,7 +316,7 @@ const sumLines = (() => {
       const seal = () => {
         try {
           const w = frame.contentWindow!, d = frame.contentDocument!.documentElement;
-          d.dataset.theme = 'light';
+          dress(d, frame.contentDocument!);
           const at = frame.dataset.at;
           const door = at && w.document.querySelector<HTMLElement>(`[data-door="${at.replace(/^panel-/, '')}"]`);
           if (door && door.getAttribute('aria-pressed') !== 'true') {
@@ -331,6 +346,17 @@ const sumLines = (() => {
       frame.addEventListener('load', seal);
       seal();
     }
+    // The toggle flips the page under frames that are already loaded, and seal() only runs on load, so the
+    // five windows would keep the theme they were born in until a reload. Watched on the html element rather
+    // than hung off the [data-theme-set] buttons: it is the attribute that is the state (initTheme writes it,
+    // and so would anything else that ever sets a theme), so this cannot be left behind by a second source.
+    // A frame still at about:blank takes the write harmlessly and gets the right one from seal() on load.
+    new MutationObserver(() => {
+      for (const f of frames) {
+        // inert blocks interaction, not attributes — nothing here operates the document, it dresses it.
+        try { dress(f.contentDocument!.documentElement, f.contentDocument!); } catch { /* cross-origin or not there yet */ }
+      }
+    }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
     const track = document.querySelector<HTMLElement>('.sl-track');
     const prev = document.querySelector<HTMLButtonElement>('[data-slide-prev]');
     const next = document.querySelector<HTMLButtonElement>('[data-slide-next]');

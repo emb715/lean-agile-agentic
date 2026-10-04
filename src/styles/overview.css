@@ -337,16 +337,18 @@ html:not(.js) .sl-track::-webkit-scrollbar{display:block}
 .sl{flex:0 0 min(100%,860px);scroll-snap-align:start}
 .sl figure{margin:0;display:flex;flex-direction:column;gap:12px}
 /* the taped print: the mat is the frame, and it sits on page ground, so the hairline and the hard
-   offset shadow are measurable. The tour PNGs are captured light-theme only, so nothing may rely on
-   the pixels inside them. No tilt — charm on one print, misalignment on a snapped row of five. */
+   offset shadow are measurable. What sits INSIDE it is a live view wearing the reader's own theme (the
+   five PNGs this line used to warn about are gone), so nothing out here may rely on those pixels
+   either — they are now a whole page's worth of someone else's tokens, in either theme.
+   No tilt — charm on one print, misalignment on a snapped row of five. */
 .sl .shot{position:relative;background:var(--ov-card);padding:8px;border:1px solid var(--ov-line);border-radius:3px;box-shadow:3px 5px 0 var(--ov-shadow)} /* .tape (above) does the corners */
 .sl img{display:block;width:100%;height:auto;border:1px solid var(--ov-line2);background:var(--ov-card)}
-/* THE LIVE SLIDES. Two of the five are the view itself in an iframe rather than a photograph of it, and
-   they have to sit in the same mat at the same scale as the three PNGs beside them. The frame renders at
-   a fixed 1280px — the desktop layout the PNGs were captured in — and is scaled down to the mat's width;
-   an iframe sized to the mat would render the Guide's 860px layout instead and the row would carry two
-   different page widths. --sl-z is the only part CSS cannot work out: it is width/1280, set by the script.
-   3/2 is the PNGs' own ratio (1200x800), so a live mat and a printed one are the same box.
+/* THE LIVE SLIDES. All five are the view itself in an iframe rather than a photograph of it, and the five
+   have to sit in the same mat at the same scale. The frame renders at a fixed 1280px — a desktop layout,
+   which is what these pictures are of — and is scaled down to the mat's width; an iframe sized to the mat
+   would render the Guide's 860px layout instead and the row would carry two different page widths.
+   --sl-z is the only part CSS cannot work out: it is width/1280, set by the script.
+   3/2 is the old PNGs' ratio (1200x800), kept so the row's box did not move when they left.
    The frame is a picture: pointer-events off, because a live document inside a drag track would swallow
    the gesture and scroll itself instead. Nothing here paints over it — the mat is the frame. */
 .sl-live{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border:1px solid var(--ov-line2);background:var(--ov-card)}
@@ -363,9 +365,10 @@ html:not(.js) .sl-track::-webkit-scrollbar{display:block}
 .sl figcaption strong{color:var(--ov-ink);font-weight:700}
 /* the CTA under each slide is the page's drawn button, declared with the hero's two above — see .ov-draw. */
 @media (max-width:719px){.sl figcaption{font-size:15.5px;gap:12px}.sl figcaption .cap{max-width:100%}}
-/* the arrows sit on the figcaption rail below the track, never on the print: the PNGs are captured
-   light-theme only, so overlaid controls had no measurable ground in either theme, and the focus
-   ring's 2px offset landed on screenshot pixels. Down here the ground is --ov-bg in both themes.
+/* the arrows sit on the figcaption rail below the track, never on the print: a control overlaid on a
+   slide has no ground anyone can measure — it would sit on whatever a whole embedded page happens to
+   paint under it, which changes per slide and per theme, and the focus ring's 2px offset would land on
+   it too. Down here the ground is --ov-bg, a token, in both themes.
    The rail keeps the column (the shared cap above) while the track does not: the controls belong to the
    reader's column, and at 1920 a flex-end rail on a full-bleed band would park them 450px off the text. */
 .sl-nav{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
