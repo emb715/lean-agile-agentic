@@ -1,4 +1,4 @@
-// The Ask pane (docs/desk.md, "Ask pane"): search first, an answer second. The index is a static JSON the build
+// The Ask pane: search first, an answer second. The index is a static JSON the build
 // wrote; ranking is BM25 in the browser (src/lib/ask-core.mjs, shared with the hosted worker), so every reader gets
 // the passages. A written answer comes from the site's hosted worker (worker/index.mjs), with the owner's key and
 // the owner's limits, when the build was given its address; without one the pane is search. No key is ever asked of

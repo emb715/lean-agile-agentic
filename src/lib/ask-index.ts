@@ -1,4 +1,4 @@
-// The Ask index: the method's text cut into passages a browser can rank (see docs/desk.md, "Ask index").
+// The Ask index: the method's text cut into passages a browser can rank.
 // Built once per language by the two static endpoints under src/pages/**/ask/index.json.ts, from the same
 // loadAll() the renderers read, so what the reader searches is what the page shows. Pillar frontmatter, pillar
 // body and detail body each become chunks; a detail chunk anchors to the id rehype gives its heading

@@ -867,7 +867,7 @@ for (const view of ['plain', 'guide']) task(`${view}-es`, view, 11220, async () 
 });
 
 // ---------------------------------------------------------------- DESK (notes + ask, both reading views, both languages)
-// The contract is docs/desk.md. One task per view rather than one per language: the shell, the selection toolbar
+// One task per view rather than one per language: the shell, the selection toolbar
 // and the Ask pane are the same code on both routes, and what differs per language (the rule text, the ui
 // strings, the index URL) is read from the page, not hard-coded, so one pass can hold both.
 // The selection is built by hand (a Range over a slice of one text node, then `mouseup`) and not by dragging
