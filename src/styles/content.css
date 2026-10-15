@@ -206,3 +206,7 @@
 
 /* a region still in English inside a translated page (a pillar or data file with no translation yet) */
 .untr{align-self:flex-start;font:500 10.5px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--amb);border:1px solid var(--amb);border-radius:2px;padding:3px 6px}
+
+/* External links: every link that leaves the site (the rehype plugin and the sources lists both set target=_blank) gets a small arrow-out-of-box mark. It inherits the link's colour and scales with its text. */
+a[target="_blank"]::after{content:"";display:inline-block;width:.78em;height:.78em;margin-left:.28em;vertical-align:-.06em;background:currentColor;opacity:.7;-webkit-mask:var(--ext-icon) center/contain no-repeat;mask:var(--ext-icon) center/contain no-repeat;--ext-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5h4.5V7M13.5 2.5 7 9M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3'/%3E%3C/svg%3E")}
+a[target="_blank"]:hover::after{opacity:1}
