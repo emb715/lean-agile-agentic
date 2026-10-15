@@ -1,7 +1,12 @@
 ---
 id: graph
-sourceHash: 85922a3dc927
+sourceHash: b85befdd310b
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo cuando descubrir relaciones entre archivos sea costoso; para un repo pequeño pueden bastar búsqueda o un servidor de lenguaje. La persona responsable de herramientas elige licencias y mantenimiento; el agente consulta un llamador conocido, edita un fixture y confirma que el resultado se actualice, comparando con código y pruebas. Pueden omitirse llamadas dinámicas y lenguajes no soportados; ningún índice demuestra que sea seguro borrar un export. Retíralo si el mantenimiento supera el ahorro medido de recuperación.
+
 | Pregunta | Sin un índice | Con un grafo |
 |---|---|---|
 | ¿Dónde está definido `chargeInvoice`? | Grep, abrir candidatos | Búsqueda de símbolo, un resultado |
@@ -14,7 +19,7 @@ sourceHash: 85922a3dc927
 
 | Fuente | Qué da | Costo | Ejemplos |
 |---|---|---|---|
-| Un índice o grafo, sobre MCP (Model Context Protocol, cómo los agentes acceden a herramientas y datos) | Símbolos, quienes llaman y el impacto entre archivos, respondido desde un índice almacenado | Hay que construirlo y mantenerlo actualizado | [GitNexus](https://github.com/abhigyanpatwari/GitNexus) (licencia PolyForm Noncommercial: el uso comercial necesita una licencia aparte). [jCodeMunch](https://github.com/jgravelle/jcodemunch-mcp), un servidor MCP a nivel de símbolo basado en tree-sitter para exploración de código |
+| Un índice o grafo, sobre MCP (Model Context Protocol, cómo los agentes acceden a herramientas y datos) | Símbolos, quienes llaman y el impacto entre archivos, respondido desde un índice almacenado | Hay que construirlo y mantenerlo actualizado | [GitNexus](https://github.com/abhigyanpatwari/GitNexus) (licencia PolyForm Noncommercial: el uso comercial necesita una licencia aparte). [jCodeMunch](https://github.com/jgravelle/jcodemunch-mcp), un servidor MCP a nivel de símbolo basado en tree-sitter para exploración de código. [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) (MIT), un servidor MCP de grafo de conocimiento basado en tree-sitter, distribuido como un solo binario. [Graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0 y MIT), un skill que construye un grafo consultable de código y documentos, y que también puede servirlo por MCP |
 | Un servidor de lenguaje (LSP) | Definiciones, referencias, hover y diagnósticos, calculados en vivo por el tooling propio del lenguaje, sin índice que mantener | Un servidor por lenguaje, configurado por repositorio | El [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) es el estándar abierto detrás del "ir a la definición" de un editor. [Serena](https://github.com/oraios/serena) expone servidores de lenguaje a agentes sobre MCP (aplicación principal GPL-3.0) |
 | Un mapa clasificado, o búsqueda por estructura | Un resumen con presupuesto de los símbolos importantes de un repositorio, o una búsqueda sobre la estructura del código en lugar del texto | Menos exacto que un índice, pero sin servidor que correr | [El mapa del repositorio de Aider](https://aider.chat/docs/repomap.html). [ast-grep](https://ast-grep.github.io/) (código abierto) |
 | Búsqueda simple | Grep y glob | Gratis, pero lee archivos completos | Lo que tenga tu shell |

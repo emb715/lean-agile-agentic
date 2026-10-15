@@ -1,7 +1,12 @@
 ---
 id: permissions
-sourceHash: b5924fbf3784
+sourceHash: 010ccbb48b26
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Cualquier agente con acceso de escritura o externo necesita una identidad acotada; la implementación depende de la plataforma y la autoridad. La persona responsable de seguridad/plataforma aprueba alcance y excepciones; el agente revisa la política accesible y ensaya escrituras permitidas y una escritura protegida denegada con recursos descartables. Inspecciona políticas de tokens y ramas solo por APIs autorizadas; si no, márcalas desconocidas. La prosa, los archivos CODEOWNERS y los prompts no prueban por sí solos que se hagan cumplir.
+
 <Columns n={3}>
 
 <Box tone="a" k="Autónomo" title="Reversible, sin efectos secundarios externos">

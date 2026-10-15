@@ -2,6 +2,10 @@
 id: arch
 ---
 
+### Fit, owner & acceptance
+
+Use when architecture has meaningful machine-checkable boundaries; a tiny single-layer app may defer a boundary tool. The architecture owner defines allowed dependencies; the agent adds a forbidden import in a fixture and observes rejection, then confirms an allowed import passes. Existing violations need an identified baseline. Import checks do not establish runtime isolation or the correctness of the chosen architecture.
+
 | Stack | Tool | Run |
 |---|---|---|
 | TypeScript / JavaScript | dependency-cruiser (or eslint-plugin-boundaries) | `depcruise src --config .dependency-cruiser.js` |

@@ -2,6 +2,10 @@
 id: vdocs
 ---
 
+### Fit, owner & acceptance
+
+Use for version-sensitive APIs; installed types/help or an approved offline mirror can replace a docs service. The tooling owner approves sources and data-sharing policy; the agent answers a fixture API question with the installed version and source, then flags a deliberately mismatched version. If exact docs are unavailable, report uncertainty rather than silently using latest. Retrieval does not prove that the resulting code works; run a focused test.
+
 Split the two jobs. **Skills carry this repository's conventions**: how we open a PR, how we name things. **Library facts are retrieved**, for the exact version in your lockfile, at the moment the task needs them.
 
 | Source | Use it when |
@@ -31,6 +35,8 @@ Anything that restates a public library: framework idioms, API reference, "how X
 </Box>
 
 </Columns>
+
+For the docs MCP server, [Context7](https://github.com/upstash/context7) is one option; its page covers setup, including the skill it can install. A skill that only tells the agent to look things up is not what this pillar retires, because it restates no library.
 
 <Small>This is the "fetched by query" layer from [where a fact lives](#where): it costs tokens only for the question asked, and it is only as current as the source you fetch from. Measure that token cost on your own repo before quoting it.</Small>
 

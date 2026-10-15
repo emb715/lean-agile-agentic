@@ -1,7 +1,12 @@
 ---
 id: deploy
-sourceHash: f8c74aa80017
+sourceHash: bb0d8d55efad
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Los cambios de producción necesitan un límite de release/detención; proyectos sin producción pueden diferir el mecanismo de deploy, no los límites de acceso. La persona responsable de releases/guardia autoriza deploy, rollback y acción de emergencia; el agente inspecciona la política autorizada y ensaya un deploy sin aprobación bloqueado, aprobación y rollback en staging con datos descartables. No despliegues ni revoques credenciales reales para probar la guía. Un disparador manual no basta si el agente también puede invocarlo.
+
 ### Deploys aprobados por humanos
 
 CI publica a partir de un release etiquetado. Los agentes no hacen deploy a producción a mano. Usa los entornos de deploy de tu plataforma para que producción espere a una persona.

@@ -1,7 +1,12 @@
 ---
 id: vdocs
-sourceHash: 6b7d92d5d83e
+sourceHash: 1748e5978a5b
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo para APIs sensibles a la versión; tipos/help instalados o un espejo offline aprobado pueden reemplazar un servicio de docs. La persona responsable de herramientas aprueba fuentes y política de compartir datos; el agente responde una pregunta de API de prueba con versión instalada y fuente, luego señala una versión incompatible a propósito. Si no hay docs exactos, declara incertidumbre en vez de usar latest en silencio. Recuperar información no prueba que el código resultante funcione; ejecuta una prueba enfocada.
+
 Separa las dos tareas. **Los skills llevan las convenciones de este repositorio**: cómo abrimos un PR, cómo nombramos las cosas. **Los datos de la librería se recuperan**, para la versión exacta en tu lockfile, en el momento en que la tarea los necesita.
 
 | Source | Use it when |
@@ -31,6 +36,8 @@ Cualquier cosa que repita una librería pública: los modismos del framework, la
 </Box>
 
 </Columns>
+
+Para el servidor MCP de documentación, [Context7](https://github.com/upstash/context7) es una opción; su página cubre la configuración, incluido el skill que puede instalar. Un skill que solo le dice al agente que consulte no es lo que este pilar retira, porque no repite ninguna librería.
 
 <Small>Esta es la capa de "obtenido por consulta" de [dónde vive un dato](#where): cuesta tokens solo por la pregunta que se hace, y es tan actual como la fuente de la que la obtienes. Mide ese costo en tokens en tu propio repo antes de citarlo.</Small>
 

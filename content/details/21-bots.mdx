@@ -2,6 +2,10 @@
 id: bots
 ---
 
+### Fit, owner & acceptance
+
+Use review rounds where they reduce real review load; a human-only path may fit low volume. The risk owner approves autonomy; the agent checks fixture PRs for docs and sensitive paths select the intended rounds and that a failed required round blocks merge on an approved test branch. Labels, line counts and flat fix rate alone cannot justify auto-merge. Inspect actual platform enforcement through authorized APIs; humans decide exceptions and promotions.
+
 | Level | The agent may | The human |
 |---|---|---|
 | <Pill kind="plain">L0</Pill> Suggest | Propose changes. Nothing is written. | Applies them |
@@ -19,7 +23,7 @@ id: bots
 | Dependencies | `package.json`, lockfile | Licence + advisory scan | Required, ask first | <Pill kind="gate">L1</Pill> |
 | Over the size limit | `scripts/pr-size.sh` | Size check before any other round | Required, and the written exception | <Pill kind="plain">L2</Pill> |
 
-- **Promote on evidence.** Move a path up a level only while its [follow-up fix rate](#metrics) stays flat. Drop it a level after an incident.
+- **Promote on evidence, by human decision.** Consider a narrow autonomy increase only with comparable [fix-rate](#metrics) cohorts, review effort, delivery outcomes and verified protections. A flat rate alone, especially with few PRs, is insufficient. Reassess or lower autonomy after an incident.
 - **Size counts as impact.** This guide's proposal: a change over the [size limit](#trunk) can't auto-merge, whatever its paths say. It stops at L2, or lower if a path row says so. The table above is about what a change touches, and size is a second way a change is risky: more of it goes unread. A docs-only change of 3,000 generated lines is still not one to merge on a bot's word.
 - **Agent-complete is not done.** The agent moves work to review. A human or a gate closes it.
 - **A named human owns every merge.** Assign the issue to the person running the agents. This guide's own position: the agent's own identity already provides the audit trail, so commit trailers and attribution footers add nothing on top of it.
@@ -28,7 +32,7 @@ id: bots
 
 The cheapest round needs no reading: count the lines. Once the size check is switched on in `validate`, and in the CI template `build` needs `validate` and `bot_review` needs `build`, a change over the limit never reaches a bot round or a person until it is split or has a written exception. That protects the reviewer, not the code. In Cisco's data reviewers found fewer defects as the diff grew and as they hurried, and Faros found review taking 91% longer when teams moved from their lowest to their highest AI-adoption quarters (vendor data, and correlational). A bot round filters what a person has to read; it does not make an unreadable diff readable.
 
-<Small>Examples of what fills a round: a Claude-based review job ([claude-code-action](https://github.com/anthropics/claude-code-action)) with your rubric; stack-specific checks such as [React Doctor](https://github.com/millionco/react-doctor) for React ([GitHub Actions setup](https://www.react.doctor/docs/ci-and-prs/github-actions-setup)); a dependency and licence scanner; a visual-diff round against the PR's preview deployment. The dependency bot's own PRs run these same rounds, which is what makes its [scheduled upgrades](#meta) safe to leave alone.</Small>
+<Small>Examples of what fills a round: a Claude-based review job ([claude-code-action](https://github.com/anthropics/claude-code-action)) with your rubric; stack-specific checks such as [React Doctor](https://github.com/millionco/react-doctor) for React ([GitHub Actions setup](https://www.react.doctor/docs/ci-and-prs/github-actions-setup)); a dependency and licence scanner; a visual-diff round against the PR's preview deployment. The dependency bot's own PRs run these same rounds; unattended [scheduled upgrades](#meta) still require a human-approved scope and verified protections, not just green bot results.</Small>
 
 ```text title=".github/labeler.yml: turn paths into an impact label" lines="12 lines"
 impact:schema:

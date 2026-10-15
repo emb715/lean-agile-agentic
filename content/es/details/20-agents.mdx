@@ -1,7 +1,12 @@
 ---
 id: agents
-sourceHash: 88950a3f3793
+sourceHash: 49f34ac71eb5
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo solo cuando separar trabajo ahorre más que el costo de coordinación; un solo agente es válido para una tarea pequeña. La persona responsable de la tarea aprueba delegación y alcance; los agentes ensayan dos tareas descartables sin superposición, luego integran y validan ambas juntas. Un conflicto en un archivo compartido debe disparar serialización o consulta al responsable, no escrituras competidoras. Los prompts nombran responsables pero no aplican aislamiento de archivos ni dan permiso para lanzar agentes.
+
 <Orchestrator top="orchestrator" topText={"planifica · despacha · fusiona resúmenes · nunca edita código"} arrow="↓ ↓ ↓" agents={[{"name":"api-agent","scope":"src/api, src/services, src/repos","subs":["explore","tests"]},{"name":"ui-agent","scope":"src/web, design tokens, a11y","subs":["explore","review"]},{"name":"infra-agent","scope":"migrations, workflows, config","subs":["explore","plan"]}]}>El contexto de cada agente se mantiene pequeño. El del orquestador también se mantiene pequeño, porque solo lee resúmenes.</Orchestrator>
 
 ```md title=".claude/agents/api-agent.md" lines="13 líneas"

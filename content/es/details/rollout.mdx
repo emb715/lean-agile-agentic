@@ -1,21 +1,34 @@
 ---
 id: rollout
-sourceHash: e4d66d645b3c
+sourceHash: 39489e06bc55
 label: Orden de implementación, qué medir y 13 antipatrones
 ---
-### Una implementación que funciona
+### Evalúa el objetivo antes de elegir el control
+
+Los 26 pilares son un menú de objetivos, no un mandato de instalar 26 artefactos. Para cada objetivo relevante, guarda una evaluación breve en el lugar compartido donde el equipo registra decisiones:
+
+1. **Aplicabilidad:** `aplicable`, `diferido` (nombra el prerrequisito y el disparador para revisitarlo) o `no aplicable` (explica por qué). Importan el tamaño del equipo, el stack, el riesgo, el plan de la plataforma y los controles existentes; los niveles sugieren un orden, no prerrequisitos universales.
+2. **Viabilidad y autoridad:** ¿qué herramientas, acceso, funciones de plataforma y aprobación humana hacen falta? Un control equivalente sirve si preserva el objetivo; indica qué cubre y qué no puede hacer cumplir. No otorgues privilegios solo para completar la lista.
+3. **Responsable y aceptación:** nombra a la persona responsable de decidir y las verificaciones permitidas al agente. Define una prueba positiva observable o negativa segura, con resultado esperado, alcance, fecha y enlace a evidencia. Usa fixtures descartables o un entorno de prueba aprobado, nunca secretos reales ni una prueba no autorizada en producción.
+4. **Evidencia, separada de la aplicabilidad:** `faltante` (no se encontró un control), `configurado` (presente, sin ejercitar), `verificado` (se observó el comportamiento esperado), `fallido` (se observó una discrepancia) o `desconocido` (no se puede inspeccionar ni probar). La presencia de un archivo no es un logro. Los agentes inspeccionan comportamiento local o APIs autorizadas; las verificaciones de políticas o infraestructura inaccesibles quedan `desconocidas` hasta que la persona responsable aporte evidencia. Una decisión humana no se reemplaza con una verificación en verde.
+5. **Costo y resultado:** estima el mantenimiento y el esfuerzo de revisión; registra el resultado actual y una ventana fija de revisión. Compara defectos/retrabajo, esfuerzo de revisión y resultados de entrega, no solo conteos de configuración.
+6. **Salida:** nombra el disparador de revisión y la condición para retirar, reemplazar o simplificar el control. La persona responsable aprueba cambios en protecciones obligatorias; nunca retires una barrera de seguridad solo porque no se ha activado.
+
+Las notas de aplicabilidad/responsable/aceptación de cada pilar son pruebas sugeridas, no afirmaciones de que se hayan ejecutado en tu entorno.
+
+### Una implementación sugerida
 
 1. **Empieza con un [hook](#hooks) y una [compuerta](#gates).** Prueba el patrón en un solo repo antes de escalarlo.
-2. **Agrega juntos los pilares del Nivel 0**, en un solo PR: [documento guía](#steering), `validate`, [lint de commits](#commits), el [hook](#hooks) de `.env`, y un [`PERMISSIONS.md`](#permissions) escrito.
-3. **¿Lo estás adoptando en un repo existente? Hazlo con trinquete.** Instala las [compuertas](#gates) en modo de solo reporte (la verificación corre y registra las fallas, pero todavía no bloquea nada) y registra las violaciones de hoy como línea base que solo puede achicarse (el conteo requerido arranca en el total de hoy y cada arreglo lo baja; ninguna violación nueva puede subirlo). El código nuevo y el modificado se sujeta al estándar; el código viejo no. Haz obligatoria la verificación en cuanto esté en verde, que lo está de inmediato. Pon en cuarentena las pruebas inestables (márcalas para que una falla conocida como inestable no bloquee, sin borrar la prueba) antes de correr agentes sin supervisión.
-4. **Avanza al Nivel 1 cuando el Nivel 0 se mantenga en verde** durante un par de semanas. [CI](#ci) refleja la compuerta local; los [skills](#skills) envuelven las convenciones.
-5. **Agrega el Nivel 2 cuando las sesiones empiecen a repetirse.** Esa es la señal de que la [memoria](#memory) es el cuello de botella, no el tooling.
-6. **Agrega el Nivel 3 cuando más de una persona o agente trabaje en paralelo.** No antes — excepto el seguimiento de la [aprobación de deploy](#deploy) y la [tasa de correcciones posteriores](#metrics), que aplican desde el primer deploy a producción, sin importar el nivel.
+2. **Evalúa primero los objetivos del Nivel 0:** [documento guía](#steering), `validate`, [convenciones de commits](#commits), [hooks](#hooks) y [permisos](#permissions). Reutiliza equivalentes verificados; agrega solo controles faltantes y aplicables en cambios revisables. Protege los límites de autoridad antes de trabajar sin supervisión.
+3. **¿Lo estás adoptando en un repo existente? Hazlo con trinquete.** Inicia las nuevas [compuertas](#gates) de calidad en modo de solo reporte, sin debilitar protecciones existentes. Registra violaciones identificadas, no solo su conteo: ninguna violación nueva puede reemplazar una vieja. Sujeta el código nuevo y modificado al estándar; exige la verificación después de probar que rechaza una violación nueva y acepta la línea base. Pon pruebas inestables conocidas en cuarentena con responsable, fecha de reparación y brecha de cobertura registrada; no las llames verdes en silencio.
+4. **Adopta los controles aplicables del Nivel 1 cuando sus bases estén verificadas.** [CI](#ci) refleja la compuerta local; los [skills](#skills) envuelven las convenciones. Usa evidencia y requisitos previos, no un período de espera universal.
+5. **Considera el Nivel 2 cuando las sesiones se repitan.** Antes de agregar [memoria](#memory), verifica si un mejor lugar compartido o un paso de recuperación resuelve el problema.
+6. **Selecciona controles del Nivel 3 cuando exista el problema que resuelven.** El trabajo en paralelo puede justificar orquestación y revisión por impacto; la [aprobación de deploy](#deploy) y la [tasa de correcciones posteriores](#metrics) importan desde el primer deploy a producción. No agregues un mecanismo de equipo solo para completar un nivel.
 7. **Revisa esto como un [ADR](#adrs) propio.** Reemplázalo cuando cambie la línea base.
 
 ### Mide lo que está funcionando
 
-<Small>Rastrea primero la tasa de correcciones posteriores, luego la latencia de aprobación contra el tamaño del diff. [Métricas y evals](#metrics) tiene el conjunto completo, qué te dice cada una, y por qué las alarmas iniciales son suposiciones hasta que las hayas medido.</Small>
+<Small>Rastrea correcciones posteriores atribuibles junto con el esfuerzo de revisión y los resultados de entrega. [Métricas y evals](#metrics) define el conjunto elegible y la ventana de observación; las alarmas son hipótesis locales, no umbrales universales.</Small>
 
 ### Antipatrones
 
@@ -25,7 +38,7 @@ label: Orden de implementación, qué medir y 13 antipatrones
 
 <Anti bad={"Reglas que el modelo \"debería\" seguir"}>Todo lo que nombra un evento se convierte en un hook.</Anti>
 
-<Anti bad={"Archivos locales de PRD y specs en el repo"}>Divide la fuente de verdad en dos. Mantén un solo lugar compartido que lean tanto personas como agentes: el [tracker](#tracker).</Anti>
+<Anti bad={"Copias privadas o competidoras de un spec"}>Mantén un lugar canónico, compartido y revisable: el [tracker](#tracker), documentos versionados del repo u otro sistema accesible. Enlázalo en vez de mantener copias paralelas.</Anti>
 
 <Anti bad={"Editar los ADR en el lugar"}>Destruye el historial de razonamiento. Reemplázalos en su lugar.</Anti>
 

@@ -2,6 +2,10 @@
 id: commits
 ---
 
+### Fit, owner & acceptance
+
+Use when structured history aids review or releases; a different consistent convention may fit. The maintainer chooses the convention and release mapping; the agent feeds a valid and invalid message to the checker, expecting acceptance and rejection. Preview a breaking-change release without publishing. Message shape cannot prove that the claimed intent, attribution or version bump is correct.
+
 <Example label={"CONVENTIONAL COMMITS"}>
 
 <Eg html={"<span class=\"m\">feat</span><span class=\"i\">(auth):</span> add refresh token rotation\n<span class=\"r\">fix</span><span class=\"i\">(billing):</span> correct proration on downgrade\n<span class=\"i\">chore(deps):</span> bump build tooling\n<span class=\"m\">feat</span><span class=\"i\">(api)!:</span> drop v1 invoice endpoints          <span class=\"i\">← breaking change</span>"} />
@@ -43,15 +47,14 @@ docs(adr): supersede 0015 with 0019
 
 The subject stays about the change, and the ticket rides along as a footer. The spec allows any `token: value` footer, and its own example is `Refs: #123`. A footer joins this history to the [issue that explains why](#where), without putting a ticket ID in the code, where it goes stale (see [clean code](#cleancode)).
 
-| Type | Per the spec | This release-drafter config |
+| Type | Per the spec | This release-please config |
 |---|---|---|
 | `feat` | minor | minor, under Features |
-| `fix` | patch | patch, under Fixes |
-| `feat!` / `BREAKING CHANGE:` | major | major, under Breaking changes |
-| `chore` · `docs` · `refactor` | no bump implied | patch, under Maintenance |
-| `test` | no bump implied | patch, from the fallback rule |
+| `fix` | patch | patch, under Bug Fixes |
+| `feat!` / `BREAKING CHANGE:` | major | major, under its own section |
+| `chore` · `docs` · `refactor` · `test` | no bump implied | no release, hidden from the changelog |
 
-<Small>The spec implies no release for types other than feat and fix. This config releases the rest as a patch, because its Maintenance category and its fallback both default to patch. Change that if you want silent commits.</Small>
+<Small>This matches the spec: only `feat`, `fix` and breaking changes cut a release. Types hidden by default (`chore`, `docs`, `refactor`, `test`, `build`, `ci`, `style`) stay out of the changelog unless they are breaking. `perf` and `revert` do appear in it. Change that with `changelog-sections` in the config.</Small>
 
 ```text title="commitlint.config.mjs" lines="7 lines"
 export default {
@@ -65,53 +68,34 @@ export default {
 
 <Small>Use the `.mjs` extension. `export default` in a plain `.js` file fails unless `package.json` has `"type": "module"`; the error you get, "please add rules" (observed by the authors on commitlint's current release), doesn't say why.</Small>
 
-```yaml title=".github/release-drafter.yml" lines="24 lines"
-name-template: 'v$RESOLVED_VERSION'
-tag-template: 'v$RESOLVED_VERSION'
-categories:
-  - title: Breaking changes
-    semver-increment: major
-    exclusive: true
-    when:
-      conventional:
-        breaking: true
-  - title: Features
-    semver-increment: minor
-    when:
-      conventional:
-        type: feat
-  - title: Fixes
-    when:
-      conventional:
-        type: fix
-  - title: Maintenance
-    when:
-      conventional:
-        types: [chore, refactor, docs]
-  - type: version-resolver
-    semver-increment: patch
+```json title="release-please-config.json" lines="7 lines"
+{
+  "packages": {
+    ".": {
+      "release-type": "node"
+    }
+  }
+}
 ```
 
-```yaml title=".github/workflows/release-drafter.yml" lines="16 lines"
-name: release-drafter
+```yaml title=".github/workflows/release-please.yml" lines="14 lines"
+name: release-please
 on:
   push:
     branches: [main]
 
 permissions:
   contents: write
-  pull-requests: read
+  pull-requests: write
 
 jobs:
-  update_release_draft:
+  release-please:
     runs-on: ubuntu-latest
     steps:
-      - uses: release-drafter/release-drafter@v7
-        with:
-          config-name: release-drafter.yml
+      - uses: googleapis/release-please-action@v5
 ```
 
-<Small>This follows the current release-drafter README: categories with `when` and `semver-increment`. It matches the Conventional Commit type in the **PR title**, so squash-merge (GitHub's merge strategy that collapses every commit on a PR into one, using the PR title as its message) with a conventional title. Older tutorials show a top-level `version-resolver:` block and label lists, which is the previous format. The config was not executed here: check it with `npx release-drafter check-pr owner/repo NUMBER` (Node 24 or later, and a `GH_TOKEN`) or with a test PR.</Small>
+<Small>Create `.release-please-manifest.json` next to the config, containing `{ ".": "0.0.0" }` (or your current version). That file is where release-please records the last released version. The `node` release type also bumps `package.json`; pick another type if the project is not Node. It keeps one open **release PR** that updates `CHANGELOG.md` and the version from the Conventional Commits on `main`. Merging that PR creates the tag and the GitHub Release, so a human approves each release once. It reads the commits that land on `main`, so squash-merge (GitHub's merge strategy that collapses every commit on a PR into one, using the PR title as its message) with a conventional title. Pushes made with the default `GITHUB_TOKEN` do not trigger other workflows, so the release PR will not run your CI checks unless you pass a personal access token or GitHub App token as the action's `token` input. The config was not executed here: check it with a test PR.</Small>
 
 Because squash-merge turns the PR title into the commit on `main`, the convention has to hold on the title too, not just on each commit. Lint it on every push and edit:
 

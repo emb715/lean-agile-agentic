@@ -2,6 +2,10 @@
 id: gates
 ---
 
+### Fit, owner & acceptance
+
+Use for repeatable checks the stack supports, under one discoverable command. The quality owner chooses required checks; the agent runs a clean fixture and a deliberately broken one: the first passes, the second exits nonzero and names the failed check. This proves only the exercised checks; merge enforcement needs authorized platform evidence, not a script's existence.
+
 ```json title="package.json" lines="9 lines"
 {
   "packageManager": "pnpm@10.15.0",
@@ -94,6 +98,27 @@ Between *stages* the answer is always stop, because a stage that runs after a fa
 | commitlint | No such option. It checks one short message |
 
 <Small>ESLint's row cites its CLI docs. The ruff, mypy and tsc cells are the authors' observation from running `--help` on each, not a citation to their docs. Tools not listed weren't checked. With gates in parallel, "first" means first in time. When two gates are red at the same moment, the one listed earlier in `validate.sh` is reported, and a rerun can name a different gate if the timing changes. Either one is a real failure to fix.</Small>
+
+### Keep it under ten minutes
+
+A gate nobody runs is not a gate, and the usual reason to skip one is that it is slow. Fowler's answer is a [deployment pipeline](https://martinfowler.com/articles/continuousIntegration.html): "multiple builds done in sequence", the first of which — the commit build — "has to be done quickly, as a result it will take a number of shortcuts that will reduce the ability to detect bugs". He puts the target at "the XP guideline of a ten minute build". `validate` is this project's commit build: everything required before a change becomes someone else's problem, and nothing beyond that.
+
+One name does not mean one process. Inside `validate`, stages run in sequence and stop between each other; inside a stage, gates run at once and all report. Four ways to break it up, with what each one costs:
+
+| Break it up | How | What it costs |
+|---|---|---|
+| Stages, cheapest first | Source-only checks, then the build, then whatever needs a server or a browser | Another script name — but not another source of truth, because `validate` is what calls it |
+| Scope to the diff | `vitest --changed`, `jest --changedSince`, `nx affected -t test`, `turbo --filter`, lint-staged over staged files | The gate starts trusting a dependency graph to tell it what cannot have broken |
+| Shard one slow gate | `--shard=k/n` in Vitest, Jest or Playwright: one shard per core locally, one per runner in CI | Nothing, as long as the script hands out the split instead of a CI file naming the pieces — see [CI/CD](#ci) |
+| Cache what did not change | Task caching in Nx or Turborepo, the dependency cache in `setup-node` | A stale cache returns a green that means nothing, and it fails silently |
+
+**Only the first two are free of judgment.** Scoping and caching both answer "this cannot have broken" from a model of the code instead of by running it, so the honest home for them is the loop you run every few minutes, not the gate that decides a merge. Run the full set before code leaves the machine and again in CI; let the scoped run be the thing that saves you the wait. That split is this guide's own position, not Fowler's.
+
+**The first stage pays for itself.** Any check that reads only source — a schema, a naming rule, a [steering-doc drift check](#steering) — can answer before the first file is compiled. Leave it in the slow stage and a sub-second answer arrives behind the build and the browser work, so you wait a minute to be told something that was knowable at the start. Split those out under their own name, `preflight`, and run them first.
+
+That subset is the one worth naming, because it is also the only one an agent can usefully run *mid-task*: it needs no build, so a [hook](#hooks) can call it after a batch of edits and have an answer in under a second, while the Stop hook still runs the whole of `validate`. A subset named in a CI file is drift waiting to happen; a subset that `validate` itself calls first is a stage.
+
+<Small>The quoted phrases come from the "Keep the Build Fast" section of Fowler's Continuous Integration, which points at Humble and Farley's Continuous Delivery for the pipeline pattern in full. Each tool flag is from that tool's own documentation. Two things the authors hit building this, documented in neither place: a runner that stops in-flight work on the first failure can fabricate failures, because Playwright handles `SIGTERM` by closing the browser and a healthy test still running then reports an error that never happened — stop *starting* work instead, and let running work finish. And shard flat: a sharded gate's pieces belong in the one pool as sibling tasks, never forked inside a task the pool already started.</Small>
 
 ### Same gate, any stack
 

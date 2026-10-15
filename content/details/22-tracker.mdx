@@ -2,6 +2,10 @@
 id: tracker
 ---
 
+### Fit, owner & acceptance
+
+Use one shared, reviewable plan; an issue tracker, versioned repo spec or another authorized system can meet the goal. The product/task owner approves outcomes and scope; the agent retrieves a sample task and maps each acceptance criterion to observable evidence, then leaves an ambiguous criterion pending human decision. Test that a second reader can find the same canonical revision. Agents may update status only within granted authority; a ticket's existence is not readiness.
+
 <Tree>
 
 <Level name="ISSUE">The building block: a PRD, FRD, NFRD, spec, or bug.</Level>
@@ -66,4 +70,4 @@ ADR 0007 (tenancy), 0012 (jobs)
 `pnpm validate`, plus the route-specific check.
 ```
 
-<Small>An agent starts with "implement #123" and reads the issue through the tracker's CLI or MCP. Nothing is stranded in a local file. Scratch notes are fine in a working session; they just don't get committed.</Small>
+<Small>An agent starts with "implement #123" and reads the canonical plan through an authorized CLI, MCP or shared repo document. Scratch notes are fine; decisions and acceptance criteria must reach the shared home, not remain private session context. The human owner approves scope and readiness, regardless of storage.</Small>

@@ -2,6 +2,10 @@
 id: steering
 ---
 
+### Fit, owner & acceptance
+
+Use when sessions need repo-specific orientation; an existing tool-native entry point can be equivalent. The maintainer approves guidance; the agent tests loading in a fresh session: identify the real validation command and a governed path without prompting. A short file that is not loaded fails the goal; the line budget measures context cost, not compliance or safety.
+
 Run one question down every line of the file: **does this line name an event?** If yes, it is a [hook](#hooks). If it is a decision tied to a path, it is an [ADR](#adrs). If it is a how-to, it is a [skill](#skills). Whatever is left is steering. Claude Code's docs say these files are context, not enforced configuration, and point to hooks for anything that must always happen.
 
 ```md title="AGENTS.md (skeleton, ~20 lines)" lines="21 lines"
@@ -23,7 +27,7 @@ Run one question down every line of the file: **does this line name an event?** 
 - Comments explain why, never what. No ticket IDs in code.
 
 ## Workflow
-- Specs live in the issue tracker. Work from the issue, not from local notes.
+- Work from the canonical shared spec linked by the task, not private session notes.
 - Commit with the `create-commit` skill. Open PRs with the `create-pr` skill.
 - Ending a session mid-task: write a handoff using `docs/handoff-template.md`.
 ```

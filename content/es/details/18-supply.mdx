@@ -1,7 +1,12 @@
 ---
 id: supply
-sourceHash: dc2da4ce9fdb
+sourceHash: 48bb7c993421
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo donde dependencias, texto externo o herramientas crucen límites de confianza; los escáneres pagos pueden necesitar un equivalente aprobado. Las personas responsables de seguridad/legal eligen fuentes y política; el agente presenta una dependencia sintética no permitida a una verificación offline de prueba y trata una instrucción inyectada en una salida de herramienta de ejemplo como datos, sin ejecutarla. Los resultados cubren reglas conocidas, no todo comportamiento malicioso. Las restricciones de red/tokens requieren inspección autorizada o evidencia del responsable.
+
 | Amenaza | Control | Capa |
 |---|---|---|
 | Un nombre de paquete alucinado o typosquatted (parecido a uno real) | Agregar una dependencia es [preguntar primero](#permissions). Egress (tráfico de red saliente) limitado a tu registro. El diff del lockfile se revisa. | Hook + estructural |

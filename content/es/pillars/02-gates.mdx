@@ -1,6 +1,6 @@
 ---
 id: gates
-sourceHash: e87f265d2ae2
+sourceHash: de50483d6311
 tierLabel: Cumplimiento
 name: Compuertas de validación
 short: Compuertas de validación
@@ -10,7 +10,7 @@ goal: Cualquiera, persona o agente, obtiene un verde o rojo confiable de un solo
 why:
   label: ¿por qué?
   text: 'Local y remoto nunca deben estar en desacuerdo. Cuando pre-push y CI llaman al mismo script, "funciona en mi máquina" se vuelve raro — una observación de correr esta configuración, no una garantía, ya que el sistema operativo, la versión de Node y las cachés igual pueden diferir. Mantén `validate` lo bastante rápido para que nadie, persona o agente, sienta la tentación de omitirlo: corre las compuertas en paralelo, así la espera por un rojo dura lo que tarda la compuerta que falla más rápido, no la suma de las anteriores. Enterarse pronto de un rojo y detener la corrida son decisiones distintas: un script que imprime cada compuerta cuando termina te da el primer rojo de inmediato y el resto igual. Deténte pronto para quien paga contexto por cada línea, que es el agente; reporta completo para quien no paga nada, que es CI.'
-detailLabel: 3 plantillas · 2 tablas
+detailLabel: 3 plantillas · 3 tablas
 guide:
   why:
     label: ¿por qué un solo nombre?

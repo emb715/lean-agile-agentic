@@ -1,14 +1,19 @@
 ---
 id: meta
-sourceHash: 397ce9847c4c
+sourceHash: 4fcd34ef9012
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo cuando la configuración pueda desviarse; una revisión manual programada puede preceder a la automatización. Quien mantiene el repo es responsable del calendario, las correcciones y cualquier banda de auto-merge; el agente introduce una ruta obsoleta o un prerrequisito faltante en un fixture y espera falla o desconocido, nunca verde por una verificación omitida. Inspecciona requisitos remotos solo por APIs autorizadas. Un reporte propone acciones; no autoriza debilitar compuertas ni cambiar privilegios de producción.
+
 | Qué debe verificar un verificador | Qué detecta |
 |---|---|
 | El documento guía está dentro del presupuesto y cada ruta que nombra existe | Bloat y referencias colgantes |
 | El índice de ADR y los registros concuerdan, y cada ruta gobernada sigue existiendo | Decisiones desactualizadas |
 | `validate` es lo que corre CI, en ambas direcciones | Divergencia silenciosa entre local y remoto |
 | Las rutas de compuertas son propiedad humana, y la identidad del agente no está en CODEOWNERS | Un agente capaz de editar sus propias compuertas |
-| Sin secretos, y sin specs, en archivos versionados | Leaks, y documentos varados en el disco en lugar de en el tracker |
+| Sin secretos en archivos versionados; los specs tienen un lugar canónico compartido | Leaks, planes privados y copias competidoras; los specs compartidos del repo son válidos |
 
 <Small>Haz que cada verificación reporte uno de cuatro resultados, y trata solo `pass` como verde: `fail`, `skip` (precondiciones ausentes) y `unverifiable` (precondiciones presentes, ningún veredicto alcanzable) no lo son. Una verificación que no corrió nunca debe mostrarse como una que pasó.</Small>
 

@@ -2,6 +2,10 @@
 id: deploy
 ---
 
+### Fit, owner & acceptance
+
+Production changes need a release/stop boundary; projects without production can defer the deploy mechanism, not access limits. The release/on-call owner authorizes deployment, rollback and emergency action; the agent inspects authorized policy and rehearses a blocked unapproved deploy, approval and rollback in staging with disposable data. Do not deploy or revoke live credentials to test the guide. A manual trigger is insufficient if the agent can invoke it too.
+
 ### Human-approved deploys
 
 CI publishes from a tagged release. Agents don't deploy production by hand. Use your platform's deployment environments so production waits for a person.

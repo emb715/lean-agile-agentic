@@ -2,13 +2,17 @@
 id: meta
 ---
 
+### Fit, owner & acceptance
+
+Use when the setup can drift; manual scheduled review may precede automation. The maintainer owns the schedule, fixes and any auto-merge band; the agent seeds a stale path or missing prerequisite in a fixture and expects failure or unknown, never a green result from a skipped check. Inspect remote requirements only through authorized APIs. A drift report proposes action; it does not authorize weakening gates or changing production privileges.
+
 | A checker should verify | What it catches |
 |---|---|
 | The steering doc is under budget and every path it names exists | Bloat and dangling references |
 | The ADR index and records agree, and each governed path still exists | Stale decisions |
 | `validate` is what CI runs, in both directions | Local and remote quietly diverging |
 | Gate paths are human-owned, and the agent identity isn't in CODEOWNERS | An agent able to edit its own gates |
-| No secrets, and no specs, in tracked files | Leaks, and documents stranded on disk instead of in the tracker |
+| No secrets in tracked files; specs have one shared canonical home | Leaks, private plans and competing copies; shared repo specs are valid |
 
 <Small>Have every check report one of four outcomes, and treat only `pass` as green: `fail`, `skip` (preconditions absent) and `unverifiable` (preconditions present, no verdict reachable) are not. A check that didn't run must never render as one that passed.</Small>
 

@@ -2,6 +2,10 @@
 id: graph
 ---
 
+### Fit, owner & acceptance
+
+Use when cross-file discovery is costly; search or a language server may suffice for a small repo. The tooling owner chooses licensing and upkeep; the agent queries a known caller, edits a fixture and confirms the result refreshes, comparing against source and tests. Dynamic calls and unsupported languages can be missed; no index proves an export safe to delete. Retire it if maintenance exceeds measured retrieval savings.
+
 | Question | Without an index | With a graph |
 |---|---|---|
 | Where is `chargeInvoice` defined? | Grep, open candidates | Symbol lookup, one result |
@@ -14,7 +18,7 @@ id: graph
 
 | Source | What it gives | Cost | Examples |
 |---|---|---|---|
-| An index or graph, over MCP (Model Context Protocol, how agents reach tools and data) | Symbols, callers and impact across files, answered from a stored index | It must be built and kept fresh | [GitNexus](https://github.com/abhigyanpatwari/GitNexus) (PolyForm Noncommercial licence: commercial use needs a separate one). [jCodeMunch](https://github.com/jgravelle/jcodemunch-mcp), a symbol-level, tree-sitter-based MCP server for code exploration |
+| An index or graph, over MCP (Model Context Protocol, how agents reach tools and data) | Symbols, callers and impact across files, answered from a stored index | It must be built and kept fresh | [GitNexus](https://github.com/abhigyanpatwari/GitNexus) (PolyForm Noncommercial licence: commercial use needs a separate one). [jCodeMunch](https://github.com/jgravelle/jcodemunch-mcp), a symbol-level, tree-sitter-based MCP server for code exploration. [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) (MIT), a tree-sitter knowledge-graph MCP server shipped as a single binary. [Graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0 and MIT), a skill that builds a queryable graph of code and docs, which it can also serve over MCP |
 | A language server (LSP) | Definitions, references, hover and diagnostics, computed live by the language's own tooling, with no index to keep | One server per language, set up per repository | The [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) is the open standard behind an editor's "go to definition". [Serena](https://github.com/oraios/serena) exposes language servers to agents over MCP (main application GPL-3.0) |
 | A ranked map, or search by structure | A budgeted summary of a repository's important symbols, or a search on code structure instead of text | Less exact than an index, but no server to run | [Aider's repository map](https://aider.chat/docs/repomap.html). [ast-grep](https://ast-grep.github.io/) (open source) |
 | Plain search | Grep and glob | Free, but it reads whole files | Whatever your shell has |

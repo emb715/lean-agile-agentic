@@ -1,4 +1,4 @@
-sourceHash: 03b77e7b0bcc
+sourceHash: 4fc4fb39095b
 eyebrow: Fundamento
 title: Diez principios
 intro: Ideas a las que el resto de la guía vuelve una y otra vez. Cada una nombra los pilares que impulsa.
@@ -24,8 +24,8 @@ rules:
     drivers:
       - id: adrs
         label: adrs
-  - title: Los planes viven en el tracker, no en el repo
-    text: Las especificaciones y los roadmaps pertenecen a un lugar donde humanos y agentes puedan encontrarlos, compartirlos y modificarlos.
+  - title: Los planes tienen un lugar canónico compartido
+    text: Los specs y roadmaps pertenecen a un lugar donde personas y agentes puedan encontrarlos, revisarlos y modificarlos. Un tracker es la opción por defecto; documentos compartidos versionados del repo pueden ser equivalentes.
     drivers:
       - id: tracker
         label: tracker

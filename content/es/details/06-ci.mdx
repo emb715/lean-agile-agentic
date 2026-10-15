@@ -1,7 +1,12 @@
 ---
 id: ci
-sourceHash: 8077b7346cad
+sourceHash: 9b3683cdde88
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo cuando un límite compartido de integración necesite evidencia repetible; un proyecto pequeño puede empezar con una compuerta alojada más simple. La persona administradora del repo es responsable de las verificaciones obligatorias; el agente ejecuta un PR de prueba que falla a propósito en una rama de prueba aprobada y confirma que CI falla y el merge queda bloqueado. Compara los inventarios local y de CI. Un workflow verde no establece la política de verificaciones obligatorias ni de bypass; consulta APIs autorizadas o pide evidencia a quien administra.
+
 <Example label={"PIPELINE"}>
 
 <Flow steps={[{"label":"validate","sub":"compuertas","kind":"g"},{"label":"build","kind":"g"},{"label":"bot review","sub":"por impacto","kind":"b"},{"label":"preview","sub":"según etiqueta","kind":"g"},{"label":"release","sub":"borrador","kind":"g"}]} arrows={["✓→","✓→","✓→","✓→"]} />
@@ -56,10 +61,10 @@ jobs:
       - run: echo "deploy preview here"
 ```
 
-<Small>Divide `validate` entre jobs de CI solo si el propio script reparte la división. Un job que ejecuta un subconjunto nombrado en YAML está corriendo algo que tu laptop nunca corre, y los dos se desvían la primera vez que se agrega una compuerta. Haz que el script imprima la matriz de jobs (`--plan`) y ejecute un grupo por job (`--group`): CI entonces corre la misma compuerta, por partes, y una compuerta nueva entra en la siguiente ejecución sin editar el YAML. Vale la pena cuando el runner tiene menos núcleos que tu laptop, que es el caso habitual. Las etapas siguen siendo secuenciales, y cada una todavía necesita que la anterior termine en verde.</Small>
+<Small>Divide `validate` entre jobs de CI solo si el propio script reparte la división. Un job que ejecuta un subconjunto nombrado en YAML está corriendo algo que tu laptop nunca corre, y los dos se desvían la primera vez que se agrega una compuerta. Haz que el script imprima la matriz de jobs (`--plan`) y ejecute un grupo por job (`--group`): CI entonces corre la misma compuerta, por partes, y una compuerta nueva entra en la siguiente ejecución sin editar el YAML. Vale la pena cuando el runner tiene menos núcleos que tu laptop, que es el caso habitual. Las etapas siguen siendo secuenciales, y cada una todavía necesita que la anterior termine en verde. Las otras formas de acelerar un solo `validate` —etapas, acotar al diff, caché— están en [Compuertas de validación](#gates).</Small>
 
 <Small>Los tipos predeterminados de `pull_request` en GitHub son `opened`, `synchronize` y `reopened`. Este workflow agrega `labeled`, de modo que aplicar la etiqueta `preview` ejecuta el job sin esperar al siguiente push, y `edited`, de modo que editar el cuerpo del PR vuelve a ejecutar la [compuerta de tamaño](#gates) que alimenta. `pnpm/action-setup@v6` necesita una entrada `version:` o el campo `packageManager` en `package.json`; `actions/setup-node@v7` lee `.nvmrc` para la versión de Node. Ambos se definen una sola vez, bajo [compuertas de validación](#gates).</Small>
 
 <Small>`setup-node@v7` almacena en caché las descargas de npm por defecto. pnpm no se almacena en caché a menos que configures `cache: pnpm`, que es lo que hace el workflow anterior.</Small>
 
-<Small>Release drafter (configurado en [convenciones de commits](#commits)) convierte los títulos de PR fusionados con Conventional Commits en trunk en el changelog y el incremento de versión. No hay notas de versión manuales.</Small>
+<Small>[release-please](https://github.com/googleapis/release-please) (configurado en [convenciones de commits](#commits)) lee los Conventional Commits fusionados en trunk y mantiene abierto un único PR de versión que actualiza `CHANGELOG.md` y la versión. Al fusionar ese PR se crea la etiqueta y se publica la GitHub Release. No hay notas de versión manuales, y una aprobación humana por versión.</Small>

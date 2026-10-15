@@ -1,5 +1,5 @@
-sourceHash: 232681ac57bc
+sourceHash: 4d83b0745e73
 eyebrow: Adopción
 title: Hacer que se quede
 blurb: Nada de esto es definitivo. Los modelos y las herramientas seguirán cambiando. El objetivo es dejar de reinventar la línea base en cada proyecto.
-intro: Marca lo que tu repo ya tiene. Los niveles de la tarjeta de puntuación son un orden de pasos para adoptar, no los niveles de los pilares — dos elementos aquí, el hook Stop y la compuerta de CODEOWNERS, pertenecen a pilares de Nivel 0 pero están en el Nivel 1 de la tarjeta de puntuación porque dependen de que los cimientos del Nivel 0 ya estén en su lugar. Muestra dónde estás por paso y nombra el siguiente más barato. El estado de abajo es un ejemplo; tus marcas se quedan solo en este navegador.
+intro: Evalúa los objetivos que encajan con tu repo antes de marcar controles. Una marca es una nota personal, no prueba de logro; usa la evaluación de implementación de abajo para registrar por separado aplicabilidad, responsables y evidencia de comportamiento. Los controles equivalentes cuentan si preservan el objetivo. La tarjeta sugiere un orden, no un mandato de los 26 pilares; su hook Stop y su compuerta CODEOWNERS están en el paso 1 porque dependen de los cimientos. El estado de abajo es un ejemplo; tus marcas se quedan solo en este navegador.

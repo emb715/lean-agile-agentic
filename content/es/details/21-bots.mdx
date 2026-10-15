@@ -1,7 +1,12 @@
 ---
 id: bots
-sourceHash: 05d9c69a61ff
+sourceHash: c0bd1ec50720
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Usa rondas de revisión donde reduzcan carga real; un flujo solo humano puede encajar con poco volumen. La persona responsable del riesgo aprueba autonomía; el agente verifica que PRs de prueba de docs y rutas sensibles seleccionen las rondas previstas y que una ronda obligatoria fallida bloquee el merge en una rama de prueba aprobada. Etiquetas, conteos de líneas y tasa de correcciones plana no justifican solos el auto-merge. Inspecciona el control real de plataforma por APIs autorizadas; las personas deciden excepciones y promociones.
+
 | Nivel | El agente puede | El humano |
 |---|---|---|
 | <Pill kind="plain">L0</Pill> Sugerir | Propone cambios. No se escribe nada. | Los aplica |
@@ -19,7 +24,7 @@ sourceHash: 05d9c69a61ff
 | Dependencias | `package.json`, lockfile | Escaneo de licencias + advisories | Obligatorio, pregunta primero | <Pill kind="gate">L1</Pill> |
 | Sobre el límite de tamaño | `scripts/pr-size.sh` | Verificación de tamaño antes de cualquier otra ronda | Obligatorio, y la excepción por escrito | <Pill kind="plain">L2</Pill> |
 
-- **Promueve con evidencia.** Sube una ruta de nivel solo mientras su [tasa de correcciones posteriores](#metrics) se mantenga estable. Bájale un nivel después de un incidente.
+- **Promueve con evidencia, por decisión humana.** Considera un aumento acotado de autonomía solo con conjuntos comparables de [tasa de correcciones](#metrics), esfuerzo de revisión, resultados de entrega y protecciones verificadas. Una tasa estable sola, especialmente con pocos PRs, no basta. Reevalúa o reduce autonomía tras un incidente.
 - **El tamaño cuenta como impacto.** Propuesta de esta guía: un cambio que supera el [límite de tamaño](#trunk) no puede hacer auto-merge, sin importar lo que digan sus rutas. Se detiene en L2, o más abajo si una fila de ruta lo indica. La tabla de arriba trata sobre qué toca un cambio, y el tamaño es una segunda forma en que un cambio es riesgoso: más de él queda sin leer. Un cambio de solo docs de 3,000 líneas generadas sigue sin ser uno para fusionar solo con la palabra de un bot.
 - **Agent-complete no es done.** El agente mueve el trabajo a revisión. Un humano o una compuerta lo cierra.
 - **Un humano identificado es responsable de cada fusión.** Asigna el issue a la persona que dirige a los agentes. Postura propia de esta guía: la identidad propia del agente ya provee el rastro de auditoría, así que los commit trailers y los footers de atribución no agregan nada más.
@@ -28,7 +33,7 @@ sourceHash: 05d9c69a61ff
 
 La ronda más barata no necesita lectura: cuenta las líneas. Una vez que la verificación de tamaño está activada en `validate`, y en la plantilla de CI `build` necesita `validate` y `bot_review` necesita `build`, un cambio que supera el límite nunca llega a una ronda de bots ni a una persona hasta que se divide o tiene una excepción por escrito. Eso protege a quien revisa, no al código. En los datos de Cisco, quienes revisaban encontraban menos defectos a medida que el diff crecía y a medida que se apuraban, y Faros encontró que la revisión tomaba 91% más tiempo cuando los equipos pasaban de sus trimestres de adopción de IA más baja a los más alta (datos del proveedor, y correlacionales). Una ronda de bots filtra lo que una persona tiene que leer; no hace legible un diff ilegible.
 
-<Small>Ejemplos de lo que llena una ronda: un trabajo de revisión basado en Claude ([claude-code-action](https://github.com/anthropics/claude-code-action)) con tu rúbrica; verificaciones específicas de stack como [React Doctor](https://github.com/millionco/react-doctor) para React ([configuración de GitHub Actions](https://www.react.doctor/docs/ci-and-prs/github-actions-setup)); un escáner de dependencias y licencias; una ronda de diff visual contra el despliegue de preview del PR. Los propios PR del bot de dependencias corren estas mismas rondas, que es lo que hace que sus [actualizaciones programadas](#meta) sean seguras de dejar solas.</Small>
+<Small>Ejemplos de lo que llena una ronda: un trabajo de revisión basado en Claude ([claude-code-action](https://github.com/anthropics/claude-code-action)) con tu rúbrica; verificaciones específicas de stack como [React Doctor](https://github.com/millionco/react-doctor) para React ([configuración de GitHub Actions](https://www.react.doctor/docs/ci-and-prs/github-actions-setup)); un escáner de dependencias y licencias; una ronda de diff visual contra el despliegue de preview del PR. Los propios PR del bot de dependencias corren estas mismas rondas; sus [actualizaciones programadas](#meta) sin supervisión igual requieren alcance aprobado por una persona y protecciones verificadas, no solo resultados verdes de bots.</Small>
 
 ```text title=".github/labeler.yml: convierte rutas en una etiqueta de impacto" lines="12 líneas"
 impact:schema:

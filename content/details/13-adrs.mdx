@@ -2,6 +2,10 @@
 id: adrs
 ---
 
+### Fit, owner & acceptance
+
+Use for consequential decisions that would otherwise be re-litigated; a reviewed decision log may suffice at small scale. The decision owner accepts or supersedes decisions; the agent checks a sample governed-path task retrieves the current decision, not the superseded one, and a dangling path is reported. Index consistency does not prove the decision remains appropriate; that requires human review.
+
 Loading every decision at session start stops scaling right around the point it starts mattering. A two-layer structure fixes it: a tiny index that always loads, and full ADR text that loads only on match. The two-layer index below (path globs, `Governs:`, load-on-match, the drift check) is this guide's own proposal, not a documented practice; the sourced idea is recording each decision once, from [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) and [adr.github.io](https://adr.github.io).
 
 ```md title="docs/decisions/INDEX.md" lines="4 lines"

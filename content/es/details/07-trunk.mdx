@@ -1,7 +1,12 @@
 ---
 id: trunk
-sourceHash: 064ec0116f7f
+sourceHash: 0460748fc95d
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Usa cortes pequeños publicables; las restricciones de release pueden requerir una variante documentada de ramas o no usar flags. La persona responsable de releases elige límites y excepciones; el agente verifica que se señale un diff descartable sobredimensionado y que una función incompleta sea inaccesible con su flag apagado y accesible al encenderlo. Los límites de tamaño ayudan a revisar, no prueban seguridad; cambios diminutos de autenticación pueden tener alto riesgo y los flags no revierten cambios de datos irreversibles.
+
 |  | Long-lived branches | Trunk-based |
 |---|---|---|
 | Objetivo de merge | De días a semanas de distancia | Un par de días |

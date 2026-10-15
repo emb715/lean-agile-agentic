@@ -2,6 +2,10 @@
 id: permissions
 ---
 
+### Fit, owner & acceptance
+
+Any agent with write or external access needs a bounded identity; implementation depends on platform and authority. The security/platform owner approves scope and exceptions; the agent checks accessible policy and rehearses allowed writes plus a denied protected write using disposable resources. Inspect token and branch policy only through authorized APIs; otherwise mark them unknown. Prose, CODEOWNERS files and prompts alone do not prove enforcement.
+
 <Columns n={3}>
 
 <Box tone="a" k="Autonomous" title="Reversible, no external side effects">

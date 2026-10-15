@@ -1,7 +1,12 @@
 ---
 id: commits
-sourceHash: 0dac470dbe77
+sourceHash: 0fd335df5c2d
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo cuando un historial estructurado ayude a revisar o publicar; otra convención consistente puede encajar. Quien mantiene el repo elige la convención y el mapeo de releases; el agente pasa un mensaje válido y otro inválido al verificador, esperando aceptación y rechazo. Previsualiza un release incompatible sin publicarlo. La forma del mensaje no demuestra que la intención, la atribución o el cambio de versión declarado sean correctos.
+
 <Example label={"CONVENTIONAL COMMITS"}>
 
 <Eg html={"<span class=\"m\">feat</span><span class=\"i\">(auth):</span> agrega rotación de refresh token\n<span class=\"r\">fix</span><span class=\"i\">(billing):</span> corrige el prorrateo en el downgrade\n<span class=\"i\">chore(deps):</span> actualiza herramientas de build\n<span class=\"m\">feat</span><span class=\"i\">(api)!:</span> elimina los endpoints de facturación v1          <span class=\"i\">← breaking change</span>"} />
@@ -43,15 +48,14 @@ docs(adr): supersede 0015 with 0019
 
 El subject se mantiene enfocado en el cambio, y el ticket viaja aparte como un footer. La especificación permite cualquier footer `token: value`, y su propio ejemplo es `Refs: #123`. Un footer conecta este historial con el [issue que explica el porqué](#where), sin poner un ID de ticket en el código, donde se desactualiza (ver [código limpio](#cleancode)).
 
-| Tipo | Según la especificación | Esta configuración de release-drafter |
+| Tipo | Según la especificación | Esta configuración de release-please |
 |---|---|---|
 | `feat` | minor | minor, bajo Features |
-| `fix` | patch | patch, bajo Fixes |
-| `feat!` / `BREAKING CHANGE:` | major | major, bajo Breaking changes |
-| `chore` · `docs` · `refactor` | no bump implícito | patch, bajo Maintenance |
-| `test` | no bump implícito | patch, según la regla de fallback |
+| `fix` | patch | patch, bajo Bug Fixes |
+| `feat!` / `BREAKING CHANGE:` | major | major, en su propia sección |
+| `chore` · `docs` · `refactor` · `test` | no bump implícito | sin lanzamiento, ocultos en el changelog |
 
-<Small>La especificación no implica ningún lanzamiento para tipos distintos de feat y fix. Esta configuración libera el resto como patch, porque su categoría Maintenance y su fallback tienen patch como valor predeterminado. Cambia eso si quieres commits silenciosos.</Small>
+<Small>Esto coincide con la especificación: solo `feat`, `fix` y los cambios incompatibles generan una versión. Los tipos ocultos por defecto (`chore`, `docs`, `refactor`, `test`, `build`, `ci`, `style`) quedan fuera del changelog salvo que sean breaking. `perf` y `revert` sí aparecen. Cámbialo con `changelog-sections` en la configuración.</Small>
 
 ```text title="commitlint.config.mjs" lines="7 líneas"
 export default {
@@ -65,53 +69,34 @@ export default {
 
 <Small>Usa la extensión `.mjs`. `export default` en un archivo `.js` plano falla a menos que `package.json` tenga `"type": "module"`; el error que obtienes, "please add rules" (observado por los autores en la versión actual de commitlint), no explica por qué.</Small>
 
-```yaml title=".github/release-drafter.yml" lines="24 líneas"
-name-template: 'v$RESOLVED_VERSION'
-tag-template: 'v$RESOLVED_VERSION'
-categories:
-  - title: Breaking changes
-    semver-increment: major
-    exclusive: true
-    when:
-      conventional:
-        breaking: true
-  - title: Features
-    semver-increment: minor
-    when:
-      conventional:
-        type: feat
-  - title: Fixes
-    when:
-      conventional:
-        type: fix
-  - title: Maintenance
-    when:
-      conventional:
-        types: [chore, refactor, docs]
-  - type: version-resolver
-    semver-increment: patch
+```json title="release-please-config.json" lines="7 líneas"
+{
+  "packages": {
+    ".": {
+      "release-type": "node"
+    }
+  }
+}
 ```
 
-```yaml title=".github/workflows/release-drafter.yml" lines="16 líneas"
-name: release-drafter
+```yaml title=".github/workflows/release-please.yml" lines="14 líneas"
+name: release-please
 on:
   push:
     branches: [main]
 
 permissions:
   contents: write
-  pull-requests: read
+  pull-requests: write
 
 jobs:
-  update_release_draft:
+  release-please:
     runs-on: ubuntu-latest
     steps:
-      - uses: release-drafter/release-drafter@v7
-        with:
-          config-name: release-drafter.yml
+      - uses: googleapis/release-please-action@v5
 ```
 
-<Small>Esto sigue el README actual de release-drafter: categorías con `when` y `semver-increment`. Coincide con el tipo de Conventional Commit en el **título del PR**, así que funciona con squash-merge (la estrategia de fusión de GitHub que colapsa todos los commits de un PR en uno solo, usando el título del PR como su mensaje), con un título convencional. Los tutoriales más antiguos muestran un bloque `version-resolver:` de nivel superior y listas de labels, que es el formato anterior. La configuración no se ejecutó aquí: verifícala con `npx release-drafter check-pr owner/repo NUMBER` (Node 24 o posterior, y un `GH_TOKEN`) o con un PR de prueba.</Small>
+<Small>Crea `.release-please-manifest.json` junto a la configuración, con el contenido `{ ".": "0.0.0" }` (o tu versión actual). En ese archivo release-please registra la última versión publicada. El tipo de release `node` también incrementa la versión en `package.json`; elige otro tipo si el proyecto no es Node. Mantiene abierto un único **PR de versión** que actualiza `CHANGELOG.md` y la versión a partir de los Conventional Commits en `main`. Al fusionar ese PR se crean la etiqueta y la GitHub Release, así que una persona aprueba cada versión una sola vez. Lee los commits que llegan a `main`, así que usa squash-merge (la estrategia de fusión de GitHub que colapsa todos los commits de un PR en uno solo, usando el título del PR como su mensaje) con un título convencional. Los pushes hechos con el `GITHUB_TOKEN` predeterminado no disparan otros workflows, así que el PR de versión no ejecutará tus checks de CI salvo que pases un personal access token o un token de GitHub App en el input `token` de la acción. La configuración no se ejecutó aquí: verifícala con un PR de prueba.</Small>
 
 Como el squash-merge convierte el título del PR en el commit de `main`, la convención debe cumplirse también en el título, no solo en cada commit. Aplícale lint en cada push y cada edición:
 

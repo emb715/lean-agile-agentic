@@ -1,4 +1,4 @@
-sourceHash: 464f8d03ff40
+sourceHash: a4920146a7df
 title: Lean Agentic Agile, en una página
 description: 'Todo el método en una sola lectura: los valores de Lean Agile, lo que los agentes cambian de ellos, dónde vive cada documento y cómo fluye un cambio de la idea a producción sin que el equipo lo pierda de vista.'
 hero:
@@ -11,7 +11,7 @@ hero:
       v: Lotes pequeños, un backlog visible, detener la línea ante un defecto, mejorar de forma continua.
     - k: Una configuración agéntica con opinión
       t: Dónde vive cada cosa
-      v: 'Los planes en el tracker, las decisiones y las reglas en el repo, todo lo demás se consulta cuando hace falta. Las compuertas hacen cumplir lo que la prosa solo puede pedir.'
+      v: 'Los planes en un lugar compartido (un tracker por defecto), las decisiones y las reglas en el repo, todo lo demás se consulta cuando hace falta. Las compuertas hacen cumplir lo que la prosa solo puede pedir.'
     - k: Velocidad que el equipo puede ver
       t: El resultado
       v: 'Los agentes avanzan rápido dentro de cambios pequeños, revisables y rastreables, y cualquiera puede ver qué está en curso, por qué y quién lo cierra.'
@@ -35,7 +35,7 @@ shift:
     - t: La prosa es un consejo, no un control.
       v: 'Una regla en la línea 240 de un documento de dirección tarde o temprano se rompe. La propia documentación de Claude Code dice que los archivos de memoria no garantizan un cumplimiento estricto, y que los archivos más largos reducen la adherencia ([how Claude remembers your project](https://code.claude.com/docs/en/memory)).'
     - t: Los specs privados rompen la visibilidad compartida.
-      v: 'Un spec en un archivo markdown local o en una ventana de chat es invisible para el equipo, para la revisión y para la siguiente sesión. El trabajo que el equipo no puede ver es trabajo con el que el equipo no puede planificar.'
+      v: 'Un spec guardado solo en una laptop o chat privado es invisible para la revisión y la siguiente sesión. Los specs compartidos versionados del repo son válidos; el problema son las copias competidoras o inaccesibles.'
   callout: 'La solución no es más documentación. Es menos documentación, estructuralmente difícil de ignorar, más compuertas que no dependen de que el agente decida cumplir.'
 
 translate:
@@ -47,7 +47,7 @@ translate:
     - idea: Lotes pequeños
       means: 'Un issue, una sesión, un PR. Dimensiona el issue tanto contra quien revisa como contra la ventana de contexto, y pon una compuerta al tamaño de un cambio (el valor por defecto de esta guía avisa a partir de 400 líneas cambiadas).'
     - idea: Trabajo visible, un solo backlog
-      means: 'Los specs, los planes y la hoja de ruta viven en el tracker como issues listos para agentes, nunca como archivos en el repo ni como notas en una laptop. Humanos y agentes leen y escriben en el mismo lugar.'
+      means: 'Los specs, planes y hoja de ruta tienen un lugar canónico, compartido y revisable. Usa issues listos para agentes por defecto, o documentos versionados del repo equivalentes u otro sistema autorizado; enlaza en vez de duplicar.'
     - idea: Calidad incorporada (detener la línea)
       means: 'Un solo comando, `validate`, ejecuta todas las compuertas. Los hooks dan retroalimentación mientras el agente trabaja; CI y la protección de branches rechazan lo que falla, sin importar quién lo escribió.'
     - idea: Trabajo estandarizado
@@ -61,12 +61,12 @@ translate:
     - idea: Respeto por las personas
       means: 'Los bots se encargan de las rondas de revisión baratas para que las personas lean solo lo que sobrevive. Cuánto puede hacer un agente por su cuenta lo define el impacto del cambio, por escrito y aplicado por debajo del agente.'
     - idea: Kaizen (inspeccionar y adaptar)
-      means: 'Mide la tasa de correcciones posteriores, por actor, y aumenta la autonomía de los agentes solo con evidencia. Una verificación programada evita que la propia configuración se degrade.'
+      means: 'Mide correcciones posteriores atribuibles en conjuntos comparables por actor, junto con esfuerzo de revisión y resultados de entrega. Las personas deciden autonomía con evidencia; una verificación programada detecta desviaciones de la configuración.'
 
 homes:
   eyebrow: 03 · La opinión central
   title: Dónde vive cada cosa
-  intro: 'La mayoría de los problemas de contexto son problemas de dónde archivar. El método pone cada tipo de hecho en un único lugar, elegido según quién necesita verlo y cuánto le cuesta a un agente cargarlo.'
+  intro: 'Dale a cada tipo de hecho un lugar canónico, elegido por visibilidad, revisión y costo de recuperación. La división tracker/repo de abajo es una opción por defecto, no una prohibición de specs compartidos versionados del repo.'
   cards:
     - id: tracker
       k: El tracker
@@ -100,8 +100,8 @@ homes:
   keepout:
     title: Qué no va dónde
     items:
-      - no: Un PRD, un spec o una hoja de ruta con commit en el repo
-        yes: Un issue en el tracker
+      - no: Una copia privada o competidora de un PRD, spec o hoja de ruta
+        yes: Un lugar canónico compartido, enlazado desde la tarea
       - no: Un ID de ticket o el historial de cambios en un comentario del código
         yes: El footer del commit y el PR
       - no: Una regla que siempre debe cumplirse, escrita solo como prosa
@@ -185,7 +185,7 @@ visibility:
 
 speed:
   eyebrow: 06 · De dónde viene la velocidad
-  title: Rápido, porque es seguro ir rápido
+  title: Más rápido, con límites verificados
   items:
     - t: Los agentes trabajan en paralelo
       v: porque cada issue es una sesión en un solo dominio, y un orquestador mantiene pequeño el contexto principal.
@@ -193,10 +193,10 @@ speed:
       v: porque los cambios son pequeños por construcción y los bots filtran antes de que una persona lea.
     - t: Las sesiones arrancan productivas
       v: porque el documento de dirección es corto y las decisiones se cargan solo cuando una tarea las toca.
-    - t: Hacer merge seguido es seguro
-      v: porque las compuertas mantienen el trunk listo para lanzar y los flags ocultan el trabajo sin terminar.
+    - t: Los merges frecuentes necesitan evidencia
+      v: porque las compuertas y flags verificados reducen riesgos específicos, pero ni los diffs pequeños ni las verificaciones verdes prueban seguridad.
     - t: La autonomía crece con evidencia
-      v: porque una ruta sube de nivel solo mientras su tasa de correcciones posteriores se mantiene estable.
+      v: porque una persona pondera tasas de correcciones comparables, esfuerzo de revisión, resultados de entrega y protecciones verificadas antes de promover una ruta.
 
 principles:
   eyebrow: 07 · Las reglas prácticas
@@ -205,7 +205,7 @@ principles:
 adopt:
   eyebrow: 08 · Adóptalo
   title: Cuatro pasos, en el orden sugerido
-  intro: 'Un piso, no una meta. Empieza por los Cimientos y luego toma los pilares que atiendan el problema real de tu equipo, no todos a la vez.'
+  intro: 'Evalúa objetivos, no conteos de archivos. Registra aplicabilidad separada de evidencia faltante, configurada, verificada, fallida o desconocida; nombra responsable, prerrequisitos, prueba de aceptación, costo de mantenimiento, resultado y criterios de salida. Reutiliza controles equivalentes y adopta solo lo que encaje con el problema y la autoridad del equipo, no los 26.'
 
 more:
   title: Profundiza

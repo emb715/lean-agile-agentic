@@ -2,6 +2,10 @@
 id: testint
 ---
 
+### Fit, owner & acceptance
+
+Use wherever agents can alter the evidence used to accept their work. The test owner approves legitimate test/config changes; the agent introduces a known defect in a disposable fixture and observes the relevant test fail, then confirms an attempted skip is flagged. Assertion counts are a weak review signal: unchanged counts can hide weakened checks. Protected configuration requires enforced platform policy, not merely a CODEOWNERS file.
+
 <Columns n={3}>
 
 <Box tone="a" k="Layer 1" title="Ask first">
@@ -12,7 +16,7 @@ An [ask rule](#permissions) prompts a human before the agent edits lint, type an
 
 <Box tone="a" k="Layer 2" title="Diff check in CI">
 
-Fails the PR on newly skipped tests or fewer assertions than before. Below the agent, so it can't be switched off from inside the session.
+Flags newly skipped tests or fewer assertions for review. CI is below the session only when required checks and gate changes are independently protected; the regex is a heuristic, not a proof of test strength.
 
 </Box>
 

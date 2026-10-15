@@ -1,7 +1,12 @@
 ---
 id: gates
-sourceHash: 131e57cd15b6
+sourceHash: e8182bdcc7e6
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo para verificaciones repetibles que soporte el stack, bajo un comando fácil de encontrar. La persona responsable de calidad elige las verificaciones obligatorias; el agente ejecuta un fixture válido y otro roto a propósito: el primero pasa, el segundo sale con código distinto de cero e identifica la verificación fallida. Esto prueba solo las verificaciones ejercitadas; exigirlas para el merge requiere evidencia autorizada de la plataforma, no la existencia del script.
+
 ```json title="package.json" lines="9 lines"
 {
   "packageManager": "pnpm@10.15.0",
@@ -94,6 +99,27 @@ Entre *etapas* la respuesta siempre es detenerse, porque una etapa que corre des
 | commitlint | No existe esa opción. Verifica un solo mensaje corto |
 
 <Small>La fila de ESLint cita su documentación de CLI. Las celdas de ruff, mypy y tsc son la observación de los autores al correr `--help` en cada una, no una cita de su documentación. Las herramientas no listadas no se verificaron. Con las compuertas en paralelo, "primero" significa primero en el tiempo. Cuando dos compuertas están en rojo al mismo momento, se reporta la que aparece antes en `validate.sh`, y una nueva corrida puede nombrar una compuerta distinta si cambia el momento. Cualquiera de las dos es una falla real que hay que arreglar.</Small>
+
+### Mantenla por debajo de diez minutos
+
+Una compuerta que nadie ejecuta no es una compuerta, y la razón habitual para saltarse una es que es lenta. La respuesta de Fowler es un [deployment pipeline](https://martinfowler.com/articles/continuousIntegration.html): "multiple builds done in sequence", el primero de los cuales —el commit build— "has to be done quickly, as a result it will take a number of shortcuts that will reduce the ability to detect bugs". Fija el objetivo en "the XP guideline of a ten minute build". `validate` es el commit build de este proyecto: todo lo que se exige antes de que un cambio pase a ser problema de otra persona, y nada más allá de eso.
+
+Un solo nombre no implica un solo proceso. Dentro de `validate`, las etapas corren en secuencia y se detienen entre sí; dentro de una etapa, las compuertas corren a la vez y todas reportan. Cuatro formas de dividirlo, con lo que cuesta cada una:
+
+| Cómo dividirlo | Cómo | Lo que cuesta |
+|---|---|---|
+| Etapas, la más barata primero | Verificaciones solo de código fuente, luego el build, luego lo que necesite un servidor o un navegador | Otro nombre de script, pero no otra fuente de verdad, porque `validate` es quien lo llama |
+| Acotar al diff | `vitest --changed`, `jest --changedSince`, `nx affected -t test`, `turbo --filter`, lint-staged sobre los archivos en staging | La compuerta empieza a confiar en un grafo de dependencias para saber qué no pudo haberse roto |
+| Fragmentar una compuerta lenta | `--shard=k/n` en Vitest, Jest o Playwright: un fragmento por núcleo en local, uno por runner en CI | Nada, siempre que el script reparta la división en lugar de un archivo de CI que nombre las piezas; ver [CI/CD](#ci) |
+| Cachear lo que no cambió | Caché de tareas en Nx o Turborepo, la caché de dependencias en `setup-node` | Una caché obsoleta devuelve un verde que no significa nada, y falla en silencio |
+
+**Solo las dos primeras están libres de juicio.** Acotar y cachear responden "esto no pudo haberse roto" a partir de un modelo del código en lugar de ejecutarlo, así que su lugar honesto es el ciclo que corres cada pocos minutos, no la compuerta que decide un merge. Ejecuta el conjunto completo antes de que el código salga de la máquina y otra vez en CI; deja que la ejecución acotada sea lo que te ahorra la espera. Esa división es la postura propia de esta guía, no la de Fowler.
+
+**La primera etapa se paga sola.** Cualquier verificación que lea solo código fuente —un schema, una regla de nombres, una [verificación de deriva del documento de steering](#steering)— puede responder antes de compilar el primer archivo. Si la dejas en la etapa lenta, una respuesta de menos de un segundo llega detrás del build y del trabajo de navegador, y esperas un minuto para que te digan algo que se sabía desde el principio. Sepáralas bajo su propio nombre, `preflight`, y ejecútalas primero.
+
+Ese subconjunto es el que vale la pena nombrar, porque además es el único que un agente puede ejecutar de forma útil *a mitad de una tarea*: no necesita build, así que un [hook](#hooks) puede llamarlo después de un lote de ediciones y tener una respuesta en menos de un segundo, mientras el hook Stop sigue ejecutando todo `validate`. Un subconjunto nombrado en un archivo de CI es una desviación a la espera de ocurrir; un subconjunto que el propio `validate` llama primero es una etapa.
+
+<Small>Las frases citadas vienen de la sección "Keep the Build Fast" de Continuous Integration de Fowler, que remite a Continuous Delivery de Humble y Farley para el patrón de pipeline completo. Cada flag de herramienta sale de la documentación de esa herramienta. Dos cosas con las que los autores tropezaron al construir esto, que no están documentadas en ninguno de los dos sitios: un runner que detiene el trabajo en curso ante el primer fallo puede fabricar fallos, porque Playwright maneja `SIGTERM` cerrando el navegador y una prueba sana que sigue corriendo reporta entonces un error que nunca ocurrió; deja de *iniciar* trabajo y deja que el que está en marcha termine. Y fragmenta en plano: las piezas de una compuerta fragmentada pertenecen al mismo pool como tareas hermanas, nunca bifurcadas dentro de una tarea que el pool ya inició.</Small>
 
 ### La misma compuerta, cualquier stack
 

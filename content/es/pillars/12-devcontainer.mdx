@@ -1,6 +1,6 @@
 ---
 id: devcontainer
-sourceHash: b7b3f2630fb9
+sourceHash: 11519c21069c
 tierLabel: Entorno
 name: Devcontainer
 short: Devcontainer
@@ -9,14 +9,14 @@ rule: Un entorno en contenedor para humanos y agentes, y el hogar práctico para
 goal: Todos trabajan en el mismo entorno en contenedor, sin secretos del host, y con la salida de red (egress, es decir, el acceso saliente a la red) bloqueada como un paso aparte.
 why:
   label: ¿por qué?
-  text: Denegar por defecto la salida de red y no tener secretos del host solo se puede hacer cumplir si existe un límite donde exigirlo, y el contenedor es ese límite, tanto para un humano como para un agente.
+  text: Un contenedor puede alojar herramientas reproducibles y controles de aislamiento, pero sus montajes, credenciales, privilegios y política de red necesitan verificación aparte. Una VM aprobada o un sandbox remoto pueden preservar los mismos objetivos.
 detailLabel: 1 plantilla · 1 tabla
 guide:
   why:
     label: por qué importa aquí
-    text: Denegar por defecto la salida de red y no tener secretos del host solo se puede hacer cumplir si existe un límite donde exigirlo. El contenedor es ese límite.
+    text: Un contenedor es un lugar donde construir el límite, no prueba de que se sostenga. Verifica por separado montajes, credenciales, privilegios y denegación de red.
   pointer: configuración mínima
   mark: el hogar práctico para el sandbox
   fold: Plantilla · un devcontainer mínimo
 ---
-Un contenedor de desarrollo le da a cada ingeniero, y a cada sesión de agente, el mismo entorno aislado. Los comandos que ejecuta el agente corren dentro del contenedor, mientras que las ediciones a los archivos del proyecto aparecen en tu repositorio local. Resuelve la reproducibilidad y el onboarding, y es el lugar práctico para construir varios de los [controles estructurales](#permissions).
+Un contenedor de desarrollo puede dar a personas y sesiones de agentes un entorno reproducible. Los comandos corren dentro mientras las ediciones del proyecto aparecen en el repositorio. Es un lugar práctico para construir [controles estructurales](#permissions), no prueba de aislamiento por sí solo; verifica esos controles aparte o usa un entorno equivalente aprobado.

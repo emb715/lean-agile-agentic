@@ -1,7 +1,12 @@
 ---
 id: testint
-sourceHash: 8b053e891b0b
+sourceHash: 58ee2522db10
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo donde los agentes puedan alterar la evidencia usada para aceptar su trabajo. La persona responsable de pruebas aprueba cambios legítimos de pruebas/configuración; el agente introduce un defecto conocido en un fixture descartable y observa que falle la prueba pertinente, luego confirma que se señale un intento de omitirla. Los conteos de aserciones son una señal débil de revisión: conteos iguales pueden ocultar verificaciones debilitadas. Proteger la configuración requiere una política aplicada por la plataforma, no solo un archivo CODEOWNERS.
+
 <Columns n={3}>
 
 <Box tone="a" k="Capa 1" title="Preguntar primero">
@@ -12,7 +17,7 @@ Una [regla ask](#permissions) le pregunta a una persona antes de que el agente e
 
 <Box tone="a" k="Capa 2" title="Verificación de diff en CI">
 
-Falla el PR si hay pruebas recién omitidas o menos aserciones que antes. Por debajo del agente, así que no se puede desactivar desde dentro de la sesión.
+Señala pruebas recién omitidas o menos aserciones para revisión. CI está por debajo de la sesión solo si las verificaciones obligatorias y los cambios de compuertas están protegidos de forma independiente; la regex es una heurística, no una prueba de la fuerza de las pruebas.
 
 </Box>
 

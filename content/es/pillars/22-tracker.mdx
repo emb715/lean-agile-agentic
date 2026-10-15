@@ -1,22 +1,22 @@
 ---
 id: tracker
-sourceHash: fc198936f1d7
+sourceHash: 8f6b31deb1f2
 tierLabel: Planificación
 name: 'Flujo Lean: de issues a hoja de ruta'
 short: De issues a hoja de ruta
 blurb: Un plan compartido para personas y agentes
-rule: 'Los specs viven en el tracker como issues listos para agentes: criterio mecánico, una sesión cada uno.'
-goal: Cada pieza de trabajo es un issue listo para agentes, lo bastante pequeño para revisar, que cualquiera, persona o agente, puede tomar.
+rule: 'Los specs comparten un lugar canónico: criterio mecánico, una sesión cada uno, con un tracker como opción por defecto.'
+goal: Cada pieza de trabajo tiene un plan compartido listo para agentes, lo bastante pequeño para revisar, que cualquiera, persona o agente, puede tomar.
 why:
   label: ¿por qué?
-  text: 'Propuesta propia de esta guía: un spec que solo vive como prosa en un chat es invisible para la siguiente sesión y para la revisión. Mantenerlo en el tracker en vez de en un archivo del repositorio les da a personas y agentes un lugar compartido y consultable desde el cual planificar, alcanzable de la misma forma desde ambos lados.'
+  text: 'Propuesta propia de esta guía: los specs en chats privados ocultan trabajo de la revisión y la siguiente sesión. Un tracker es una opción útil por defecto, pero un spec versionado del repo u otro sistema compartido es equivalente si ofrece responsable canónico, historial de revisión y acceso autorizado para personas y agentes.'
 detailLabel: 1 plantilla · 1 tabla
 guide:
   why:
     label: invisible de otro modo
-    text: Un spec que vive solo como prosa en un chat es invisible para la siguiente sesión y para la revisión. El tracker es el único lugar que personas y agentes pueden alcanzar por igual.
+    text: Los specs en chats privados ocultan trabajo de la revisión y la siguiente sesión. El objetivo es un lugar compartido y revisable; un tracker es la opción por defecto, no la única.
   pointer: el mapeo, luego el issue
   mark: criterio mecánico, una sesión cada uno
   fold: Plantilla · los mismos conceptos en cualquier tracker, y un issue que un agente puede tomar
 ---
-Propuesta propia de esta guía: no hagas commit de un PRD (documento de requisitos de producto), FRD (documento de requisitos de funcionalidad), NFRD (documento de requisitos no funcionales) o SPEC al repositorio. En su lugar, mantenlos en un gestor de issues, para que exista un solo lugar compartido del que personas y agentes lean y en el que escriban, corregible entre equipos y conservado como historial. Un **ISSUE** es la base de todo tipo de documento.
+Esta guía usa por defecto un gestor de issues para PRDs (requisitos de producto), FRDs (requisitos de funcionalidad), NFRDs (requisitos no funcionales) y specs. Documentos versionados del repo u otro sistema compartido pueden cumplir el mismo objetivo: un plan canónico y revisable con historial, responsable y acceso autorizado para personas y agentes. Enlaza las tareas a ese lugar en vez de duplicar el spec. Los ejemplos de **ISSUE** de abajo ilustran el flujo, no un formato obligatorio de almacenamiento.

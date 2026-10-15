@@ -7,11 +7,11 @@ tierLabel: Measurement
 name: Metrics & Evals
 short: Metrics & evals
 blurb: 'Follow-up fix rate first: know if the setup earns its keep'
-rule: Track follow-up fix rate first, this guide's own proposal. It tells you whether the setup is earning its keep.
+rule: Track attributable follow-up fix rate in a fixed window alongside review effort and delivery outcomes, this guide's own proposal.
 goal: You can tell whether the setup earns its keep, starting with how much work has to be redone.
 why:
   label: why?
-  text: This guide's own proposal, not DORA's "deployment rework rate" (the ratio of deployments that are unplanned but happen as a result of an incident) — a different definition, kept here for contrast. Pick one number to start with because it catches decline that every other row can miss while still looking healthy.
+  text: This guide's own proposal, not DORA's "deployment rework rate" (unplanned deployments resulting from an incident). Attributed defects reveal rework, but no one number proves effectiveness; use complete observation windows and comparable cohorts, paired with review effort and delivery.
 sources:
   - label: Monitoring
     url: https://code.claude.com/docs/en/monitoring-usage
@@ -22,11 +22,11 @@ sources:
 detailLabel: 1 table
 guide:
   why:
-    label: start with one
-    text: Pick one number, because it catches decline that every other row can miss while still looking healthy. This one is the guide’s own definition, not DORA’s.
-  pointer: eight rows, one to start with
+    label: pair the evidence
+    text: Attributed follow-up fixes reveal rework; pair them with review effort and delivery. This is the guide's own definition, not DORA's, and no single score proves effectiveness.
+  pointer: eight rows, plus the counting rules
   mark: follow-up fix rate
-  fold: Table · eight metrics, their alarms, and the one to start with
+  fold: Table · eight metrics, local alarms and the fix-rate definition
 ---
 
 Without measurement you can't tell which parts of this setup earn their keep. Key everything by **actor**, which is one more reason agents need their own [identity](#permissions): "the agent's PRs" is a query, "some of these were probably the agent's" is not.

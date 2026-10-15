@@ -2,20 +2,32 @@
 id: metrics
 ---
 
+### Fit, owner & acceptance
+
+Use measures tied to a decision; low volume may require case review rather than a rate. The team owner chooses cohorts, windows and attribution rules; the agent computes a small fixture containing an attributable defect, an unrelated edit and an immature PR, counting only the first in a mature eligible cohort. Humans settle disputed attribution. API gaps stay unknown, not zero; compare quality with review effort and delivery, not one score.
+
 | Metric | What it tells you (the authors' experience, not a measured finding) | Starting alarm |
 |---|---|---|
-| **Follow-up fix rate** <Pill kind="plain">proposal</Pill> | Reverts, reopens, or a fix to the same files within 7 days. This guide's own definition, not DORA's "deployment rework rate" — the one to track first if you track only one: everything else can look healthy while quality degrades. | Trending up |
-| Approval latency vs diff size | Large diffs approved in minutes mean the review layer has stopped working while still looking like it works, as Cisco's reviewers found as diffs grew. | Large diff approved in under 2 min |
-| Gate failures by gate | A gate that never fails is either perfect or not running. | Any gate at 0% or above 60% |
+| **Follow-up fix rate** <Pill kind="plain">proposal</Pill> | Share of eligible merged PRs with a defect-attributed revert, reopen or corrective fix in a fixed window; definition below. Not DORA's "deployment rework rate". Pair with review effort and delivery outcomes. | Trending up in comparable cohorts |
+| Approval latency vs diff size | A fast approval of a large diff warrants checking review depth; timing alone does not prove failure. | Large diff approved in under 2 min |
+| Gate failures by gate | No failures may mean a good baseline, a missing check or weak coverage; exercise a known negative case. | Any gate at 0% or above 60% |
 | Flake rate per test | Agents "fix" flakes by changing correct code, in the authors' experience. | Any test above 1% |
 | Loop detection | The same file edited many times in a session, or the same gate failing repeatedly. | Edit \>5x, or gate fail \>3x in a row |
 | Bot comment resolution | Dismissed comments train everyone to ignore the bot. | Below 40% |
 | PR open to merge, split by review wait | Locates the real bottleneck. | Review wait trending up |
-| Cost per merged PR | The only number that makes the tradeoff legible. | None: compare over time |
+| Cost per merged PR | Compare tooling and human review cost alongside quality and delivered value. | None: compare over time |
+
+### Define follow-up fix rate before counting
+
+Declare eligible PRs up front: merged changes in a named repo/path/change-type cohort, with known actor identity and a full observation window. For example, use seven days after merge for every PR in that cohort; recent PRs without seven days of observation remain pending, not defect-free.
+
+The numerator is eligible PRs with at least one defect attributable to that PR, evidenced by a linked revert, defect reopen or corrective fix inside the window. Count each PR once. The denominator is all eligible PRs with a complete window. A later edit to the same file is not attribution: exclude unrelated features, cleanup and fixes to pre-existing defects. Record the link and attribution rationale; humans resolve disputed cases. Report missing evidence and unresolved cases separately, not as zero defects; do not publish a precise rate from incomplete attribution. With no eligible PRs, the rate is unknown, not zero.
+
+Keep cohort, window and attribution rules stable across comparisons, and report sample size. Pair the rate with human review minutes, review wait, delivery lead time and useful outcomes delivered; a lower rate bought by stalled delivery is not a win. These are local decision aids, not universal safety or autonomy thresholds.
 
 <Note>
 
-**Those alarms are assumptions, not findings.** They are reasonable starting points that nobody has measured on your codebase. Record the method and date when you replace one with a real number, and don't quote them as fact. The same goes for the defaults in this guide. The 200-line steering cap, for example, is Claude Code's own recommended target, not something measured on your repo.
+**Those alarms are local hypotheses, not findings or universal thresholds.** Calibrate them against your codebase, risk and sample size, recording the method and date. Line, assertion and diff-size budgets are review/context signals, never evidence that code is safe. The 200-line steering cap, for example, is Claude Code's recommended target, not something measured on your repo.
 
 </Note>
 

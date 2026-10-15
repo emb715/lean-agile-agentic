@@ -2,6 +2,10 @@
 id: agents
 ---
 
+### Fit, owner & acceptance
+
+Use only when separable work saves more than coordination costs; a single agent is valid for a small task. The task owner approves delegation and scope; agents rehearse two disposable, non-overlapping tasks, then integrate and validate them together. A shared-file conflict must trigger serialization or owner escalation, not competing writes. Prompts name ownership but do not enforce filesystem isolation or grant permission to spawn agents.
+
 <Orchestrator top="orchestrator" topText={"plans · dispatches · merges summaries · never edits code"} arrow="↓ ↓ ↓" agents={[{"name":"api-agent","scope":"src/api, src/services, src/repos","subs":["explore","tests"]},{"name":"ui-agent","scope":"src/web, design tokens, a11y","subs":["explore","review"]},{"name":"infra-agent","scope":"migrations, workflows, config","subs":["explore","plan"]}]}>Each agent's context stays small. The orchestrator's stays small too, because it only reads summaries.</Orchestrator>
 
 ```md title=".claude/agents/api-agent.md" lines="13 lines"

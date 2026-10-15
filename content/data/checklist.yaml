@@ -113,7 +113,7 @@ items:
     pillar: bots
   - id: tracker
     tier: 3
-    label: Specs live in the tracker as agent-ready issues
+    label: Specs have one shared, agent-ready canonical home
     pillar: tracker
   - id: deploy
     tier: 3

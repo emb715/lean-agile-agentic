@@ -1,4 +1,4 @@
-sourceHash: 0cd9a9f4deb0
+sourceHash: 3ead463fe38c
 tiers:
   - Nivel 0 · Cimientos
   - Nivel 1 · Barreras de protección
@@ -56,7 +56,7 @@ items:
   - id: bots
     label: Rondas de revisión y autonomía máxima definidas por etiqueta de impacto
   - id: tracker
-    label: Las especificaciones viven en el tracker como issues listos para agentes
+    label: Los specs tienen un lugar canónico compartido y listo para agentes
   - id: deploy
     label: Los deploys a producción requieren aprobación humana; kill switch ensayado
   - id: metrics

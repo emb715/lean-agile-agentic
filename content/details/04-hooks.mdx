@@ -2,6 +2,10 @@
 id: hooks
 ---
 
+### Fit, owner & acceptance
+
+Use for supported tool events needing immediate feedback; unsupported runners may use equivalent wrappers. The harness owner approves wiring; the agent exercises the real event with a synthetic protected file: a prohibited read is blocked before execution, an allowed read succeeds. A payload-only unit test does not verify live wiring. Hooks do not cover unmatched tools or enforce privileges below the agent.
+
 ### Audit your steering doc: rule or hook?
 
 | Line in AGENTS.md | Type | Because |

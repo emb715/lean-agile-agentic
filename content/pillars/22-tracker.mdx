@@ -7,11 +7,11 @@ tierLabel: Planning
 name: 'Lean Workflow: Issues to Roadmap'
 short: Issues to roadmap
 blurb: One shared plan for humans and agents
-rule: 'Specs live in the tracker as agent-ready issues: mechanical criteria, one session each.'
-goal: Every piece of work is one agent-ready issue, small enough to review, that anyone, human or agent, can pick up.
+rule: 'Specs share one canonical home: mechanical criteria, one session each, with a tracker as the default.'
+goal: Every piece of work has a shared, agent-ready plan, small enough to review, that anyone, human or agent, can pick up.
 why:
   label: why?
-  text: 'This guide''s own proposal: a spec that lives only as prose in a chat is invisible to the next session and to review. Keeping it in the tracker instead of a repo file gives humans and agents one shared, queryable place to plan from, reachable the same way from either side.'
+  text: 'This guide''s own proposal: private chat specs hide work from review and the next session. A tracker is a useful default, but a versioned repo spec or another shared system is equivalent when it offers canonical ownership, review history and authorized access for humans and agents.'
 sources:
   - label: About milestones
     url: https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/about-milestones
@@ -31,10 +31,10 @@ detailLabel: 1 template · 1 table
 guide:
   why:
     label: invisible otherwise
-    text: A spec that lives only as prose in a chat is invisible to the next session and to review. The tracker is the one place humans and agents can both reach it.
+    text: Private chat specs hide work from review and the next session. The goal is one shared, reviewable home; a tracker is a default, not the only option.
   pointer: the mapping, then the issue
   mark: mechanical criteria, one session each
   fold: Template · the same concepts in any tracker, and an issue an agent can pick up
 ---
 
-This guide's own proposal: don't commit a PRD (product requirements doc), FRD (feature requirements doc), NFRD (non-functional requirements doc) or SPEC to the repo. Keep them in an issue manager instead, so there is one shared place both humans and agents read from and write to, correctable across teams and kept as history. An **ISSUE** is the baseline for every kind of document.
+This guide's default is an issue manager for PRDs (product requirements), FRDs (feature requirements), NFRDs (non-functional requirements) and specs. Versioned repo documents or another shared system can meet the same goal: one canonical, reviewable plan with history, ownership and authorized access for humans and agents. Link work items to that home instead of duplicating the spec. The **ISSUE** examples below illustrate the workflow, not a required storage format.

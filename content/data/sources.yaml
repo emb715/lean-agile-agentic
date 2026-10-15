@@ -1,4 +1,4 @@
-intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, and 22 September 2026 for the entries added in the sourcing audit. Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
+intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, and 7 October 2026 for the four added with the speed section of [Validation gates](#gates). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
 groups:
   - id: src0
     title: Claude Code documentation
@@ -373,6 +373,20 @@ groups:
             label: Trunk-based
           - id: bots
             label: PR review
+      - title: 'Continuous Integration: Keep the Build Fast'
+        url: https://martinfowler.com/articles/continuousIntegration.html
+        publisher: martinfowler.com
+        use: 'The XP ten-minute build as the target, and the deployment pipeline as the way to reach it: a fast commit build that takes deliberate shortcuts, with slower stages behind it.'
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: 'Continuous Delivery: patterns and antipatterns'
+        url: https://continuousdelivery.com/implementing/patterns/
+        publisher: Jez Humble and David Farley, 2010
+        use: The book Fowler's section points to for the deployment pipeline in full, the commit stage included.
+        citedIn:
+          - id: gates
+            label: Validation gates
   - id: src4
     title: Tool and platform documentation
     entries:
@@ -397,10 +411,10 @@ groups:
         citedIn:
           - id: gates
             label: Validation gates
-      - title: Release Drafter
-        url: https://github.com/release-drafter/release-drafter
-        publisher: release-drafter
-        use: 'Current config syntax: categories with when and semver-increment, matching Conventional Commit titles.'
+      - title: release-please
+        url: https://github.com/googleapis/release-please
+        publisher: Google (googleapis)
+        use: Keeps one release PR that updates the changelog and version from Conventional Commits; merging it tags the release. Default hidden changelog sections and version bump rules.
         citedIn:
           - id: commits
             label: Commit conventions
@@ -549,7 +563,7 @@ groups:
       - title: Context7
         url: https://github.com/upstash/context7
         publisher: Upstash
-        use: Delivers current, version-specific library docs to LLMs.
+        use: Delivers current, version-specific library docs to LLMs, as an MCP server or with an installable skill.
         citedIn:
           - id: vdocs
             label: Versioned docs
@@ -780,6 +794,34 @@ groups:
         citedIn:
           - id: graph
             label: Code graph
+      - title: Graphify
+        url: https://github.com/Graphify-Labs/graphify
+        publisher: Graphify Labs (GitHub)
+        use: A skill that maps code, docs and PDFs into a queryable knowledge graph. Code is parsed locally with tree-sitter; the graph can be served over MCP. Apache-2.0 and MIT.
+        citedIn:
+          - id: graph
+            label: Code graph
+      - title: codebase-memory-mcp
+        url: https://github.com/DeusData/codebase-memory-mcp
+        publisher: DeusData (GitHub)
+        use: An MCP server that indexes a codebase into a persistent knowledge graph with tree-sitter, shipped as a single binary. MIT.
+        citedIn:
+          - id: graph
+            label: Code graph
+      - title: 'Nx: affected'
+        url: https://nx.dev/ci/features/affected
+        publisher: Nx
+        use: Runs a target only for the projects a change can reach, from the git diff plus the project graph.
+        citedIn:
+          - id: gates
+            label: Validation gates
+      - title: 'Playwright: sharding tests'
+        url: https://playwright.dev/docs/test-sharding
+        publisher: Playwright
+        use: '`--shard=x/y` splits one suite across machines or processes, with a report that merges the shards back together.'
+        citedIn:
+          - id: gates
+            label: Validation gates
 note:
   - Every claim here is one of two things, and never a third. Either it cites a named source (the vendor's own documentation for tool behavior and syntax; a standard, a research finding or a shipped implementation for anything structural), or it is labelled in the text as this guide's own proposal. A claim that can be neither gets cut rather than asserted, and a value that is an assumption rather than a measurement says so where it appears.
   - 'Still labelled proposals, with no public source: the contents of the permission tiers, the agent-ready issue rules, the four-outcome check reporting, and the starting metric alarms. The *shape* of the permission tiers is sourced — see [Where the tiers come from](#permissions).'

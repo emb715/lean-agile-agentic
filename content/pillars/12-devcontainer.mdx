@@ -11,7 +11,7 @@ rule: One containerised environment for humans and agents, and the practical hom
 goal: Everyone works in the same contained environment, with no host secrets, and egress (outbound network access) locked down as a separate step.
 why:
   label: why?
-  text: Default-deny egress and no host secrets are only enforceable if there's a boundary to enforce them at, and the container is that boundary — for a human and an agent alike.
+  text: A container can host reproducible tooling and isolation controls, but its mounts, credentials, privileges and network policy need separate verification. An approved VM or remote sandbox can preserve the same goals.
 sources:
   - label: Development containers
     url: https://code.claude.com/docs/en/devcontainer
@@ -29,10 +29,10 @@ detailLabel: 1 template · 1 table
 guide:
   why:
     label: why it matters here
-    text: Default-deny egress and no host secrets are only enforceable if there is a boundary to enforce them at. The container is that boundary.
+    text: A container is a place to build the boundary, not proof that it holds. Verify mounts, credentials, privileges and network denial separately.
   pointer: minimal config
   mark: the practical home for the sandbox
   fold: Template · a minimal devcontainer
 ---
 
-A development container gives every engineer, and every agent session, the same isolated environment. Commands the agent runs execute inside the container, while edits to project files show up in your local repository. It solves reproducibility and onboarding, and it is the practical place to build several of the [structural controls](#permissions).
+A development container can give engineers and agent sessions a reproducible environment. Commands run inside it while project edits appear in the repository. It is a practical place to build [structural controls](#permissions), not proof of isolation by itself; verify those controls separately, or use an approved equivalent environment.

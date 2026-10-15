@@ -13,7 +13,7 @@ hero:
       v: Small batches, one visible backlog, stop the line on defects, improve continuously.
     - k: An opinionated agentic setup
       t: Where everything lives
-      v: 'Plans in the tracker, decisions and rules in the repo, everything else fetched on demand. Gates enforce what prose can only ask.'
+      v: 'Plans in one shared home (a tracker by default), decisions and rules in the repo, everything else fetched on demand. Gates enforce what prose can only ask.'
     - k: Speed the team can see
       t: The result
       v: 'Agents move fast inside small, reviewable, traceable changes, and anyone can see what is in flight, why, and who closes it.'
@@ -40,7 +40,7 @@ shift:
       v: 'A rule on line 240 of a steering doc eventually gets broken. Claude Code''s own docs say memory files carry no guarantee of strict compliance, and that longer files reduce adherence ([how Claude remembers your project](https://code.claude.com/docs/en/memory)).'
       pillars: [steering, hooks, gates]
     - t: Private specs break shared visibility.
-      v: 'A spec in a local markdown file or a chat window is invisible to the team, to review and to the next session. Work the team cannot see is work the team cannot plan around.'
+      v: 'A spec kept only on one laptop or in private chat is invisible to review and the next session. Shared versioned repo specs are valid; competing or inaccessible copies are the problem.'
       pillars: [tracker]
   callout: 'The fix is not more documentation. It is less documentation that is structurally hard to ignore, plus gates that do not rely on the agent choosing to comply.'
 
@@ -54,7 +54,7 @@ translate:
       means: 'One issue, one session, one PR. Size the issue against the reviewer as well as the context window, and gate the size of a change (this guide''s default warns at 400 changed lines).'
       pillars: [tracker, trunk]
     - idea: Visible work, one backlog
-      means: 'Specs, plans and the roadmap live in the tracker as agent-ready issues, never as files in the repo or notes on one laptop. Humans and agents read and write the same place.'
+      means: 'Specs, plans and the roadmap have one canonical, shared and reviewable home. Use agent-ready issues by default, or equivalent versioned repo docs or another authorized system; link rather than duplicate.'
       pillars: [tracker]
     - idea: Built-in quality (stop the line)
       means: 'One `validate` command runs every gate. Hooks give feedback while the agent works; CI and branch protection refuse what fails, whoever wrote it.'
@@ -75,13 +75,13 @@ translate:
       means: 'Bots take the cheap review rounds so people read only what survives. How much an agent may do alone is set by the impact of the change, written down and enforced below the agent.'
       pillars: [bots, permissions]
     - idea: Kaizen (inspect and adapt)
-      means: 'Measure the follow-up fix rate, keyed by actor, and promote agent autonomy only on evidence. A scheduled check keeps the setup itself from rotting.'
+      means: 'Measure attributable follow-up fixes in comparable actor cohorts, alongside review effort and delivery outcomes. Humans decide autonomy from evidence; a scheduled check detects setup drift.'
       pillars: [metrics, meta]
 
 homes:
   eyebrow: 03 · The core opinion
   title: Where everything lives
-  intro: 'Most context problems are filing problems. The method puts each kind of fact in exactly one home, chosen for who needs to see it and what it costs an agent to load.'
+  intro: 'Give each kind of fact one canonical home, chosen for visibility, review and retrieval cost. The tracker/repo split below is a default, not a ban on shared versioned repo specs.'
   cards:
     - id: tracker
       k: The tracker
@@ -118,8 +118,8 @@ homes:
   keepout:
     title: What does not go where
     items:
-      - no: A PRD, spec or roadmap committed to the repo
-        yes: An issue in the tracker
+      - no: A private or competing copy of a PRD, spec or roadmap
+        yes: One shared canonical home, linked from the task
         pillar: tracker
       - no: A ticket ID or change history in a code comment
         yes: The commit footer and the PR
@@ -236,7 +236,7 @@ visibility:
 
 speed:
   eyebrow: 06 · Where the speed comes from
-  title: Fast, because it is safe to be fast
+  title: Faster, with boundaries verified
   items:
     - t: Agents work in parallel
       v: because each issue is one session in one domain, and an orchestrator keeps the main context small.
@@ -247,11 +247,11 @@ speed:
     - t: Sessions start productive
       v: because the steering doc is short and decisions load only when a task touches them.
       pillars: [steering, adrs, where]
-    - t: Merging often is safe
-      v: because gates keep trunk releasable and flags hide unfinished work.
+    - t: Frequent merges need evidence
+      v: because verified gates and flags reduce specific risks, but neither small diffs nor green checks prove safety.
       pillars: [gates, trunk]
     - t: Autonomy grows on evidence
-      v: because a path moves up a level only while its follow-up fix rate stays flat.
+      v: because a human weighs comparable fix rates, review effort, delivery outcomes and verified protections before promoting a path.
       pillars: [bots, metrics]
 
 principles:
@@ -261,7 +261,7 @@ principles:
 adopt:
   eyebrow: 08 · Adopt it
   title: Four steps, in suggested order
-  intro: 'A floor, not a finish line. Start with Groundwork, then take the pillars that fit your team''s actual pain, not all of them at once.'
+  intro: 'Assess goals, not file counts. Record applicability separately from missing, configured, verified, failed or unknown evidence; name the owner, prerequisites, acceptance test, upkeep cost, outcome and exit criteria. Reuse equivalent controls, and adopt only what fits your team''s pain and authority—not all 26.'
 
 more:
   title: Go deeper

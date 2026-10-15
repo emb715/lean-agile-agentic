@@ -2,6 +2,10 @@
 id: ci
 ---
 
+### Fit, owner & acceptance
+
+Use when a shared integration boundary needs repeatable evidence; a small project can start with a simpler hosted gate. The repository admin owns required checks; the agent runs an intentionally failing fixture PR on an approved test branch and confirms CI fails and merge is blocked. Compare local and CI check inventories. A green workflow alone does not establish required-check or bypass policy; query authorized APIs or ask the admin.
+
 <Example label={"PIPELINE"}>
 
 <Flow steps={[{"label":"validate","sub":"gates","kind":"g"},{"label":"build","kind":"g"},{"label":"bot review","sub":"by impact","kind":"b"},{"label":"preview","sub":"label-gated","kind":"g"},{"label":"release","sub":"drafted","kind":"g"}]} arrows={["✓→","✓→","✓→","✓→"]} />
@@ -56,10 +60,10 @@ jobs:
       - run: echo "deploy preview here"
 ```
 
-<Small>Split `validate` across CI jobs only if the script itself hands out the split. A job that runs a subset named in YAML is running something your laptop never runs, and the two drift the first time a gate is added. Have the script print the job matrix (`--plan`) and run one group per job (`--group`): CI then runs the same gate, chunked, and a new gate is in the next run with no YAML edit. Worth it when the runner has fewer cores than your laptop, which is the usual case. The stages stay sequential, and each still needs the one before it to exit green.</Small>
+<Small>Split `validate` across CI jobs only if the script itself hands out the split. A job that runs a subset named in YAML is running something your laptop never runs, and the two drift the first time a gate is added. Have the script print the job matrix (`--plan`) and run one group per job (`--group`): CI then runs the same gate, chunked, and a new gate is in the next run with no YAML edit. Worth it when the runner has fewer cores than your laptop, which is the usual case. The stages stay sequential, and each still needs the one before it to exit green. The other ways to make one `validate` fast — stages, scoping to the diff, caching — are in [Validation gates](#gates).</Small>
 
 <Small>GitHub's default `pull_request` types are `opened`, `synchronize` and `reopened`. This workflow adds `labeled`, so applying the `preview` label runs the job without waiting for the next push, and `edited`, so editing the PR body re-runs the [size gate](#gates) it feeds. `pnpm/action-setup@v6` needs a `version:` input or the `packageManager` field in `package.json`; `actions/setup-node@v7` reads `.nvmrc` for the Node version. Both are defined once, under [validation gates](#gates).</Small>
 
 <Small>`setup-node@v7` caches npm downloads by default. pnpm isn't cached unless you set `cache: pnpm`, which the workflow above does.</Small>
 
-<Small>Release drafter (configured under [commit conventions](#commits)) turns merged Conventional Commit PR titles on trunk into the changelog and version bump. No manual release notes.</Small>
+<Small>[release-please](https://github.com/googleapis/release-please) (configured under [commit conventions](#commits)) reads the Conventional Commits merged to trunk and keeps one open release PR that updates `CHANGELOG.md` and the version. Merging that PR tags the release and publishes the GitHub Release. No manual release notes, and one human approval per release.</Small>

@@ -23,8 +23,8 @@ rules:
     drivers:
       - id: adrs
         label: adrs
-  - title: Plans live in the tracker, not the repo
-    text: Specs and roadmaps belong where humans and agents can both find, share and amend them.
+  - title: Plans have one shared, canonical home
+    text: Specs and roadmaps belong where humans and agents can both find, review and amend them. A tracker is the default; shared versioned repo docs can be equivalent.
     drivers:
       - id: tracker
         label: tracker

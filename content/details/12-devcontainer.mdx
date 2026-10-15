@@ -2,6 +2,10 @@
 id: devcontainer
 ---
 
+### Fit, owner & acceptance
+
+Use for reproducible setup or isolation; an approved VM, remote workspace or sandbox may be equivalent. The platform owner approves mounts, network policy and credentials; the agent rebuilds a clean environment and runs validation, then probes a synthetic read-only mount and a harmless disallowed endpoint in an approved test setup. A devcontainer alone proves neither secret isolation nor egress denial; inaccessible infrastructure controls stay unknown.
+
 ```json title=".devcontainer/devcontainer.json" lines="14 lines"
 {
   "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
@@ -23,7 +27,7 @@ id: devcontainer
 
 <Note>
 
-**This minimal config has no egress control.** Nothing here blocks outbound network access. Egress allowlisting is a separate step — the firewall row in the table below — not something this template gives you by default.
+**This minimal config is a reproducibility starting point, not a safety boundary by itself.** Nothing here blocks outbound network access or proves which host resources are reachable. Verify mounts, runtime privileges, reachable credentials and network denial separately. Egress allowlisting is a separate step — the firewall row below — not something this template gives you by default.
 
 </Note>
 

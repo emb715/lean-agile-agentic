@@ -1,7 +1,12 @@
 ---
 id: hooks
-sourceHash: b56bf9ba86f3
+sourceHash: 18596abde714
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo para eventos soportados de herramientas que necesiten feedback inmediato; otros ejecutores pueden usar wrappers equivalentes. La persona responsable del entorno aprueba la conexión; el agente ejercita el evento real con un archivo protegido sintético: una lectura prohibida se bloquea antes de ejecutarse y una permitida funciona. Una prueba unitaria solo del payload no verifica la conexión real. Los hooks no cubren herramientas sin coincidencia ni hacen cumplir privilegios por debajo del agente.
+
 ### Audita tu documento guía: ¿regla o hook?
 
 | Línea en AGENTS.md | Tipo | Porque |

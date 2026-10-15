@@ -1,7 +1,12 @@
 ---
 id: arch
-sourceHash: 285070b1730e
+sourceHash: 436f245b174d
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Úsalo cuando la arquitectura tenga límites significativos verificables por máquina; una app diminuta de una capa puede diferir una herramienta de límites. La persona responsable de arquitectura define dependencias permitidas; el agente agrega un import prohibido a un fixture y observa su rechazo, luego confirma que uno permitido pasa. Las violaciones existentes necesitan una línea base identificada. Verificar imports no establece aislamiento en ejecución ni que la arquitectura elegida sea correcta.
+
 | Stack | Herramienta | Ejecutar |
 |---|---|---|
 | TypeScript / JavaScript | dependency-cruiser (o eslint-plugin-boundaries) | `depcruise src --config .dependency-cruiser.js` |

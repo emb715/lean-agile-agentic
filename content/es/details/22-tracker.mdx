@@ -1,7 +1,12 @@
 ---
 id: tracker
-sourceHash: de7cc52c199a
+sourceHash: 71f12e066c71
 ---
+
+### Aplicabilidad, responsable y aceptación
+
+Usa un plan compartido y revisable; un tracker, un spec versionado del repo u otro sistema autorizado pueden cumplir el objetivo. La persona responsable del producto/tarea aprueba resultados y alcance; el agente recupera una tarea de ejemplo y vincula cada criterio de aceptación con evidencia observable, luego deja un criterio ambiguo pendiente de decisión humana. Prueba que otro lector encuentre la misma revisión canónica. Los agentes actualizan estado solo dentro de su autoridad; la existencia de un ticket no significa que esté listo.
+
 <Tree>
 
 <Level name="ISSUE">El bloque de construcción: un PRD, FRD, NFRD, spec, o bug.</Level>
@@ -66,4 +71,4 @@ ADR 0007 (tenancy), 0012 (jobs)
 `pnpm validate`, plus the route-specific check.
 ```
 
-<Small>Un agente empieza con "implementa #123" y lee el issue a través de la CLI o el MCP del tracker. Nada queda varado en un archivo local. Las notas de borrador están bien en una sesión de trabajo; simplemente no se hace commit de ellas.</Small>
+<Small>Un agente empieza con "implementa #123" y lee el plan canónico mediante una CLI autorizada, MCP o documento compartido del repo. Las notas de borrador están bien; las decisiones y los criterios de aceptación deben llegar al lugar compartido, no quedar como contexto privado de sesión. La persona responsable aprueba alcance y preparación, sin importar dónde se almacenen.</Small>

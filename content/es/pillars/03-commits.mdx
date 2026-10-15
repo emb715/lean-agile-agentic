@@ -1,6 +1,6 @@
 ---
 id: commits
-sourceHash: 49b1b7cffb79
+sourceHash: b8aec807ecca
 tierLabel: Higiene
 name: Convenciones de Commits
 short: Convenciones de commits
@@ -9,7 +9,7 @@ rule: Usa Conventional Commits, exigido por un hook, para que el historial y las
 goal: El historial se lee con claridad, y las notas de lanzamiento salen de él sin changelog manual.
 why:
   label: ¿por qué?
-  text: Una convención que solo sigue la mitad de los autores es una convención sobre la que no puedes construir. El hook commit-msg la hace universal en lugar de aspiracional, y esa consistencia es lo que permite que el release drafter convierta los títulos de los PR fusionados en un changelog sin que nadie lo escriba a mano.
+  text: Una convención que solo sigue la mitad de los autores es una convención sobre la que no puedes construir. El hook commit-msg la hace universal en lugar de aspiracional, y esa consistencia es lo que permite que release-please convierta los títulos de los PR fusionados en un changelog y un PR de versión sin que nadie lo escriba a mano.
 detailLabel: 3 plantillas · 1 tabla
 guide:
   why:
@@ -19,4 +19,4 @@ guide:
   mark: el historial y las notas de lanzamiento se escriban solas
   fold: Plantilla · commitlint, y qué rechaza el hook
 ---
-Un solo estándar, seguido de manera consistente. Alimenta directamente la comprensión de los cambios, la búsqueda en el historial y el release drafter. Las reglas son idénticas para humanos y agentes.
+Un solo estándar, seguido de manera consistente. Alimenta directamente la comprensión de los cambios, la búsqueda en el historial y release-please. Las reglas son idénticas para humanos y agentes.

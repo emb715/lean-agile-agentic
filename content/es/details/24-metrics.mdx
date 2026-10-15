@@ -1,21 +1,34 @@
 ---
 id: metrics
-sourceHash: ba9c4f3b76b4
+sourceHash: 9e339cc34021
 ---
-| Metric | What it tells you (the authors' experience, not a measured finding) | Starting alarm |
+
+### Aplicabilidad, responsable y aceptación
+
+Usa medidas ligadas a una decisión; con poco volumen puede convenir revisar casos en vez de una tasa. La persona responsable del equipo elige conjuntos, ventanas y reglas de atribución; el agente calcula un fixture pequeño con un defecto atribuible, una edición no relacionada y un PR sin ventana completa, contando solo el primero en un conjunto elegible ya observado. Las personas resuelven atribución disputada. Los huecos de API quedan desconocidos, no en cero; compara calidad con esfuerzo de revisión y entrega, no con un solo puntaje.
+
+| Métrica | Qué te dice (experiencia de los autores, no un hallazgo medido) | Alarma inicial |
 |---|---|---|
-| **Tasa de retrabajo de seguimiento** <Pill kind="plain">propuesta</Pill> | Reverts, reopens, o una corrección a los mismos archivos dentro de 7 días. Definición propia de esta guía, no la "deployment rework rate" de DORA — la primera que hay que rastrear si solo rastreas una: todo lo demás puede verse sano mientras la calidad se degrada. | En aumento |
-| Latencia de aprobación vs. tamaño del diff | Diffs grandes aprobados en minutos significa que la capa de revisión dejó de funcionar mientras sigue pareciendo que funciona, tal como encontraron quienes revisaban en Cisco a medida que los diffs crecían. | Diff grande aprobado en menos de 2 min |
-| Fallas de compuerta por compuerta | Una compuerta que nunca falla o es perfecta o no se está ejecutando. | Cualquier compuerta en 0% o por encima de 60% |
+| **Tasa de correcciones posteriores** <Pill kind="plain">propuesta</Pill> | Proporción de PRs elegibles fusionados con una reversión, reapertura o corrección atribuida a un defecto dentro de una ventana fija; definición abajo. No es la "deployment rework rate" de DORA. Combínala con esfuerzo de revisión y resultados de entrega. | En aumento en conjuntos comparables |
+| Latencia de aprobación vs. tamaño del diff | Una aprobación rápida de un diff grande amerita revisar la profundidad de la revisión; el tiempo solo no demuestra una falla. | Diff grande aprobado en menos de 2 min |
+| Fallas de compuerta por compuerta | No tener fallas puede indicar una buena línea base, una verificación ausente o cobertura débil; ejercita un caso negativo conocido. | Cualquier compuerta en 0% o por encima de 60% |
 | Tasa de flakiness por prueba | Los agentes "arreglan" los flakes cambiando código correcto, según la experiencia de los autores. | Cualquier prueba por encima de 1% |
 | Detección de loops | El mismo archivo editado muchas veces en una sesión, o la misma compuerta fallando repetidamente. | Edición \>5x, o falla de compuerta \>3x seguidas |
 | Resolución de comentarios del bot | Los comentarios descartados le enseñan a todos a ignorar al bot. | Por debajo de 40% |
 | Del PR abierto al merge, dividido por espera de revisión | Ubica el verdadero cuello de botella. | Espera de revisión en aumento |
-| Costo por PR fusionado | El único número que hace legible el tradeoff. | Ninguna: compara a lo largo del tiempo |
+| Costo por PR fusionado | Compara el costo de herramientas y revisión humana junto con calidad y valor entregado. | Ninguna: compara a lo largo del tiempo |
+
+### Define la tasa de correcciones posteriores antes de contar
+
+Declara de antemano los PRs elegibles: cambios fusionados en un conjunto definido por repo/ruta/tipo de cambio, con identidad del actor conocida y una ventana de observación completa. Por ejemplo, usa siete días tras el merge para cada PR de ese conjunto; los PRs recientes sin siete días de observación quedan pendientes, no libres de defectos.
+
+El numerador son los PRs elegibles con al menos un defecto atribuible a ese PR, evidenciado por una reversión, reapertura por defecto o corrección enlazada dentro de la ventana. Cuenta cada PR una sola vez. El denominador son todos los PRs elegibles con ventana completa. Una edición posterior al mismo archivo no es atribución: excluye funciones no relacionadas, limpieza y correcciones de defectos preexistentes. Registra el enlace y la razón de atribución; las personas resuelven los casos disputados. Reporta evidencia faltante y casos pendientes por separado, no como cero defectos; no publiques una tasa precisa con atribución incompleta. Sin PRs elegibles, la tasa es desconocida, no cero.
+
+Mantén estables las reglas de conjunto, ventana y atribución al comparar, y reporta el tamaño de muestra. Combina la tasa con minutos de revisión humana, espera de revisión, tiempo de entrega y resultados útiles entregados; una tasa menor a costa de frenar entregas no es una victoria. Son ayudas locales para decidir, no umbrales universales de seguridad o autonomía.
 
 <Note>
 
-**Esas alarmas son suposiciones, no hallazgos.** Son puntos de partida razonables que nadie ha medido en tu codebase. Registra el método y la fecha cuando reemplaces una por un número real, y no las cites como hechos. Lo mismo aplica a los valores por defecto de esta guía. El límite de 200 líneas para los documentos guía, por ejemplo, es el objetivo recomendado por el propio Claude Code, no algo medido en tu repo.
+**Esas alarmas son hipótesis locales, no hallazgos ni umbrales universales.** Calíbralas contra tu codebase, riesgo y tamaño de muestra, registrando método y fecha. Los límites de líneas, aserciones y tamaño de diff son señales de revisión/contexto, nunca evidencia de que el código sea seguro. El límite de 200 líneas, por ejemplo, es el objetivo recomendado por Claude Code, no algo medido en tu repo.
 
 </Note>
 
