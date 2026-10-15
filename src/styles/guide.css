@@ -63,6 +63,15 @@ a.door{text-decoration:none}
 .dpanel{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);background:var(--panel);padding:20px clamp(16px,3vw,24px);animation:fadeUp .3s ease-out}
 .dpanel>p{margin:0;font-size:15px;line-height:1.6;color:var(--ink2);max-width:58ch}
 .dpanel.row{flex-direction:row;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.whorow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.whorow .wl{font:500 11.5px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);margin-right:4px}
+.whorow .gbtn[aria-pressed="true"]{color:var(--ink);background:var(--tealbg);border-color:var(--teal)}
+.dpanel>p.who{font-size:13.5px;color:var(--ink3);max-width:72ch}
+/* the count is parenthesised rather than separated by a middot: it wraps to its own line at narrow widths,
+   and a line opening with a dangling separator reads as a fragment of the sentence above it. */
+.who .n{white-space:nowrap;color:var(--ink4)}
+.who .n::before{content:' ('}
+.who .n::after{content:')'}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:8px}
 .pain{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line2);background:var(--paper);padding:11px 13px;font-size:14px;line-height:1.45;color:var(--ink2);cursor:pointer}
 .pain:has(input:checked){border-color:var(--teal);background:var(--tealbg);color:var(--ink)}

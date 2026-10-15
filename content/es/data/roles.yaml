@@ -1,0 +1,18 @@
+# sourceHash: 1c67b883e26b
+# Solo los campos traducidos: `pains` se hereda del inglés (mergeLocale une los arreglos por `id`).
+# Los títulos de rol que la gente dice en inglés se quedan en inglés (ver docs/i18n.md).
+- id: dev
+  label: Escribiendo el código
+  who: desarrollador, ingeniero — estás en el repo todos los días
+- id: lead
+  label: Liderando la construcción
+  who: tech lead, staff engineer, arquitecto — defines qué hace cumplir el setup
+- id: product
+  label: Dando forma al trabajo
+  who: product owner, product manager — decides qué se construye, y cuándo sale
+- id: team
+  label: Dirigiendo al equipo
+  who: engineering manager, líder de entrega — respondes por el throughput, el costo y quién rinde cuentas
+- id: safe
+  label: Cuidando la seguridad
+  who: seguridad, plataforma, compliance — defines qué puede instalar, leer y enviar un agente

@@ -262,6 +262,19 @@ task('guide', 'guide', 15114, async () => {
   await page.check('[data-pain="bigprs"]');
   ok(await page.evaluate(() => [...document.querySelectorAll('[data-spread]')].filter((e) => !e.hidden).map((e) => e.id).join(',')) === 'trunk,skills,bots,tracker', 'guide: the big-PR pain narrows to trunk, skills, bots and tracker');
   await page.click('[data-clear-pains]');
+  // who's asking. The chips narrow the QUESTION LIST; only a ticked question narrows the page, and that
+  // invariant is the whole safety of the feature -- a role must never be able to hide a pillar from a reader.
+  await page.click('[data-role="product"]');
+  ok(await page.locator('.pain:not([hidden])').count() === 6 && (await page.locator('[data-who]').textContent()).startsWith('product owner'), 'guide: a role narrows the questions to the six that reader asks, and names who that is');
+  ok(await page.locator('[data-spread]:not([hidden])').count() === 26, 'guide: picking a role hides no pillar — only a ticked question does');
+  await page.check('[data-pain="scope"]');
+  ok(await page.evaluate(() => [...document.querySelectorAll('[data-spread]')].filter((e) => !e.hidden).map((e) => e.id).join(',')) === 'trunk,tracker', 'guide: a question asked in product voice narrows the spine');
+  await page.click('[data-role="lead"]');
+  ok(!(await page.locator('[data-pain="scope"]').isChecked()) && await page.locator('[data-spread]:not([hidden])').count() === 26, 'guide: switching role unticks a question it hides, so no filter stays in force out of sight');
+  await page.evaluate(() => { location.hash = '#who-safe'; }); await page.waitForTimeout(150);
+  ok(await page.locator('[data-dpanel="pain"]').isVisible() && await page.locator('[data-role="safe"]').getAttribute('aria-pressed') === 'true' && await page.locator('.pain:not([hidden])').count() === 3, 'guide: #who-safe is a shareable way in, opening the door with that reader already picked');
+  await page.click('[data-role=""]');
+  ok(await page.locator('.pain:not([hidden])').count() === 19 && await page.locator('[data-who]').isHidden(), 'guide: everyone is one click away, with every question showing');
   await page.click('[data-door="browse"]');
   ok(await page.locator('.theme').count() === 5 && await page.locator('[data-card]').count() === 26, 'guide: browse door groups all 26 pillars under 5 themes');
   await page.locator('[data-card="graph"]').click();

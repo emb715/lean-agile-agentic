@@ -107,6 +107,9 @@ export const en = {
   picksFixes: ' · fixes {n} of your picks',
   // guide
   doorsWalk: 'Walk me through it →',
+  whoAsking: "Who's asking?",
+  whoEveryone: 'everyone',
+  whoQuestions: '{m} of {n} questions',
   filterNone: 'Nothing ticked — all {n} spreads showing',
   filterSome: 'Showing {m} of {n} spreads, in reading order',
   filterClear: 'Show all {n}',

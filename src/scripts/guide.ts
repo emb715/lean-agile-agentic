@@ -7,7 +7,7 @@ import { mountDesk, type DeskContext } from './desk-mount';
 import type { Checklist } from '../lib/data';
 
 interface PillarInfo { id: string; name: string; short: string; tier: number; tierLabel: string; tierText: string; rule: string; goal: string; blurb: string }
-interface Data { pillars: Record<string, PillarInfo>; pains: { id: string; label: string; pillars: string[] }[]; order: string[]; checklist: Checklist; tourName: string; total: number; ui: Record<string, string>; desk: DeskContext }
+interface Data { pillars: Record<string, PillarInfo>; pains: { id: string; label: string; pillars: string[] }[]; roles: { id: string; who: string; pains: string[] }[]; order: string[]; checklist: Checklist; tourName: string; total: number; ui: Record<string, string>; desk: DeskContext }
 // The decoration layer's behaviour is optional: without ./flourish.ts these are no-ops (see verify-flourish-removable).
 const layer = import.meta.glob<typeof import('./flourish')>('./flourish.ts', { eager: true });
 const flourish: typeof import('./flourish') = Object.values(layer)[0] ?? ({
@@ -63,6 +63,31 @@ function applyFilter() {
 }
 $$<HTMLInputElement>('[data-pain]').forEach((c) => c.addEventListener('change', () => { c.checked ? sel.add(c.dataset.pain!) : sel.delete(c.dataset.pain!); applyFilter(); }));
 $1('[data-clear-pains]')!.addEventListener('click', () => { sel.clear(); $$<HTMLInputElement>('[data-pain]').forEach((c) => { c.checked = false; }); applyFilter(); });
+
+// ---------- who's asking ----------
+// The chips narrow the QUESTION LIST, not the page: matches() above is untouched, so picking a role can never
+// hide a pillar from a reader, and "everyone" is one click away. Switching role does untick a question it
+// hides -- a filter still in force with its checkbox out of sight is the one state this panel must not reach.
+let who: string | null = null;
+const painEls = $$<HTMLInputElement>('[data-pain]').map((input) => ({ id: input.dataset.pain!, input, label: input.closest<HTMLElement>('.pain')! }));
+function pickWho(id: string | null) {
+  who = id;
+  const r = D.roles.find((x) => x.id === who) ?? null;
+  $$('[data-role]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.role || null) === who)));
+  const line = $1('[data-who]')!;
+  line.hidden = !r;
+  // the count is its own element so it cannot be broken across lines away from the titles it qualifies
+  if (r) { $1('[data-who-text]')!.textContent = r.who; $1('[data-who-n]')!.textContent = fmt(U.whoQuestions, { m: r.pains.length, n: painEls.length }); }
+  let dropped = false;
+  painEls.forEach((p) => {
+    const show = !r || r.pains.includes(p.id);
+    p.label.hidden = !show;
+    if (!show && p.input.checked) { p.input.checked = false; sel.delete(p.id); dropped = true; }
+  });
+  if (dropped) applyFilter();
+  track('who_pick', { who: who ?? 'everyone' });
+}
+$$('[data-role]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.role || null; pickWho(id === who ? null : id); }));
 
 // ---------- peek (beside the sentence) and bookmark ----------
 const peekBox = $1('[data-peekbox]')!; const markBox = $1('[data-markbox]')!;
@@ -200,6 +225,10 @@ const sheet = initSheet({
 // sheet.resolveHash accepts (#<pillar>/detail, or an id inside a details.fold), so both resolvers read
 // the same hash and at most one of them recognises it.
 const DOORS: Record<string, string> = { 'panel-pain': 'pain', 'panel-browse': 'browse', 'panel-guided': 'guided' };
+// #who-<role> opens the pain door with that role picked, which is how a reader gets SENT their own way in --
+// the likeliest arrival for anyone who is not an engineer. Disjoint from both resolvers' other inputs: no
+// pillar id and no heading slug in the content starts with "who-", and these carry no slash.
+const WHO = /^who-([a-z]+)$/;
 // .g-ways is the block holding the "choose your own way in" label and the row of four doors; the panels
 // sit directly under it. Landing on the panel put the panel's top edge at the top of the screen and both
 // of those off it, so the reader arrived having no sight of what they chose or what else was on offer.
@@ -207,9 +236,12 @@ const ways = $1('.g-ways')!;
 const scrollToDoors = () => scrollTo({ top: Math.max(0, ways.getBoundingClientRect().top + scrollY - 54), behavior: reduceMotion() ? 'auto' : 'smooth' });
 function resolveDoorHash() {
   const id = location.hash.slice(1);
-  const d = DOORS[id];
+  const w = WHO.exec(id);
+  const role = w && D.roles.some((r) => r.id === w[1]) ? w[1] : null;
+  const d = DOORS[id] ?? (role ? 'pain' : undefined);
   if (!d) return;
   openDoor(d);
+  if (role) pickWho(role);
   // the guided door: starting the tour is what the reader asked for. It starts without walking to stop
   // one, so that this last scroll is the only one, whichever of the three doors the link opened.
   if (d === 'guided') startTour(false);

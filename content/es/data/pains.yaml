@@ -1,4 +1,4 @@
-# sourceHash: a29e52f02a11
+# sourceHash: f668614335ab
 - id: ignore
   label: Los agentes ignoran las reglas que dejamos por escrito
 - id: zero
@@ -9,16 +9,24 @@
   label: Los PR son enormes y quienes revisan no dan abasto
 - id: specs
   label: Las especificaciones viven en archivos locales sueltos
+- id: visible
+  label: No alcanzo a ver en qué están trabajando los agentes
+- id: scope
+  label: El alcance crece una vez que el trabajo ya arrancó
 - id: broken
   label: El código roto llega a main
 - id: stale
   label: Los documentos y la configuración se desactualizan en silencio
 - id: reach
   label: Nadie sabe con certeza qué puede tocar el agente
+- id: release
+  label: Nadie sabe con certeza quién aprueba un release, ni cómo detenerlo
 - id: weaken
   label: 'Los agentes "arreglan" las fallas debilitando las verificaciones'
 - id: measure
   label: No podemos saber si esto funciona, ni cuánto cuesta
+- id: accountable
+  label: Yo respondo por lo que despacha el agente
 - id: onboard
   label: Las personas nuevas no logran ser productivas
 - id: local

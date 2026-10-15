@@ -33,6 +33,17 @@
   pillars:
     - tracker
     - where
+- id: visible
+  label: I can't see what the agents are actually working on
+  pillars:
+    - tracker
+    - bots
+    - sessions
+- id: scope
+  label: Scope keeps growing once the work is underway
+  pillars:
+    - tracker
+    - trunk
 - id: broken
   label: Broken code reaches main
   pillars:
@@ -60,6 +71,12 @@
     - supply
     - deploy
     - steering
+- id: release
+  label: Nobody's sure who approves a release, or how to stop one
+  pillars:
+    - deploy
+    - permissions
+    - bots
 - id: weaken
   label: Agents "fix" failures by weakening checks
   pillars:
@@ -79,6 +96,13 @@
     - metrics
     - graph
     - agents
+- id: accountable
+  label: I'm accountable for what the agent ships
+  pillars:
+    - bots
+    - permissions
+    - deploy
+    - metrics
 - id: onboard
   label: New people can't get productive
   pillars:

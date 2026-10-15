@@ -35,7 +35,9 @@ const index = Object.fromEntries(pillars.map((p) => [p.id, {
 }]));
 const { Content: Rollout } = await S.render(S.details.get('rollout')!);
 // `desk`: what annotate.ts and ask.ts need -- the view and locale a note was made in, and where this language's Ask index was built
-const clientData = { pillars: index, pains: painsG, order, checklist: S.checklist, tourName: t.tourName, total: order.length, ui: t, locale, desk: { view: 'guide', locale, askIndex: `${prefix(locale)}/ask/index.json`, askEndpoint: import.meta.env.PUBLIC_ASK_ENDPOINT ?? '' } };
+// `roles`: the chips carry their own label in the DOM, so the payload is only what the script cannot read off it.
+const rolesG = S.roles.map((r) => ({ id: r.id, who: r.who, pains: r.pains }));
+const clientData = { pillars: index, pains: painsG, roles: rolesG, order, checklist: S.checklist, tourName: t.tourName, total: order.length, ui: t, locale, desk: { view: 'guide', locale, askIndex: `${prefix(locale)}/ask/index.json`, askEndpoint: import.meta.env.PUBLIC_ASK_ENDPOINT ?? '' } };
 const head = themeInit(FLOURISH);
 ---
 <Document title={t.guideTitle} description={guide.lede} view="guide" locale={locale}>
@@ -78,6 +80,12 @@ const head = themeInit(FLOURISH);
 
       <div class="dpanel" id="panel-pain" data-dpanel="pain" hidden>
         <p>{guide.panels.pain}</p>
+        <div class="whorow" role="group" aria-label={t.whoAsking}>
+          <span class="wl" aria-hidden="true">{t.whoAsking}</span>
+          <button type="button" class="gbtn" data-role="" aria-pressed="true">{t.whoEveryone}</button>
+          {S.roles.map((r) => <button type="button" class="gbtn" data-role={r.id} aria-pressed="false">{r.label}</button>)}
+        </div>
+        <p class="who" data-who hidden><span data-who-text></span><span class="n" data-who-n></span></p>
         <div class="pgrid">
           {painsG.map((p) => <label class="pain"><input type="checkbox" data-pain={p.id} /><span>{p.label}</span></label>)}
         </div>

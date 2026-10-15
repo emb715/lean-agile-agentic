@@ -7,6 +7,8 @@
 //   - `guide.mark` is a literal slice of `rule` in its OWN language, or nothing gets highlighted;
 //   - every pillar is sourced or labelled as the guide's own, which is the guide's tenth principle;
 //   - themes and the glance table each account for every pillar exactly once;
+//   - every role names questions that exist, stays short enough to be worth a chip, and bottoms out in pillars;
+//     and every question is claimed by someone (the engineer voice crept in because nobody had to decide);
 //   - every principle driver and glance row names something that exists;
 //   - every English data file has a Spanish overlay (the Overview had none and the Spanish front door shipped
 //     in English; verify-i18n cannot see this, because it walks the overlays that EXIST).
@@ -66,6 +68,24 @@ for (const r of glance.rows) {
   for (const k of ['lives', 'enforced', 'prevents']) ok(r[k], `glance.yaml: row ${r.id} has no ${k}`);
 }
 
+// --- who's asking: a role is a shortlist of QUESTIONS, and it only earns a chip by staying short
+const roles = data('content/data/roles.yaml');
+const pains = data('content/data/pains.yaml');
+const painIds = pains.map((p) => p.id);
+for (const r of roles) {
+  for (const k of ['label', 'who']) ok(typeof r[k] === 'string' && r[k].trim(), `roles.yaml: ${r.id} has no ${k}`);
+  for (const id of r.pains ?? []) ok(painIds.includes(id), `roles.yaml: ${r.id} names the question "${id}", which is not in pains.yaml`);
+  const n = r.pains?.length ?? 0;
+  ok(n >= 3 && n <= 6, `roles.yaml: ${r.id} lists ${n} questions, want 3-6 — fewer is not worth a chip, more is the unfiltered list wearing a label`);
+  // the chip narrows questions, but the reader is here for pillars: a role that bottoms out in one or two
+  // has mis-picked its questions, however well its label reads.
+  const reach = new Set((r.pains ?? []).flatMap((id) => pains.find((p) => p.id === id)?.pillars ?? []));
+  ok(reach.size >= 3, `roles.yaml: ${r.id} reaches only ${reach.size} pillars through its questions`);
+}
+// A question no role claims is still reachable (the "everyone" chip shows every one of them), but it means a
+// new pain landed without anyone deciding whose question it is -- which is how the engineer voice crept back in.
+for (const id of painIds) ok(roles.some((r) => (r.pains ?? []).includes(id)), `pains.yaml: "${id}" is claimed by no role in roles.yaml — decide who asks it, or say here why nobody does`);
+
 // --- every cross-reference resolves. A driver may name a pillar or a section of the Plain view.
 const PAGE_ANCHORS = ['sources', 'problem', 'start', 'principles', 'glance'];
 const principles = data('content/data/principles.yaml');
@@ -86,6 +106,6 @@ for (const f of fs.readdirSync(path.join(ROOT, 'content/data')).filter((x) => x.
     `content/es/data/${f} is missing, so every key in it falls back to English on the Spanish site. Translate it, or add it to ENGLISH_ONLY in this script with a reason.`);
 }
 
-console.log(`content: ${ids.length} pillars, ${themes.length} themes, ${principles.rules.length} principles, ${checks} checks, ${fails.length} problems`);
+console.log(`content: ${ids.length} pillars, ${themes.length} themes, ${roles.length} roles, ${painIds.length} questions, ${principles.rules.length} principles, ${checks} checks, ${fails.length} problems`);
 fails.slice(0, 30).forEach((f) => console.log(' ✗ ' + f));
 process.exit(fails.length ? 1 : 0);

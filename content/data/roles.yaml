@@ -1,0 +1,34 @@
+# Who is asking. Every other way into the Guide is in engineer voice -- the pain labels, the theme names, the
+# tier spine -- so a reader who is not an engineer has to translate before they can look anything up.
+#
+# A role is a shortlist of PAIN IDS, never of pillars. Pillars arrive transitively through pains.yaml, which
+# means a new pillar never needs a role assignment: it needs pain membership, which it needs anyway. A 26-row
+# role table would have to be re-argued every time a pillar lands; this stays five entries.
+#
+# The chips narrow the QUESTION LIST, not the page. Only a ticked question filters the spine, and that path is
+# untouched -- so this file cannot hide a pillar from anyone, and "everyone" is always one click away. That is
+# deliberate: the method's own argument is shared visibility, and a guide that tells a developer which pillars
+# are "the PM's" would be arguing the opposite.
+#
+# `pains` stays between 3 and 6 (verify-content enforces it). The value of a role is that it shows the handful
+# of questions that reader actually asks; a role listing twelve is the unfiltered list wearing a label.
+- id: dev
+  label: Writing the code
+  who: developer, engineer — you are in the repo every day
+  pains: [ignore, zero, tokens, local, history]
+- id: lead
+  label: Leading the build
+  who: tech lead, staff engineer, architect — you decide what the setup enforces
+  pains: [weaken, broken, reach, stale, review, bigprs]
+- id: product
+  label: Shaping the work
+  who: product owner, product manager — you decide what gets built, and when it ships
+  pains: [visible, scope, specs, release, measure, bigprs]
+- id: team
+  label: Running the team
+  who: engineering manager, delivery lead — you own throughput, cost, and who is accountable
+  pains: [accountable, measure, onboard, upkeep, release]
+- id: safe
+  label: Keeping it safe
+  who: security, platform, compliance — you own what an agent may install, read and send
+  pains: [reach, weaken, release]

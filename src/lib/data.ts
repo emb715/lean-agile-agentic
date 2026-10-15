@@ -39,6 +39,9 @@ export interface SiteData {
   footer: { title: string; text: string };
 }
 export interface Pain { id: string; label: string; pillars: string[]; views?: ('plain' | 'guide')[]; guidePillars?: string[] }
+// Who is asking. `pains` holds pain ids, not pillar ids: a role narrows the question list, and the questions
+// are what narrow the page. See the header of roles.yaml for why the indirection is the point.
+export interface Role { id: string; label: string; who: string; pains: string[] }
 export interface Tour { id: string; time: string; name: string; desc: string; cta: string; stops: string[] }
 export interface ChecklistItem { id: string; tier: number; label: string; pillar: string }
 export interface Checklist { storageKey: string; sample: string[]; tiers: string[]; items: ChecklistItem[] }
@@ -155,6 +158,7 @@ export const loadStory = (locale: Locale = 'en') => read<StoryData>('story.yaml'
 export const loadGuide = (locale: Locale = 'en') => read<GuideCopy>('guide.yaml', locale);
 export const loadSite = (locale: Locale = 'en') => read<SiteData>('site.yaml', locale);
 export const loadPains = (locale: Locale = 'en') => read<Pain[]>('pains.yaml', locale);
+export const loadRoles = (locale: Locale = 'en') => read<Role[]>('roles.yaml', locale);
 export const loadTours = (locale: Locale = 'en') => read<Tour[]>('tours.yaml', locale);
 export const loadChecklist = (locale: Locale = 'en') => read<Checklist>('checklist.yaml', locale);
 export const loadThemes = (locale: Locale = 'en') => read<Theme[]>('themes.yaml', locale);
