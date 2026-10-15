@@ -220,6 +220,7 @@ html.sheet-open{overflow:hidden}
 .sheet h2{font-size:clamp(18px,2.2vw,22px);line-height:1.2;font-weight:600;margin:0;letter-spacing:-.015em}
 .sheet .ctl{display:flex;gap:8px;flex-shrink:0}
 .sheet-body{flex:1;min-height:0;overflow-y:auto;padding:0 clamp(16px,3vw,40px) 72px;font-size:16px;line-height:1.7}
+.sheet-body:not(:has(nav.outline)){padding-top:clamp(20px,3vw,36px)}   /* no sticky outline to give the first line air */
 .sheet-body .fold-body{border:0;background:transparent;padding:0;font-size:16px;line-height:1.7}
 dialog.sheet .sheet-body nav.outline{position:sticky;top:0;z-index:3;background:var(--paper);flex-wrap:nowrap;overflow-x:auto;padding:12px 0;margin:0 0 8px;border-bottom:1px solid var(--line);scrollbar-width:thin}
 dialog.sheet .sheet-body nav.outline a{white-space:nowrap;flex-shrink:0}

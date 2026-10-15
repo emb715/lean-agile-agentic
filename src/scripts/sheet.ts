@@ -77,7 +77,9 @@ export function initSheet(h: SheetHooks) {
   }
 
   const step = (dir: number) => {
-    if (!cur) return; const ids = h.order(); const n = ids[ids.indexOf(cur.id) + dir]; if (n) open(n, { push: false });
+    if (!cur) return; const ids = h.order(); const n = ids[ids.indexOf(cur.id) + dir]; if (!n) return;
+    open(n, { push: false });
+    h.scrollToId(n);                                     // the page behind the backdrop follows, so closing lands where you already are
   };
 
   // ---- events ----
@@ -99,6 +101,13 @@ export function initSheet(h: SheetHooks) {
       e.preventDefault(); const from = cur.id; const quote = a.closest('p,li,td')?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 120) ?? '';
       close(); h.jump(from, id, quote);
     }
+  });
+  // ← / → move between details, unless the reader is typing or the key belongs to a widget that uses it.
+  dlg.addEventListener('keydown', (e) => {
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !cur) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input,textarea,select,[contenteditable],[role="tab"],[role="slider"]') || t.isContentEditable) return;
+    e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
   });
   addEventListener('hashchange', () => { if (!cur) resolveHash(); });     // a #pillar/detail link followed on this page
   addEventListener('popstate', (e) => {
