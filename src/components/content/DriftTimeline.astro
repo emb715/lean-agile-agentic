@@ -1,0 +1,88 @@
+---
+// Two ways to carry the same feature, with the fortnight on a slider. The rails are a drawing and are
+// hidden from assistive technology; the stat lines and the readout table under them carry every fact the
+// drawing makes, so the widget says the same thing read or looked at.
+// With no script the widget rests on the day the yaml names -- one where the two lanes disagree, so the
+// comparison stands complete; the slider and the play button are the enhancement, not the content.
+import { loadDrift } from '../../lib/data';
+import { driftAt, driftStat } from '../../lib/logic';
+import { ui, fmt, type Locale } from '../../i18n';
+interface Props { locale?: Locale }   // <DriftTimeline locale="es" /> in a Spanish file
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const d = loadDrift(locale);
+const day = d.start;
+const mode = d.release.modes[0];
+const at = Object.fromEntries(d.lanes.map((l) => [l.id, driftAt(d, l, day, l.id === d.release.on ? mode : undefined)]));
+const scale = d.days * d.mainPerDay;
+/** A text cell is the row's own word for that lane, except where the release model answers for it. */
+const cell = (row: { id: string; per?: Record<string, string> }, id: string) =>
+  row.id === 'release' && id === d.release.on ? mode.row : row.per?.[id] ?? '';
+---
+<figure class="drift" data-drift data-day={day} data-mode={mode.id} aria-label={t.driftAria}>
+  <figcaption class="drift-head">
+    <span class="mono k">{t.driftKicker}</span>
+    <div class="drift-modes" role="group" aria-label={d.release.label}>
+      {d.release.modes.map((m, i) => (
+        <button type="button" data-drift-mode={m.id} aria-pressed={i === 0} class:list={[{ on: i === 0 }]}>{m.label}</button>
+      ))}
+    </div>
+  </figcaption>
+
+  <div class="drift-lanes">
+    {d.lanes.map((l) => (
+      <div data-lane={l.id} class:list={['lane', { 'with-release': l.id === d.release.on && !!mode.lane }]}>
+        <div class="lane-h">
+          <b>{l.label}</b>
+          {l.flag && <span class="lane-flag mono">⚑ {l.flag}</span>}
+        </div>
+        <div class="rails" aria-hidden="true">
+          <span class="rl mono">{t.driftMain}</span>
+          <div class="rail" data-rail="main">{at[l.id].main.map((c) => <i class={c} />)}</div>
+          <span class="rl mono">{l.branch}</span>
+          <div class="rail" data-rail="branch">{at[l.id].branch.map((c) => <i class={c} />)}</div>
+          {l.id === d.release.on && (
+            <Fragment>
+              <span class="rl mono" data-rl-release>{mode.lane ?? ''}</span>
+              <div class="rail" data-rail="release">{at[l.id].release.map((c) => <i class={c} />)}</div>
+            </Fragment>
+          )}
+        </div>
+        <p class="lane-stat mono" data-lane-stat>{driftStat(l, at[l.id], locale)}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="tw" tabindex="0"><table class="drift-out">
+    <thead>
+      <tr><td></td>{d.lanes.map((l) => <th scope="col">{l.label}</th>)}</tr>
+    </thead>
+    <tbody>
+      {d.readout.map((r) => (
+        <tr data-row={r.id}>
+          <th scope="row">{r.label}</th>
+          {d.lanes.map((l) => (
+            <td data-cell={l.id}>
+              {r.kind === 'bar' ? (
+                <span class="dmeter">
+                  <span class="dbar"><i data-bar style={`width:${Math.round((at[l.id].behind / scale) * 100)}%`} /></span>
+                  <b data-behind>{at[l.id].behind}</b> <span class="u">{r.unit}</span>
+                </span>
+              ) : cell(r, l.id)}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+
+  <div class="drift-nav">
+    <label class="mono">{t.driftDayLabel}
+      <input type="range" min="1" max={d.days} value={day} step="1" data-drift-day aria-describedby="drift-out" />
+    </label>
+    <output id="drift-out" class="mono" data-drift-out>{fmt(t.driftDay, { n: day, m: d.days })}</output>
+    <button type="button" class="btn" data-drift-play aria-label={t.driftPlayAria}>{t.driftPlay}</button>
+  </div>
+  <p class="drift-note" data-drift-note>{mode.note}</p>
+  <script type="application/json" data-drift-data set:html={JSON.stringify(d)} />
+</figure>

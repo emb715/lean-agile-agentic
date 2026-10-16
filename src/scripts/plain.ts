@@ -1,4 +1,4 @@
-import { $$, $1, readData, scrollToId, initCopy, initMore, initToggleAll, initSpy, initWalk, initViewSwitch, initTheme, track } from './common';
+import { $$, $1, readData, scrollToId, initCopy, initMore, initToggleAll, initSpy, initWalk, initDrift, initFlagClock, initViewSwitch, initTheme, track } from './common';
 import { initScorecard } from './scorecard';
 import { initDesk } from './desk';
 import { mountDesk, type DeskContext } from './desk-mount';
@@ -11,7 +11,7 @@ interface Data { pillars: Record<string, PillarInfo>; pains: Pain[]; tours: Tour
 const D = readData<Data>();
 const U = D.ui;
 
-initCopy(); initMore(); initToggleAll(); initWalk(); initViewSwitch(); initTheme();
+initCopy(); initMore(); initToggleAll(); initWalk(); initDrift(); initFlagClock(); initViewSwitch(); initTheme();
 // the desk (notes + ask) is optional on top: the page is complete without it, and nothing below depends on it
 mountDesk(initDesk(), D.desk, { pillarName: (id) => D.pillars[id]?.name ?? id, scrollToId: (id) => scrollToId(id) });
 // a link from the Guide (#gates/detail) or to an anchor inside a detail: open that fold and go there

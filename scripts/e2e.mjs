@@ -118,6 +118,39 @@ const instant = (page) => page.addStyleTag({ content: 'html{scroll-behavior:auto
 // click, but fail fast with a clear message if the target never becomes visible/enabled/stable, instead of
 // riding Playwright's own 30s actionability wait into a slow, opaque failure (or a hang if that wait is ever
 // widened) -- used for the story view's toggle clicks that gate an expensive axe scan
+// The two drawings in the trunk detail, which both reading views render from the same components.
+// What is checked is that the controls move the NUMBERS, not just the picture: a rail of dots that
+// changed while the readout did not would be a drawing that lies, and that is the only failure that
+// matters here. The gate output is checked word for word -- it is flag-expiry.sh's own, in both languages.
+const drawings = async (page, view) => {
+  await page.locator('#trunk').evaluate((el) => el.querySelectorAll('details').forEach((x) => { x.open = true; }));
+  const d = page.locator('#trunk [data-drift]');
+  await d.locator('[data-drift-day]').fill('14');
+  await d.locator('[data-drift-day]').dispatchEvent('input');
+  const merged = await d.locator('[data-lane="long"] [data-lane-stat]').textContent();
+  const behind = await d.locator('[data-row="cost"] [data-cell="long"] [data-behind]').textContent();
+  ok(merged.includes('14') && behind === '0', `${view}: the long branch merges on day 14, nothing behind it (${merged}, ${behind})`);
+  await d.locator('[data-drift-day]').fill('9');
+  await d.locator('[data-drift-day]').dispatchEvent('input');
+  const nine = await d.locator('[data-row="cost"] [data-cell="long"] [data-behind]').textContent();
+  const nineTrunk = await d.locator('[data-row="cost"] [data-cell="trunk"] [data-behind]').textContent();
+  ok(Number(nine) > 0 && nineTrunk === '0', `${view}: mid-fortnight the long branch is behind and trunk is not (${nine} vs ${nineTrunk})`);
+  // the release lane is cut on day 10, so it exists on day 12 and not on day 9 -- the variant costs
+  // nothing until there is something to freeze
+  await d.locator('[data-drift-mode="branch"]').click();
+  ok(await d.locator('[data-lane="trunk"] [data-rail="release"] i.tag').count() === 0, `${view}: before the cut there is no release lane`);
+  await d.locator('[data-drift-day]').fill('12');
+  await d.locator('[data-drift-day]').dispatchEvent('input');
+  ok(await d.locator('[data-lane="trunk"].with-release [data-rail="release"] i.tag').count() === 1,
+    `${view}: after the cut the release-branch variant draws a release lane with the tag on it`);
+  const f = page.locator('#trunk [data-flags]');
+  ok((await f.locator('[data-flag-out]').textContent()).trim().endsWith('exit 0'), `${view}: the flag gate passes while every flag is in date`);
+  await f.locator('[data-flag-jump]').click();
+  const out = await f.locator('[data-flag-out]').textContent();
+  ok(out.includes('newCheckoutFlow') && out.includes('paymentsV2Rollout') && !out.includes('killPaymentsV2') && out.trim().endsWith('exit 1'),
+    `${view}: a month on, the gate names the two expired flags and not the kill switch (${JSON.stringify(out)})`);
+};
+
 const clickFast = async (locator, msg, timeout = 8000) => {
   try { await locator.click({ timeout }); return true; }
   catch (e) { ok(false, `${msg} (${e.message.split('\n')[0]})`); return false; }
@@ -158,6 +191,8 @@ task('plain', 'plain', 7630, async () => {
   // walkthrough
   const w = page.locator('#hooks [data-walk]'); await w.locator('[data-walk-next]').click();
   ok((await w.locator('[data-walk-count]').textContent()) === 'Step 4 of 5', 'plain: hook walkthrough steps');
+  // the trunk drawings: the drift timeline moves the fortnight, the flag clock moves the date
+  await drawings(page, 'plain');
   // toggle all + copy
   await page.click('[data-toggle-all]');
   ok(await page.locator('details[data-fold]:not([open])').count() === 0, 'plain: expand all opens every fold');
@@ -336,6 +371,7 @@ task('guide', 'guide', 15114, async () => {
   await page.click('[data-tour-exit]');
   // copy button + walkthrough exist in the folded detail
   ok(await page.locator('#hooks [data-walk]').count() === 1, 'guide: hook walkthrough present');
+  await drawings(page, 'guide');
   ok(await page.locator('#gates figure.code .copy').count() >= 3, 'guide: code folds have copy buttons');
   await page.evaluate(() => document.querySelectorAll('details[data-fold]').forEach((d) => { d.open = true; }));
   // goals: one per pillar, all different, and the peek shows the goal

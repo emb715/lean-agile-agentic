@@ -1,5 +1,6 @@
 // Behaviours shared by both renderers. Everything is progressive enhancement: the page is complete without it.
-import type { WalkStep } from '../lib/data';
+import type { WalkStep, DriftData, FlagData } from '../lib/data';
+import { driftAt, driftStat, flagsAt, flagLife, flagRemaining, flagOutput } from '../lib/logic';
 import { fmt } from '../i18n/format';
 
 export const readData = <T,>(): T => JSON.parse(document.getElementById('site-data')!.textContent!);
@@ -128,6 +129,88 @@ export function initWalk() {
     $1('[data-walk-prev]', root)!.addEventListener('click', () => set(at - 1));
     $1('[data-walk-next]', root)!.addEventListener('click', () => set(at + 1));
     set(at);
+  });
+}
+
+/** The trunk detail's drift timeline: the slider moves the fortnight, the buttons change the release model.
+ *  Every number it writes comes from driftAt(), the same function the template called -- the script moves
+ *  the day, it does not hold a second opinion about what a day looks like. */
+export function initDrift() {
+  $$('[data-drift]').forEach((root) => {
+    const d: DriftData = JSON.parse($1('[data-drift-data]', root)!.textContent!);
+    const slider = $1<HTMLInputElement>('[data-drift-day]', root)!;
+    const play = $1<HTMLButtonElement>('[data-drift-play]', root)!;
+    const scale = d.days * d.mainPerDay;
+    let mode = d.release.modes[0];
+    const paint = (day: number) => {
+      root.dataset.day = String(day);
+      $1('[data-drift-out]', root)!.textContent = fmt(uiStrings().driftDay, { n: day, m: d.days });
+      d.lanes.forEach((l) => {
+        const lane = $1(`[data-lane="${l.id}"]`, root)!;
+        const m = l.id === d.release.on ? mode : undefined;
+        const s = driftAt(d, l, day, m);
+        lane.classList.toggle('with-release', !!m?.lane);
+        (['main', 'branch', 'release'] as const).forEach((rail) => {
+          const el = $1(`[data-rail="${rail}"]`, lane);
+          if (el) [...el.children].forEach((c, i) => { c.className = s[rail][i]; });
+        });
+        const rl = $1('[data-rl-release]', lane);
+        if (rl) rl.textContent = m?.lane ?? '';
+        $1('[data-lane-stat]', lane)!.textContent = driftStat(l, s, document.documentElement.lang);
+        const bar = $1<HTMLElement>(`[data-row="cost"] [data-cell="${l.id}"] [data-bar]`, root);
+        if (bar) bar.style.width = `${Math.round((s.behind / scale) * 100)}%`;
+        const behind = $1(`[data-row="cost"] [data-cell="${l.id}"] [data-behind]`, root);
+        if (behind) behind.textContent = String(s.behind);
+      });
+      const answered = $1(`[data-row="release"] [data-cell="${d.release.on}"]`, root);
+      if (answered) answered.textContent = mode.row;
+      $1('[data-drift-note]', root)!.textContent = mode.note;
+    };
+    slider.addEventListener('input', () => paint(Number(slider.value)));
+    $$<HTMLButtonElement>('[data-drift-mode]', root).forEach((b) => b.addEventListener('click', () => {
+      mode = d.release.modes.find((m) => m.id === b.dataset.driftMode)!;
+      $$('[data-drift-mode]', root).forEach((o) => { const on = o === b; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
+      paint(Number(slider.value));
+    }));
+    // The fortnight, played. A reader who asked for less motion gets the slider and no moving picture.
+    if (reduceMotion()) play.hidden = true;
+    else play.addEventListener('click', () => {
+      play.disabled = true;
+      let day = 0;
+      const tick = setInterval(() => {
+        day += 1;
+        slider.value = String(day);
+        paint(day);
+        if (day >= d.days) { clearInterval(tick); play.disabled = false; }
+      }, 420);
+    });
+    paint(Number(slider.value));
+  });
+}
+
+/** The trunk detail's flag clock: move the date forward and the time-bomb gate goes red. */
+export function initFlagClock() {
+  $$('[data-flags]').forEach((root) => {
+    const d: FlagData = JSON.parse($1('[data-flag-data]', root)!.textContent!);
+    const slider = $1<HTMLInputElement>('[data-flag-day]', root)!;
+    const paint = (off: number) => {
+      const U = uiStrings();
+      const s = flagsAt(d, off);
+      root.dataset.off = String(off);
+      $1('[data-flag-today]', root)!.textContent = fmt(U.flagToday, { date: s.today });
+      s.rows.forEach((r) => {
+        const tr = $1(`[data-flag="${r.id}"]`, root)!;
+        tr.classList.toggle('over', r.expired);
+        $1('[data-rem]', tr)!.textContent = flagRemaining(U, r);
+        $1<HTMLElement>('[data-life]', tr)!.style.width = `${flagLife(r)}%`;
+      });
+      $1('[data-flag-out]', root)!.textContent = flagOutput(U, d, s.expired);
+    };
+    const go = (off: number) => { slider.value = String(Math.min(Number(slider.max), Math.max(0, off))); paint(Number(slider.value)); };
+    slider.addEventListener('input', () => paint(Number(slider.value)));
+    $1('[data-flag-jump]', root)!.addEventListener('click', () => go(Number(slider.value) + 30));
+    $1('[data-flag-reset]', root)!.addEventListener('click', () => go(0));
+    paint(Number(slider.value));
   });
 }
 

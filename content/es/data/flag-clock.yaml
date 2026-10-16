@@ -1,0 +1,11 @@
+# sourceHash: 7b998bc960e3
+# Overlay en español del reloj de flags. El bloque `gate` no está aquí a propósito: es lo que imprime
+# scripts/flag-expiry.sh, y la salida de un programa no se traduce.
+cols: [Flag, Tipo, Vence, Restante]
+flags:
+  - id: newCheckoutFlow
+    typeLabel: Release
+  - id: paymentsV2Rollout
+    typeLabel: Ops
+  - id: killPaymentsV2
+    typeLabel: Kill switch

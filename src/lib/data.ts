@@ -59,6 +59,23 @@ export interface SourceGroup { id: string; title: string; entries: SourceEntry[]
 export interface Sources { intro: string; groups: SourceGroup[]; noteTitle: string; note: string[] }
 export interface WalkStep { label: string; desc: string; code: string; blocked: boolean }
 
+/** The trunk detail's drift timeline. `slices` are [first day, merge day] pairs; see the yaml's header. */
+export interface DriftLane { id: string; label: string; branch: string; slices: [number, number][]; open: string; done: string; flag?: string }
+/** `per` is keyed by lane id; the release row leaves the release lane's cell to the chosen release mode. */
+export interface DriftRow { id: string; kind: 'bar' | 'text'; label: string; unit?: string; per?: Record<string, string> }
+export interface DriftMode { id: string; label: string; row: string; note: string; lane?: string; cut?: number; fixes?: number[] }
+export interface DriftData {
+  days: number; start: number; mainPerDay: number; linesPerDay: number;
+  lanes: DriftLane[]; readout: DriftRow[];
+  release: { label: string; on: string; modes: DriftMode[] };
+}
+/** The trunk detail's flag clock. `gate` is flag-expiry.sh's own output and stays English in every locale. */
+export interface FlagEntry { id: string; type: string; typeLabel: string; owner: string; expires?: string }
+export interface FlagData {
+  today: string; maxDays: number; cols: string[]; flags: FlagEntry[];
+  gate: { file: string; pass: string; fail: string; line: string; noDate: string };
+}
+
 export interface GuideCopy {
   eyebrow: string; title: string; lede: string; pencilDoors: string;
   doors: { id: string; kind: string; label: string; hint: string }[];
@@ -167,6 +184,8 @@ export const loadGlance = (locale: Locale = 'en') => read<Glance>('glance.yaml',
 export const loadAdoption = (locale: Locale = 'en') => read<Adoption>('adoption.yaml', locale);
 export const loadSources = (locale: Locale = 'en') => read<Sources>('sources.yaml', locale);
 export const loadHookWalkthrough = (locale: Locale = 'en') => read<WalkStep[]>('hook-walkthrough.yaml', locale);
+export const loadDrift = (locale: Locale = 'en') => read<DriftData>('trunk-drift.yaml', locale);
+export const loadFlagClock = (locale: Locale = 'en') => read<FlagData>('flag-clock.yaml', locale);
 
 /** Frontmatter strings (rule, why, glance cells…) hold inline markdown. */
 export const inlineMd = (s: string): string => marked.parseInline(s, { async: false }) as string;

@@ -1,6 +1,6 @@
 ---
 id: trunk
-sourceHash: 0460748fc95d
+sourceHash: ec2b01fe188b
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -16,6 +16,10 @@ Usa cortes pequeños publicables; las restricciones de release pueden requerir u
 | Antes de un release | Branch de estabilización | Nada. Trunk siempre está listo para release |
 
 <Small>La guía del propio desarrollo basado en trunk: "the branch should only last a couple of days" ([trunkbaseddevelopment.com](https://trunkbaseddevelopment.com/short-lived-feature-branches/)).</Small>
+
+<DriftTimeline locale="es" />
+
+<Small>La tabla de arriba con el tiempo puesto de vuelta adentro: una función, dos semanas, llevada de las dos formas. El ritmo es inventado — 205 líneas por día, dos commits por día del resto del equipo —, así que el dibujo es una ilustración, no una medición; solo su forma es el argumento. El modelo de release cambia el carril de trunk entre ponerle un tag a un commit que ya está verde y la variante documentada de ramas, que compra un release congelado y lo paga en cada arreglo posterior al corte.</Small>
 
 <Columns n={2}>
 
@@ -162,3 +166,7 @@ fi
 ```
 
 <Small>Ejecutado contra datos de muestra con `jq` 1.7: pasa cuando los flags de release, experimento y ops están dentro de fecha, ignora los kill switches y los flags de permiso, y nombra un flag vencido y uno sin fecha. Necesita `jq` y un `flags.json` con la forma del de arriba. Un flag de release, experimento u ops sin fecha cuenta como vencido, lo cual obliga a que cada uno de esos declare una fecha. Para usarlo, descomenta la línea `flags` en [validate.sh](#gates).</Small>
+
+<FlagClock locale="es" />
+
+<Small>Los mismos tres flags, con la fecha en un control deslizante. Muévela hacia adelante y los flags de release y de ops quedan vencidos mientras el kill switch se queda donde está, porque un kill switch se mantiene a propósito. El reloj arranca en una fecha fija y no en la de hoy, así la página se lee igual cuando la abras.</Small>

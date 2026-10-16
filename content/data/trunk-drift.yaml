@@ -1,0 +1,66 @@
+# The drift timeline in the trunk detail: two ways to carry the SAME two-week feature, side by side.
+#
+# ILLUSTRATION, NOT MEASUREMENT. The pace below is invented. This is the comparison table at the top of
+# the detail with time put back into it -- a table cannot show drift, because drift is a thing that happens
+# over days. Nothing here is a finding; every claim the drawing makes is argued in the prose around it.
+#
+# `slices` are [first day, merge day] pairs, inclusive: the long-lived lane has one slice that merges on
+# the last day, trunk-based has five that merge as they go. Everything else the widget shows -- commits
+# behind main, lines waiting, which rail cell is lit -- is derived from those pairs by driftAt() in
+# src/lib/logic.ts, so the drawing and the numbers cannot disagree.
+days: 14
+# Where the slider rests before anybody touches it, and the only state a reader without JavaScript sees.
+# Day 9 rather than day 1 or 14: it is a day on which the two lanes disagree, which is the whole point.
+start: 9
+mainPerDay: 2
+linesPerDay: 205
+lanes:
+  - id: long
+    label: Long-lived branch
+    branch: feat/checkout
+    slices: [[1, 14]]
+    open: 'open {d}d · {n} lines waiting'
+    done: 'merged on day {day} · {n} lines in one review'
+  - id: trunk
+    label: Trunk-based
+    branch: slice/checkout
+    slices: [[1, 3], [4, 6], [7, 8], [9, 11], [12, 14]]
+    open: 'open {d}d · {n} lines waiting'
+    done: 'merged on day {day} · unfinished part behind the flag'
+    flag: newCheckoutFlow
+# The three rows under the rails are the comparison table's own rows, read live. `bar` takes its number
+# from the lane; `text` takes its words from here. The release row has no `trunk` text: the release model
+# chosen below supplies it, because that is the whole question that row asks.
+readout:
+  - id: cost
+    kind: bar
+    label: Merge cost
+    unit: commits on main it has not seen
+  - id: sees
+    kind: text
+    label: What the agent sees
+    per:
+      long: Code that diverges from production
+      trunk: Code that matches production
+  - id: release
+    kind: text
+    label: To release today
+    per:
+      long: Cut a stabilisation branch, then merge
+release:
+  label: Release model
+  # The lane the release model is a question FOR: the long-lived lane answers it with a stabilisation
+  # branch whatever you pick, which is the row above.
+  on: trunk
+  modes:
+    - id: tag
+      label: tag on trunk
+      row: Nothing. Tag the commit that is already green
+      note: The default. There is no release lane, because trunk is the release.
+    - id: branch
+      label: release branch
+      lane: release/1.4
+      cut: 10
+      fixes: [12]
+      row: Fix it twice — on trunk, then cherry-pick
+      note: The documented variant, for a release constraint that leaves no choice. It buys a frozen release and pays for it in every fix after the cut.

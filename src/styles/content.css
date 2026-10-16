@@ -175,6 +175,81 @@
 .dt .walk-code pre{margin:0;font:400 12px/1.7 'Geist Mono',monospace;color:var(--tx2);white-space:pre-wrap}
 .dt .walk-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);font:400 11.5px 'Geist Mono',monospace;color:var(--tx4)}
 
+/* trunk: the drift timeline and the flag clock. Semantic tokens only, so both renderers get them free. */
+.dt .drift,.dt .fclock{border:1px solid var(--line-2);margin:2px 0 0;background:var(--bg)}
+.dt .drift-head,.dt .fc-head{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid var(--line-2)}
+.dt .drift-head .k,.dt .fc-head .k{font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--tx4)}
+.dt .drift-modes{display:flex;gap:0;border:1px solid var(--line)}
+.dt .drift-modes button{background:transparent;border:0;border-left:1px solid var(--line);color:var(--tx3);padding:5px 11px;font:500 11.5px/1.3 'Geist Mono',monospace;cursor:pointer}
+.dt .drift-modes button:first-child{border-left:0}
+.dt .drift-modes button.on{color:var(--acc);background:var(--acc-bg)}
+.dt .drift-lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.dt .lane{padding:16px 18px;border-right:1px solid var(--line);min-width:0}
+.dt .lane:last-child{border-right:0}
+.dt .lane-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.dt .lane-h b{font-size:14.5px;color:var(--tx)}
+.dt .lane-flag{font:400 11px 'Geist Mono',monospace;color:var(--acc);background:var(--acc-bg);padding:2px 6px}
+.dt .rails{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+.dt .rl{font:400 10.5px/1 'Geist Mono',monospace;color:var(--tx4);white-space:nowrap;text-align:right}
+.dt .rail{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:16px}
+.dt .rail i{position:relative}
+.dt .rail i::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--line-2)}
+.dt .rail i::after{content:'';position:absolute;top:50%;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--tx4)}
+.dt .rail i.none::before,.dt .rail i.none::after{display:none}
+.dt .rail i.dim::after{background:var(--line-2)}
+.dt .rail i.on::after{background:var(--acc)}
+.dt .rail i.merge::after{border-radius:1px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;rotate:45deg;background:var(--acc)}
+.dt .rail i.tag::after,.dt .rail i.fix::after{background:var(--amb)}
+.dt .rail i.tag::after{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);width:10px;height:9px;margin:-4.5px 0 0 -5px}
+.dt .rail i.fork::after{background:var(--acc)}
+/* a branch's track starts where it forks and stops where it merges; main's track runs the whole fortnight */
+.dt .rail[data-rail="branch"] i.fork::before,.dt .rail[data-rail="release"] i.tag::before{left:50%}
+.dt .rail[data-rail="branch"] i.merge::before{right:50%}
+.dt .lane:not(.with-release) [data-rail="release"],.dt .lane:not(.with-release) [data-rl-release]{display:none}
+.dt .lane-stat{margin:12px 0 0;font:400 11.5px/1.5 'Geist Mono',monospace;color:var(--tx3)}
+.dt .drift-out{margin:0;width:100%;border-collapse:collapse;border-top:1px solid var(--line-2);font-size:13px}
+.dt .drift-out th,.dt .drift-out td{text-align:left;padding:9px 14px;border-top:1px solid var(--line);vertical-align:top;color:var(--tx2)}
+.dt .drift-out thead th{font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx4);border-top:0;padding-bottom:6px}
+.dt .drift-out thead td{border-top:0}
+.dt .drift-out tbody th{font:500 10.5px/1.5 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);width:25%;white-space:normal;border-bottom:0}
+/* the house rule drops the first body row's top border on td only, which left a stub under the row header */
+.dt .drift-out tbody tr:first-child th,.dt .fc-tbl tbody tr:first-child th{border-top:0}
+/* bar and count on one line, the words under them, so the two columns line up at every width */
+.dt .dmeter{display:grid;grid-template-columns:72px auto;align-items:center;gap:3px 9px}
+.dt .dmeter .u{grid-column:1/-1}
+.dt .dbar{width:72px;height:6px;background:var(--line);position:relative}
+.dt .dbar i{position:absolute;inset:0 auto 0 0;background:var(--amb);transition:width .18s ease-out}
+.dt .dmeter b{font:600 13px 'Geist Mono',monospace;color:var(--tx);font-variant-numeric:tabular-nums}
+.dt .dmeter .u{font-size:12px;color:var(--tx4)}
+.dt .drift-nav,.dt .fc-nav{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line-2);font:400 11.5px 'Geist Mono',monospace;color:var(--tx4)}
+.dt .drift-nav label,.dt .fc-nav label{display:flex;gap:10px;align-items:center;flex:1;min-width:200px;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+.dt .drift-nav input[type=range],.dt .fc-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+.dt .drift-nav output{font-variant-numeric:tabular-nums;color:var(--tx2)}
+.dt .drift-note{margin:0;padding:0 14px 12px;font-size:12.5px;line-height:1.55;color:var(--tx3)}
+.dt .fc-tbl{margin:0;width:100%;border-collapse:collapse;font-size:13px}
+.dt .fc-tbl th,.dt .fc-tbl td{text-align:left;padding:9px 14px;border-top:1px solid var(--line);color:var(--tx2)}
+.dt .fc-tbl thead th{font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx4);border-top:0}
+/* a flag's name is an identifier: it keeps its own case, whatever the table-header rule above says */
+.dt .fc-tbl tbody th{font:500 12.5px/1.4 'Geist Mono',monospace;letter-spacing:0;text-transform:none;color:var(--tx);border-bottom:0}
+.dt .fc-tbl td:last-child{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.dt .fc-life{flex:0 0 56px;height:6px;background:var(--line);position:relative}
+.dt .fc-life i{position:absolute;inset:0 auto 0 0;background:var(--acc);transition:width .18s ease-out}
+.dt .fc-tbl .rem{font-size:11.5px;color:var(--tx3)}
+.dt .fc-tbl tr.over .rem{color:var(--amb)}
+.dt .fc-tbl tr.over .fc-life i{background:var(--amb)}
+.dt .fc-tbl tr.kept .fc-life{background:repeating-linear-gradient(90deg,var(--line) 0 3px,transparent 3px 6px)}
+.dt .fc-gate{border-top:1px solid var(--line-2);background:var(--surface);padding:12px 14px}
+.dt .fc-gate .fn{display:block;font:500 11px 'Geist Mono',monospace;color:var(--tx4);margin-bottom:7px}
+.dt .fc-gate pre{margin:0;font:400 12px/1.7 'Geist Mono',monospace;color:var(--tx2);white-space:pre-wrap}
+/* the scroll wrapper is the house one, but inside a figure that already has edges it brings its own */
+.dt .drift .tw,.dt .fclock .tw{border:0}
+@media (prefers-reduced-motion:reduce){.dt .dbar i,.dt .fc-life i{transition:none}}
+/* one lane above the other: the divider between them turns with them */
+@media (max-width:620px){
+  .dt .lane{border-right:0;border-bottom:1px solid var(--line)}
+  .dt .lane:last-child{border-bottom:0}
+}
+
 /* Accessibility: links inside running text carry a non-colour cue (WCAG 1.4.1). */
 .dt p a,.dt li a,.dt .note a,.dt .box a,.dt .sm a,.dt .cap a,.dt .ap a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .dt .tw:focus-visible,.dt pre:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}

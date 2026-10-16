@@ -1,0 +1,51 @@
+---
+// The flags.json above, with the date on a slider: move it forward and watch flag-expiry.sh go red while
+// the kill switch stays green, because a kill switch is kept on purpose.
+// The table is the content and is complete without a script; the slider moves the same rows the server
+// already drew, through one function (flagsAt) that both sides call.
+import { loadFlagClock } from '../../lib/data';
+import { flagsAt, flagLife, flagRemaining, flagOutput } from '../../lib/logic';
+import { ui, fmt, type Locale } from '../../i18n';
+interface Props { locale?: Locale }   // <FlagClock locale="es" /> in a Spanish file
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const d = loadFlagClock(locale);
+const s = flagsAt(d, 0);
+---
+<figure class="fclock" data-flags data-off="0" aria-label={t.flagAria}>
+  <figcaption class="fc-head">
+    <span class="mono k">{t.flagKicker}</span>
+    <span class="mono fc-today" data-flag-today>{fmt(t.flagToday, { date: s.today })}</span>
+  </figcaption>
+
+  <div class="tw" tabindex="0"><table class="fc-tbl">
+    <thead><tr>{d.cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+    <tbody>
+      {s.rows.map((r) => (
+        <tr data-flag={r.id} class:list={[{ over: r.expired, kept: r.kept }]}>
+          <th scope="row" class="mono">{r.id}</th>
+          <td>{r.typeLabel}</td>
+          <td class="mono">{r.expires ?? '—'}</td>
+          <td>
+            <span class="fc-life"><i data-life style={`width:${flagLife(r)}%`} /></span>
+            <span class="mono rem" data-rem>{flagRemaining(t, r)}</span>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+
+  <div class="fc-nav">
+    <label class="mono">{t.flagDaysLabel}
+      <input type="range" min="0" max={d.maxDays} value="0" step="1" data-flag-day />
+    </label>
+    <button type="button" class="btn" data-flag-jump>{t.flagForward}</button>
+    <button type="button" class="btn" data-flag-reset>{t.flagReset}</button>
+  </div>
+
+  <div class="fc-gate">
+    <span class="mono fn">{d.gate.file}</span>
+    <pre data-flag-out>{flagOutput(t, d, s.expired)}</pre>
+  </div>
+  <script type="application/json" data-flag-data set:html={JSON.stringify(d)} />
+</figure>

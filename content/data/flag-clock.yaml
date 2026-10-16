@@ -1,0 +1,32 @@
+# The flag clock in the trunk detail: the flags.json above, with a date the reader can move forward.
+#
+# `today` is fixed rather than read from the clock, so a build is the same on Tuesday as on Friday and the
+# e2e suite has something to assert. The reader moves the date, not the calendar.
+#
+# `gate` holds what scripts/flag-expiry.sh prints, byte for byte. It is program output, so it is NOT
+# translated -- the Spanish overlay leaves these keys out and they fall back to English, which is what a
+# Spanish-speaking reader would see in their own terminal too.
+today: '2026-10-15'
+maxDays: 60
+cols: [Flag, Kind, Expires, Remaining]
+flags:
+  - id: newCheckoutFlow
+    type: release
+    typeLabel: Release
+    owner: payments
+    expires: '2026-11-01'
+  - id: paymentsV2Rollout
+    type: ops
+    typeLabel: Ops
+    owner: payments
+    expires: '2026-10-15'
+  - id: killPaymentsV2
+    type: kill_switch
+    typeLabel: Kill switch
+    owner: payments
+gate:
+  file: scripts/flag-expiry.sh
+  pass: (no output)
+  fail: 'Flags past their expiry. Remove them, or extend the date on purpose:'
+  line: '  {id}: {expires}, owner {owner}'
+  noDate: no expiry date

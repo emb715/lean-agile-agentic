@@ -1,0 +1,36 @@
+# sourceHash: 3278529f39c3
+# Overlay en español del timeline de drift. Solo los campos que son palabras: los días, el ritmo, los
+# slices y los nombres de branch se comparten con el inglés y no pueden divergir.
+lanes:
+  - id: long
+    label: Branch de larga vida
+    open: 'abierto {d}d · {n} líneas esperando'
+    done: 'mergeado el día {day} · {n} líneas en una sola revisión'
+  - id: trunk
+    label: Trunk-based
+    open: 'abierto {d}d · {n} líneas esperando'
+    done: 'mergeado el día {day} · la parte sin terminar detrás del flag'
+readout:
+  - id: cost
+    label: Costo de merge
+    unit: commits en main que no ha visto
+  - id: sees
+    label: Qué ve el agente
+    per:
+      long: Código que diverge de producción
+      trunk: Código que coincide con producción
+  - id: release
+    label: Para hacer release hoy
+    per:
+      long: Cortar un branch de estabilización y después mergear
+release:
+  label: Modelo de release
+  modes:
+    - id: tag
+      label: tag en trunk
+      row: Nada. Ponle un tag al commit que ya está verde
+      note: Lo predeterminado. No hay carril de release porque trunk es el release.
+    - id: branch
+      label: release branch
+      row: Arreglarlo dos veces — en trunk y después cherry-pick
+      note: La variante documentada, para una restricción de release que no deja opción. Compra un release congelado y lo paga en cada arreglo posterior al corte.

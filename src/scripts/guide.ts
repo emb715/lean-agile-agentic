@@ -1,4 +1,4 @@
-import { $$, $1, readData, reduceMotion, initCopy, initMore, initWalk, initViewSwitch, initTheme, initBackToMethod, track } from './common';
+import { $$, $1, readData, reduceMotion, initCopy, initMore, initWalk, initDrift, initFlagClock, initViewSwitch, initTheme, initBackToMethod, track } from './common';
 import { fmt } from '../i18n/format';
 import { initScorecard } from './scorecard';
 import { initSheet } from './sheet';
@@ -17,7 +17,7 @@ const D = readData<Data>();
 const U = D.ui;
 const wrap = $1('[data-wrap]')!;
 
-initCopy(); initMore(); initWalk(); initViewSwitch(); initScorecard(D.checklist); initBackToMethod();
+initCopy(); initMore(); initWalk(); initDrift(); initFlagClock(); initViewSwitch(); initScorecard(D.checklist); initBackToMethod();
 
 // ---------- theme (persisted) ----------
 initTheme();

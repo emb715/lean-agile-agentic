@@ -16,9 +16,11 @@ import Example from './Example.astro';
 import Eg from './Eg.astro';
 import Table from './Table.astro';
 import HookWalkthrough from './HookWalkthrough.astro';
+import DriftTimeline from './DriftTimeline.astro';
+import FlagClock from './FlagClock.astro';
 
 /** Everything an MDX file may use without importing. `table` maps the native element. */
 export const mdxComponents = {
   Box, Columns, Note, Small, Caption, Pill, Flow, Layers, Layer, Orchestrator,
-  Tree, Level, Antipatterns, Anti, Example, Eg, HookWalkthrough, table: Table,
+  Tree, Level, Antipatterns, Anti, Example, Eg, HookWalkthrough, DriftTimeline, FlagClock, table: Table,
 };

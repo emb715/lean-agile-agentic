@@ -16,6 +16,10 @@ Use small releasable slices; release constraints may require a documented branch
 
 <Small>Trunk-based development's own guidance: "the branch should only last a couple of days" ([trunkbaseddevelopment.com](https://trunkbaseddevelopment.com/short-lived-feature-branches/)).</Small>
 
+<DriftTimeline />
+
+<Small>The table above with time put back into it: one feature, a fortnight, carried both ways. The pace is invented — 205 lines a day, two commits a day from the rest of the team — so the drawing is an illustration, not a measurement; only the shape of it is the argument. The release model switches the trunk lane between tagging a commit that is already green and the documented branch variant, which buys a frozen release and pays for it in every fix after the cut.</Small>
+
 <Columns n={2}>
 
 ```text title="feature flag, not a branch" lines="4 lines"
@@ -161,3 +165,7 @@ fi
 ```
 
 <Small>Run against sample data with `jq` 1.7: it passes when release, experiment and ops flags are in date, ignores kill switches and permission flags, and names an expired flag and an undated one. It needs `jq` and a `flags.json` shaped like the one above. An undated release, experiment or ops flag counts as expired, which makes every one of those declare a date. To use it, uncomment the `flags` line in [validate.sh](#gates).</Small>
+
+<FlagClock />
+
+<Small>The same three flags, with the date on a slider. Move it forward and the release and ops flags fall past their dates while the kill switch stays where it is, because a kill switch is kept on purpose. The clock starts on a fixed date rather than today's, so the page reads the same whenever you open it.</Small>
