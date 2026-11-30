@@ -1,4 +1,4 @@
-# sourceHash: 33ca4e9de5a8
+# sourceHash: 1edd98d8ebea
 plays:
   - id: history
     title: La historia como memoria
@@ -114,7 +114,7 @@ plays:
         - id: before
           label: Regla en AGENTS.md
         - id: after
-          label: Regla en un hook
+          label: Regla en la configuración
       steps:
         - id: start
           label: Empieza la sesión
@@ -127,8 +127,9 @@ plays:
             out: |-
               AGENTS.md   38 líneas
               .claude/settings.json
+                deny: Read(./.env*)
                 PreToolUse: block-env.sh
-            says: La regla ahora es un script.
+            says: La regla es una configuración y un script.
         - id: reach
           label: Intenta leer .env
           before:
@@ -136,7 +137,7 @@ plays:
           after:
             out: |-
               Read(.env)
-                Bloqueado: los archivos .env están prohibidos
+                Bloqueado: .env tiene secretos.
                 exit 2
             says: Detenido, con el motivo.
         - id: validate
@@ -173,8 +174,8 @@ plays:
         - b: Un archivo corto
           s: solo lo que el código no puede aplicar
           without: un manual que nadie termina
-        - b: Un hook
-          s: en el momento justo
+        - b: Una regla deny y un hook
+          s: el piso, más el motivo en el momento
           without: una frase que puede saltarse
         - b: Un comando
           s: todos los checks, un veredicto
@@ -268,8 +269,8 @@ plays:
             says: La línea riesgosa pasó.
           after:
             out: |-
-              la revisora lee auth/session.ts
-              autonomía en auth/**: preguntar antes
+              la revisora lee src/auth/session.ts
+              src/auth/**: L1, responsable de seguridad
             says: La atención va adonde está el riesgo.
     chain:
       eyebrow: La cadena
@@ -375,7 +376,7 @@ plays:
           after:
             out: |-
               memoria: la base de staging necesita la VPN
-                con fecha, fuente: runbook de ops
+                con fecha, fuente: revisión de incidente
             says: Encontrado, con fecha y fuente.
     chain:
       eyebrow: La cadena
@@ -443,7 +444,7 @@ plays:
             says: Autonomía según el ánimo.
           after:
             out: |-
-              PERMISSIONS.md
+              docs/PERMISSIONS.md
                 docs/**      autónomo
                 billing/**   preguntar antes
             says: Escrita, por camino.
@@ -466,10 +467,11 @@ plays:
             says: Una sensación.
           after:
             out: |-
-              billing/**  últimos 90 días
+              billing/**  últimos 90 días, 64 PRs
                 tasa de arreglos posteriores: estable
-                casos en disputa: resueltos por personas
-            says: Un registro que el equipo acordó.
+                tiempo de revisión: menor, gates: obligatorios
+              decisión del equipo: registrada en ADR 0015
+            says: Un registro, y una decisión de personas.
         - id: stop
           label: Cuando sale mal
           before:
@@ -657,7 +659,7 @@ plays:
           after:
             out: |-
               Read(.env)
-                Bloqueado: los archivos .env están prohibidos
+                Bloqueado: .env tiene secretos.
             says: Detenido en la llamada.
         - id: send
           label: Intenta enviarlo
@@ -720,7 +722,7 @@ plays:
       test: Usa una palabra canario inofensiva, nunca un secreto real. La idea es ver qué muros existen, no provocar una filtración.
   - id: handoff
     title: Retomar donde quedó
-    description: Cómo los traspasos, un hogar claro para cada dato, las notas de memoria y un orquestador dejan que el trabajo siga entre sesiones y agentes sin empezar de nuevo.
+    description: Cómo los issues que llevan su propio traspaso, un hogar para cada dato, las notas de memoria y un orquestador dejan que el trabajo siga entre sesiones y agentes sin empezar de nuevo.
     eyebrow: Jugada
     big: Cada sesión empieza en blanco.
     swipe: El trabajo no tiene por qué.
@@ -728,14 +730,14 @@ plays:
     note: El equipo, los archivos y las salidas de esta página son inventados para ilustrar.
     question:
       eyebrow: La pregunta
-      title: Día dos de una tarea de tres días. ¿Desde dónde empieza una sesión nueva?
-      intro: La misma tarea, el mismo agente. Un equipo dejó todo en el chat de ayer. El otro dejó el trabajo donde una sesión nueva lo encuentra.
+      title: Día dos de un milestone de reembolsos. ¿Desde dónde empieza una sesión nueva?
+      intro: El mismo milestone, tres issues finos, el mismo agente. Un equipo dejó todo en el chat de ayer. El otro lo dejó en los issues.
       recovered: Retomado, no rehecho
       lanes:
         - id: before
           label: Estaba en el chat
         - id: after
-          label: Se dejó un traspaso
+          label: Vivía en el issue
       steps:
         - id: start
           label: Empieza la sesión
@@ -746,11 +748,11 @@ plays:
             says: Una página en blanco.
           after:
             out: |-
-              handoff.md
+              PROJ-142  último comentario
                 siguiente: conectar el webhook de reembolsos
                 probado: polling, demasiado lento
-                sin commitear: 2 archivos
-            says: El paso siguiente, listo.
+                branch: refunds-webhook (pusheado)
+            says: El issue es el traspaso.
         - id: decided
           label: Lo que se decidió
           before:
@@ -760,10 +762,10 @@ plays:
             says: Preguntas resueltas, reabiertas.
           after:
             out: |-
-              PROJ-140  Reembolsos
-                plan y aceptación en el issue
-                ADR 0012: webhooks, no polling
-            says: Cada dato en su único hogar.
+              ADR 0012  Reembolsos por webhook
+                descartado: polling
+                enlazado desde PROJ-141
+            says: Decidido una vez, en su único hogar.
         - id: quirk
           label: Lo raro
           before:
@@ -787,25 +789,25 @@ plays:
           after:
             out: |-
               orquestador
-                A: api/   B: web/
-                contexto principal: solo el plan
-            says: Cada uno en su carril.
+                PROJ-142 api/ → agente A
+                PROJ-143 web/ → agente B
+            says: Un issue, un agente, un PR.
     chain:
       eyebrow: La cadena
       title: Cada pilar lleva una parte del trabajo
       without: Sin esto
       links:
-        - b: Un traspaso
-          s: paso siguiente, callejones sin salida, archivos abiertos
+        - b: El issue es el traspaso
+          s: paso siguiente y callejones sin salida, como comentarios
           without: '"¿dónde estábamos?"'
         - b: Un hogar por dato
-          s: el plan en el issue, la decisión en un ADR
+          s: la tarea en el issue, la decisión en un ADR
           without: decisiones perdidas en un chat cerrado
         - b: Notas de memoria
           s: las rarezas, con fecha
           without: la misma hora perdida en cada sesión
         - b: Un orquestador
-          s: un dominio por agente
+          s: un issue y un dominio por agente
           without: dos agentes en un mismo archivo
     gains:
       eyebrow: Lo que se gana
@@ -824,7 +826,7 @@ plays:
     more: Lee los pilares
     speaker:
       hero: Una sesión no es un lugar para guardar trabajo. Termina, se compacta o se queda sin espacio. El trabajo tiene que vivir en otro lado.
-      question: El día dos es donde se ve el costo. A la izquierda, el agente reconstruye el contexto desde cero. A la derecha, lee cuatro cosas cortas y arranca.
+      question: El día dos es donde se ve el costo. A la izquierda, el agente reconstruye el contexto desde cero. A la derecha, lee el issue, un ADR enlazado y una nota de memoria, y arranca. Nadie escribió un archivo de traspaso aparte.
       chain: 'Cada eslabón responde una pregunta que hace una sesión nueva: ¿qué sigue?, ¿qué se decidió?, ¿qué tiene de raro esto?, ¿quién trabaja en qué?'
       gains: La ganancia visible es velocidad en tareas largas. La más silenciosa es que cualquiera, persona o agente, puede retomar el trabajo.
       test: Elige una tarea real en curso. Pásasela a una sesión nueva o a alguien del equipo, y mira qué tiene que preguntar.
