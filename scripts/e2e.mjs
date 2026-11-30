@@ -1211,10 +1211,22 @@ task('plays', 'method', 9000, async () => {
     const links = await page.locator('a.pill, .p-chain a.box').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     const bad = links.filter((h) => !h.includes('/guide/') || !guideIds.has(h.split('#')[1]));
     ok(links.length === 12 && bad.length === 0, `${view}: every chip and chain box opens its pillar in the Guide (${links.length}, bad: ${bad})`);
+    // presenter mode: one section per screen, notes shown, arrows step, the last slide stops, Esc returns to the page
+    ok(!(await page.locator('.p-speaker').first().isVisible()), `${view}: speaker notes stay hidden while reading`);
+    await page.click('[data-present]');
+    ok(await page.locator('[data-slide]:visible').count() === 1 && await page.locator('[data-slide="hero"] .p-speaker').isVisible() && !(await page.locator('.m-top').isVisible()), `${view}: Present shows the first slide alone, with its notes`);
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
+    ok(await page.locator('[data-slide="test"]').isVisible() && await page.locator('[data-deck-next]').isDisabled(), `${view}: the arrow keys step to the last slide and stop there`);
+    await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+    await page.click('[data-step="1"]'); ok(await page.locator('[data-row="1"]').isVisible(), `${view}: the lookups still step inside the slide`);
+    await page.click('[data-deck-notes]'); ok(!(await page.locator('[data-slide="question"] .p-speaker').isVisible()), `${view}: notes can be turned off`);
+    await page.keyboard.press('Escape');
+    ok(await page.locator('[data-slide]:visible').count() === 5 && !(await page.locator('[data-deckbar]').isVisible()) && await page.locator('.m-top').isVisible(), `${view}: Esc returns to the whole page`);
+    await page.click('[data-step-all]');
     await page.click('[data-theme-set="dark"]'); ok(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', `${view}: theme switch works`);
     log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
     const nojs = await browser.newContext({ javaScriptEnabled: false }); const np = await nojs.newPage(); await np.goto(`${base}/${view}/`);
-    ok(await np.locator('[data-row]:visible').count() === 4 && !(await np.locator('[data-step-bar]').isVisible()), `${view}: without script every lookup shows and the step bar stays hidden`);
+    ok(await np.locator('[data-row]:visible').count() === 4 && !(await np.locator('[data-step-bar]').isVisible()) && !(await np.locator('[data-present]').isVisible()), `${view}: without script every lookup shows, and neither the step bar nor Present appears`);
     await nojs.close();
     const ph = await open(view, { width: 375, height: 800 });
     { const sw = await sideways(ph.page); ok(sw.over <= 1, `${view}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
