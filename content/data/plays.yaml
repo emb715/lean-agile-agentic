@@ -137,3 +137,11 @@ plays:
       line: Pick files at random. Answer "why is it like this?" from git log, the issue and the ADRs alone.
 
     more: Read the pillars
+    # Speaker notes, one per section, shown only while presenting. Where the explanation goes, so the page
+    # itself can stay a headline and a picture.
+    speaker:
+      hero: Open with the forgetting. Every agent session starts from zero, and the people who decided things move on. What stays is the repository.
+      question: Step through the four lookups on the long-lived lane first, then point at the trunk lane. Step two is where it lands. One idea with its reason, against a merge of two weeks of work.
+      chain: Each pillar alone helps a little. The payoff is the chain, from log to commit to issue to decision. Break any link and the agent goes back to guessing.
+      gains: Tie it to cost. Every minute an agent spends rebuilding intent is tokens, and every minute a person spends is a reviewer's attention.
+      test: Run it live, on the team's own repo. Five minutes on a real file usually makes the case better than any slide.

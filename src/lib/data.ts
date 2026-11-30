@@ -179,6 +179,8 @@ export interface Play {
   gains: { eyebrow: string; cols: { id: string; label: string; items: string[] }[] };
   test: { eyebrow: string; big: string; swipe: string; line: string };
   more: string;
+  /** Speaker notes per section, shown only while presenting. */
+  speaker: { hero: string; question: string; chain: string; gains: string; test: string };
 }
 export const loadPlays = (locale: Locale = 'en') => read<{ plays: Play[] }>('plays.yaml', locale).plays;
 export const loadPanels = (locale: Locale = 'en') => read<Panels>('panels.yaml', locale);

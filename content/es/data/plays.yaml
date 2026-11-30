@@ -1,4 +1,4 @@
-# sourceHash: 950275983945
+# sourceHash: 0ac9d7164a2a
 plays:
   - id: history
     title: La historia como memoria
@@ -91,3 +91,9 @@ plays:
       swipe: Cuenta los fallos.
       line: Elige archivos al azar. Responde "¿por qué está así?" solo con git log, el issue y los ADRs.
     more: Lee los pilares
+    speaker:
+      hero: Abre con el olvido. Cada sesión de un agente empieza de cero, y quienes decidieron las cosas se van. Lo que queda es el repositorio.
+      question: Recorre las cuatro búsquedas primero en el carril de larga duración, después señala el de trunk. El paso dos es donde cae la idea. Una idea con su motivo, contra un merge de dos semanas de trabajo.
+      chain: Cada pilar solo ayuda un poco. Lo que rinde es la cadena, del log al commit, al issue y a la decisión. Si se rompe un eslabón, el agente vuelve a adivinar.
+      gains: Conéctalo con el costo. Cada minuto que un agente gasta en reconstruir la intención son tokens, y cada minuto de una persona es atención de un revisor.
+      test: Hazlo en vivo, en el repo del equipo. Cinco minutos sobre un archivo real suelen convencer más que cualquier slide.

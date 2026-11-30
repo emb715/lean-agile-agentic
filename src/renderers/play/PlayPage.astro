@@ -47,15 +47,17 @@ const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWit
     <main lang={copyLang}>
       {copyLang && <p class="m-untr" lang={locale}>{t.untranslated}</p>}
 
-      <header class="p-hero">
+      <header class="p-hero" data-slide="hero">
         <p class="m-eyebrow">{P.eyebrow} · {P.title}</p>
         <h1>{P.big} <span class="swipe">{P.swipe}</span></h1>
         <p class="p-lede">{P.lede}</p>
         <PillsBase pillars={S.pillars} locale={locale} ids={P.pillars} bare />
         <p class="p-note">{P.note}</p>
+        <button type="button" class="p-present" data-present hidden>▶ {t.playPresent}</button>
+        <aside class="p-speaker" aria-label={t.playNotes}><span class="l">{t.playNotes}</span>{P.speaker.hero}</aside>
       </header>
 
-      <section id="question" class="m-sec p-q" data-lookups>
+      <section id="question" class="m-sec p-q" data-lookups data-slide="question">
         <p class="m-eyebrow">{P.question.eyebrow}</p>
         <h2>{P.question.title}</h2>
         <p class="p-lede">{P.question.intro}</p>
@@ -90,9 +92,10 @@ const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWit
             </li>
           ))}
         </ol>
+        <aside class="p-speaker" aria-label={t.playNotes}><span class="l">{t.playNotes}</span>{P.speaker.question}</aside>
       </section>
 
-      <section id="chain" class="m-sec">
+      <section id="chain" class="m-sec" data-slide="chain">
         <p class="m-eyebrow">{P.chain.eyebrow}</p>
         <h2>{P.chain.title}</h2>
         <ol class="p-chain">
@@ -107,21 +110,24 @@ const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWit
             </li>
           ))}
         </ol>
+        <aside class="p-speaker" aria-label={t.playNotes}><span class="l">{t.playNotes}</span>{P.speaker.chain}</aside>
       </section>
 
-      <section id="gains" class="m-sec">
+      <section id="gains" class="m-sec" data-slide="gains">
         <p class="m-eyebrow">{P.gains.eyebrow}</p>
         <div class="p-gains">
           {P.gains.cols.map((c) => (
             <div class="col"><h3>{c.label}</h3><ul>{c.items.map((x) => <li>{x}</li>)}</ul></div>
           ))}
         </div>
+        <aside class="p-speaker" aria-label={t.playNotes}><span class="l">{t.playNotes}</span>{P.speaker.gains}</aside>
       </section>
 
-      <section id="test" class="m-sec p-test">
+      <section id="test" class="m-sec p-test" data-slide="test">
         <p class="m-eyebrow">{P.test.eyebrow}</p>
         <p class="p-big">{P.test.big} <span class="swipe">{P.test.swipe}</span></p>
         <p class="p-lede">{P.test.line}</p>
+        <aside class="p-speaker" aria-label={t.playNotes}><span class="l">{t.playNotes}</span>{P.speaker.test}</aside>
       </section>
 
       <footer class="p-more">
@@ -131,9 +137,18 @@ const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWit
     </main>
   </div>
 
+  <div class="p-deckbar" role="toolbar" aria-label={t.playPresent} hidden data-deckbar>
+    <button type="button" data-deck-prev>← {t.playPrev}</button>
+    <span class="dots" aria-hidden="true">{['hero', 'question', 'chain', 'gains', 'test'].map(() => <i />)}</span>
+    <span class="count" data-deck-count aria-live="polite" data-tpl={t.playSlide}></span>
+    <button type="button" data-deck-next>{t.playNext} →</button>
+    <button type="button" data-deck-notes aria-pressed="false">{t.playNotes}</button>
+    <button type="button" data-deck-exit>{t.playExit} · Esc</button>
+  </div>
+
   <script>
     import { initTheme, initViewSwitch } from '../../scripts/common';
-    import { initPlay } from '../../scripts/play';
-    initTheme(); initViewSwitch(); initPlay();
+    import { initPlay, initPresent } from '../../scripts/play';
+    initTheme(); initViewSwitch(); initPlay(); initPresent();
   </script>
 </Document>
