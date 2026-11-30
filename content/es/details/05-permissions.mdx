@@ -1,11 +1,14 @@
 ---
 id: permissions
-sourceHash: 010ccbb48b26
+sourceHash: '3a2fa8e9084d'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Cualquier agente con acceso de escritura o externo necesita una identidad acotada; la implementación depende de la plataforma y la autoridad. La persona responsable de seguridad/plataforma aprueba alcance y excepciones; el agente revisa la política accesible y ensaya escrituras permitidas y una escritura protegida denegada con recursos descartables. Inspecciona políticas de tokens y ramas solo por APIs autorizadas; si no, márcalas desconocidas. La prosa, los archivos CODEOWNERS y los prompts no prueban por sí solos que se hagan cumplir.
+- **Cuándo:** Todo agente con acceso de escritura o externo. El cómo depende de la plataforma y de quién tiene autoridad.
+- **Responsable:** Quien es responsable de seguridad o plataforma aprueba el alcance y las excepciones.
+- **Prueba:** Con recursos descartables, una escritura permitida funciona y una protegida se rechaza. Tokens y políticas de branch se leen solo con APIs autorizadas; si no, quedan como desconocidos.
+- **Límite:** La prosa, los archivos CODEOWNERS y los prompts no prueban que algo se aplique.
 
 <Columns n={3}>
 
@@ -43,7 +46,9 @@ El nivel dice qué puede hacer el agente. La capa dice dónde vive la regla. Tod
 | Configuración administrada | `managed-settings.json`, gestionada por el servidor o por MDM | No. Máxima precedencia: los valores de usuario, proyecto y CLI no pueden relajarlos. |
 | Fuera del agente | Protección de branch, CODEOWNERS (el archivo de GitHub que mapea una ruta a quienes deben revisarla), identidad del agente, política de salida de red, broker de secretos | No. El agente no tiene las llaves. |
 
-<Small>"Gestionada por el servidor" y "MDM" (gestión de dispositivos móviles) significan ambas configuración impuesta desde fuera del repositorio —política alojada o tu herramienta de gestión de dispositivos— de modo que un checkout en la máquina del agente no puede cambiarla. Los hooks y las reglas deny dan retroalimentación local rápida, y eso vale la pena tenerlo. Pero si una regla importa, asegúrate de que algo en las tres filas de abajo también la haga cumplir. Un hook de `ConfigChange` puede auditar ediciones de configuración a mitad de sesión, pero sigue siendo un hook.</Small>
+<Small>"Gestionada por el servidor" y "MDM" (gestión de dispositivos móviles) significan configuración impuesta desde fuera del repositorio, por una política alojada o una herramienta de gestión de dispositivos, así que un checkout en la máquina del agente no puede cambiarla.</Small>
+
+<Small>Los hooks y las reglas deny dan feedback local rápido, y eso vale la pena. Pero si una regla importa, asegúrate de que una de las tres filas de abajo también la haga cumplir. Un hook de `ConfigChange` puede auditar ediciones de configuración a mitad de sesión, pero sigue siendo un hook.</Small>
 
 ### Cómo se traduce cada nivel a Claude Code
 
@@ -171,7 +176,9 @@ fi
 }
 ```
 
-<Small>El archivo administrado va en `/Library/Application Support/ClaudeCode/` en macOS o `/etc/claude-code/` en Linux y WSL. Una copia incrustada en el Dockerfile de un repositorio puede ser cambiada por cualquiera con acceso de escritura, así que para que quienes diseñan la política no puedan evadirla, entrégala mediante configuración gestionada por el servidor o tu MDM. Deja `allowManagedPermissionRulesOnly` fuera de este archivo: activarlo hace que la configuración administrada sea la única fuente de reglas de permisos, así que cada regla `ask` y `deny` de nivel de proyecto de arriba —las que hacen cumplir las definiciones de las compuertas— deja de aplicarse.</Small>
+<Small>El archivo administrado va en `/Library/Application Support/ClaudeCode/` en macOS o `/etc/claude-code/` en Linux y WSL. Una copia incrustada en el Dockerfile de un repositorio la puede cambiar cualquiera con acceso de escritura, así que para una política que nadie del equipo pueda evadir, entrégala mediante configuración gestionada por el servidor o tu MDM.</Small>
+
+<Small>Deja `allowManagedPermissionRulesOnly` fuera de este archivo. Hace que la configuración administrada sea la única fuente de reglas de permisos, así que cada regla `ask` y `deny` de nivel de proyecto de arriba, las que hacen cumplir las definiciones de las compuertas, deja de aplicarse.</Small>
 
 ```text title="scripts/check-codeowners.sh: el agente nunca debe ser dueño de sus propias compuertas" lines="18 lines"
 #!/usr/bin/env bash

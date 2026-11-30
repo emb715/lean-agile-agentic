@@ -1,11 +1,14 @@
 ---
 id: testint
-sourceHash: 58ee2522db10
+sourceHash: '9519a13cda67'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo donde los agentes puedan alterar la evidencia usada para aceptar su trabajo. La persona responsable de pruebas aprueba cambios legítimos de pruebas/configuración; el agente introduce un defecto conocido en un fixture descartable y observa que falle la prueba pertinente, luego confirma que se señale un intento de omitirla. Los conteos de aserciones son una señal débil de revisión: conteos iguales pueden ocultar verificaciones debilitadas. Proteger la configuración requiere una política aplicada por la plataforma, no solo un archivo CODEOWNERS.
+- **Cuándo:** Donde sea que un agente pueda cambiar la evidencia que se usa para aceptar su propio trabajo.
+- **Responsable:** Quien es responsable de los tests aprueba los cambios legítimos de tests y configuración.
+- **Prueba:** Un defecto conocido en un fixture descartable hace fallar el test relevante. Un intento de saltar un test se señala.
+- **Límite:** Contar aserciones es una señal débil. La configuración protegida necesita una política de la plataforma, no solo un archivo CODEOWNERS.
 
 <Columns n={3}>
 

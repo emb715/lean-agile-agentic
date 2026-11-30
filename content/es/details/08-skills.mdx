@@ -1,11 +1,14 @@
 ---
 id: skills
-sourceHash: 2fa8ae18fdd3
+sourceHash: '564692d894ef'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo para flujos recurrentes propios del repo, no para tareas que el modelo base ya resuelve; pueden bastar plantillas o comandos. La persona responsable del flujo aprueba la convención; el agente ensaya un borrador de PR y un caso con compuerta fallida, produciendo los campos de evidencia requeridos y rechazando el envío ante la falla. Un skill es una instrucción, no una barrera de control. Consérvalo solo si el esfuerzo ahorrado supera el mantenimiento.
+- **Cuándo:** Flujos recurrentes propios del repo que el modelo base no resuelve solo. Una plantilla o un comando pueden bastar.
+- **Responsable:** Quien es responsable del flujo aprueba la convención.
+- **Prueba:** En un PR borrador y un caso con un gate fallido, el agente completa la evidencia pedida y se niega a enviar si falla.
+- **Límite:** Una skill es una instrucción, no un límite que se haga cumplir. Mantenla solo mientras ahorre más de lo que cuesta mantenerla.
 
 | Skill | Qué hace |
 |---|---|
@@ -54,7 +57,7 @@ How this is undone. "Low risk, internal only" is a valid answer.
 `pnpm validate` passed. Manual checks:
 ```
 
-<Small>El commit dice qué cambió. El PR muestra qué le hizo eso al sistema: el enlace debajo de Impact le da a quien revisa, humano o bot, algo que verificar en lugar de una afirmación. El orden de lectura y la lista mecánica son para quien se enfrenta a un diff grande y necesita saber por dónde empezar. En los datos de Cisco, los cambios que el autor había anotado primero tuvieron menos defectos, aunque eso podría significar solo que los autores cuidadosos anotan.</Small>
+<Small>El commit dice qué cambió. El PR muestra qué le hizo eso al sistema: el enlace debajo de Impact le da a quien revisa, persona o bot, algo que verificar en vez de una afirmación. El orden de lectura y la lista mecánica le dicen a quien enfrenta un diff grande por dónde empezar. En los datos de Cisco, los cambios que el autor anotó primero tuvieron menos defectos, aunque eso podría significar solo que los autores cuidadosos anotan.</Small>
 
 ### Antes de escribir un skill
 

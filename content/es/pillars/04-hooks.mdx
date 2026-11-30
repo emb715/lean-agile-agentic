@@ -1,6 +1,6 @@
 ---
 id: hooks
-sourceHash: 7c1f1fc011a5
+sourceHash: 'bbb90759e151'
 tierLabel: Cumplimiento
 name: Hooks, no reglas
 short: Hooks, no reglas
@@ -30,6 +30,11 @@ guide:
   mark: hazla cumplir con un hook
   fold: Plantilla · el bloque .env, de principio a fin
 ---
-Un hook de Claude Code es un comando de shell que la CLI corre automáticamente en un evento del ciclo de vida — antes de una llamada a herramienta, cuando comienza una sesión — configurado bajo `hooks` en `.claude/settings.json`. Los LLM no son deterministas, así que cualquier regla que quede en AGENTS.md se puede omitir. Cualquier cosa que nombre un **evento** se puede hacer cumplir con código en su lugar. El código de salida es la API más simple; la salida JSON da un control más fino. Para "qué llamadas a herramientas y qué rutas están permitidas", Claude Code también tiene reglas de permisos declarativas (allow, ask, deny): recurre primero a esas, y usa un hook para lógica que una regla no puede expresar.
+
+Un hook es un comando de shell que Claude Code corre en un evento del ciclo de vida, como antes de una llamada a herramienta o al empezar una sesión. Se configura bajo `hooks` en `.claude/settings.json`.
+
+Los modelos no son deterministas, así que cualquier regla que quede en AGENTS.md se puede saltar. Una regla que nombra un **evento** puede ser código.
+
+Para qué herramientas y rutas se permiten, empieza por las reglas de permisos declarativas (allow, ask, deny). Usa un hook para la lógica que una regla no puede expresar.
 
 <HookWalkthrough locale="es" />

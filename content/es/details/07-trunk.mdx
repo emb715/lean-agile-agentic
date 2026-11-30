@@ -1,11 +1,14 @@
 ---
 id: trunk
-sourceHash: ec2b01fe188b
+sourceHash: 'edd436aa7881'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Usa cortes pequeños publicables; las restricciones de release pueden requerir una variante documentada de ramas o no usar flags. La persona responsable de releases elige límites y excepciones; el agente verifica que se señale un diff descartable sobredimensionado y que una función incompleta sea inaccesible con su flag apagado y accesible al encenderlo. Los límites de tamaño ayudan a revisar, no prueban seguridad; cambios diminutos de autenticación pueden tener alto riesgo y los flags no revierten cambios de datos irreversibles.
+- **Cuándo:** Cortes pequeños publicables. Las restricciones de release pueden pedir una variante documentada de branches, o no usar flags.
+- **Responsable:** Quien es responsable de releases elige los límites y las excepciones.
+- **Prueba:** Un diff descartable demasiado grande se señala. Una función incompleta es inaccesible con su flag apagado y accesible con él encendido.
+- **Límite:** Los límites de tamaño ayudan a revisar; no prueban seguridad. Un cambio mínimo de auth puede ser de alto riesgo, y los flags no deshacen cambios de datos.
 
 |  | Long-lived branches | Trunk-based |
 |---|---|---|
@@ -19,7 +22,9 @@ Usa cortes pequeños publicables; las restricciones de release pueden requerir u
 
 <DriftTimeline locale="es" />
 
-<Small>La tabla de arriba con el tiempo puesto de vuelta adentro: una función, dos semanas, llevada de las dos formas. El ritmo es inventado — 205 líneas por día, dos commits por día del resto del equipo —, así que el dibujo es una ilustración, no una medición; solo su forma es el argumento. El modelo de release cambia el carril de trunk entre ponerle un tag a un commit que ya está verde y la variante documentada de ramas, que compra un release congelado y lo paga en cada arreglo posterior al corte.</Small>
+<Small>La tabla de arriba, con el tiempo puesto de vuelta: una función, dos semanas, llevada de las dos formas. El ritmo es inventado (205 líneas por día, dos commits por día del resto del equipo), así que es una ilustración, no una medición. Solo la forma es el argumento.</Small>
+
+<Small>El modelo de release cambia el carril de trunk entre ponerle un tag a un commit que ya está verde y la variante documentada de ramas. La rama compra un release congelado y lo paga en cada arreglo posterior al corte.</Small>
 
 <Columns n={2}>
 
@@ -116,7 +121,9 @@ echo "$summary, within budget."
           PR_BODY: ${{ github.event.pull_request.body }}
 ```
 
-<Small>Probado en repositorios git desechables: pasa en 120 líneas, advierte en 500, falla en 1,200 en CI, reporta el mismo cambio que supera el límite en lugar de fallar cuando `CI` no está definida, pasa una vez que hay una excepción por escrito en `PR_BODY` (y falla con una de una sola palabra, en CI), ignora los lockfiles y todo lo que esté bajo `generated/`, cuenta una línea reescrita como una agregada más una eliminada, y avisa claramente cuando falta la referencia base. Necesita git y awk. Para ejecutarlo dentro de `validate`, descomenta su línea en `scripts/validate.sh`; un pase no imprime nada ahí, así que la advertencia se muestra donde se ejecuta el script directamente, como hace el [skill create-pr](#skills). El cuerpo del pull request le llega a través de `env`, no pegado en el script, así que una descripción no puede inyectar comandos. CI ya hace checkout del historial completo, que es lo que necesita la comparación contra la base. `CI` la define automáticamente GitHub Actions y la mayoría de los demás sistemas de CI.</Small>
+<Small>Probado en repositorios git desechables. Pasa en 120 líneas, advierte en 500 y falla en 1,200 en CI; sin `CI` definida, reporta en vez de fallar. Una excepción por escrito en `PR_BODY` lo deja pasar (una de una sola palabra sigue fallando en CI). Ignora los lockfiles y `generated/`, cuenta una línea reescrita como una agregada más una eliminada, y avisa claramente cuando falta la referencia base. Necesita git y awk.</Small>
+
+<Small>Para ejecutarlo dentro de `validate`, descomenta su línea en `scripts/validate.sh`. Un pase no imprime nada ahí, así que la advertencia se ve donde el script corre directamente, como en el [skill create-pr](#skills). El cuerpo del PR llega por `env`, no pegado en el script, así que una descripción no puede inyectar comandos. CI ya hace checkout del historial completo, que la comparación con la base necesita, y GitHub Actions y la mayoría de los sistemas de CI definen `CI` por ti.</Small>
 
 ### Higiene de flags
 
@@ -165,7 +172,7 @@ if [[ -n $expired ]]; then
 fi
 ```
 
-<Small>Ejecutado contra datos de muestra con `jq` 1.7: pasa cuando los flags de release, experimento y ops están dentro de fecha, ignora los kill switches y los flags de permiso, y nombra un flag vencido y uno sin fecha. Necesita `jq` y un `flags.json` con la forma del de arriba. Un flag de release, experimento u ops sin fecha cuenta como vencido, lo cual obliga a que cada uno de esos declare una fecha. Para usarlo, descomenta la línea `flags` en [validate.sh](#gates).</Small>
+<Small>Ejecutado contra datos de muestra con `jq` 1.7: pasa los flags de release, experimento y ops dentro de fecha, ignora los kill switches y los flags de permiso, y nombra un flag vencido y uno sin fecha. Un flag de release, experimento u ops sin fecha cuenta como vencido, así que cada uno debe declarar una fecha. Necesita `jq` y un `flags.json` con la forma del de arriba. Para usarlo, descomenta la línea `flags` en [validate.sh](#gates).</Small>
 
 <FlagClock locale="es" />
 

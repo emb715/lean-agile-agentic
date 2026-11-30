@@ -1,11 +1,14 @@
 ---
 id: steering
-sourceHash: 4f20650dd0e7
+sourceHash: '00fe70b95cf2'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo cuando las sesiones necesiten orientación propia del repo; una entrada nativa de la herramienta puede ser equivalente. Quien mantiene el repo aprueba la guía; el agente prueba su carga en una sesión nueva: identificar el comando real de validación y una ruta gobernada sin pistas. Un archivo corto que no se carga no cumple el objetivo; el límite de líneas mide costo de contexto, no cumplimiento ni seguridad.
+- **Cuándo:** Las sesiones necesitan orientación propia del repo. El archivo de entrada propio de una herramienta puede cumplir lo mismo.
+- **Responsable:** Quien mantiene el repo aprueba la guía.
+- **Prueba:** En una sesión nueva, el agente encuentra el comando real de validación y una ruta gobernada sin que se lo digan.
+- **Límite:** Un archivo corto que nunca se carga no cumple el objetivo. El límite de líneas mide el costo de contexto, no el cumplimiento ni la seguridad.
 
 Hazte una sola pregunta en cada línea del archivo: **¿esta línea nombra un evento?** Si la respuesta es sí, es un [hook](#hooks). Si es una decisión ligada a una ruta, es un [ADR](#adrs). Si es un instructivo, es un [skill](#skills). Lo que queda es documento guía. La documentación de Claude Code dice que estos archivos son contexto, no configuración que se hace cumplir, y remite a los hooks para todo lo que debe suceder siempre.
 
@@ -37,7 +40,13 @@ Hazte una sola pregunta en cada línea del archivo: **¿esta línea nombra un ev
 
 <Box k="Equipos con varias herramientas" title="Una fuente, muchos lectores">
 
-Mantén el contenido real en `AGENTS.md`, con un `CLAUDE.md` al lado que tiene una sola línea, `@AGENTS.md`. Omite el import y Claude lee solo los archivos `CLAUDE.md` — `AGENTS.md` queda sin leer — y el `CLAUDE.local.md` propio de una persona del equipo basta para impedir que se cargue para ella, por lo que el import es el punto de partida. Claude Code [también lee `AGENTS.md` directamente](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools) cuando no hay ningún `CLAUDE.md` en absoluto — `CLAUDE.local.md` y `.claude/CLAUDE.md` cuentan como uno solo — en la v2.1.277 o posterior, no en la primera sesión después de instalar o actualizar, y no en proveedores externos ni con la telemetría desactivada. Agrega instrucciones específicas de Claude debajo del import; Claude lee primero el archivo importado y luego el resto.
+Mantén el contenido real en `AGENTS.md`. Al lado, un `CLAUDE.md` tiene una sola línea: `@AGENTS.md`. Pon las instrucciones específicas de Claude debajo de esa línea; Claude lee primero el archivo importado.
+
+Por qué empezar con el import:
+
+- Sin él, Claude lee solo los archivos `CLAUDE.md`, y `AGENTS.md` queda sin leer.
+- El `CLAUDE.local.md` propio de una persona del equipo basta para que no se cargue para ella.
+- Claude Code [también lee `AGENTS.md` directamente](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools), pero solo si no hay ningún `CLAUDE.md` (`CLAUDE.local.md` y `.claude/CLAUDE.md` cuentan), en la v2.1.277 o posterior, no en la primera sesión después de instalar o actualizar, y no en proveedores externos ni con la telemetría desactivada.
 
 </Box>
 

@@ -1,11 +1,14 @@
 ---
 id: arch
-sourceHash: 436f245b174d
+sourceHash: '9002781f7f1e'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo cuando la arquitectura tenga límites significativos verificables por máquina; una app diminuta de una capa puede diferir una herramienta de límites. La persona responsable de arquitectura define dependencias permitidas; el agente agrega un import prohibido a un fixture y observa su rechazo, luego confirma que uno permitido pasa. Las violaciones existentes necesitan una línea base identificada. Verificar imports no establece aislamiento en ejecución ni que la arquitectura elegida sea correcta.
+- **Cuándo:** La arquitectura tiene límites que una máquina puede verificar. Una app chica de una sola capa puede esperar.
+- **Responsable:** Quien es responsable de la arquitectura define las dependencias permitidas.
+- **Prueba:** Un import prohibido en un fixture se rechaza; uno permitido pasa. Las violaciones existentes parten de una línea base con nombre.
+- **Límite:** Los checks de imports no prueban aislamiento en ejecución, ni que la arquitectura sea la correcta.
 
 | Stack | Herramienta | Ejecutar |
 |---|---|---|

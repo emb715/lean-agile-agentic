@@ -4,7 +4,10 @@ id: arch
 
 ### Fit, owner & acceptance
 
-Use when architecture has meaningful machine-checkable boundaries; a tiny single-layer app may defer a boundary tool. The architecture owner defines allowed dependencies; the agent adds a forbidden import in a fixture and observes rejection, then confirms an allowed import passes. Existing violations need an identified baseline. Import checks do not establish runtime isolation or the correctness of the chosen architecture.
+- **Fits:** The architecture has boundaries a machine can check. A tiny single-layer app can wait.
+- **Owner:** The architecture owner defines the allowed dependencies.
+- **Check:** A forbidden import in a fixture is rejected; an allowed one passes. Existing violations start from a named baseline.
+- **Limit:** Import checks do not prove runtime isolation, or that the architecture is the right one.
 
 | Stack | Tool | Run |
 |---|---|---|

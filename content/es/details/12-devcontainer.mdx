@@ -1,11 +1,14 @@
 ---
 id: devcontainer
-sourceHash: 8bff92298710
+sourceHash: 'f6ab09edf62a'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo para una instalación reproducible o aislamiento; una VM aprobada, un workspace remoto o un sandbox pueden ser equivalentes. La persona responsable de plataforma aprueba montajes, política de red y credenciales; el agente reconstruye un entorno limpio y ejecuta la validación, luego prueba un montaje sintético de solo lectura y un endpoint inocuo no permitido en un entorno de prueba aprobado. Un devcontainer por sí solo no demuestra aislamiento de secretos ni denegación de salida de red; los controles de infraestructura inaccesibles quedan desconocidos.
+- **Cuándo:** Setup reproducible o aislamiento. Una VM, un workspace remoto o un sandbox aprobados pueden hacer lo mismo.
+- **Responsable:** Quien es responsable de plataforma aprueba montajes, política de red y credenciales.
+- **Prueba:** Una reconstrucción limpia pasa la validación. En un setup de prueba aprobado, un montaje de solo lectura y un endpoint no permitido se rechazan.
+- **Límite:** Un devcontainer solo no prueba aislamiento de secretos ni bloqueo de salida. Los controles que no puedes inspeccionar quedan como desconocidos.
 
 ```json title=".devcontainer/devcontainer.json" lines="14 líneas"
 {
@@ -24,7 +27,9 @@ sourceHash: 8bff92298710
 }
 ```
 
-<Small>La etiqueta de feature `claude-code` fija el script de instalación, no la versión de Claude Code. El volumen conserva el inicio de sesión entre reconstrucciones; `CLAUDE_CONFIG_DIR` hace que Claude Code mantenga su archivo de cuenta dentro de ese volumen. Cambia la imagen y el directorio home según tu stack. Usa una etiqueta de la documentación de la imagen — 22, 24 o 26 al momento de escribir esto. Cualquier herramienta compatible con la especificación Dev Containers puede usar el archivo: VS Code, Codespaces, JetBrains. La versión de Node de esta imagen y la que CI lee de `.nvmrc` deben coincidir — fija el mismo número en ambos lugares.</Small>
+<Small>La etiqueta de feature `claude-code` fija el script de instalación, no la versión de Claude Code. El volumen conserva el inicio de sesión entre reconstrucciones, y `CLAUDE_CONFIG_DIR` mantiene el archivo de cuenta de Claude Code dentro de él.</Small>
+
+<Small>Cambia la imagen y el directorio home según tu stack, con una etiqueta de la documentación de la imagen (22, 24 o 26 al momento de escribir esto). Fija la misma versión de Node aquí y en el `.nvmrc` que lee CI. Cualquier herramienta compatible con la especificación Dev Containers puede usar el archivo: VS Code, Codespaces, JetBrains.</Small>
 
 <Note>
 

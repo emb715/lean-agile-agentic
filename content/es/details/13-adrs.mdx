@@ -1,11 +1,14 @@
 ---
 id: adrs
-sourceHash: 65f41688a7c6
+sourceHash: 'b2fba5f691aa'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo para decisiones importantes que de otro modo se volverían a discutir; a pequeña escala puede bastar un registro revisado. La persona responsable de la decisión la acepta o reemplaza; el agente verifica que una tarea de ejemplo sobre una ruta gobernada recupere la decisión vigente, no la reemplazada, y que se reporte una ruta inexistente. La consistencia del índice no prueba que la decisión siga siendo apropiada; eso requiere revisión humana.
+- **Cuándo:** Decisiones importantes que de otro modo se volverían a discutir. Un registro de decisiones revisado puede bastar a escala chica.
+- **Responsable:** Quien es responsable de la decisión la acepta o la reemplaza.
+- **Prueba:** Una tarea de muestra en una ruta gobernada recupera la decisión vigente, no la reemplazada. Una ruta colgante se reporta.
+- **Límite:** Un índice consistente no prueba que una decisión siga siendo correcta. Eso lo decide una persona.
 
 Cargar cada decisión al inicio de la sesión deja de escalar justo en el punto donde empieza a importar. Una estructura de dos capas lo soluciona: un índice diminuto que siempre se carga, y el texto completo del ADR que se carga solo cuando coincide. El índice de dos capas de abajo (globs de ruta, `Governs:`, carga al coincidir, la verificación de desviación) es una propuesta propia de esta guía, no una práctica documentada; la idea con fuente es registrar cada decisión una sola vez, tomada de [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) y [adr.github.io](https://adr.github.io).
 

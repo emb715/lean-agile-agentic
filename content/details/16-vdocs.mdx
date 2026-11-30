@@ -4,7 +4,10 @@ id: vdocs
 
 ### Fit, owner & acceptance
 
-Use for version-sensitive APIs; installed types/help or an approved offline mirror can replace a docs service. The tooling owner approves sources and data-sharing policy; the agent answers a fixture API question with the installed version and source, then flags a deliberately mismatched version. If exact docs are unavailable, report uncertainty rather than silently using latest. Retrieval does not prove that the resulting code works; run a focused test.
+- **Fits:** Version-sensitive APIs. Installed types and help, or an approved offline mirror, can replace a docs service.
+- **Owner:** The tooling owner approves the sources and the data-sharing policy.
+- **Check:** A fixture API question is answered for the installed version, with its source. A mismatched version is flagged.
+- **Limit:** With no exact docs, report the doubt instead of quietly using the latest. Docs do not prove the code works; run a test.
 
 Split the two jobs. **Skills carry this repository's conventions**: how we open a PR, how we name things. **Library facts are retrieved**, for the exact version in your lockfile, at the moment the task needs them.
 

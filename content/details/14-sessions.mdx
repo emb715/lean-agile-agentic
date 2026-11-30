@@ -4,7 +4,10 @@ id: sessions
 
 ### Fit, owner & acceptance
 
-Use when work crosses sessions, agents or domains; a shared issue or concise summary can be the handoff. The task owner approves unresolved decisions; the agent starts a fresh session from the handoff and correctly names the next step, known failed approach and dirty working state. Scripts can capture git state, not infer intent or approval. Avoid exporting secrets or retaining transcripts without a retention policy.
+- **Fits:** Work crosses sessions, agents or domains. A shared issue or a short summary can be the handoff.
+- **Owner:** The task owner approves open decisions.
+- **Check:** A fresh session started from the handoff names the next step, the approach that failed and the uncommitted state.
+- **Limit:** Scripts capture git state, not intent or approval. Do not export secrets or keep transcripts without a retention policy.
 
 <Columns n={2}>
 
@@ -44,7 +47,12 @@ Export the session transcript to a file. Start a new session and tag that file a
 
 ### Saving the handoff before compaction
 
-The `PreCompact` hook runs just before context is compacted (Claude Code summarises older conversation to free up context space), whether you asked for it (`manual`) or Claude Code did (`auto`). The hook can block compaction outright, with exit code 2 or a `"decision": "block"` response. What it cannot do is change what compaction keeps once it runs, and it is given only the path to the transcript, which is written asynchronously and may lag the live session. This script never blocks: an `auto` compaction fires because the context limit was hit, and blocking it would only make the next request fail. So the script saves only what it can know for sure, and a second hook feeds the file back: `SessionStart` with the `compact` matcher adds whatever it prints to the session as context.
+The `PreCompact` hook runs just before context is compacted, when Claude Code summarises older conversation to free space. That happens on request (`manual`) or on its own (`auto`).
+
+- It **can** block compaction, with exit code 2 or a `"decision": "block"` response.
+- It **cannot** change what compaction keeps, and it gets only the transcript path. The transcript is written asynchronously and may lag the live session.
+
+This script never blocks: an `auto` compaction fires because the context is full, and blocking it would only make the next request fail. So it saves only what it knows for sure. A second hook feeds the file back: `SessionStart` with the `compact` matcher adds whatever it prints to the session as context.
 
 <Example label={"THE WHOLE FLOW"}>
 
@@ -101,4 +109,6 @@ exit 0
 
 <Small>The script fills only **State** and **Pointers** from the template above: the branch, uncommitted files, recent commits, and where the transcript is. **Goal, Done, Decisions made, Next** and **Don't redo** need judgement, so they stay with the agent or a person; when the work lives in an issue, they are already there. `docs/handoffs/` is scratch space, so add it to `.gitignore`.</Small>
 
-<Small>Both scripts were run against a sample `PreCompact` payload in a temporary repository, and `save-handoff.sh` also outside a git repository, where it still writes a file; `load-handoff.sh` prints nothing when nothing was saved. The hook wiring itself was not exercised in a live session, so try it with `/compact` before you rely on it. The behaviour described here comes from the [hooks reference](https://code.claude.com/docs/en/hooks). A handoff can also be checked against the PR it ends in: see the intent check under [PR review](#bots).</Small>
+<Small>Both scripts were run against a sample `PreCompact` payload in a temporary repo. `save-handoff.sh` also writes a file outside a git repo; `load-handoff.sh` prints nothing when nothing was saved. The live hook wiring was not tested, so try it with `/compact` before relying on it.</Small>
+
+<Small>The behaviour comes from the [hooks reference](https://code.claude.com/docs/en/hooks). A handoff can also be checked against the PR it ends in: see the intent check under [PR review](#bots).</Small>

@@ -12,7 +12,7 @@
 # hidden description beside the frame, since the frame itself is hidden from assistive technology -- describes
 # a Spanish screen and quotes the Spanish text a reader can see in it. It used to do the opposite, and had to:
 # the PNGs it described were captured from the English pages only.
-sourceHash: 27c6c970a80a
+sourceHash: '27c6c970a80a'
 title: Lean Agentic Agile, en resumen
 description: 'La versión corta de la guía Lean Agentic: qué es el método, qué se gana al aplicar sus pilares y cómo leerla completa.'
 hero:

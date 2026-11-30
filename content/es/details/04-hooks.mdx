@@ -1,11 +1,14 @@
 ---
 id: hooks
-sourceHash: 18596abde714
+sourceHash: '668ad44c3cbf'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo para eventos soportados de herramientas que necesiten feedback inmediato; otros ejecutores pueden usar wrappers equivalentes. La persona responsable del entorno aprueba la conexión; el agente ejercita el evento real con un archivo protegido sintético: una lectura prohibida se bloquea antes de ejecutarse y una permitida funciona. Una prueba unitaria solo del payload no verifica la conexión real. Los hooks no cubren herramientas sin coincidencia ni hacen cumplir privilegios por debajo del agente.
+- **Cuándo:** Eventos de herramientas soportados que necesitan feedback inmediato. Otros runners pueden usar un wrapper equivalente.
+- **Responsable:** Quien es responsable del harness aprueba la conexión.
+- **Prueba:** Con un archivo protegido sintético, una lectura prohibida se bloquea antes de correr y una permitida funciona.
+- **Límite:** Un test unitario del payload no prueba la conexión real. Los hooks no cubren herramientas sin match ni limitan privilegios por debajo del agente.
 
 ### Audita tu documento guía: ¿regla o hook?
 

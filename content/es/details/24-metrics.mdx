@@ -1,11 +1,14 @@
 ---
 id: metrics
-sourceHash: 9e339cc34021
+sourceHash: '9e2ccb7ee358'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Usa medidas ligadas a una decisión; con poco volumen puede convenir revisar casos en vez de una tasa. La persona responsable del equipo elige conjuntos, ventanas y reglas de atribución; el agente calcula un fixture pequeño con un defecto atribuible, una edición no relacionada y un PR sin ventana completa, contando solo el primero en un conjunto elegible ya observado. Las personas resuelven atribución disputada. Los huecos de API quedan desconocidos, no en cero; compara calidad con esfuerzo de revisión y entrega, no con un solo puntaje.
+- **Cuándo:** Medidas ligadas a una decisión. Con poco volumen, revisa casos en vez de una tasa.
+- **Responsable:** Quien es responsable del equipo elige cohortes, ventanas y reglas de atribución.
+- **Prueba:** En un fixture con un defecto atribuible, una edición no relacionada y un PR inmaduro, solo cuenta el primero.
+- **Límite:** Las personas resuelven las atribuciones en disputa. Los huecos de la API son desconocidos, no cero. Lee la calidad junto al esfuerzo de revisión y la entrega.
 
 | Métrica | Qué te dice (experiencia de los autores, no un hallazgo medido) | Alarma inicial |
 |---|---|---|
@@ -22,7 +25,13 @@ Usa medidas ligadas a una decisión; con poco volumen puede convenir revisar cas
 
 Declara de antemano los PRs elegibles: cambios fusionados en un conjunto definido por repo/ruta/tipo de cambio, con identidad del actor conocida y una ventana de observación completa. Por ejemplo, usa siete días tras el merge para cada PR de ese conjunto; los PRs recientes sin siete días de observación quedan pendientes, no libres de defectos.
 
-El numerador son los PRs elegibles con al menos un defecto atribuible a ese PR, evidenciado por una reversión, reapertura por defecto o corrección enlazada dentro de la ventana. Cuenta cada PR una sola vez. El denominador son todos los PRs elegibles con ventana completa. Una edición posterior al mismo archivo no es atribución: excluye funciones no relacionadas, limpieza y correcciones de defectos preexistentes. Registra el enlace y la razón de atribución; las personas resuelven los casos disputados. Reporta evidencia faltante y casos pendientes por separado, no como cero defectos; no publiques una tasa precisa con atribución incompleta. Sin PRs elegibles, la tasa es desconocida, no cero.
+Cómo contarlo:
+
+- **Numerador:** PRs elegibles con al menos un defecto atribuible a ese PR, mostrado por una reversión, reapertura por defecto o corrección enlazada dentro de la ventana. Cuenta cada PR una sola vez.
+- **Denominador:** todos los PRs elegibles con ventana completa.
+- **No es atribución:** una edición posterior al mismo archivo. Excluye funciones no relacionadas, limpieza y correcciones de defectos anteriores.
+- **Registra** el enlace y la razón de la atribución. Las personas resuelven los casos disputados.
+- **Huecos:** reporta la evidencia faltante y los casos pendientes por separado, nunca como cero defectos, y no publiques una tasa precisa con atribución incompleta. Sin PRs elegibles, la tasa es desconocida, no cero.
 
 Mantén estables las reglas de conjunto, ventana y atribución al comparar, y reporta el tamaño de muestra. Combina la tasa con minutos de revisión humana, espera de revisión, tiempo de entrega y resultados útiles entregados; una tasa menor a costa de frenar entregas no es una victoria. Son ayudas locales para decidir, no umbrales universales de seguridad o autonomía.
 
