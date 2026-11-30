@@ -4,7 +4,10 @@ id: meta
 
 ### Fit, owner & acceptance
 
-Use when the setup can drift; manual scheduled review may precede automation. The maintainer owns the schedule, fixes and any auto-merge band; the agent seeds a stale path or missing prerequisite in a fixture and expects failure or unknown, never a green result from a skipped check. Inspect remote requirements only through authorized APIs. A drift report proposes action; it does not authorize weakening gates or changing production privileges.
+- **Fits:** The setup can drift. A scheduled manual review can come before automation.
+- **Owner:** The maintainer owns the schedule, the fixes and any auto-merge band.
+- **Check:** A seeded stale path or missing prerequisite gives a failure or an unknown, never a green from a skipped check.
+- **Limit:** A drift report proposes; it does not authorize weaker gates or production privileges.
 
 | A checker should verify | What it catches |
 |---|---|

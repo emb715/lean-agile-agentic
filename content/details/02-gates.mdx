@@ -4,7 +4,10 @@ id: gates
 
 ### Fit, owner & acceptance
 
-Use for repeatable checks the stack supports, under one discoverable command. The quality owner chooses required checks; the agent runs a clean fixture and a deliberately broken one: the first passes, the second exits nonzero and names the failed check. This proves only the exercised checks; merge enforcement needs authorized platform evidence, not a script's existence.
+- **Fits:** Repeatable checks the stack supports, behind one command people can find.
+- **Owner:** The quality owner chooses the required checks.
+- **Check:** A clean fixture passes. A deliberately broken one exits nonzero and names the failed check.
+- **Limit:** This proves only the checks you ran. Merge enforcement needs platform evidence, not a script.
 
 ```json title="package.json" lines="9 lines"
 {

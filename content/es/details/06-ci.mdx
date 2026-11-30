@@ -1,11 +1,14 @@
 ---
 id: ci
-sourceHash: 9b3683cdde88
+sourceHash: '710410175e63'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo cuando un límite compartido de integración necesite evidencia repetible; un proyecto pequeño puede empezar con una compuerta alojada más simple. La persona administradora del repo es responsable de las verificaciones obligatorias; el agente ejecuta un PR de prueba que falla a propósito en una rama de prueba aprobada y confirma que CI falla y el merge queda bloqueado. Compara los inventarios local y de CI. Un workflow verde no establece la política de verificaciones obligatorias ni de bypass; consulta APIs autorizadas o pide evidencia a quien administra.
+- **Cuándo:** Un límite de integración compartido necesita evidencia repetible. Un proyecto chico puede empezar con un gate alojado más simple.
+- **Responsable:** Quien administra el repositorio es dueño de los checks obligatorios.
+- **Prueba:** Un PR fixture que falla, en un branch de prueba aprobado, falla en CI y no se puede mergear. Los checks locales y de CI coinciden.
+- **Límite:** Un workflow en verde no prueba los checks obligatorios ni la política de bypass. Consulta APIs autorizadas o pregunta a quien administra.
 
 <Example label={"PIPELINE"}>
 

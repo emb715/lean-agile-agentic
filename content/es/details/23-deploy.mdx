@@ -1,11 +1,14 @@
 ---
 id: deploy
-sourceHash: bb0d8d55efad
+sourceHash: 'a084d8749eaf'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Los cambios de producción necesitan un límite de release/detención; proyectos sin producción pueden diferir el mecanismo de deploy, no los límites de acceso. La persona responsable de releases/guardia autoriza deploy, rollback y acción de emergencia; el agente inspecciona la política autorizada y ensaya un deploy sin aprobación bloqueado, aprobación y rollback en staging con datos descartables. No despliegues ni revoques credenciales reales para probar la guía. Un disparador manual no basta si el agente también puede invocarlo.
+- **Cuándo:** Los cambios a producción necesitan un release y una parada. Sin producción, el deploy puede esperar; los límites de acceso no.
+- **Responsable:** Quien es responsable de releases o de guardia autoriza deploys, rollbacks y acciones de emergencia.
+- **Prueba:** En staging con datos descartables, un deploy sin aprobar se bloquea, y luego la aprobación y el rollback funcionan.
+- **Límite:** Nunca despliegues ni revoques credenciales reales para probar la guía. Un disparador manual no basta si el agente también puede usarlo.
 
 ### Deploys aprobados por humanos
 

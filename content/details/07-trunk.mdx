@@ -4,7 +4,10 @@ id: trunk
 
 ### Fit, owner & acceptance
 
-Use small releasable slices; release constraints may require a documented branch variant or no feature flags. The release owner chooses limits and exceptions; the agent checks a disposable oversized diff is flagged and an unfinished feature is unreachable with its flag off, reachable on. Size budgets aid review, not safety proof; tiny auth changes can be high risk, and flags cannot undo irreversible data changes.
+- **Fits:** Small releasable slices. Release constraints may call for a documented branch variant, or no flags.
+- **Owner:** The release owner chooses the limits and the exceptions.
+- **Check:** A disposable oversized diff is flagged. An unfinished feature is unreachable with its flag off and reachable with it on.
+- **Limit:** Size limits help review; they do not prove safety. A tiny auth change can be high risk, and flags cannot undo data changes.
 
 |  | Long-lived branches | Trunk-based |
 |---|---|---|

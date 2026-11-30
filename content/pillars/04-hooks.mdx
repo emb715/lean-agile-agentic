@@ -40,6 +40,10 @@ guide:
   fold: Template · the .env block, end to end
 ---
 
-A Claude Code hook is a shell command the CLI runs automatically at a lifecycle event — before a tool call, when a session starts — configured under `hooks` in `.claude/settings.json`. LLMs are not deterministic, so any rule left in AGENTS.md can be skipped. Anything that names an **event** can be enforced with code instead. The exit code is the simplest API; JSON output gives finer control. For "which tool calls and paths are allowed", Claude Code also has declarative permission rules (allow, ask, deny): reach for those first, and use a hook for logic a rule can't express.
+A hook is a shell command Claude Code runs at a lifecycle event, such as before a tool call or when a session starts. It is set under `hooks` in `.claude/settings.json`.
+
+Models are not deterministic, so any rule left in AGENTS.md can be skipped. A rule that names an **event** can be code instead.
+
+For which tools and paths are allowed, start with the declarative permission rules (allow, ask, deny). Use a hook for logic a rule cannot express.
 
 <HookWalkthrough />

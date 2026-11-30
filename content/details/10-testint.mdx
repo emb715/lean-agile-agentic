@@ -4,7 +4,10 @@ id: testint
 
 ### Fit, owner & acceptance
 
-Use wherever agents can alter the evidence used to accept their work. The test owner approves legitimate test/config changes; the agent introduces a known defect in a disposable fixture and observes the relevant test fail, then confirms an attempted skip is flagged. Assertion counts are a weak review signal: unchanged counts can hide weakened checks. Protected configuration requires enforced platform policy, not merely a CODEOWNERS file.
+- **Fits:** Anywhere an agent can change the evidence used to accept its own work.
+- **Owner:** The test owner approves legitimate test and config changes.
+- **Check:** A known defect in a disposable fixture makes the relevant test fail. An attempted skip is flagged.
+- **Limit:** Assertion counts are a weak signal. Protected config needs platform policy, not just a CODEOWNERS file.
 
 <Columns n={3}>
 

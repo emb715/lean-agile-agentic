@@ -4,7 +4,10 @@ id: ci
 
 ### Fit, owner & acceptance
 
-Use when a shared integration boundary needs repeatable evidence; a small project can start with a simpler hosted gate. The repository admin owns required checks; the agent runs an intentionally failing fixture PR on an approved test branch and confirms CI fails and merge is blocked. Compare local and CI check inventories. A green workflow alone does not establish required-check or bypass policy; query authorized APIs or ask the admin.
+- **Fits:** A shared integration boundary needs repeatable evidence. A small project can start with a simpler hosted gate.
+- **Owner:** The repository admin owns the required checks.
+- **Check:** A failing fixture PR on an approved test branch fails CI and cannot merge. Local and CI checks match.
+- **Limit:** A green workflow does not prove required checks or bypass policy. Query authorized APIs or ask the admin.
 
 <Example label={"PIPELINE"}>
 

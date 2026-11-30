@@ -1,11 +1,14 @@
 ---
 id: bots
-sourceHash: c0bd1ec50720
+sourceHash: '5c1e539678a5'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Usa rondas de revisión donde reduzcan carga real; un flujo solo humano puede encajar con poco volumen. La persona responsable del riesgo aprueba autonomía; el agente verifica que PRs de prueba de docs y rutas sensibles seleccionen las rondas previstas y que una ronda obligatoria fallida bloquee el merge en una rama de prueba aprobada. Etiquetas, conteos de líneas y tasa de correcciones plana no justifican solos el auto-merge. Inspecciona el control real de plataforma por APIs autorizadas; las personas deciden excepciones y promociones.
+- **Cuándo:** Rondas de revisión que reducen carga real de revisión. Un camino solo humano puede servir con poco volumen.
+- **Responsable:** Quien es responsable del riesgo aprueba la autonomía.
+- **Prueba:** PRs fixture en docs y en rutas sensibles eligen las rondas previstas. Una ronda obligatoria fallida bloquea el merge en un branch de prueba.
+- **Límite:** Etiquetas, conteo de líneas y una tasa de arreglos estable no justifican por sí solos el auto-merge. Las personas deciden excepciones y promociones.
 
 | Nivel | El agente puede | El humano |
 |---|---|---|

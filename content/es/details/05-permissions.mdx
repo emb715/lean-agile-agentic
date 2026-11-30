@@ -1,11 +1,14 @@
 ---
 id: permissions
-sourceHash: 010ccbb48b26
+sourceHash: '7623285a289c'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Cualquier agente con acceso de escritura o externo necesita una identidad acotada; la implementación depende de la plataforma y la autoridad. La persona responsable de seguridad/plataforma aprueba alcance y excepciones; el agente revisa la política accesible y ensaya escrituras permitidas y una escritura protegida denegada con recursos descartables. Inspecciona políticas de tokens y ramas solo por APIs autorizadas; si no, márcalas desconocidas. La prosa, los archivos CODEOWNERS y los prompts no prueban por sí solos que se hagan cumplir.
+- **Cuándo:** Todo agente con acceso de escritura o externo. El cómo depende de la plataforma y de quién tiene autoridad.
+- **Responsable:** Quien es responsable de seguridad o plataforma aprueba el alcance y las excepciones.
+- **Prueba:** Con recursos descartables, una escritura permitida funciona y una protegida se rechaza. Tokens y políticas de branch se leen solo con APIs autorizadas; si no, quedan como desconocidos.
+- **Límite:** La prosa, los archivos CODEOWNERS y los prompts no prueban que algo se aplique.
 
 <Columns n={3}>
 

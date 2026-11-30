@@ -1,11 +1,14 @@
 ---
 id: graph
-sourceHash: b85befdd310b
+sourceHash: '27576f6fa716'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo cuando descubrir relaciones entre archivos sea costoso; para un repo pequeño pueden bastar búsqueda o un servidor de lenguaje. La persona responsable de herramientas elige licencias y mantenimiento; el agente consulta un llamador conocido, edita un fixture y confirma que el resultado se actualice, comparando con código y pruebas. Pueden omitirse llamadas dinámicas y lenguajes no soportados; ningún índice demuestra que sea seguro borrar un export. Retíralo si el mantenimiento supera el ahorro medido de recuperación.
+- **Cuándo:** Encontrar cosas entre archivos es costoso. Una búsqueda o un language server pueden bastar en un repo chico.
+- **Responsable:** Quien es responsable de las herramientas decide licencias y mantenimiento.
+- **Prueba:** Se encuentra una llamada conocida. Tras editar un fixture el resultado se actualiza, y coincide con el código y los tests.
+- **Límite:** Las llamadas dinámicas y los lenguajes no soportados se pueden perder, así que ningún índice prueba que borrar un export sea seguro. Retíralo si mantenerlo cuesta más de lo que ahorra.
 
 | Pregunta | Sin un índice | Con un grafo |
 |---|---|---|

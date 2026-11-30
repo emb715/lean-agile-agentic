@@ -4,7 +4,10 @@ id: deploy
 
 ### Fit, owner & acceptance
 
-Production changes need a release/stop boundary; projects without production can defer the deploy mechanism, not access limits. The release/on-call owner authorizes deployment, rollback and emergency action; the agent inspects authorized policy and rehearses a blocked unapproved deploy, approval and rollback in staging with disposable data. Do not deploy or revoke live credentials to test the guide. A manual trigger is insufficient if the agent can invoke it too.
+- **Fits:** Production changes need a release and a stop. Without production, the deploy can wait; access limits cannot.
+- **Owner:** The release or on-call owner authorizes deploys, rollbacks and emergency action.
+- **Check:** In staging with disposable data, an unapproved deploy is blocked, then approval and rollback work.
+- **Limit:** Never deploy or revoke live credentials to test the guide. A manual trigger is not enough if the agent can press it.
 
 ### Human-approved deploys
 

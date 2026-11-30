@@ -35,7 +35,7 @@ for (const t of files) {
     }
   } else {
     const en = yaml.load(enRaw); const es = yaml.load(raw);
-    const stamped = /^(?:#\s*)?sourceHash:\s*(\w+)/m.exec(raw)?.[1];
+    const stamped = /^(?:#\s*)?sourceHash:\s*'?(\w+)/m.exec(raw)?.[1];
     ok(stamped === hashOf(enRaw), `${rel}: ${stamped ? 'made from an older English version (English changed). Review it, then run pnpm i18n:stamp' : 'has no sourceHash. Run pnpm i18n:stamp'}`);
     // every key and every id must exist in the English file (a typo would silently fall back to English)
     const walk = (base, over, p) => {

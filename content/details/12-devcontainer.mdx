@@ -4,7 +4,10 @@ id: devcontainer
 
 ### Fit, owner & acceptance
 
-Use for reproducible setup or isolation; an approved VM, remote workspace or sandbox may be equivalent. The platform owner approves mounts, network policy and credentials; the agent rebuilds a clean environment and runs validation, then probes a synthetic read-only mount and a harmless disallowed endpoint in an approved test setup. A devcontainer alone proves neither secret isolation nor egress denial; inaccessible infrastructure controls stay unknown.
+- **Fits:** Reproducible setup or isolation. An approved VM, remote workspace or sandbox can do the same.
+- **Owner:** The platform owner approves mounts, network policy and credentials.
+- **Check:** A clean rebuild passes validation. In an approved test setup, a read-only mount and a disallowed endpoint both refuse.
+- **Limit:** A devcontainer alone proves neither secret isolation nor blocked egress. Controls you cannot inspect stay unknown.
 
 ```json title=".devcontainer/devcontainer.json" lines="14 lines"
 {

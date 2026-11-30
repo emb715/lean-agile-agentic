@@ -4,7 +4,10 @@ id: steering
 
 ### Fit, owner & acceptance
 
-Use when sessions need repo-specific orientation; an existing tool-native entry point can be equivalent. The maintainer approves guidance; the agent tests loading in a fresh session: identify the real validation command and a governed path without prompting. A short file that is not loaded fails the goal; the line budget measures context cost, not compliance or safety.
+- **Fits:** Sessions need repo-specific orientation. A tool's own entry file can do the same job.
+- **Owner:** The maintainer approves the guidance.
+- **Check:** In a fresh session, the agent finds the real validation command and a governed path without being told.
+- **Limit:** A short file that never loads fails the goal. The line budget measures context cost, not compliance or safety.
 
 Run one question down every line of the file: **does this line name an event?** If yes, it is a [hook](#hooks). If it is a decision tied to a path, it is an [ADR](#adrs). If it is a how-to, it is a [skill](#skills). Whatever is left is steering. Claude Code's docs say these files are context, not enforced configuration, and point to hooks for anything that must always happen.
 

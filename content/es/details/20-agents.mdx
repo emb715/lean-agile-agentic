@@ -1,11 +1,14 @@
 ---
 id: agents
-sourceHash: 49f34ac71eb5
+sourceHash: 'b30f7ba33ac0'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo solo cuando separar trabajo ahorre más que el costo de coordinación; un solo agente es válido para una tarea pequeña. La persona responsable de la tarea aprueba delegación y alcance; los agentes ensayan dos tareas descartables sin superposición, luego integran y validan ambas juntas. Un conflicto en un archivo compartido debe disparar serialización o consulta al responsable, no escrituras competidoras. Los prompts nombran responsables pero no aplican aislamiento de archivos ni dan permiso para lanzar agentes.
+- **Cuándo:** Trabajo separable, donde dividir ahorra más de lo que cuesta coordinar. Un solo agente está bien para una tarea chica.
+- **Responsable:** Quien es responsable de la tarea aprueba la delegación y el alcance.
+- **Prueba:** Dos tareas descartables que no se solapan se hacen por separado y luego se integran y validan juntas. Un conflicto en un archivo compartido se serializa o se escala.
+- **Límite:** Los prompts nombran a quién le toca, pero no aíslan archivos ni dan permiso para lanzar agentes.
 
 <Orchestrator top="orchestrator" topText={"planifica · despacha · fusiona resúmenes · nunca edita código"} arrow="↓ ↓ ↓" agents={[{"name":"api-agent","scope":"src/api, src/services, src/repos","subs":["explore","tests"]},{"name":"ui-agent","scope":"src/web, design tokens, a11y","subs":["explore","review"]},{"name":"infra-agent","scope":"migrations, workflows, config","subs":["explore","plan"]}]}>El contexto de cada agente se mantiene pequeño. El del orquestador también se mantiene pequeño, porque solo lee resúmenes.</Orchestrator>
 

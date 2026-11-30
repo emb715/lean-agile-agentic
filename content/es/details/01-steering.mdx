@@ -1,11 +1,14 @@
 ---
 id: steering
-sourceHash: 4f20650dd0e7
+sourceHash: '18c12661caf9'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo cuando las sesiones necesiten orientación propia del repo; una entrada nativa de la herramienta puede ser equivalente. Quien mantiene el repo aprueba la guía; el agente prueba su carga en una sesión nueva: identificar el comando real de validación y una ruta gobernada sin pistas. Un archivo corto que no se carga no cumple el objetivo; el límite de líneas mide costo de contexto, no cumplimiento ni seguridad.
+- **Cuándo:** Las sesiones necesitan orientación propia del repo. El archivo de entrada propio de una herramienta puede cumplir lo mismo.
+- **Responsable:** Quien mantiene el repo aprueba la guía.
+- **Prueba:** En una sesión nueva, el agente encuentra el comando real de validación y una ruta gobernada sin que se lo digan.
+- **Límite:** Un archivo corto que nunca se carga no cumple el objetivo. El límite de líneas mide el costo de contexto, no el cumplimiento ni la seguridad.
 
 Hazte una sola pregunta en cada línea del archivo: **¿esta línea nombra un evento?** Si la respuesta es sí, es un [hook](#hooks). Si es una decisión ligada a una ruta, es un [ADR](#adrs). Si es un instructivo, es un [skill](#skills). Lo que queda es documento guía. La documentación de Claude Code dice que estos archivos son contexto, no configuración que se hace cumplir, y remite a los hooks para todo lo que debe suceder siempre.
 

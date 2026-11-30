@@ -1,11 +1,14 @@
 ---
 id: gates
-sourceHash: e8182bdcc7e6
+sourceHash: '83f2dba51166'
 ---
 
 ### Aplicabilidad, responsable y aceptación
 
-Úsalo para verificaciones repetibles que soporte el stack, bajo un comando fácil de encontrar. La persona responsable de calidad elige las verificaciones obligatorias; el agente ejecuta un fixture válido y otro roto a propósito: el primero pasa, el segundo sale con código distinto de cero e identifica la verificación fallida. Esto prueba solo las verificaciones ejercitadas; exigirlas para el merge requiere evidencia autorizada de la plataforma, no la existencia del script.
+- **Cuándo:** Checks repetibles que el stack soporta, detrás de un comando fácil de encontrar.
+- **Responsable:** Quien es responsable de calidad elige los checks obligatorios.
+- **Prueba:** Un fixture limpio pasa. Uno roto a propósito sale con error y nombra el check que falló.
+- **Límite:** Esto prueba solo los checks que corriste. Exigirlos en el merge necesita evidencia de la plataforma, no un script.
 
 ```json title="package.json" lines="9 lines"
 {

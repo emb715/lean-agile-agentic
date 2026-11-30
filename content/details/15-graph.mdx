@@ -4,7 +4,10 @@ id: graph
 
 ### Fit, owner & acceptance
 
-Use when cross-file discovery is costly; search or a language server may suffice for a small repo. The tooling owner chooses licensing and upkeep; the agent queries a known caller, edits a fixture and confirms the result refreshes, comparing against source and tests. Dynamic calls and unsupported languages can be missed; no index proves an export safe to delete. Retire it if maintenance exceeds measured retrieval savings.
+- **Fits:** Finding things across files is costly. Search or a language server may be enough for a small repo.
+- **Owner:** The tooling owner decides on licensing and upkeep.
+- **Check:** A known caller is found. After a fixture edit the result refreshes, and it matches the source and tests.
+- **Limit:** Dynamic calls and unsupported languages can be missed, so no index proves an export safe to delete. Retire it if upkeep outweighs the savings.
 
 | Question | Without an index | With a graph |
 |---|---|---|
