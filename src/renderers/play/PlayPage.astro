@@ -15,6 +15,7 @@ import Document from '../../layouts/Document.astro';
 import { loadAll } from '../../lib/site';
 import { isTranslated, type Play } from '../../lib/data';
 import PillsBase from '../method/Pills.astro';
+import PlaysNav from '../../components/PlaysNav.astro';
 
 interface Props { play: Play; locale?: Locale }
 const { play: P, locale = 'en' } = Astro.props;
@@ -38,7 +39,7 @@ const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWit
       <div class="m-controls">
         <nav class="seg" aria-label={t.viewLabel}>
           {VIEWS.map((v) => <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewPlain']}</a>)}
-        </nav>
+        <PlaysNav locale={locale} /></nav>
         <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
         <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={playHref(l, P.id)} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
       </div>

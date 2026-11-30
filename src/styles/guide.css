@@ -229,3 +229,6 @@ dialog.sheet .sheet-body nav.outline a{white-space:nowrap;flex-shrink:0}
 .sheet .sec p{max-width:72ch}
 @media (max-width:720px){dialog.sheet{width:100vw;border-left:0}.sheet .ctl .primary{padding:9px 10px}}
 @media (max-width:480px){.sheet .ttl .t{display:none}.sheet-head{gap:10px}}
+
+/* six entries in the view menu (five views and Plays) do not fit a phone on one line: let the menu wrap */
+@media (max-width:560px){nav.seg,nav.viewswitch{flex-wrap:wrap;max-width:100%}}

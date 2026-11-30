@@ -157,3 +157,6 @@ html.reader-open{overflow:hidden}
 dialog.reader nav.outline{position:sticky;top:-26px;z-index:3;background:var(--bg);flex-wrap:nowrap;overflow-x:auto;padding:12px 0;margin:0 0 10px;border-bottom:1px solid var(--tx);scrollbar-width:thin}
 dialog.reader nav.outline a{white-space:nowrap;flex-shrink:0}
 @media (max-width:560px){.r-head{flex-wrap:wrap}.r-ctl{width:100%}.r-ctl button{flex:1}}
+
+/* six entries in the view menu (five views and Plays) do not fit a phone on one line: let the menu wrap */
+@media (max-width:560px){nav.seg,nav.viewswitch{flex-wrap:wrap;max-width:100%}}

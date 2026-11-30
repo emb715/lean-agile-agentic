@@ -1,0 +1,9 @@
+---
+// "Plays" in the top menu, after the five views. Not a view: it carries no data-switch, so following it does
+// not count as switching views (common.ts keys on that attribute). On the list itself it is the current page.
+import { ui, playsHref, type Locale } from '../i18n';
+interface Props { locale: Locale; current?: boolean }
+const { locale, current = false } = Astro.props;
+const t = ui(locale);
+---
+{current ? <span aria-current="page">{t.playsTitle}</span> : <a href={playsHref(locale)} data-nav-plays>{t.playsTitle}</a>}

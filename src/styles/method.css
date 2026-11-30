@@ -188,3 +188,6 @@ h3{font-size:20px;line-height:1.25}
 .m-more .links a{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);text-decoration:none;color:var(--tx2);font-size:14.5px}
 .m-more .links a b{font:600 18px/1.2 var(--font-serif);color:var(--acc)}
 .m-more .links a:hover{border-color:var(--acc)}
+
+/* six entries in the view menu (five views and Plays) do not fit a phone on one line: let the menu wrap */
+@media (max-width:560px){nav.seg,nav.viewswitch{flex-wrap:wrap;max-width:100%}}
