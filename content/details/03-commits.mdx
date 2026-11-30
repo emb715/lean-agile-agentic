@@ -98,7 +98,11 @@ jobs:
       - uses: googleapis/release-please-action@v5
 ```
 
-<Small>Create `.release-please-manifest.json` next to the config, containing `{ ".": "0.0.0" }` (or your current version). That file is where release-please records the last released version. The `node` release type also bumps `package.json`; pick another type if the project is not Node. It keeps one open **release PR** that updates `CHANGELOG.md` and the version from the Conventional Commits on `main`. Merging that PR creates the tag and the GitHub Release, so a human approves each release once. It reads the commits that land on `main`, so squash-merge (GitHub's merge strategy that collapses every commit on a PR into one, using the PR title as its message) with a conventional title. Pushes made with the default `GITHUB_TOKEN` do not trigger other workflows, so the release PR will not run your CI checks unless you pass a personal access token or GitHub App token as the action's `token` input. The config was not executed here: check it with a test PR.</Small>
+<Small>Setup: create `.release-please-manifest.json` next to the config with `{ ".": "0.0.0" }` (or your current version); release-please records the last release there. The `node` type also bumps `package.json`; pick another type for other stacks.</Small>
+
+<Small>How it runs: it keeps one open **release PR** that updates `CHANGELOG.md` and the version from the Conventional Commits on `main`. Merging it creates the tag and the GitHub Release, so a person approves each release once. Squash-merge (one commit per PR, titled with the PR title) with a conventional title.</Small>
+
+<Small>Watch out: pushes made with the default `GITHUB_TOKEN` trigger no other workflows, so the release PR skips your CI unless you pass a personal access token or GitHub App token as the `token` input. The config was not run here: try it on a test PR.</Small>
 
 Because squash-merge turns the PR title into the commit on `main`, the convention has to hold on the title too, not just on each commit. Lint it on every push and edit:
 

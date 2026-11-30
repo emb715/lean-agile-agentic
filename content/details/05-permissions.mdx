@@ -45,7 +45,9 @@ The tier says what the agent may do. The layer says where the rule lives. Anythi
 | Managed settings | `managed-settings.json`, server-managed or MDM | No. Highest precedence: user, project and CLI values can't loosen them. |
 | Outside the agent | Branch protection, CODEOWNERS (GitHub's file mapping a path to its required reviewers), agent identity, egress policy, secrets broker | No. The agent doesn't hold the keys. |
 
-<Small>"Server-managed" and "MDM" (mobile device management) both mean settings pushed from outside the repo — hosted policy or your device-management tool — so a checkout on the agent's machine can't change them. Hooks and deny rules give fast local feedback, and that is worth having. But if a rule matters, make sure something in the bottom three rows also enforces it. A `ConfigChange` hook can audit settings edits mid-session, but it is still a hook.</Small>
+<Small>"Server-managed" and "MDM" (mobile device management) mean settings pushed from outside the repo, by hosted policy or a device-management tool, so a checkout on the agent's machine can't change them.</Small>
+
+<Small>Hooks and deny rules give fast local feedback, which is worth having. But if a rule matters, make sure one of the bottom three rows also enforces it. A `ConfigChange` hook can audit settings edits mid-session, but it is still a hook.</Small>
 
 ### How each tier maps to Claude Code
 
@@ -173,7 +175,9 @@ fi
 }
 ```
 
-<Small>The managed file goes in `/Library/Application Support/ClaudeCode/` on macOS or `/etc/claude-code/` on Linux and WSL. A copy baked into a repository's Dockerfile can be changed by anyone with write access, so for policy engineers can't bypass, deliver it through server-managed settings or your MDM. Leave `allowManagedPermissionRulesOnly` out of this file: turning it on makes managed settings the only source of permission rules, so every project-level `ask` and `deny` rule above — the ones enforcing the gate definitions — stops applying.</Small>
+<Small>The managed file goes in `/Library/Application Support/ClaudeCode/` on macOS or `/etc/claude-code/` on Linux and WSL. A copy baked into a repo's Dockerfile can be changed by anyone with write access, so for policy engineers can't bypass, deliver it through server-managed settings or your MDM.</Small>
+
+<Small>Leave `allowManagedPermissionRulesOnly` out of this file. It makes managed settings the only source of permission rules, so every project-level `ask` and `deny` rule above, the ones that enforce the gate definitions, stops applying.</Small>
 
 ```text title="scripts/check-codeowners.sh: the agent must never own its own gates" lines="18 lines"
 #!/usr/bin/env bash

@@ -1,6 +1,6 @@
 ---
 id: gates
-sourceHash: '83f2dba51166'
+sourceHash: '93582ebc92b2'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -79,7 +79,9 @@ while :; do
 done
 ```
 
-<Small>`validate` es el único nombre que hay que recordar. Inicia todas las compuertas a la vez y se detiene en la primera que falla: detiene el resto, imprime las primeras 20 líneas de esa compuerta y nombra las compuertas que detuvo. Para adaptarlo, cambia las líneas de las compuertas. Las seis líneas comentadas son las verificaciones opcionales de secciones posteriores. Sondea la primera falla en lugar de usar `wait -n`, que el bash que viene con macOS (3.2) no tiene. Se probó contra compuertas de muestra en ese bash: una corrida totalmente verde, una falla temprana con compuertas más lentas todavía en ejecución (se detuvieron, sin procesos abandonados), dos compuertas fallando juntas, y un comando que no existe.</Small>
+<Small>`validate` es el único nombre que hay que recordar. Inicia todas las compuertas a la vez. Ante la primera falla detiene el resto, imprime las primeras 20 líneas de esa compuerta y nombra las que detuvo.</Small>
+
+<Small>Para adaptarlo, cambia las líneas de las compuertas; las seis líneas comentadas son verificaciones opcionales de secciones posteriores. Sondea la primera falla porque el bash de macOS (3.2) no tiene `wait -n`. Probado en ese bash: todo verde, una falla temprana con compuertas lentas todavía corriendo (detenidas, sin procesos abandonados), dos compuertas fallando juntas y un comando que no existe.</Small>
 
 ### Detente pronto, o reporta completo
 
@@ -87,7 +89,9 @@ Aquí se confunden dos preguntas: *cuándo te enteras de un rojo* y *si la corri
 
 Un agente paga contexto por cada línea que lee, así que un reporte largo es un costo real e invita a arreglar cinco cosas a la vez. Para la llamada del propio agente, el hook Stop, deténte en la primera falla y limita la salida: el precio es un arreglo por corrida, y ese es el precio justo cuando quien lee paga por línea. `validate.sh` de arriba es esa variante.
 
-Nadie paga contexto por un log de CI, ni por una terminal que una persona está mirando. Ahí una corrida que reporta todas las compuertas vale más que una corta — cinco rojos en una pasada son cinco arreglos, no cinco corridas — y un script que imprime el resultado de cada compuerta cuando termina te da el primer rojo de inmediato *y* el resto igual. Para adaptar el script así, quita el bucle que mata los procesos e imprime cada compuerta cuando aparece su archivo `.rc`. Conserva el límite de salida por compuerta en ambos casos: una compuerta desbocada no debería tapar a las otras nueve.
+Nadie paga contexto por un log de CI, ni por una terminal que una persona está mirando. Ahí vale más una corrida que reporta todas las compuertas: cinco rojos en una pasada son cinco arreglos, no cinco corridas.
+
+Para adaptar el script así, quita el bucle que mata los procesos e imprime cada compuerta cuando aparece su archivo `.rc`. Tienes el primer rojo de inmediato *y* el resto igual. Conserva el límite de salida por compuerta: una compuerta desbocada no debería tapar a las otras nueve.
 
 Entre *etapas* la respuesta siempre es detenerse, porque una etapa que corre después de una fallida gasta minutos y atención de quien revisa — eso son las aristas "needs" de [CI/CD](#ci), y el mismo razonamiento aplica a un script local que compila antes de probar. Deténte entre etapas; dentro de una etapa, reporta.
 
@@ -101,11 +105,15 @@ Entre *etapas* la respuesta siempre es detenerse, porque una etapa que corre des
 | ESLint, ruff, mypy, tsc | No existe esa opción. `validate.sh` limita la salida en su lugar |
 | commitlint | No existe esa opción. Verifica un solo mensaje corto |
 
-<Small>La fila de ESLint cita su documentación de CLI. Las celdas de ruff, mypy y tsc son la observación de los autores al correr `--help` en cada una, no una cita de su documentación. Las herramientas no listadas no se verificaron. Con las compuertas en paralelo, "primero" significa primero en el tiempo. Cuando dos compuertas están en rojo al mismo momento, se reporta la que aparece antes en `validate.sh`, y una nueva corrida puede nombrar una compuerta distinta si cambia el momento. Cualquiera de las dos es una falla real que hay que arreglar.</Small>
+<Small>La fila de ESLint cita su documentación de CLI. Las celdas de ruff, mypy y tsc salen de correr `--help` en cada una, no de su documentación. Las herramientas no listadas no se verificaron.</Small>
+
+<Small>Con las compuertas en paralelo, "primero" significa primero en el tiempo. Si dos se ponen en rojo a la vez, se reporta la que aparece antes en `validate.sh`, y una nueva corrida puede nombrar la otra. Las dos son fallas reales.</Small>
 
 ### Mantenla por debajo de diez minutos
 
-Una compuerta que nadie ejecuta no es una compuerta, y la razón habitual para saltarse una es que es lenta. La respuesta de Fowler es un [deployment pipeline](https://martinfowler.com/articles/continuousIntegration.html): "multiple builds done in sequence", el primero de los cuales —el commit build— "has to be done quickly, as a result it will take a number of shortcuts that will reduce the ability to detect bugs". Fija el objetivo en "the XP guideline of a ten minute build". `validate` es el commit build de este proyecto: todo lo que se exige antes de que un cambio pase a ser problema de otra persona, y nada más allá de eso.
+Una compuerta que nadie ejecuta no es una compuerta, y la gente se salta las lentas. La respuesta de Fowler es un [deployment pipeline](https://martinfowler.com/articles/continuousIntegration.html): "multiple builds done in sequence". El primero, el commit build, "has to be done quickly", con atajos que detectan menos bugs, y un objetivo de "the XP guideline of a ten minute build".
+
+`validate` es el commit build de este proyecto: todo lo que se exige antes de que un cambio pase a ser problema de otra persona, y nada más.
 
 Un solo nombre no implica un solo proceso. Dentro de `validate`, las etapas corren en secuencia y se detienen entre sí; dentro de una etapa, las compuertas corren a la vez y todas reportan. Cuatro formas de dividirlo, con lo que cuesta cada una:
 
@@ -120,9 +128,13 @@ Un solo nombre no implica un solo proceso. Dentro de `validate`, las etapas corr
 
 **La primera etapa se paga sola.** Cualquier verificación que lea solo código fuente —un schema, una regla de nombres, una [verificación de deriva del documento de steering](#steering)— puede responder antes de compilar el primer archivo. Si la dejas en la etapa lenta, una respuesta de menos de un segundo llega detrás del build y del trabajo de navegador, y esperas un minuto para que te digan algo que se sabía desde el principio. Sepáralas bajo su propio nombre, `preflight`, y ejecútalas primero.
 
-Ese subconjunto es el que vale la pena nombrar, porque además es el único que un agente puede ejecutar de forma útil *a mitad de una tarea*: no necesita build, así que un [hook](#hooks) puede llamarlo después de un lote de ediciones y tener una respuesta en menos de un segundo, mientras el hook Stop sigue ejecutando todo `validate`. Un subconjunto nombrado en un archivo de CI es una desviación a la espera de ocurrir; un subconjunto que el propio `validate` llama primero es una etapa.
+Ese subconjunto vale la pena nombrarlo porque es el único que un agente puede ejecutar de forma útil *a mitad de una tarea*. No necesita build, así que un [hook](#hooks) puede llamarlo después de un lote de ediciones y responder en menos de un segundo. El hook Stop sigue ejecutando todo `validate`.
 
-<Small>Las frases citadas vienen de la sección "Keep the Build Fast" de Continuous Integration de Fowler, que remite a Continuous Delivery de Humble y Farley para el patrón de pipeline completo. Cada flag de herramienta sale de la documentación de esa herramienta. Dos cosas con las que los autores tropezaron al construir esto, que no están documentadas en ninguno de los dos sitios: un runner que detiene el trabajo en curso ante el primer fallo puede fabricar fallos, porque Playwright maneja `SIGTERM` cerrando el navegador y una prueba sana que sigue corriendo reporta entonces un error que nunca ocurrió; deja de *iniciar* trabajo y deja que el que está en marcha termine. Y fragmenta en plano: las piezas de una compuerta fragmentada pertenecen al mismo pool como tareas hermanas, nunca bifurcadas dentro de una tarea que el pool ya inició.</Small>
+Un subconjunto nombrado en un archivo de CI se va a desviar. Un subconjunto que el propio `validate` llama primero es una etapa.
+
+<Small>Las citas vienen de "Keep the Build Fast" en Continuous Integration de Fowler, que remite a Continuous Delivery de Humble y Farley para el patrón de pipeline completo. Cada flag de herramienta sale de la documentación de esa herramienta.</Small>
+
+<Small>Dos lecciones de construir esto, que no están documentadas en ninguno: no detengas el trabajo en curso ante el primer fallo. Playwright maneja `SIGTERM` cerrando el navegador, así que una prueba sana que sigue corriendo reporta un error que nunca ocurrió. Deja de *iniciar* trabajo. Y fragmenta en plano: las piezas de una compuerta fragmentada van al mismo pool como tareas hermanas, nunca bifurcadas dentro de una tarea que el pool ya inició.</Small>
 
 ### La misma compuerta, cualquier stack
 

@@ -87,6 +87,8 @@ Pull it when any of these is true, without waiting for a second opinion:
 6. Record what happened on the issue. Write an ADR if a control has to change.
 ```
 
-<Small>Anyone on the team may pull it, and no approval is needed to start: an unnecessary stop costs an afternoon of re-running work, and a late one costs the incident. Steps 1 to 3 are immediate. Step 4 is not: a managed-settings deny rule reaches sessions on a delay, polled hourly for server-managed settings and every 30 minutes under MDM, so it's a fleet-wide follow-up, not the first move. Of the trigger conditions above, only loop detection can be instrumented today, and it needs custom tooling — Claude Code's own OTel export has no built-in per-file or loop metric. This guide's own proposal: wire that alarm to page the on-call rather than relying on someone noticing by eye. Step 6 is what turns a false alarm into a better threshold instead of a story.</Small>
+<Small>Anyone on the team may pull it, with no approval needed: a needless stop costs an afternoon of re-runs, and a late one costs the incident. Steps 1 to 3 are immediate. Step 4 is not: a managed-settings deny rule reaches sessions on a delay (hourly for server-managed settings, every 30 minutes under MDM), so it is a fleet-wide follow-up, not the first move.</Small>
+
+<Small>Of the triggers above, only loop detection can be instrumented today, and it needs custom tooling: Claude Code's OTel export has no per-file or loop metric. This guide proposes wiring that alarm to page the on-call instead of relying on someone noticing. Step 6 turns a false alarm into a better threshold instead of a story.</Small>
 
 <Small>Step 5 assumes the flag still exists. Ops flags are kept on purpose for exactly this; release flags are removed on schedule (see [flag hygiene](#trunk)), so check that the one you need to turn off has not already been deleted.</Small>

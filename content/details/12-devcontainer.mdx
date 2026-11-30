@@ -26,7 +26,9 @@ id: devcontainer
 }
 ```
 
-<Small>The `claude-code` feature tag pins the install script, not the Claude Code release. The volume keeps sign-in across rebuilds; `CLAUDE_CONFIG_DIR` makes Claude Code keep its account file inside that volume. Swap the image and home directory for your stack. Use a tag from the image's docs — 22, 24, or 26 at the time of writing. Any tool that supports the Dev Containers spec can use the file: VS Code, Codespaces, JetBrains. This image's Node version and the one CI reads from `.nvmrc` must agree — pin the same number in both places.</Small>
+<Small>The `claude-code` feature tag pins the install script, not the Claude Code release. The volume keeps sign-in across rebuilds, and `CLAUDE_CONFIG_DIR` keeps Claude Code's account file inside it.</Small>
+
+<Small>Swap the image and home directory for your stack, with a tag from the image's docs (22, 24 or 26 at the time of writing). Pin the same Node version here and in the `.nvmrc` that CI reads. Any tool that supports the Dev Containers spec can use the file: VS Code, Codespaces, JetBrains.</Small>
 
 <Note>
 

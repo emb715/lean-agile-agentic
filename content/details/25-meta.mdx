@@ -70,7 +70,9 @@ jobs:
 
 ### Scheduled upkeep that resolves, not just reports
 
-A drift check tells you the setup has rotted. The same schedule can also *fix* a class of rot with nobody in the loop: a dependency bot proposes the upgrade, the PR runs the same [`validate`](#gates) and the same [review rounds](#bots) as any other change, and it merges itself when everything is green. Treat the bot as one more actor under the rules already in this guide, not as a special case with its own pipeline.
+A drift check tells you the setup has rotted. The same schedule can also *fix* some rot with nobody in the loop: a dependency bot proposes the upgrade, the PR runs the same [`validate`](#gates) and [review rounds](#bots) as any change, and it merges itself when all is green.
+
+Treat the bot as one more actor under the rules already here, not a special case with its own pipeline.
 
 | Scheduled job | Cadence | What it opens | Who closes it |
 |---|---|---|---|
@@ -79,7 +81,13 @@ A drift check tells you the setup has rotted. The same schedule can also *fix* a
 | Security advisory | On advisory, ungrouped | One PR, immediately | A human, ask first. Never inside the band |
 | Preview QA round | Per PR on UI paths | A preview URL and a visual diff | A human, when pixels changed |
 
-A bot's PR is an agent-authored change, so the [impact table](#bots) already answers how much autonomy it gets: dependencies sit at L1, ask first. Promote one narrow band to L3 on purpose — dev-only dependencies, patch and minor, after a minimum release age (the update must sit unpulled for a set number of days first, so the ecosystem has had a chance to flag it), grouped into a single PR — and leave production dependencies, majors and anything that rewrites the lockfile wholesale (regenerates most or all pinned versions at once, instead of bumping one) where they are. That band is worth an [ADR](#adrs), because it is the one place in this setup where code reaches `main` with no human in the path.
+A bot's PR is an agent-authored change, so the [impact table](#bots) already sets its autonomy: dependencies sit at L1, ask first. Promote one narrow band to L3 on purpose:
+
+- dev-only dependencies, patch and minor,
+- after a minimum release age (days unpulled, so the ecosystem can flag a bad release),
+- grouped into a single PR.
+
+Leave production dependencies, majors and wholesale lockfile rewrites (most pinned versions regenerated at once) where they are. That band is worth an [ADR](#adrs): it is the one place where code reaches `main` with no person in the path.
 
 ```json title="renovate.json" lines="26 lines"
 {
@@ -110,7 +118,11 @@ A bot's PR is an agent-authored change, so the [impact table](#bots) already ans
 }
 ```
 
-<Small>The band is the first `packageRules` entry, and nothing else. `minimumReleaseAge` is what stops the bot from shipping a release the ecosystem has not had a chance to yank; the `vulnerabilityAlerts` override removes that wait for security fixes, which must not sit for a week, while still requiring a human. `automerge` respects your required checks: it merges when they pass, so branch protection, not the bot, is the thing deciding what "green" means.</Small>
+<Small>The band is the first `packageRules` entry, and nothing else.</Small>
+
+- `minimumReleaseAge` stops the bot shipping a release the ecosystem has not had time to yank.
+- The `vulnerabilityAlerts` override drops that wait for security fixes, which must not sit for a week, but still requires a person.
+- `automerge` merges only when your required checks pass, so branch protection, not the bot, decides what "green" means.
 
 <Note>
 
@@ -125,4 +137,6 @@ Agents change UI confidently, and unit tests never see a pixel. If CI already bu
 - **In-repo.** Playwright's `expect(page).toHaveScreenshot()`, with baselines committed and refreshed by `--update-snapshots`. Free, and it runs inside `validate`. The catch is that browser rendering varies with OS, headless mode and hardware, so baselines have to be generated in the same environment CI uses: a container, not somebody's laptop.
 - **Hosted.** A visual-review service keeps the baselines and turns approval into a review step. It costs money and takes the baseline-environment problem away.
 
-<Small>Make it evidence, not a verdict. A visual diff is *supposed* to be red on a UI change, so a round that blocks on any difference gets muted within a week. Block only on routes you have declared stable — a checkout flow, a print stylesheet — and everywhere else post the diff and let the reviewer look. That is what the bot comment resolution row in the [metrics](#metrics) table is watching for.</Small>
+<Small>Make it evidence, not a verdict. A visual diff is *supposed* to go red on a UI change, so a round that blocks on any difference gets muted within a week.</Small>
+
+<Small>Block only on routes declared stable, such as a checkout flow or a print stylesheet. Elsewhere, post the diff and let the reviewer look. The bot comment resolution row in the [metrics](#metrics) table watches for exactly this.</Small>

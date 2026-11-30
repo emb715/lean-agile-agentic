@@ -39,7 +39,13 @@ Run one question down every line of the file: **does this line name an event?** 
 
 <Box k="Multi-tool teams" title="One source, many readers">
 
-Keep the real content in `AGENTS.md`, with a `CLAUDE.md` beside it holding one line, `@AGENTS.md`. Skip the import and Claude reads `CLAUDE.md` files only — `AGENTS.md` goes unread — and one teammate's own `CLAUDE.local.md` is enough to stop it loading for them, which is why the import is the state to start from. Claude Code [also reads `AGENTS.md` directly](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools) when there is no `CLAUDE.md` at all — `CLAUDE.local.md` and `.claude/CLAUDE.md` both count as one — on v2.1.277 or later, not in the first session after an install or upgrade, and not on third-party providers or with telemetry off. Add Claude-specific instructions below the import; Claude reads the imported file first, then the rest.
+Keep the real content in `AGENTS.md`. Beside it, a `CLAUDE.md` holds one line: `@AGENTS.md`. Put Claude-specific instructions below that line; Claude reads the imported file first.
+
+Why start with the import:
+
+- Without it, Claude reads only `CLAUDE.md` files, and `AGENTS.md` goes unread.
+- One teammate's own `CLAUDE.local.md` is enough to stop it loading for them.
+- Claude Code [also reads `AGENTS.md` directly](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools), but only with no `CLAUDE.md` at all (`CLAUDE.local.md` and `.claude/CLAUDE.md` both count), on v2.1.277 or later, not in the first session after an install or upgrade, and not on third-party providers or with telemetry off.
 
 </Box>
 

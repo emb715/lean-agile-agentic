@@ -24,7 +24,13 @@ id: metrics
 
 Declare eligible PRs up front: merged changes in a named repo/path/change-type cohort, with known actor identity and a full observation window. For example, use seven days after merge for every PR in that cohort; recent PRs without seven days of observation remain pending, not defect-free.
 
-The numerator is eligible PRs with at least one defect attributable to that PR, evidenced by a linked revert, defect reopen or corrective fix inside the window. Count each PR once. The denominator is all eligible PRs with a complete window. A later edit to the same file is not attribution: exclude unrelated features, cleanup and fixes to pre-existing defects. Record the link and attribution rationale; humans resolve disputed cases. Report missing evidence and unresolved cases separately, not as zero defects; do not publish a precise rate from incomplete attribution. With no eligible PRs, the rate is unknown, not zero.
+How to count it:
+
+- **Numerator:** eligible PRs with at least one defect attributable to that PR, shown by a linked revert, defect reopen or corrective fix inside the window. Count each PR once.
+- **Denominator:** all eligible PRs with a complete window.
+- **Not attribution:** a later edit to the same file. Exclude unrelated features, cleanup and fixes to older defects.
+- **Record** the link and the reason for the attribution. People settle disputed cases.
+- **Gaps:** report missing evidence and open cases separately, never as zero defects, and publish no precise rate from incomplete attribution. With no eligible PRs, the rate is unknown, not zero.
 
 Keep cohort, window and attribution rules stable across comparisons, and report sample size. Pair the rate with human review minutes, review wait, delivery lead time and useful outcomes delivered; a lower rate bought by stalled delivery is not a win. These are local decision aids, not universal safety or autonomy thresholds.
 

@@ -63,4 +63,6 @@ id: where
 
 Together they give the full context of any part of the system, and none of them needs the others' text. The ticket number in a commit footer is what joins the second to the third.
 
-Commit history is only as useful as its least careful message, and `fix 2` and `try again 2` turn up in most long-lived histories. That is the authors' observation, not a measured rate. Having an LLM write the message, through the [commit skill](#skills), keeps the format steady. It summarises the diff, not the intent, so give it the issue: the change goes in the commit, and the reason stays in the issue.
+History is only as useful as its least careful message, and `fix 2` and `try again 2` turn up in most long-lived histories (the authors' observation, not a measured rate).
+
+Having an LLM write the message, through the [commit skill](#skills), keeps the format steady. It summarises the diff, not the intent, so give it the issue. The change goes in the commit; the reason stays in the issue.

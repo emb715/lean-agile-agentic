@@ -1,6 +1,6 @@
 ---
 id: sessions
-sourceHash: '4b0a7d94fa6a'
+sourceHash: 'd643b9162ca6'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -48,7 +48,12 @@ Exporta la transcripción de la sesión a un archivo. Empieza una sesión nueva 
 
 ### Guardar el traspaso antes de la compactación
 
-El hook `PreCompact` se ejecuta justo antes de que se compacte el contexto (Claude Code resume la conversación anterior para liberar espacio de contexto), ya sea que lo hayas pedido tú (`manual`) o lo haya decidido Claude Code (`auto`). El hook puede bloquear la compactación por completo, con el código de salida 2 o una respuesta `"decision": "block"`. Lo que no puede hacer es cambiar qué conserva la compactación una vez que se ejecuta, y solo recibe la ruta a la transcripción, que se escribe de forma asíncrona y puede ir por detrás de la sesión en vivo. Este script nunca bloquea: una compactación `auto` se dispara porque se alcanzó el límite de contexto, y bloquearla solo haría que la siguiente solicitud fallara. Así que el script guarda solo lo que puede saber con certeza, y un segundo hook devuelve el archivo: `SessionStart` con el matcher `compact` agrega a la sesión, como contexto, todo lo que imprime.
+El hook `PreCompact` corre justo antes de que se compacte el contexto, cuando Claude Code resume la conversación anterior para liberar espacio. Eso pasa a pedido (`manual`) o por su cuenta (`auto`).
+
+- **Puede** bloquear la compactación, con el código de salida 2 o una respuesta `"decision": "block"`.
+- **No puede** cambiar qué conserva la compactación, y solo recibe la ruta a la transcripción. La transcripción se escribe de forma asíncrona y puede ir por detrás de la sesión en vivo.
+
+Este script nunca bloquea: una compactación `auto` se dispara porque el contexto está lleno, y bloquearla solo haría fallar la siguiente solicitud. Así que guarda solo lo que sabe con certeza. Un segundo hook devuelve el archivo: `SessionStart` con el matcher `compact` agrega a la sesión, como contexto, todo lo que imprime.
 
 <Example label={"EL FLUJO COMPLETO"}>
 
@@ -105,4 +110,6 @@ exit 0
 
 <Small>El script llena solo **Estado** y **Punteros** de la plantilla de arriba: el branch, los archivos sin commit, los commits recientes, y dónde está la transcripción. **Objetivo, Hecho, Decisiones tomadas, Siguiente** y **No rehacer** necesitan criterio, así que quedan con el agente o con una persona; cuando el trabajo vive en un issue, ya están ahí. `docs/handoffs/` es espacio de borrador, así que agrégalo a `.gitignore`.</Small>
 
-<Small>Ambos scripts se probaron contra un payload de muestra de `PreCompact` en un repositorio temporal, y `save-handoff.sh` también fuera de un repositorio git, donde igual escribe un archivo; `load-handoff.sh` no imprime nada cuando no se guardó nada. El cableado del hook en sí no se probó en una sesión en vivo, así que pruébalo con `/compact` antes de confiar en él. El comportamiento descrito aquí viene de la [referencia de hooks](https://code.claude.com/docs/en/hooks). Un traspaso también se puede verificar contra el PR en el que termina: mira la verificación de intención bajo [revisión de PR](#bots).</Small>
+<Small>Ambos scripts se probaron contra un payload de muestra de `PreCompact` en un repositorio temporal. `save-handoff.sh` también escribe un archivo fuera de un repositorio git; `load-handoff.sh` no imprime nada cuando no se guardó nada. El cableado del hook en vivo no se probó, así que pruébalo con `/compact` antes de confiar en él.</Small>
+
+<Small>El comportamiento viene de la [referencia de hooks](https://code.claude.com/docs/en/hooks). Un traspaso también se puede verificar contra el PR en el que termina: mira la verificación de intención bajo [revisión de PR](#bots).</Small>

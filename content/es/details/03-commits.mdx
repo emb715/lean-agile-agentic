@@ -1,6 +1,6 @@
 ---
 id: commits
-sourceHash: '45a4fd37ea15'
+sourceHash: 'a1ee0c8567d6'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -99,7 +99,11 @@ jobs:
       - uses: googleapis/release-please-action@v5
 ```
 
-<Small>Crea `.release-please-manifest.json` junto a la configuración, con el contenido `{ ".": "0.0.0" }` (o tu versión actual). En ese archivo release-please registra la última versión publicada. El tipo de release `node` también incrementa la versión en `package.json`; elige otro tipo si el proyecto no es Node. Mantiene abierto un único **PR de versión** que actualiza `CHANGELOG.md` y la versión a partir de los Conventional Commits en `main`. Al fusionar ese PR se crean la etiqueta y la GitHub Release, así que una persona aprueba cada versión una sola vez. Lee los commits que llegan a `main`, así que usa squash-merge (la estrategia de fusión de GitHub que colapsa todos los commits de un PR en uno solo, usando el título del PR como su mensaje) con un título convencional. Los pushes hechos con el `GITHUB_TOKEN` predeterminado no disparan otros workflows, así que el PR de versión no ejecutará tus checks de CI salvo que pases un personal access token o un token de GitHub App en el input `token` de la acción. La configuración no se ejecutó aquí: verifícala con un PR de prueba.</Small>
+<Small>Preparación: crea `.release-please-manifest.json` junto a la configuración con `{ ".": "0.0.0" }` (o tu versión actual); ahí release-please registra la última versión. El tipo `node` también sube la versión en `package.json`; elige otro tipo para otros stacks.</Small>
+
+<Small>Cómo funciona: mantiene abierto un único **PR de versión** que actualiza `CHANGELOG.md` y la versión a partir de los Conventional Commits en `main`. Al mergearlo se crean la etiqueta y la GitHub Release, así que una persona aprueba cada versión una vez. Usa squash-merge (un commit por PR, con el título del PR) con un título convencional.</Small>
+
+<Small>Cuidado: los pushes hechos con el `GITHUB_TOKEN` predeterminado no disparan otros workflows, así que el PR de versión no corre tu CI salvo que pases un personal access token o un token de GitHub App en el input `token`. La configuración no se ejecutó aquí: pruébala en un PR de prueba.</Small>
 
 Como el squash-merge convierte el título del PR en el commit de `main`, la convención debe cumplirse también en el título, no solo en cada commit. Aplícale lint en cada push y cada edición:
 

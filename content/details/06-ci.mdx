@@ -63,7 +63,9 @@ jobs:
       - run: echo "deploy preview here"
 ```
 
-<Small>Split `validate` across CI jobs only if the script itself hands out the split. A job that runs a subset named in YAML is running something your laptop never runs, and the two drift the first time a gate is added. Have the script print the job matrix (`--plan`) and run one group per job (`--group`): CI then runs the same gate, chunked, and a new gate is in the next run with no YAML edit. Worth it when the runner has fewer cores than your laptop, which is the usual case. The stages stay sequential, and each still needs the one before it to exit green. The other ways to make one `validate` fast — stages, scoping to the diff, caching — are in [Validation gates](#gates).</Small>
+<Small>Split `validate` across CI jobs only if the script hands out the split. A job running a subset named in YAML runs something your laptop never does, and the two drift as soon as a gate is added.</Small>
+
+<Small>Instead, have the script print the job matrix (`--plan`) and run one group per job (`--group`). CI runs the same gates, chunked, and a new gate joins the next run with no YAML edit. Worth it when the runner has fewer cores than your laptop, which is usual. Stages stay sequential, each waiting for the one before to go green. Other ways to speed up `validate` (stages, scoping to the diff, caching) are in [Validation gates](#gates).</Small>
 
 <Small>GitHub's default `pull_request` types are `opened`, `synchronize` and `reopened`. This workflow adds `labeled`, so applying the `preview` label runs the job without waiting for the next push, and `edited`, so editing the PR body re-runs the [size gate](#gates) it feeds. `pnpm/action-setup@v6` needs a `version:` input or the `packageManager` field in `package.json`; `actions/setup-node@v7` reads `.nvmrc` for the Node version. Both are defined once, under [validation gates](#gates).</Small>
 

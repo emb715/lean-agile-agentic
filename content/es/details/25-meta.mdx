@@ -1,6 +1,6 @@
 ---
 id: meta
-sourceHash: '6db34822e8e0'
+sourceHash: 'ad625c12db70'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -71,7 +71,9 @@ jobs:
 
 ### Mantenimiento programado que resuelve, no solo reporta
 
-Una verificación de desviación te dice que la configuración se pudrió. El mismo cronograma también puede *arreglar* una clase de podredumbre sin que nadie intervenga: un bot de dependencias propone la actualización, el PR corre el mismo [`validate`](#gates) y las mismas [rondas de revisión](#bots) que cualquier otro cambio, y se fusiona solo cuando todo está en verde. Trata al bot como un actor más bajo las reglas que ya están en esta guía, no como un caso especial con su propio pipeline.
+Una verificación de desviación te dice que la configuración se pudrió. El mismo cronograma también puede *arreglar* parte de eso sin que nadie intervenga: un bot de dependencias propone la actualización, el PR corre el mismo [`validate`](#gates) y las mismas [rondas de revisión](#bots) que cualquier cambio, y se mergea solo cuando todo está en verde.
+
+Trata al bot como un actor más bajo las reglas que ya están aquí, no como un caso especial con su propio pipeline.
 
 | Job programado | Cadencia | Qué abre | Quién lo cierra |
 |---|---|---|---|
@@ -80,7 +82,13 @@ Una verificación de desviación te dice que la configuración se pudrió. El mi
 | Security advisory | Al emitirse, sin agrupar | Un PR, inmediatamente | Un humano, pregunta primero. Nunca dentro de la banda |
 | Ronda de QA de preview | Por PR en rutas de UI | Una URL de preview y un diff visual | Un humano, cuando cambian píxeles |
 
-El PR de un bot es un cambio autoría de agente, así que la [tabla de impacto](#bots) ya responde cuánta autonomía obtiene: las dependencias están en L1, pregunta primero. Promueve a propósito una banda angosta a L3 — dependencias solo de dev, patch y minor, después de una edad mínima de release (la actualización debe quedar sin tomar durante una cantidad fija de días primero, para que el ecosistema haya tenido oportunidad de marcarla), agrupadas en un solo PR — y deja las dependencias de producción, los major y cualquier cosa que reescriba el lockfile por completo (regenera la mayoría o todas las versiones fijadas de una vez, en lugar de subir una) donde están. Esa banda vale un [ADR](#adrs), porque es el único lugar en esta configuración donde el código llega a `main` sin ningún humano en el camino.
+El PR de un bot es un cambio hecho por un agente, así que la [tabla de impacto](#bots) ya fija su autonomía: las dependencias están en L1, pregunta primero. Promueve a propósito una banda angosta a L3:
+
+- dependencias solo de dev, patch y minor,
+- después de una edad mínima de release (días sin tomarse, para que el ecosistema pueda marcar un release malo),
+- agrupadas en un solo PR.
+
+Deja las dependencias de producción, los major y las reescrituras completas del lockfile (la mayoría de las versiones fijadas regeneradas de una vez) donde están. Esa banda vale un [ADR](#adrs): es el único lugar donde el código llega a `main` sin ninguna persona en el camino.
 
 ```json title="renovate.json" lines="26 líneas"
 {
@@ -111,7 +119,11 @@ El PR de un bot es un cambio autoría de agente, así que la [tabla de impacto](
 }
 ```
 
-<Small>La banda es la primera entrada de `packageRules`, y nada más. `minimumReleaseAge` es lo que evita que el bot lance un release que el ecosistema no ha tenido oportunidad de retirar; el override de `vulnerabilityAlerts` elimina esa espera para arreglos de seguridad, que no deben esperar una semana, aunque igual requieren un humano. `automerge` respeta tus verificaciones requeridas: fusiona cuando pasan, así que la protección de ramas, no el bot, es lo que decide qué significa "verde".</Small>
+<Small>La banda es la primera entrada de `packageRules`, y nada más.</Small>
+
+- `minimumReleaseAge` evita que el bot lance un release que el ecosistema no tuvo tiempo de retirar.
+- El override de `vulnerabilityAlerts` quita esa espera para arreglos de seguridad, que no deben esperar una semana, pero igual requiere una persona.
+- `automerge` mergea solo cuando pasan tus verificaciones requeridas, así que la protección de ramas, no el bot, decide qué significa "verde".
 
 <Note>
 
@@ -126,4 +138,6 @@ Los agentes cambian la UI con confianza, y las pruebas unitarias nunca ven un p�
 - **In-repo.** `expect(page).toHaveScreenshot()` de Playwright, con líneas base commiteadas y actualizadas mediante `--update-snapshots`. Gratis, y corre dentro de `validate`. El truco es que el renderizado del navegador varía según el OS, el modo headless y el hardware, así que las líneas base deben generarse en el mismo entorno que usa CI: un contenedor, no la laptop de alguien.
 - **Hosted.** Un servicio de revisión visual mantiene las líneas base y convierte la aprobación en un paso de revisión. Cuesta dinero y elimina el problema del entorno de la línea base.
 
-<Small>Que sea evidencia, no un veredicto. Se *supone* que un diff visual debe estar en rojo ante un cambio de UI, así que una ronda que bloquea ante cualquier diferencia se silencia en una semana. Bloquea solo en las rutas que declaraste estables — un flujo de checkout, una hoja de estilos de impresión — y en todas las demás publica el diff y deja que quien revisa lo mire. Eso es lo que vigila la fila de resolución de comentarios de bots en la tabla de [métricas](#metrics).</Small>
+<Small>Que sea evidencia, no un veredicto. Se *supone* que un diff visual se pone en rojo ante un cambio de UI, así que una ronda que bloquea ante cualquier diferencia se silencia en una semana.</Small>
+
+<Small>Bloquea solo en rutas declaradas estables, como un flujo de checkout o una hoja de estilos de impresión. En las demás, publica el diff y deja que quien revisa lo mire. La fila de resolución de comentarios de bots en la tabla de [métricas](#metrics) vigila justamente esto.</Small>

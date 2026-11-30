@@ -33,7 +33,14 @@ id: bots
 
 ### Size comes first
 
-The cheapest round needs no reading: count the lines. Once the size check is switched on in `validate`, and in the CI template `build` needs `validate` and `bot_review` needs `build`, a change over the limit never reaches a bot round or a person until it is split or has a written exception. That protects the reviewer, not the code. In Cisco's data reviewers found fewer defects as the diff grew and as they hurried, and Faros found review taking 91% longer when teams moved from their lowest to their highest AI-adoption quarters (vendor data, and correlational). A bot round filters what a person has to read; it does not make an unreadable diff readable.
+The cheapest round needs no reading: count the lines. With the size check on in `validate`, and in the CI template `build` needing `validate` and `bot_review` needing `build`, an oversized change reaches no bot and no person until it is split or has a written exception.
+
+That protects the reviewer, not the code:
+
+- In Cisco's data, reviewers found fewer defects as diffs grew and as they hurried.
+- Faros found review took 91% longer as teams went from their lowest to their highest AI-adoption quarters (vendor data, correlational).
+
+A bot round filters what a person has to read. It does not make an unreadable diff readable.
 
 <Small>Examples of what fills a round: a Claude-based review job ([claude-code-action](https://github.com/anthropics/claude-code-action)) with your rubric; stack-specific checks such as [React Doctor](https://github.com/millionco/react-doctor) for React ([GitHub Actions setup](https://www.react.doctor/docs/ci-and-prs/github-actions-setup)); a dependency and licence scanner; a visual-diff round against the PR's preview deployment. The dependency bot's own PRs run these same rounds; unattended [scheduled upgrades](#meta) still require a human-approved scope and verified protections, not just green bot results.</Small>
 
@@ -97,4 +104,7 @@ jobs:
 /src/api/         @your-org/backend
 ```
 
-<Small>Two more rounds, both this guide's own proposals rather than sourced practices. An **evidence check** flags a PR whose Impact is more than docs and has no evidence link. An **intent check** compares what the issue, the PR description or a [handoff](#sessions) says was done and decided against the diff: every claim has a matching change, every change has a claim, and every "ADR: y" has an ADR in the diff. Like the other cheap rounds, they filter and ask for a human look; they do not issue verdicts.</Small>
+<Small>Two more rounds, both this guide's own proposals rather than sourced practice. Like the other cheap rounds, they filter and ask for a human look; they do not give verdicts.</Small>
+
+- **Evidence check:** flags a PR whose Impact is more than docs and has no evidence link.
+- **Intent check:** compares what the issue, the PR description or a [handoff](#sessions) says was done against the diff. Every claim has a change, every change has a claim, and every "ADR: y" has an ADR in the diff.

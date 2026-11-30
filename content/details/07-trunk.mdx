@@ -21,7 +21,9 @@ id: trunk
 
 <DriftTimeline />
 
-<Small>The table above with time put back into it: one feature, a fortnight, carried both ways. The pace is invented — 205 lines a day, two commits a day from the rest of the team — so the drawing is an illustration, not a measurement; only the shape of it is the argument. The release model switches the trunk lane between tagging a commit that is already green and the documented branch variant, which buys a frozen release and pays for it in every fix after the cut.</Small>
+<Small>The table above, with time put back in: one feature, two weeks, carried both ways. The pace is invented (205 lines a day, two commits a day from the rest of the team), so this is an illustration, not a measurement. Only the shape is the argument.</Small>
+
+<Small>The release model switches the trunk lane between tagging a commit that is already green and the documented branch variant. The branch buys a frozen release and pays for it in every fix after the cut.</Small>
 
 <Columns n={2}>
 
@@ -118,7 +120,9 @@ echo "$summary, within budget."
           PR_BODY: ${{ github.event.pull_request.body }}
 ```
 
-<Small>Tested in throwaway git repositories: it passes at 120 lines, warns at 500, fails at 1,200 in CI, reports the same over-limit change instead of failing when `CI` is unset, passes once there's a written exception in `PR_BODY` (and fails with a one-word one, in CI), ignores lockfiles and anything under `generated/`, counts a rewritten line as one added plus one removed, and says plainly when the base ref is missing. It needs git and awk. To run it in `validate`, uncomment its line in `scripts/validate.sh`; a pass prints nothing there, so the warning shows where the script is run directly, as the [create-pr skill](#skills) does. The pull request body reaches it through `env`, not pasted into the script, so a description cannot inject commands. CI already checks out full history, which the comparison against the base needs. `CI` is set automatically by GitHub Actions and most other CI systems.</Small>
+<Small>Tested in throwaway git repositories. It passes at 120 lines, warns at 500 and fails at 1,200 in CI; with `CI` unset it reports instead of failing. A written exception in `PR_BODY` lets it pass (a one-word one still fails in CI). It ignores lockfiles and `generated/`, counts a rewritten line as one added plus one removed, and says plainly when the base ref is missing. It needs git and awk.</Small>
+
+<Small>To run it in `validate`, uncomment its line in `scripts/validate.sh`. A pass prints nothing there, so the warning shows where the script runs directly, as in the [create-pr skill](#skills). The PR body arrives through `env`, not pasted into the script, so a description cannot inject commands. CI already checks out full history, which the base comparison needs, and GitHub Actions and most CI systems set `CI` for you.</Small>
 
 ### Flag hygiene
 
@@ -167,7 +171,7 @@ if [[ -n $expired ]]; then
 fi
 ```
 
-<Small>Run against sample data with `jq` 1.7: it passes when release, experiment and ops flags are in date, ignores kill switches and permission flags, and names an expired flag and an undated one. It needs `jq` and a `flags.json` shaped like the one above. An undated release, experiment or ops flag counts as expired, which makes every one of those declare a date. To use it, uncomment the `flags` line in [validate.sh](#gates).</Small>
+<Small>Run against sample data with `jq` 1.7: it passes in-date release, experiment and ops flags, ignores kill switches and permission flags, and names an expired flag and an undated one. An undated release, experiment or ops flag counts as expired, so each must declare a date. It needs `jq` and a `flags.json` shaped like the one above. To use it, uncomment the `flags` line in [validate.sh](#gates).</Small>
 
 <FlagClock />
 
