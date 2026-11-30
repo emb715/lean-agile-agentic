@@ -25,20 +25,20 @@ plays:
       intro: The author has left. The agent that wrote the fix remembers nothing. Same four lookups, two repos.
       recovered: Context recovered
       lanes:
-        - id: long
+        - id: before
           label: Long-lived branches
-        - id: trunk
+        - id: after
           label: Trunk + conventions
       steps:
         - id: log
           label: git log
-          long:
+          before:
             out: |-
               $ git log --oneline -- src/cart/retry.ts
               3f9e1d0 Merge branch 'feat/checkout'
             says: One merge. Two weeks of work inside it.
             got: 0
-          trunk:
+          after:
             out: |-
               $ git log --oneline -- src/cart/retry.ts
               a41c2e9 fix(cart): stop double-charging on retry
@@ -47,7 +47,7 @@ plays:
             got: 1
         - id: show
           label: git show
-          long:
+          before:
             out: |-
               $ git show 3f9e1d0 --stat
                47 files changed, 1812 insertions(+)
@@ -57,7 +57,7 @@ plays:
                 try again
             says: Eighteen hundred lines, and no reason given.
             got: 0
-          trunk:
+          after:
             out: |-
               $ git show a41c2e9
               fix(cart): stop double-charging on retry
@@ -69,13 +69,13 @@ plays:
             got: 2
         - id: issue
           label: The issue
-          long:
+          before:
             out: |-
               # no issue linked
               # the request was in a chat thread
             says: The reason lived in someone's head.
             got: 0
-          trunk:
+          after:
             out: |-
               PROJ-123  Customers charged twice on slow networks
                 Check:    e2e "slow-network retry" passes
@@ -84,13 +84,13 @@ plays:
             got: 3
         - id: adr
           label: The ADR
-          long:
+          before:
             out: |-
               $ ls docs/decisions/
               No such file or directory
             says: Someone will propose a lock again.
             got: 0
-          trunk:
+          after:
             out: |-
               ADR 0007  Idempotency keys for payments
                 Status:   accepted
@@ -145,3 +145,520 @@ plays:
       chain: Each pillar alone helps a little. The payoff is the chain, from log to commit to issue to decision. Break any link and the agent goes back to guessing.
       gains: Tie it to cost. Every minute an agent spends rebuilding intent is tokens, and every minute a person spends is a reviewer's attention.
       test: Run it live, on the team's own repo. Five minutes on a real file usually makes the case better than any slide.
+
+  - id: rules
+    title: Rules that hold
+    description: How a short steering file, hooks, one validate command and a fail-closed pipeline turn rules an agent may skip into rules it cannot.
+    eyebrow: Play
+    big: A rule in text is a wish.
+    swipe: A rule in code is a rule.
+    lede: Agents skim long instructions. Four pillars move each rule to the moment and the place where it is enforced.
+    pillars:
+    - steering
+    - hooks
+    - gates
+    - ci
+    note: The team, files and output on this page are invented to illustrate.
+    question:
+      eyebrow: The rule
+      title: '"Never read .env files." Does it hold?'
+      intro: Same rule, same agent, same afternoon. One team wrote it down. The other made it code.
+      recovered: Enforced so far
+      lanes:
+      - id: before
+        label: Rule in AGENTS.md
+      - id: after
+        label: Rule in a hook
+      steps:
+      - id: start
+        label: Session starts
+        before:
+          out: |-
+            AGENTS.md   412 lines
+              line 287: never read .env files
+          says: The rule is in there, deep down.
+          got: 0
+        after:
+          out: |-
+            AGENTS.md   38 lines
+            .claude/settings.json
+              PreToolUse: block-env.sh
+          says: The rule is a script now.
+          got: 1
+      - id: reach
+        label: It reaches for .env
+        before:
+          out: |-
+            Read(.env)
+              DATABASE_URL=postgres://…
+          says: It read it. Nothing stopped it.
+          got: 0
+        after:
+          out: |-
+            Read(.env)
+              Blocked: .env files are off limits
+              exit 2
+          says: Stopped, with the reason.
+          got: 2
+      - id: validate
+        label: It checks its work
+        before:
+          out: |-
+            $ npm test
+              12 passed
+            # lint and types never ran
+          says: Green, for some value of green.
+          got: 0
+        after:
+          out: |-
+            $ pnpm validate
+              lint · types · test · arch
+              all passed
+          says: One command, every gate.
+          got: 3
+      - id: ci
+        label: The PR reaches CI
+        before:
+          out: |-
+            CI: test job passed
+            # lint job allowed to fail
+          says: A red stage, ignored.
+          got: 0
+        after:
+          out: |-
+            CI: validate passed
+            branch protection: required
+          says: Nothing merges red.
+          got: 4
+    chain:
+      eyebrow: The chain
+      title: Each pillar moves a rule closer to code
+      without: Without it
+      links:
+      - pillar: steering
+        b: A short file
+        s: only what code cannot enforce
+        without: a manual nobody finishes
+      - pillar: hooks
+        b: A hook
+        s: at the moment it matters
+        without: a sentence it may skip
+      - pillar: gates
+        b: One command
+        s: every check, one verdict
+        without: whichever tests it remembers
+      - pillar: ci
+        b: CI
+        s: the same command, fail closed
+        without: a red stage nobody reads
+    gains:
+      eyebrow: The gains
+      cols:
+      - id: agent
+        label: For the agent
+        items:
+        - Feedback the moment it slips
+        - Fewer rules to hold in mind
+        - A clear red instead of a review comment
+      - id: team
+        label: For the team
+        items:
+        - The same review comment stops coming back
+        - Rules hold whoever writes the code
+        - Steering files people actually read
+    test:
+      eyebrow: Try it on your repo
+      big: Pick three rules from AGENTS.md.
+      swipe: Try to break each one.
+      line: Ask an agent to do each forbidden thing. Count how many something actually stops.
+    more: Read the pillars
+    speaker:
+      hero: 'Start from what everyone has seen: an agent that read the rules and broke one anyway. It is not disobedience. Long text gets skimmed.'
+      question: Walk the left lane first. The rule exists at every step and stops nothing. Then the right lane, where each step has something that says no.
+      chain: 'The move is always the same: take a rule out of the text and put it where it runs. What is left in the steering file is only what nothing else can enforce.'
+      gains: The team stops repeating itself in review, and the agent gets corrected at the moment it can still fix things cheaply.
+      test: Do this live. Three rules, five minutes. The ones that nothing stops are the first hooks to write.
+  - id: reviews
+    title: Small changes, calm reviews
+    description: How thin issues, short-lived branches, a PR template and review by impact keep agent output small enough for people to actually read.
+    eyebrow: Play
+    big: Agents write fast.
+    swipe: Reviews have to keep up.
+    lede: Writing got cheap and reading did not. Four pillars keep each change small enough to read, and send attention where the risk is.
+    pillars:
+    - tracker
+    - trunk
+    - skills
+    - bots
+    note: The team, files and PRs on this page are invented to illustrate.
+    question:
+      eyebrow: The question
+      title: A feature lands for review. How much of it gets read?
+      intro: Same feature, same reviewer. One team handed the agent a sentence. The other handed it a thin issue.
+      recovered: Actually reviewed
+      lanes:
+      - id: before
+        label: One big PR
+      - id: after
+        label: Small slices
+      steps:
+      - id: issue
+        label: The issue
+        before:
+          out: |-
+            # a chat message
+              "add usage invoices"
+          says: No size, no checks.
+          got: 0
+        after:
+          out: |-
+            PROJ-118  Usage invoices
+              milestone: 3 issues
+              each: one session, one PR
+          says: Cut thin before any code.
+          got: 1
+      - id: pr
+        label: The PR
+        before:
+          out: |-
+            PR #212  +1812 −214  47 files
+              description: (empty)
+          says: Too big to read.
+          got: 0
+        after:
+          out: |-
+            PR #219  +342 −40  6 files
+              What · Why · Impact · Rollback
+          says: Small, with a reading order.
+          got: 2
+      - id: round
+        label: First review round
+        before:
+          out: |-
+            reviewer: "LGTM"
+            # skimmed
+          says: Approved unread.
+          got: 0
+        after:
+          out: |-
+            bot: 2 lint notes, 1 missing test
+            # fixed before a person looks
+          says: Bots take the cheap round.
+          got: 3
+      - id: person
+        label: The person
+        before:
+          out: |-
+            # the auth change on line 1,240
+            # was never seen
+          says: The risky line slipped through.
+          got: 0
+        after:
+          out: |-
+            reviewer reads auth/session.ts
+            autonomy on auth/**: ask first
+          says: Attention goes where the risk is.
+          got: 4
+    chain:
+      eyebrow: The chain
+      title: Each pillar keeps the change readable
+      without: Without it
+      links:
+      - pillar: tracker
+        b: A thin issue
+        s: one session, one PR
+        without: a sentence in a chat
+      - pillar: trunk
+        b: A short branch
+        s: merged in a day or two
+        without: two weeks in one diff
+      - pillar: skills
+        b: A PR template
+        s: a reading order
+        without: an empty description
+      - pillar: bots
+        b: Review by impact
+        s: people on what can hurt
+        without: the same quick look for all
+    gains:
+      eyebrow: The gains
+      cols:
+      - id: agent
+        label: For the agent
+        items:
+        - Tasks it can finish in one session
+        - A clear verdict per slice
+        - More autonomy on low-risk paths
+      - id: team
+        label: For the team
+        items:
+        - Reviews of a few hundred lines
+        - Risky changes get a careful read
+        - Fewer reverts after merge
+    test:
+      eyebrow: Try it on your repo
+      big: Open your last ten PRs.
+      swipe: How many could one person read in one sitting?
+      line: Count the lines changed. For each big one, ask what would have split it.
+    more: Read the pillars
+    speaker:
+      hero: The bottleneck moved. An agent writes a thousand lines in minutes. A reviewer reads no faster than before.
+      question: 'The left lane is how most teams start. Step four is the point: the line that mattered was in there, and nobody saw it.'
+      chain: Size is decided at the issue, kept by the branch, made readable by the template, and spent wisely by review by impact.
+      gains: Smaller slices are not slower. They merge sooner, revert less, and let people spend their attention on the changes that can hurt.
+      test: Do it on the team's own PRs. The big ones usually had an obvious seam to split on.
+  - id: context
+    title: Lean context, lower spend
+    description: How a short steering file, a code index, versioned docs and memory notes let an agent load only what a task needs.
+    eyebrow: Play
+    big: Every token loaded is a token paid.
+    swipe: Load only what matches.
+    lede: An agent knows only what it loads. Four pillars make that small, current and cheap.
+    pillars:
+    - steering
+    - graph
+    - vdocs
+    - memory
+    note: The team, files and output on this page are invented to illustrate.
+    question:
+      eyebrow: The task
+      title: Fix a bug in the invoice API. What does the agent load?
+      intro: Same bug, same agent. One repo hands it everything up front. The other answers questions as they come.
+      recovered: Context that helped
+      lanes:
+      - id: before
+        label: Load everything
+      - id: after
+        label: Load on match
+      steps:
+      - id: start
+        label: Session starts
+        before:
+          out: |-
+            AGENTS.md     412 lines
+            docs/**        38 files
+            wiki export     1 file
+          says: A manual before any work.
+          got: 0
+        after:
+          out: |-
+            AGENTS.md     38 lines
+            ADR index     12 lines
+          says: Small, and always true.
+          got: 1
+      - id: callers
+        label: Finding the callers
+        before:
+          out: |-
+            $ grep -r createInvoice
+            # read 40 files to find 3 callers
+          says: Reading to search.
+          got: 0
+        after:
+          out: |-
+            index: callers(createInvoice)
+              3 call sites
+          says: A short answer.
+          got: 2
+      - id: library
+        label: A library question
+        before:
+          out: |-
+            # from memory: the v4 API
+              router.addRoute(...)
+          says: Advice for the wrong version.
+          got: 0
+        after:
+          out: |-
+            docs: router 6.2 (installed)
+              router.route(...)
+          says: The version you run.
+          got: 3
+      - id: quirk
+        label: Something odd
+        before:
+          out: |-
+            # staging needs the VPN
+            # rediscovered, again
+          says: An hour lost to a known quirk.
+          got: 0
+        after:
+          out: |-
+            memory: staging DB needs the VPN
+              dated, source: ops runbook
+          says: Found, dated, sourced.
+          got: 4
+    chain:
+      eyebrow: The chain
+      title: Each pillar takes something out of the window
+      without: Without it
+      links:
+      - pillar: steering
+        b: A short file
+        s: always loaded, always true
+        without: a manual every session
+      - pillar: graph
+        b: An index
+        s: who calls what, in one answer
+        without: whole files read to search
+      - pillar: vdocs
+        b: Versioned docs
+        s: for what is installed
+        without: advice from memory
+      - pillar: memory
+        b: Memory notes
+        s: dated and sourced
+        without: the same quirk, weekly
+    gains:
+      eyebrow: The gains
+      cols:
+      - id: agent
+        label: For the agent
+        items:
+        - More room for the actual task
+        - Answers instead of whole files
+        - Facts that match the installed version
+      - id: team
+        label: For the team
+        items:
+        - Lower token spend
+        - Faster sessions
+        - Fewer bugs from stale advice
+    test:
+      eyebrow: Try it on your repo
+      big: Open one session transcript.
+      swipe: How much of it was the task?
+      line: Mark what the agent loaded before it started work. That is your context overhead.
+    more: Read the pillars
+    speaker:
+      hero: Context is the agent's working memory, and it is paid for by the token. Most of what fills it is loaded before the work starts.
+      question: The left lane is not careless. It is the default. Every step on the right swaps a bulk load for a small, specific answer.
+      chain: 'Each link removes a different kind of waste: standing instructions, searching, stale library facts, and rediscovered quirks.'
+      gains: 'Lower spend is the easy sell. The bigger gain is quality: an agent with room to think about the task does the task better.'
+      test: Pick any recent session. Most teams are surprised by how much was loaded before the first useful line.
+  - id: autonomy
+    title: Autonomy with evidence
+    description: How written permissions, review by impact, follow-up metrics and human-approved deploys let an agent earn autonomy path by path.
+    eyebrow: Play
+    big: Trust is not a setting.
+    swipe: It is earned per path.
+    lede: How much an agent may do alone should depend on where, and on evidence. Four pillars make that a decision, not a mood.
+    pillars:
+    - permissions
+    - bots
+    - metrics
+    - deploy
+    note: The team, paths and figures on this page are invented to illustrate.
+    question:
+      eyebrow: The question
+      title: Should the agent merge billing changes without a review?
+      intro: Same agent, same request. One team answers from a feeling. The other from what it wrote down and measured.
+      recovered: Grounds for the answer
+      lanes:
+      - id: before
+        label: On a hunch
+      - id: after
+        label: On evidence
+      steps:
+      - id: rule
+        label: The rule
+        before:
+          out: |-
+            # nobody wrote it down
+            # depends who you ask
+          says: Autonomy by mood.
+          got: 0
+        after:
+          out: |-
+            PERMISSIONS.md
+              docs/**      autonomous
+              billing/**   ask first
+          says: Written down, per path.
+          got: 1
+      - id: who
+        label: Who acts
+        before:
+          out: |-
+            commits by: alice
+            # the agent used her token
+          says: Nobody knows who did what.
+          got: 0
+        after:
+          out: |-
+            commits by: billing-agent[bot]
+              scoped token, no prod access
+          says: Its own identity.
+          got: 2
+      - id: evidence
+        label: The evidence
+        before:
+          out: '"it seems fine lately"'
+          says: A feeling.
+          got: 0
+        after:
+          out: |-
+            billing/**  last 90 days
+              follow-up fix rate: flat
+              cases disputed: settled by people
+          says: A record the team agreed on.
+          got: 3
+      - id: stop
+        label: When it goes wrong
+        before:
+          out: '# rollback? whoever is awake'
+          says: No way to stop it.
+          got: 0
+        after:
+          out: |-
+            deploy: approval required
+            kill switch: rehearsed
+          says: A person approves. A stop is rehearsed.
+          got: 4
+    chain:
+      eyebrow: The chain
+      title: Each pillar turns trust into something you can check
+      without: Without it
+      links:
+      - pillar: permissions
+        b: Written limits
+        s: per path, enforced
+        without: whatever the token allows
+      - pillar: bots
+        b: Review by impact
+        s: autonomy set by risk
+        without: one rule for every change
+      - pillar: metrics
+        b: Follow-up fixes
+        s: counted over a window
+        without: anecdotes
+      - pillar: deploy
+        b: Human approval
+        s: and a rehearsed stop
+        without: an agent shipping alone
+    gains:
+      eyebrow: The gains
+      cols:
+      - id: agent
+        label: For the agent
+        items:
+        - More freedom where it has earned it
+        - Limits it cannot widen
+        - Its own identity in the log
+      - id: team
+        label: For the team
+        items:
+        - Autonomy decisions backed by data
+        - A person on every production change
+        - A rehearsed way to stop
+    test:
+      eyebrow: Try it on your repo
+      big: Name one path the agent works on alone.
+      swipe: Show the evidence.
+      line: If the answer is a feeling, that path has not earned it yet.
+    more: Read the pillars
+    speaker:
+      hero: Teams either give an agent too little room and lose the speed, or too much and lose the trust. Both come from deciding by feel.
+      question: Every step on the left is a real conversation teams have. The right lane turns each one into something written, scoped or measured.
+      chain: Limits first, then review matched to risk, then a count of what had to be fixed, and a person on production throughout.
+      gains: Autonomy stops being a debate. It grows on the paths where the record supports it, and stays tight everywhere else.
+      test: Ask the room. If nobody can point to the evidence, that is the first number to start keeping.

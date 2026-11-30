@@ -1201,14 +1201,17 @@ task('method', 'method', 21709, async () => {
 // A play: one argument across several pillars. Complete without script (every lookup shows); with it, a step bar
 // narrows to one step and "show all" restores the four. Its chips and chain open real pillars, and every pillar
 // a play names links back to it.
-task('plays', 'method', 9000, async () => {
+// One task per play, so they run in parallel. Each play has the same shape (four lookups, a four-link chain), so the
+// same checks hold for all of them; the ids come from the data file, so a new play is covered without editing this.
+const PLAYS = yaml.load(fs.readFileSync(path.resolve(import.meta.dirname, '../content/data/plays.yaml'), 'utf8')).plays;
+for (const P of PLAYS) task(`plays:${P.id}`, 'method', 9000, async () => {
   const guideIds = await (async () => { const { page, close } = await open('guide'); const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id)); await close(); return new Set(ids); })();
-  for (const view of ['plays/history', 'es/plays/history']) {
+  for (const view of [`plays/${P.id}`, `es/plays/${P.id}`]) {
     const { page, log, close } = await open(view);
     ok(await page.locator('[data-row]').count() === 4 && await page.locator('[data-row]:visible').count() === 1, `${view}: four lookups, one shown at a time`);
     await page.click('[data-step="3"]'); ok(await page.locator('[data-row="3"]').isVisible() && !(await page.locator('[data-row="0"]').isVisible()), `${view}: a step button shows that step only`);
     await page.click('[data-step-all]'); ok(await page.locator('[data-row]:visible').count() === 4, `${view}: show all puts the four back`);
-    const trunk = await page.locator('[data-row="3"] .p-trunk .cells i.on').count(), long = await page.locator('[data-row="3"] .p-long .cells i.on').count();
+    const trunk = await page.locator('[data-row="3"] .p-after .cells i.on').count(), long = await page.locator('[data-row="3"] .p-before .cells i.on').count();
     ok(trunk === 4 && long === 0, `${view}: by the last lookup the trunk lane has the whole chain and the long-lived lane none (${trunk}, ${long})`);
     const links = await page.locator('a.pill, .p-chain a.box').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     const bad = links.filter((h) => !h.includes('/guide/') || !guideIds.has(h.split('#')[1]));
@@ -1242,11 +1245,18 @@ task('plays', 'method', 9000, async () => {
       await a.close();
     }
   }
-  for (const [view, play] of [['guide', '/plays/history/'], ['plain', '/plays/history/'], ['es/guide', '/es/plays/history/']]) {
+});
+// Each pillar links to exactly the plays that name it, in every view; a pillar no play names shows none.
+task('plays:links', 'method', 3000, async () => {
+  const named = new Map(); for (const P of PLAYS) for (const id of P.pillars) named.set(id, [...(named.get(id) ?? []), P.id]);
+  for (const [view, pre] of [['guide', ''], ['plain', ''], ['es/guide', '/es']]) {
     const { page, close } = await open(view);
-    const hrefs = await page.locator('#trunk [data-play-link], #adrs [data-play-link]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    ok(hrefs.length === 2 && hrefs.every((h) => h.endsWith(play)), `${view}: trunk and ADRs link to the play (${hrefs})`);
-    ok(await page.locator('#gates [data-play-link]').count() === 0, `${view}: a pillar no play names shows no play link`);
+    const ALL = fs.readdirSync(path.resolve(import.meta.dirname, '../content/pillars')).map((f) => f.replace(/^\d+-|\.mdx$/g, ''));
+    for (const id of ALL) {
+      const want = (named.get(id) ?? []).map((p) => `${pre}/plays/${p}/`);
+      const have = await page.locator(`#${id} [data-play-link]`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      ok(have.length === want.length && want.every((w) => have.some((h) => h.endsWith(w))), `${view}: #${id} links to exactly its plays (want ${want}, have ${have})`);
+    }
     await close();
   }
 });

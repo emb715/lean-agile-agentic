@@ -121,7 +121,7 @@ for (const pl of data('content/data/plays.yaml').plays) {
   for (const id of pl.pillars) ok(ids.includes(id), `plays.yaml: ${pl.id} names "${id}", which is not a pillar`);
   const chain = pl.chain.links.map((c) => c.pillar);
   for (const id of chain) ok(pl.pillars.includes(id), `plays.yaml: ${pl.id}'s chain links "${id}", which the play does not list in pillars`);
-  for (const s of pl.question.steps) for (const lane of ['long', 'trunk']) {
+  for (const s of pl.question.steps) for (const lane of ['before', 'after']) {
     const got = s[lane]?.got;
     ok(Number.isInteger(got) && got >= 0 && got <= chain.length, `plays.yaml: ${pl.id} step ${s.id} (${lane}) recovers ${got} links, want 0-${chain.length}`);
     ok(typeof s[lane]?.out === 'string' && typeof s[lane]?.says === 'string', `plays.yaml: ${pl.id} step ${s.id} (${lane}) needs out and says`);
