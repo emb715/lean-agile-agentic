@@ -1,0 +1,7 @@
+---
+import PlayPage from '../../../renderers/play/PlayPage.astro';
+import { loadPlays } from '../../../lib/data';
+export function getStaticPaths() { return loadPlays('en').map((p) => ({ params: { play: p.id } })); }
+const play = loadPlays('en').find((p) => p.id === Astro.params.play)!;
+---
+<PlayPage play={play} />

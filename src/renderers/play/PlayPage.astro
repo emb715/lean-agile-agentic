@@ -1,0 +1,139 @@
+---
+// A play: several pillars, one argument, shown rather than argued. Every section is a headline and a picture,
+// never paragraphs; the pillars carry the reasoning and the sources, and each chip links back to one.
+// Complete without script: all four lookups render side by side. The script only narrows them to one step
+// at a time, with a step bar, because one row read against its neighbour is the comparison.
+import '../../styles/fonts';
+import '../../styles/fonts.method';
+import '../../styles/fonts.hand';
+import '../../styles/tokens.guide.css';
+import '../../styles/method.css';
+import '../../styles/play.css';
+import { themeInit } from '../../lib/theme';
+import { ui, viewHref, playHref, VIEWS, type Locale } from '../../i18n';
+import Document from '../../layouts/Document.astro';
+import { loadAll } from '../../lib/site';
+import { isTranslated, type Play } from '../../lib/data';
+import PillsBase from '../method/Pills.astro';
+
+interface Props { play: Play; locale?: Locale }
+const { play: P, locale = 'en' } = Astro.props;
+const t = ui(locale);
+const S = await loadAll(locale);
+const copyLang = isTranslated('plays.yaml', locale) ? undefined : 'en';
+const other: Locale = locale === 'en' ? 'es' : 'en';
+const name = (id: string) => S.pillars.find((p) => p.id === id)?.data.short ?? id;
+const guide = viewHref(locale, 'guide');
+const LINKS = P.chain.links.length;   // the meter has one cell per link in the chain
+/** A line of terminal output: a command, a comment, or plain output. */
+const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWith('#') ? 'cmt' : 'out');
+---
+<Document title={`${P.title} · Lean Agentic`} description={P.description} view="method" locale={locale} self={playHref(other, P.id)}>
+  <script slot="head" is:inline set:html={themeInit()} />
+  <a class="skip" href="#question">{t.skipContent}</a>
+
+  <div class="m-wrap play" data-play={P.id}>
+    <div class="m-top">
+      <span class="m-brand">{t.brand}</span>
+      <div class="m-controls">
+        <nav class="seg" aria-label={t.viewLabel}>
+          {VIEWS.map((v) => <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewPlain']}</a>)}
+        </nav>
+        <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
+        <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={playHref(l, P.id)} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
+      </div>
+    </div>
+
+    <main lang={copyLang}>
+      {copyLang && <p class="m-untr" lang={locale}>{t.untranslated}</p>}
+
+      <header class="p-hero">
+        <p class="m-eyebrow">{P.eyebrow} · {P.title}</p>
+        <h1>{P.big} <span class="swipe">{P.swipe}</span></h1>
+        <p class="p-lede">{P.lede}</p>
+        <PillsBase pillars={S.pillars} locale={locale} ids={P.pillars} bare />
+        <p class="p-note">{P.note}</p>
+      </header>
+
+      <section id="question" class="m-sec p-q" data-lookups>
+        <p class="m-eyebrow">{P.question.eyebrow}</p>
+        <h2>{P.question.title}</h2>
+        <p class="p-lede">{P.question.intro}</p>
+
+        <div class="p-steps" role="group" aria-label={t.playStep} hidden data-step-bar>
+          {P.question.steps.map((s, i) => (
+            <button type="button" data-step={i} aria-pressed={i === 0 ? 'true' : 'false'}><span>{i + 1}</span>{s.label}</button>
+          ))}
+          <button type="button" class="p-all" data-step-all aria-pressed="false">{t.playAll}</button>
+        </div>
+
+        <ol class="p-look">
+          {P.question.steps.map((s, i) => (
+            <li class="p-row" data-row={i}>
+              <h3><span class="n">{i + 1}</span>{s.label}</h3>
+              <div class="p-lanes">
+                {P.question.lanes.map((lane) => {
+                  const L = s[lane.id];
+                  return (
+                    <div class:list={['p-lane', `p-${lane.id}`]} data-lane={lane.id}>
+                      <span class="p-lane-h">{lane.label}</span>
+                      <pre class="p-term" tabindex="0">{L.out.split('\n').map((l) => <span class={kind(l)}>{l}{'\n'}</span>)}</pre>
+                      <p class="p-says">{L.says}</p>
+                      <p class="p-meter">
+                        <span class="k">{P.question.recovered}<span class="sr">: {L.got} / {LINKS}</span></span>
+                        <span class="cells" aria-hidden="true">{Array.from({ length: LINKS }, (_, j) => <i class={j < L.got ? 'on' : undefined} />)}</span>
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="chain" class="m-sec">
+        <p class="m-eyebrow">{P.chain.eyebrow}</p>
+        <h2>{P.chain.title}</h2>
+        <ol class="p-chain">
+          {P.chain.links.map((c) => (
+            <li>
+              <a class="box" href={`${guide}#${c.pillar}`}>
+                <span class="k">{name(c.pillar)}</span>
+                <b>{c.b}</b>
+                <span class="s">{c.s}</span>
+              </a>
+              <span class="without"><span class="l">{P.chain.without}:</span> {c.without}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="gains" class="m-sec">
+        <p class="m-eyebrow">{P.gains.eyebrow}</p>
+        <div class="p-gains">
+          {P.gains.cols.map((c) => (
+            <div class="col"><h3>{c.label}</h3><ul>{c.items.map((x) => <li>{x}</li>)}</ul></div>
+          ))}
+        </div>
+      </section>
+
+      <section id="test" class="m-sec p-test">
+        <p class="m-eyebrow">{P.test.eyebrow}</p>
+        <p class="p-big">{P.test.big} <span class="swipe">{P.test.swipe}</span></p>
+        <p class="p-lede">{P.test.line}</p>
+      </section>
+
+      <footer class="p-more">
+        <h2>{P.more}</h2>
+        <PillsBase pillars={S.pillars} locale={locale} ids={P.pillars} bare />
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    import { initTheme, initViewSwitch } from '../../scripts/common';
+    import { initPlay } from '../../scripts/play';
+    initTheme(); initViewSwitch(); initPlay();
+  </script>
+</Document>

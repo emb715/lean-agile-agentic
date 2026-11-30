@@ -1196,6 +1196,46 @@ task('method', 'method', 21709, async () => {
 });
 
 // ---------------------------------------------------------------- OVERVIEW (the front door, both languages)
+// A play: one argument across several pillars. Complete without script (every lookup shows); with it, a step bar
+// narrows to one step and "show all" restores the four. Its chips and chain open real pillars, and every pillar
+// a play names links back to it.
+task('plays', 'method', 9000, async () => {
+  const guideIds = await (async () => { const { page, close } = await open('guide'); const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id)); await close(); return new Set(ids); })();
+  for (const view of ['plays/history', 'es/plays/history']) {
+    const { page, log, close } = await open(view);
+    ok(await page.locator('[data-row]').count() === 4 && await page.locator('[data-row]:visible').count() === 1, `${view}: four lookups, one shown at a time`);
+    await page.click('[data-step="3"]'); ok(await page.locator('[data-row="3"]').isVisible() && !(await page.locator('[data-row="0"]').isVisible()), `${view}: a step button shows that step only`);
+    await page.click('[data-step-all]'); ok(await page.locator('[data-row]:visible').count() === 4, `${view}: show all puts the four back`);
+    const trunk = await page.locator('[data-row="3"] .p-trunk .cells i.on').count(), long = await page.locator('[data-row="3"] .p-long .cells i.on').count();
+    ok(trunk === 4 && long === 0, `${view}: by the last lookup the trunk lane has the whole chain and the long-lived lane none (${trunk}, ${long})`);
+    const links = await page.locator('a.pill, .p-chain a.box').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    const bad = links.filter((h) => !h.includes('/guide/') || !guideIds.has(h.split('#')[1]));
+    ok(links.length === 12 && bad.length === 0, `${view}: every chip and chain box opens its pillar in the Guide (${links.length}, bad: ${bad})`);
+    await page.click('[data-theme-set="dark"]'); ok(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', `${view}: theme switch works`);
+    log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
+    const nojs = await browser.newContext({ javaScriptEnabled: false }); const np = await nojs.newPage(); await np.goto(`${base}/${view}/`);
+    ok(await np.locator('[data-row]:visible').count() === 4 && !(await np.locator('[data-step-bar]').isVisible()), `${view}: without script every lookup shows and the step bar stays hidden`);
+    await nojs.close();
+    const ph = await open(view, { width: 375, height: 800 });
+    { const sw = await sideways(ph.page); ok(sw.over <= 1, `${view}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
+    ph.log.forEach((l) => failures.push(`${view} (phone): ${l}`)); await ph.close();
+    for (const scheme of ['light', 'dark']) {
+      const a = await open(view, { scheme }); await a.page.click(`[data-theme-set="${scheme}"]`); await a.page.click('[data-step-all]');
+      const res = await new AxeBuilder({ page: a.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const v = res.violations.filter((x) => ['serious', 'critical'].includes(x.impact));
+      ok(v.length === 0, `${view} ${scheme}: axe ${v.map((x) => `${x.id}(${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
+      await a.close();
+    }
+  }
+  for (const [view, play] of [['guide', '/plays/history/'], ['plain', '/plays/history/'], ['es/guide', '/es/plays/history/']]) {
+    const { page, close } = await open(view);
+    const hrefs = await page.locator('#trunk [data-play-link], #adrs [data-play-link]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    ok(hrefs.length === 2 && hrefs.every((h) => h.endsWith(play)), `${view}: trunk and ADRs link to the play (${hrefs})`);
+    ok(await page.locator('#gates [data-play-link]').count() === 0, `${view}: a pillar no play names shows no play link`);
+    await close();
+  }
+});
+
 task('overview', 'overview', 30328, async () => {
   const guideIds = await (async () => { const { page, close } = await open('guide'); const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id)); await close(); return new Set(ids); })();
   // the authored result and its authored split, read from the source the renderer reads: the painted lines below

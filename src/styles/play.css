@@ -1,0 +1,63 @@
+/* A play (renderers/play/PlayPage.astro). Builds on method.css: the same top bar, eyebrows and serif heads.
+   Everything here is a picture of the argument: a hero line, a lookup grid, a chain, two lists, one test. */
+.play .swipe{background:var(--marker);color:var(--ink);padding:0 .2em;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.p-hero{display:flex;flex-direction:column;gap:18px;margin-bottom:clamp(40px,7vw,80px)}
+.p-hero h1{max-width:18ch}
+.p-lede{margin:0;font-size:clamp(17px,1.6vw,19px);line-height:1.55;color:var(--tx2);max-width:52ch}
+.p-note{margin:0;font:500 12px/1.4 var(--font-mono);color:var(--tx3)}
+.play .m-sec{display:flex;flex-direction:column;gap:18px}
+.play .m-sec h2{font-size:clamp(26px,3.6vw,40px);line-height:1.12;max-width:24ch;text-wrap:balance}
+
+/* lookups: one row per step, two lanes across */
+.p-steps{display:flex;flex-wrap:wrap;gap:8px}
+.p-steps button{display:inline-flex;gap:8px;align-items:center;padding:9px 13px;font:500 13px/1 var(--font-mono);color:var(--tx2);background:var(--bg);border:1px solid var(--line-2);border-radius:999px;cursor:pointer}
+.p-steps button span{color:var(--amb)}
+.p-steps button[aria-pressed="true"]{border-color:var(--tx);color:var(--tx);box-shadow:2px 3px 0 var(--shadow)}
+.p-steps .p-all{margin-left:auto}
+.p-look{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:28px}
+.p-row h3{font:500 13px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin:0 0 10px;display:flex;gap:10px;align-items:center}
+.p-row h3 .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid var(--amb);color:var(--amb);border-radius:2px}
+.p-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.p-lane{min-width:0;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line-2);background:var(--surface);border-radius:10px 3px 10px 3px;padding:14px;box-shadow:3px 4px 0 var(--shadow)}
+.p-lane-h{font:600 11px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+.p-long .p-lane-h{color:var(--amb)} .p-trunk .p-lane-h{color:var(--acc)}
+.p-term{margin:0;padding:12px 14px;background:var(--tx);color:var(--bg);border-radius:6px;font:400 12.5px/1.6 var(--font-mono);overflow-x:auto;min-height:7.4em;white-space:pre}
+.p-term .cmd{font-weight:600} .p-term .cmt{opacity:.62}
+.p-says{margin:0;font:600 22px/1.2 var(--font-hand,'Caveat'),cursive;color:var(--amb)}
+.p-trunk .p-says{color:var(--acc)}
+.p-meter{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p-meter .k{font:500 10.5px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
+.p-meter .cells{display:inline-flex;gap:4px}
+.p-meter i{width:24px;height:9px;border-radius:2px;background:var(--line-2)}
+.p-trunk .p-meter i.on{background:var(--acc)}
+
+/* the chain: four boxes, one arrow between each, each with what goes missing without it */
+.p-chain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+.p-chain li{min-width:0;display:flex;flex-direction:column;gap:8px;position:relative}
+.p-chain li:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:26px;font:700 22px/1 var(--font-mono);color:var(--amb)}
+.p-chain .box{display:flex;flex-direction:column;gap:4px;padding:14px;border:1.5px solid var(--tx);border-radius:10px 3px 10px 3px;background:var(--bg);color:var(--tx);text-decoration:none;box-shadow:3px 4px 0 var(--shadow)}
+.p-chain .box:hover{border-color:var(--acc)}
+.p-chain .k{font:500 10.5px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.p-chain b{font-size:18px;line-height:1.25}
+.p-chain .s{font-size:14.5px;color:var(--tx2)}
+.p-chain .without{font-size:14px;color:var(--amb)}
+.p-chain .without .l{font-weight:600}
+
+/* gains: two short lists */
+.p-gains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.p-gains .col{min-width:0;border:1px solid var(--line-2);background:var(--surface);border-radius:10px 3px 10px 3px;padding:18px 20px}
+.p-gains h3{font:500 11px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.p-gains ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:17px;line-height:1.45}
+
+.p-big{margin:0;font-family:var(--font-serif);font-weight:600;font-size:clamp(30px,4.6vw,52px);line-height:1.1;max-width:20ch;text-wrap:balance}
+.p-more{margin-top:clamp(48px,8vw,96px);padding-top:28px;border-top:1px dashed var(--line-2);display:flex;flex-direction:column;gap:14px}
+.p-more h2{font-size:24px}
+
+@media (max-width:719px){
+  .p-lanes,.p-gains{grid-template-columns:minmax(0,1fr)}
+  .p-chain{grid-template-columns:minmax(0,1fr);gap:30px}
+  .p-chain li:not(:last-child)::after{content:"↓";right:auto;left:18px;top:auto;bottom:-27px}
+  .p-steps .p-all{margin-left:0}
+}
+.p-steps[hidden],.p-row[hidden]{display:none}
+.play .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

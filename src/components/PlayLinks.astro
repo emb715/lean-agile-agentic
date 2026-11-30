@@ -1,0 +1,13 @@
+---
+// The plays a pillar takes part in, as one line under its value card: a way out of the single pillar into the
+// argument it makes together with others. Renders nothing for a pillar no play names.
+import { loadPlays } from '../lib/data';
+import { ui, fmt, playHref, type Locale } from '../i18n';
+interface Props { id: string; locale?: Locale }
+const { id, locale = 'en' } = Astro.props;
+const t = ui(locale);
+const plays = loadPlays(locale).filter((p) => p.pillars.includes(id));
+---
+{plays.length > 0 && (
+  <p class="playlinks">{plays.map((p) => <a href={playHref(locale, p.id)} data-play-link={p.id}>{fmt(t.playOpen, { title: p.title })} →</a>)}</p>
+)}

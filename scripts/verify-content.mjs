@@ -110,6 +110,19 @@ for (const r of principles.rules) {
   }
 }
 
+// --- plays: every pillar a play names exists, its chain is made of those pillars, and no lookup claims more
+// links recovered than the chain has (the meter would overflow, and the drawing would lie)
+for (const pl of data('content/data/plays.yaml').plays) {
+  for (const id of pl.pillars) ok(ids.includes(id), `plays.yaml: ${pl.id} names "${id}", which is not a pillar`);
+  const chain = pl.chain.links.map((c) => c.pillar);
+  for (const id of chain) ok(pl.pillars.includes(id), `plays.yaml: ${pl.id}'s chain links "${id}", which the play does not list in pillars`);
+  for (const s of pl.question.steps) for (const lane of ['long', 'trunk']) {
+    const got = s[lane]?.got;
+    ok(Number.isInteger(got) && got >= 0 && got <= chain.length, `plays.yaml: ${pl.id} step ${s.id} (${lane}) recovers ${got} links, want 0-${chain.length}`);
+    ok(typeof s[lane]?.out === 'string' && typeof s[lane]?.says === 'string', `plays.yaml: ${pl.id} step ${s.id} (${lane}) needs out and says`);
+  }
+}
+
 // --- the Spanish site must not fall back to English for a whole file
 // mergeLocale falls back key by key, so a missing overlay is invisible at runtime and at build: the page simply
 // renders in English. ENGLISH_ONLY is the escape hatch, and wanting one should be a deliberate edit here.
