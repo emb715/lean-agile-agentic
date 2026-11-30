@@ -20,6 +20,12 @@ value:
   agent: 'It loads only what a task needs, from where it is cheapest to load.'
   notice: 'Fewer "where is that written?" questions. Steering files stay small.'
   without: 'The same fact in three places, each a little different.'
+case:
+  title: '"What is our retry policy?"'
+  rows:
+    - { k: 'Where it is written', without: 'AGENTS.md, a wiki page and a Slack thread', with: 'One ADR, linked from the index' }
+    - { k: 'Which one is right', without: 'They disagree', with: 'There is only one' }
+    - { k: 'Cost to every session', without: 'Loaded whether needed or not', with: 'Loaded only when `src/cart/**` is touched' }
 guide:
   why:
     label: filing, not forgetting

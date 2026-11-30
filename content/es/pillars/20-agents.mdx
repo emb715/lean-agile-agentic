@@ -1,6 +1,6 @@
 ---
 id: agents
-sourceHash: 81824085c2c3
+sourceHash: 6b39a39622b4
 tierLabel: Agentes
 name: Agentes Dedicados y un Orquestador
 short: Agentes y orquestación
@@ -16,6 +16,12 @@ value:
   agent: 'Cada agente ve solo su dominio, así que su contexto se mantiene chico y preciso.'
   notice: 'La sesión principal se mantiene corta. Los agentes especialistas devuelven resúmenes.'
   without: 'Un solo agente cargando todo a la vez, y perdiendo el hilo a la mitad.'
+case:
+  title: 'Un cambio toca la API, la UI y la documentación'
+  rows:
+    - { k: 'Quién lo lleva', without: 'Una sesión con las tres cosas en contexto', with: 'Un orquestador y tres agentes por dominio' }
+    - { k: 'Contexto principal', without: 'Se llena a la mitad', with: 'Solo guarda resúmenes' }
+    - { k: 'Resultado', without: 'La parte de documentación sale apurada', with: 'Cada parte la hace un agente que la conoce' }
 guide:
   why:
     label: el ruido se queda dentro

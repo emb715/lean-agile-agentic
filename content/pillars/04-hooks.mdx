@@ -25,6 +25,12 @@ value:
   agent: 'It gets told at the moment it breaks a rule, with the reason, and can correct course.'
   notice: 'The same review comment stops coming back. Rules leave AGENTS.md and become scripts.'
   without: 'A rule written in the steering doc, followed most of the time, and skipped the time it mattered.'
+case:
+  title: '"Never edit generated files" is written in AGENTS.md'
+  rows:
+    - { k: 'The rule lives in', without: 'A sentence the agent may skip', with: 'A PreToolUse hook on `generated/**`' }
+    - { k: 'The agent edits one', without: 'Nobody notices until the next codegen wipes it', with: 'Blocked, with the reason, before the write' }
+    - { k: 'In review', without: 'The same comment, again', with: 'Nothing to say' }
 guide:
   why:
     label: start with one

@@ -1,6 +1,6 @@
 ---
 id: sessions
-sourceHash: 418a6abd8eb3
+sourceHash: c31f3e4dcbe9
 tierLabel: Higiene de sesión
 name: Sesiones y traspasos
 short: Sesiones y traspasos
@@ -16,6 +16,12 @@ value:
   agent: 'Una sesión nueva retoma el trabajo y sus motivos desde el issue.'
   notice: 'Los traspasos son una nota corta en el issue, no una transcripción pegada.'
   without: 'Conversaciones largas que nadie puede retomar, y decisiones perdidas al cerrar la ventana.'
+case:
+  title: 'Una sesión se queda sin contexto a mitad de la tarea'
+  rows:
+    - { k: 'Qué sobrevive', without: 'Una transcripción larga que nadie lee', with: 'El plan y los motivos en el issue' }
+    - { k: 'La sesión siguiente', without: 'Reproduce la conversación', with: 'Lee el issue y sigue' }
+    - { k: 'Decisiones', without: 'Se pierden con la ventana', with: 'Quedan registradas donde vive el trabajo' }
 guide:
   why:
     label: la función forzante

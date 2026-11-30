@@ -65,6 +65,10 @@ for (const list of [en, es]) {
     }
   }
 }
+// --- every pillar has a worked case, in both languages; it is a table of two to four rows (the schema holds the sizes)
+for (const list of [en, es]) for (const { f, fm } of list) {
+  ok(fm.case?.title && Array.isArray(fm.case?.rows), `${f}: no worked case; every pillar shows one situation without it and with it`);
+}
 ok(es.length === en.length, `content/es/pillars has ${es.length} pillars, English has ${en.length}`);
 
 // --- the two groupings must account for every pillar exactly once

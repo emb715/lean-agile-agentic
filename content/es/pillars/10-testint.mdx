@@ -1,6 +1,6 @@
 ---
 id: testint
-sourceHash: 24f4ac9f8262
+sourceHash: eb9576c95293
 tierLabel: Cumplimiento
 name: Integridad de pruebas y autoverificación
 short: Integridad de pruebas
@@ -16,6 +16,12 @@ value:
   agent: 'No puede llegar a verde aflojando un test, así que arregla el código.'
   notice: 'Un cambio que debilita un test falla solo, antes de la revisión.'
   without: 'Un test reescrito en silencio para que pase, y un bug que sale con el badge en verde.'
+case:
+  title: 'Un test falla y el agente quiere verde'
+  rows:
+    - { k: 'Lo más fácil', without: 'Aflojar la aserción', with: 'Arreglar el código' }
+    - { k: 'Qué lo frena', without: 'Nada; tal vez la revisión', with: 'Un check falla cuando se debilita un test' }
+    - { k: 'El bug', without: 'Sale con el badge en verde', with: 'Nunca sale del branch' }
 guide:
   why:
     label: la idea central

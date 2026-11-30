@@ -49,6 +49,12 @@ value:
   agent: 'Clear limits it cannot widen, so it can work fast inside them.'
   notice: 'Risky paths ask first. The agent''s actions show up under its own identity.'
   without: 'An agent with your credentials, able to touch anything you can.'
+case:
+  title: 'An agent decides a migration needs a new table'
+  rows:
+    - { k: 'Who may run it', without: 'Whoever holds the shell, the agent included', with: 'The migration path is ask-first' }
+    - { k: 'Credentials', without: 'The developer''s own, full access', with: 'The agent''s own identity, scoped' }
+    - { k: 'Afterwards', without: '"Who dropped that column?"', with: 'The audit log names the agent and the approver' }
 guide:
   why:
     label: the whole point

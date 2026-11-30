@@ -1,6 +1,6 @@
 ---
 id: adrs
-sourceHash: 529b30776fb2
+sourceHash: fcc97e865d3d
 tierLabel: Memoria
 name: Documentación Lean y ADR
 short: Docs Lean y ADR
@@ -16,6 +16,12 @@ value:
   agent: 'Carga solo las decisiones que gobiernan los archivos que toca, y ve lo que se descartó.'
   notice: 'Menos hilos de "¿y por qué no simplemente…?". Quien llega lee el índice en vez de preguntar.'
   without: 'Una idea descartada vuelve el trimestre siguiente, y el equipo la discute otra vez desde cero.'
+case:
+  title: 'Alguien propone reemplazar la cola por cron'
+  rows:
+    - { k: 'Qué encuentra', without: 'Nada escrito; el debate vuelve a empezar', with: 'El ADR 0012, con cron como descartado' }
+    - { k: 'El contexto del agente', without: 'Todos los documentos de la wiki', with: 'Solo las líneas del índice para `src/jobs/**`' }
+    - { k: 'Resultado', without: 'Una semana de reuniones', with: 'Cinco minutos de lectura' }
 guide:
   why:
     label: ¿por qué solo anexar?

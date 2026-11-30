@@ -25,6 +25,12 @@ value:
   agent: 'Each agent sees only its own domain, so its context stays small and sharp.'
   notice: 'The main session stays short. Specialist agents report back with summaries.'
   without: 'One agent holding everything at once, and losing track halfway.'
+case:
+  title: 'A change touches the API, the UI and the docs'
+  rows:
+    - { k: 'Who holds it', without: 'One session with all three in context', with: 'An orchestrator and three domain agents' }
+    - { k: 'Main context', without: 'Fills up halfway through', with: 'Holds summaries only' }
+    - { k: 'Result', without: 'The docs step gets rushed', with: 'Each part done by an agent that knows it' }
 guide:
   why:
     label: noise stays inside

@@ -1,6 +1,6 @@
 ---
 id: metrics
-sourceHash: 62f99fc08bee
+sourceHash: e8f471261ab0
 tierLabel: Medición
 name: Métricas y evals
 short: Métricas y evals
@@ -16,6 +16,12 @@ value:
   agent: 'Su autonomía puede crecer en una ruta donde su trabajo rara vez hay que rehacerlo.'
   notice: 'Los arreglos posteriores se cuentan. Las discusiones sobre los agentes parten de datos.'
   without: 'Opiniones sobre si los agentes ayudan, y ninguna forma de zanjarlas.'
+case:
+  title: 'La dirección pregunta si los agentes valen la pena'
+  rows:
+    - { k: 'La respuesta', without: 'Anécdotas', with: 'Tasa de arreglos posteriores en una ventana fija' }
+    - { k: 'Decisiones de autonomía', without: 'Intuición', with: 'Ganadas por ruta, con registro' }
+    - { k: 'El trimestre siguiente', without: 'El mismo debate', with: 'Una tendencia con la que comparar' }
 guide:
   why:
     label: combina la evidencia

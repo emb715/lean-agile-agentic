@@ -37,6 +37,12 @@ value:
   agent: 'Low-risk changes move fast. High-risk ones get a person, by rule.'
   notice: 'Bots take the cheap review rounds. People read the diffs that matter.'
   without: 'Every PR reviewed the same way, so the risky ones get the same quick look.'
+case:
+  title: 'Two PRs arrive: a typo fix and an auth change'
+  rows:
+    - { k: 'Review effort', without: 'Same quick look for both', with: 'Bots clear the typo; a person reads auth' }
+    - { k: 'Agent autonomy', without: 'Same for both', with: 'High on docs, ask-first on auth' }
+    - { k: 'Where attention goes', without: 'Spread thin', with: 'To the change that can hurt' }
 guide:
   why:
     label: cheap rounds first

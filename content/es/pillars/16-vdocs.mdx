@@ -1,6 +1,6 @@
 ---
 id: vdocs
-sourceHash: bad00c67b096
+sourceHash: 3cef9e4ef2a3
 tierLabel: Contexto
 name: Documentación versionada, no skills de stack
 short: Documentación versionada
@@ -16,6 +16,12 @@ value:
   agent: 'Lee la documentación de la versión que usas, no de la que recuerda.'
   notice: 'Menos llamadas a métodos que se renombraron o eliminaron.'
   without: 'Código muy seguro de sí contra una API que cambió hace un par de releases.'
+case:
+  title: 'El agente escribe un router para una librería que actualizaste'
+  rows:
+    - { k: 'De dónde saca los datos', without: 'Su memoria de una versión vieja', with: 'La documentación de la versión instalada' }
+    - { k: 'El código', without: 'Llama a un método que se eliminó', with: 'Usa la API actual' }
+    - { k: 'Quién se entera', without: 'El build, o un usuario', with: 'Nadie tiene que enterarse' }
 guide:
   why:
     label: las copias derivan

@@ -1,6 +1,6 @@
 ---
 id: where
-sourceHash: 631707efd2f1
+sourceHash: cb0d7f333ff4
 tierLabel: Guía de decisión
 name: ¿Dónde vive este hecho?
 short: ¿Dónde vive un hecho?
@@ -16,6 +16,12 @@ value:
   agent: 'Carga solo lo que una tarea necesita, desde donde es más barato cargarlo.'
   notice: 'Menos preguntas de "¿dónde está escrito eso?". Los archivos de steering se mantienen chicos.'
   without: 'El mismo dato en tres lugares, cada uno un poco distinto.'
+case:
+  title: '"¿Cuál es nuestra política de reintentos?"'
+  rows:
+    - { k: 'Dónde está escrita', without: 'AGENTS.md, una página de la wiki y un hilo de Slack', with: 'Un ADR, enlazado desde el índice' }
+    - { k: 'Cuál es la correcta', without: 'No coinciden', with: 'Hay una sola' }
+    - { k: 'Costo para cada sesión', without: 'Se carga se necesite o no', with: 'Se carga solo cuando se toca `src/cart/**`' }
 guide:
   why:
     label: archivar, no olvidar

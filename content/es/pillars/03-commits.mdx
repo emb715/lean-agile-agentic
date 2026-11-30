@@ -1,6 +1,6 @@
 ---
 id: commits
-sourceHash: c889723abf43
+sourceHash: cd7b9869c1a5
 tierLabel: Higiene
 name: Convenciones de Commits
 short: Convenciones de commits
@@ -16,6 +16,12 @@ value:
   agent: 'Puede reconstruir por qué cambió el código desde `git log`, en lugar de adivinarlo a partir del diff.'
   notice: 'Cada commit dice su tipo y su alcance. El changelog aparece solo cuando haces un release.'
   without: '`fix 2` y `try again`, y alguien escribiendo las release notes a mano, de memoria.'
+case:
+  title: 'Día de release de la versión 2.4'
+  rows:
+    - { k: 'El historial', without: '`wip`, `fix 2`, `try again`', with: '`feat(invoice): …`, `fix(cart): …`' }
+    - { k: 'Release notes', without: 'Alguien las escribe de memoria', with: 'release-please las arma a partir de los títulos' }
+    - { k: 'Un cambio incompatible', without: 'Lo encuentra un cliente', with: 'Marcado con `!`, sube la versión mayor' }
 guide:
   why:
     label: sin excepciones

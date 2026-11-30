@@ -33,6 +33,12 @@ value:
   agent: 'It reads the code that is shipping today, not a fork that drifted last week.'
   notice: 'PRs merge within a couple of days. Unfinished work hides behind a flag. A release is a tag.'
   without: 'The agent edits a function that main renamed days ago, and the review is one giant diff.'
+case:
+  title: 'One two-week feature, carried two ways'
+  rows:
+    - { k: 'Merges', without: 'One, on day 14', with: 'Five, as each slice is done' }
+    - { k: 'Lines per review', without: 'About 1,800', with: 'About 350' }
+    - { k: 'A rename on main', without: 'Missed until review', with: 'Picked up in the next slice' }
 guide:
   why:
     label: why so short?

@@ -1,6 +1,6 @@
 ---
 id: tracker
-sourceHash: dee8cf651d02
+sourceHash: 20a3b9969f69
 tierLabel: Planificación
 name: 'Flujo Lean: de issues a hoja de ruta'
 short: De issues a hoja de ruta
@@ -16,6 +16,12 @@ value:
   agent: 'Arranca desde una spec con checks que puede correr, no desde un párrafo en una ventana de chat.'
   notice: 'Cada PR enlaza a su issue. El scope creep aparece como un issue nuevo, no como un diff más grande.'
   without: 'La spec vive en una sola laptop, y la revisión discute qué era lo que se pidió.'
+case:
+  title: '"Agregar facturas por uso"'
+  rows:
+    - { k: 'Dónde está la spec', without: 'Un mensaje de chat y un archivo de notas local', with: 'Un issue, enlazado desde cada PR' }
+    - { k: 'Aceptación', without: '"Se ve bien"', with: 'Checks que un agente puede correr' }
+    - { k: 'Tamaño', without: 'Un PR enorme', with: 'Tres issues bajo un milestone' }
 guide:
   why:
     label: invisible de otro modo

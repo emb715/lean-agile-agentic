@@ -23,6 +23,12 @@ value:
   agent: 'It starts each session with the few rules that matter, not a manual it skims.'
   notice: 'AGENTS.md stays short. Rules that can be scripts move out of it.'
   without: 'A long steering file the agent half-follows, and nobody knows which half.'
+case:
+  title: 'A new rule lands in a 400-line AGENTS.md'
+  rows:
+    - { k: 'Where the rule goes', without: 'Line 380, under a heading nobody reads', with: 'A hook, or one line in a short file' }
+    - { k: 'Next session', without: 'The agent skims and misses it', with: 'The agent reads every line' }
+    - { k: 'A month later', without: 'Three rules contradict each other', with: 'The drift check flags the stale one' }
 guide:
   why:
     label: why 200?

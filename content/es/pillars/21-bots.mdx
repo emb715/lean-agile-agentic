@@ -1,6 +1,6 @@
 ---
 id: bots
-sourceHash: cd8e2f8c216d
+sourceHash: 2873b6ee1bc5
 tierLabel: Revisión
 name: Revisión de PR y Autonomía del Agente, por Impacto
 short: Revisión de PR y autonomía
@@ -16,6 +16,12 @@ value:
   agent: 'Los cambios de bajo riesgo avanzan rápido. Los de alto riesgo pasan por una persona, por regla.'
   notice: 'Los bots se llevan las rondas de revisión baratas. Las personas leen los diffs que importan.'
   without: 'Cada PR revisado igual, así que los riesgosos reciben la misma mirada rápida.'
+case:
+  title: 'Llegan dos PRs: un arreglo de tipeo y un cambio de autenticación'
+  rows:
+    - { k: 'Esfuerzo de revisión', without: 'La misma mirada rápida para los dos', with: 'Los bots despachan el tipeo; una persona lee auth' }
+    - { k: 'Autonomía del agente', without: 'La misma para los dos', with: 'Alta en docs, pedir permiso en auth' }
+    - { k: 'A dónde va la atención', without: 'Repartida de más', with: 'Al cambio que puede hacer daño' }
 guide:
   why:
     label: primero las rondas baratas

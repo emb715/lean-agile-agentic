@@ -29,6 +29,12 @@ value:
   agent: 'Its instructions keep matching the repo, so it is not misled by stale files.'
   notice: 'A scheduled check flags drift. Stale rules get fixed, not discovered.'
   without: 'Steering files that describe last year''s repo, followed faithfully.'
+case:
+  title: 'A script referenced in AGENTS.md was deleted'
+  rows:
+    - { k: 'Who notices', without: 'An agent, by failing', with: 'The weekly drift check' }
+    - { k: 'When', without: 'Weeks later', with: 'Within a week' }
+    - { k: 'The fix', without: 'Whoever trips on it', with: 'A PR the check opens' }
 guide:
   why:
     label: or it describes a ghost

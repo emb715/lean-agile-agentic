@@ -1,6 +1,6 @@
 ---
 id: arch
-sourceHash: 976c23d0e7cb
+sourceHash: 215e7c92f73e
 tierLabel: Cumplimiento
 name: La arquitectura como compuerta
 short: La arquitectura como compuerta
@@ -16,6 +16,12 @@ value:
   agent: 'Conoce el límite en el momento en que lo cruza, no en la revisión.'
   notice: 'Las reglas de capas viven en un linter. Las discusiones de límites salen de la revisión.'
   without: 'Un import de atajo por aquí y por allá, hasta que las capas existen solo en el diagrama.'
+case:
+  title: 'La capa de UI importa el cliente de base de datos'
+  rows:
+    - { k: 'Quién lo nota', without: 'Quien revisa, si mira', with: 'El linter, al guardar' }
+    - { k: 'Cuándo', without: 'Días después, en la revisión', with: 'Antes del commit' }
+    - { k: 'Al cabo de un año', without: 'Las capas existen solo en el diagrama', with: 'Las capas se sostienen' }
 guide:
   why:
     label: compuertas, aplicadas al diseño

@@ -1,6 +1,6 @@
 ---
 id: meta
-sourceHash: de7c8fb6ee4d
+sourceHash: 56c856c89131
 tierLabel: Mantenimiento
 name: Metaframework y verificaciones de desviación
 short: Metaframework y desviación
@@ -16,6 +16,12 @@ value:
   agent: 'Sus instrucciones siguen coincidiendo con el repo, así que los archivos viejos no lo engañan.'
   notice: 'Un check programado marca la desviación. Las reglas viejas se arreglan, no se descubren.'
   without: 'Archivos de steering que describen el repo del año pasado, seguidos al pie de la letra.'
+case:
+  title: 'Se borró un script que AGENTS.md menciona'
+  rows:
+    - { k: 'Quién lo nota', without: 'Un agente, al fallar', with: 'El check semanal de desviación' }
+    - { k: 'Cuándo', without: 'Semanas después', with: 'Dentro de la semana' }
+    - { k: 'El arreglo', without: 'Quien tropiece con él', with: 'Un PR que abre el check' }
 guide:
   why:
     label: o describe un fantasma

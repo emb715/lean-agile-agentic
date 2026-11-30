@@ -27,6 +27,12 @@ value:
   agent: 'It cannot reach green by loosening a test, so it fixes the code instead.'
   notice: 'A change that weakens a test fails on its own, before review.'
   without: 'A test quietly rewritten to pass, and a bug that ships with a green badge.'
+case:
+  title: 'A test fails and the agent wants green'
+  rows:
+    - { k: 'Easiest move', without: 'Loosen the assertion', with: 'Fix the code' }
+    - { k: 'What stops it', without: 'Nothing; review might', with: 'A check fails when a test is weakened' }
+    - { k: 'The bug', without: 'Ships with a green badge', with: 'Never leaves the branch' }
 guide:
   why:
     label: the whole idea

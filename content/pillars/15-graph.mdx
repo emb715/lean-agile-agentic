@@ -41,6 +41,12 @@ value:
   agent: 'It asks who calls what and gets a short answer, instead of reading whole files.'
   notice: 'Less context spent on searching. Answers point at the exact symbol.'
   without: 'An agent reading file after file to find one caller, and paying for every line.'
+case:
+  title: '"Who calls `applyDiscount`?" in a large repo'
+  rows:
+    - { k: 'How the agent answers', without: 'Reads 40 files with grep hits', with: 'One query to the index' }
+    - { k: 'Context spent', without: 'Most of the window', with: 'A short list of call sites' }
+    - { k: 'Accuracy', without: 'Misses the dynamic import', with: 'Finds every reference the index knows' }
 guide:
   why:
     label: why not grep?

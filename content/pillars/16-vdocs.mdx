@@ -29,6 +29,12 @@ value:
   agent: 'It reads the docs for the version you run, not the one it remembers.'
   notice: 'Fewer calls to methods that were renamed or removed.'
   without: 'Confident code against an API that changed two releases ago.'
+case:
+  title: 'The agent writes a router for a library you upgraded'
+  rows:
+    - { k: 'Where its facts come from', without: 'Its memory of an older version', with: 'The docs for the installed version' }
+    - { k: 'The code', without: 'Calls a method that was removed', with: 'Uses the current API' }
+    - { k: 'Who finds out', without: 'The build, or a user', with: 'Nobody has to' }
 guide:
   why:
     label: copies drift

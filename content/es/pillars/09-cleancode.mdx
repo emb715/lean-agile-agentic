@@ -1,6 +1,6 @@
 ---
 id: cleancode
-sourceHash: e512f1ea493e
+sourceHash: e8f120fa63e5
 tierLabel: Higiene
 name: Código limpio y comentarios
 short: Código limpio y comentarios
@@ -16,6 +16,12 @@ value:
   agent: 'Comentarios en los que puede confiar, porque dicen por qué y no qué.'
   notice: 'Menos comentarios, y los que quedan valen la pena. Ningún ID de ticket en el código.'
   without: 'Comentarios que repiten el código y se pudren, y enlaces a tickets que ya no existen.'
+case:
+  title: 'Un agente arregla un bug de redondeo'
+  rows:
+    - { k: 'El comentario que agrega', without: '`// round the total`', with: '`// banks round half-even; see ADR 0011`' }
+    - { k: 'Referencia al ticket', without: '`// PROJ-482` en el código', with: 'En el pie del commit' }
+    - { k: 'Seis meses después', without: 'El ticket está archivado; el comentario no apunta a nada', with: 'El motivo sigue ahí' }
 guide:
   why:
     label: ¿por qué sin IDs de tickets?

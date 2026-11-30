@@ -31,7 +31,7 @@ for (const t of files) {
       if (g.mark) ok(es.fm.rule.includes(g.mark), `${rel}: guide.mark "${g.mark}" is not inside the translated rule, so nothing is highlighted`);
       if (g.pointer) ok(!/\b(abajo|arriba|al pie|below|above)\b/i.test(g.pointer), `${rel}: guide.pointer should say what is inside, not a direction ("${g.pointer}")`);
       ok(Boolean(es.fm.name && es.fm.short && es.fm.blurb && es.fm.rule && es.fm.goal), `${rel}: missing name, short, blurb, rule or goal`);
-      for (const k of ['why', 'detailLabel', 'value']) ok((en.fm[k] === undefined) === (es.fm[k] === undefined), `${rel}: ${k} present in only one language`);
+      for (const k of ['why', 'detailLabel', 'value', 'case']) ok((en.fm[k] === undefined) === (es.fm[k] === undefined), `${rel}: ${k} present in only one language`);
     }
   } else {
     const en = yaml.load(enRaw); const es = yaml.load(raw);

@@ -1,6 +1,6 @@
 ---
 id: permissions
-sourceHash: 149563cc8cbd
+sourceHash: c533da57fe9d
 tierLabel: Radio de impacto
 name: Permisos y radio de impacto
 short: Permisos y radio de impacto
@@ -16,6 +16,12 @@ value:
   agent: 'Límites claros que no puede ampliar, así que puede trabajar rápido dentro de ellos.'
   notice: 'Las rutas riesgosas preguntan primero. Las acciones del agente aparecen con su propia identidad.'
   without: 'Un agente con tus credenciales, capaz de tocar todo lo que tú puedes.'
+case:
+  title: 'Un agente decide que una migración necesita una tabla nueva'
+  rows:
+    - { k: 'Quién puede correrla', without: 'Quien tenga la terminal, agente incluido', with: 'La ruta de migraciones pide permiso primero' }
+    - { k: 'Credenciales', without: 'Las del desarrollador, acceso total', with: 'La identidad propia del agente, acotada' }
+    - { k: 'Después', without: '"¿Quién borró esa columna?"', with: 'El log de auditoría nombra al agente y a quien aprobó' }
 guide:
   why:
     label: la idea central

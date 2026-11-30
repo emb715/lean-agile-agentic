@@ -31,6 +31,12 @@ value:
   agent: 'It can prepare a release, but it cannot ship one alone.'
   notice: 'Deploys wait for an approval. Stopping one is a drill, not an improvisation.'
   without: 'An agent deploying at night, and nobody sure how to stop it.'
+case:
+  title: 'A bad release goes out at 18:00'
+  rows:
+    - { k: 'Who shipped it', without: 'An agent, on merge', with: 'An agent prepared it; a person approved it' }
+    - { k: 'Stopping it', without: 'Search for the right runbook', with: 'A rehearsed kill switch, one command' }
+    - { k: 'Stopping the agent', without: 'Unclear', with: 'Its token is revoked the same way' }
 guide:
   why:
     label: rehearse it

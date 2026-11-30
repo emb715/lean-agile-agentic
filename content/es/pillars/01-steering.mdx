@@ -1,6 +1,6 @@
 ---
 id: steering
-sourceHash: c607714784de
+sourceHash: 04ab18a1e7ab
 tierLabel: Guía
 name: 'Documentos guía: AGENTS.md'
 short: Documentos guía
@@ -16,6 +16,12 @@ value:
   agent: 'Arranca cada sesión con las pocas reglas que importan, no con un manual que lee por encima.'
   notice: 'AGENTS.md se mantiene corto. Las reglas que pueden ser scripts salen de ahí.'
   without: 'Un archivo de steering largo que el agente sigue a medias, y nadie sabe qué mitad.'
+case:
+  title: 'Una regla nueva cae en un AGENTS.md de 400 líneas'
+  rows:
+    - { k: 'Dónde va la regla', without: 'Línea 380, bajo un título que nadie lee', with: 'Un hook, o una línea en un archivo corto' }
+    - { k: 'Sesión siguiente', without: 'El agente lee por encima y se la saltea', with: 'El agente lee cada línea' }
+    - { k: 'Un mes después', without: 'Tres reglas se contradicen', with: 'El check de desviación marca la vieja' }
 guide:
   why:
     label: ¿por qué 200?

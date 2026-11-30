@@ -299,3 +299,13 @@ a[target="_blank"]:hover::after{opacity:1}
 .dt .playlinks{margin:0;display:flex;flex-wrap:wrap;gap:8px}
 .dt .playlinks a{font:500 12.5px/1 'Geist Mono',monospace;color:var(--acc);border:1px solid var(--acc);padding:7px 11px;border-radius:999px;text-decoration:none}
 .dt .playlinks a:hover{background:var(--acc-bg)}
+/* A pillar's worked case (components/WorkedCase.astro): a folded three-column table, without and with. */
+.dt details.case{border:1px dashed var(--line-2);max-width:68ch}
+.dt details.case>summary{cursor:pointer;padding:11px 14px;font-size:15px;line-height:1.45;color:var(--tx);display:block}
+.dt details.case>summary .l{font:500 10.5px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-right:6px}
+.dt details.case>summary .inv{font:400 11px/1 'Geist Mono',monospace;color:var(--tx3);margin-left:6px;white-space:nowrap}
+.dt details.case .case-tw{border-bottom:0;margin:0 14px 14px}
+.dt details.case table{min-width:0;font-size:14.5px}
+.dt details.case tbody th{font:600 14px/1.45 var(--font-sans,'Geist Sans',system-ui,sans-serif);letter-spacing:0;text-transform:none;color:var(--tx2);white-space:normal;width:30%;border-top:1px solid var(--line);border-bottom:0;vertical-align:top;padding:11px 14px 11px 0}
+.dt details.case .cw-no{color:var(--amb)}
+.dt details.case .cw-yes{color:var(--acc)}
