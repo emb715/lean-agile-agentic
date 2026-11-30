@@ -10,7 +10,7 @@ import '../../styles/tokens.guide.css';
 import '../../styles/method.css';
 import '../../styles/play.css';
 import { themeInit } from '../../lib/theme';
-import { ui, viewHref, playHref, VIEWS, type Locale } from '../../i18n';
+import { ui, viewHref, playHref, playsHref, VIEWS, type Locale } from '../../i18n';
 import Document from '../../layouts/Document.astro';
 import { loadAll } from '../../lib/site';
 import { isTranslated, type Play } from '../../lib/data';
@@ -47,6 +47,7 @@ const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWit
     <main lang={copyLang}>
       {copyLang && <p class="m-untr" lang={locale}>{t.untranslated}</p>}
 
+      <a class="p-back" href={playsHref(locale)} data-plays-all>← {t.playsAll}</a>
       <header class="p-hero" data-slide="hero">
         <p class="m-eyebrow">{P.eyebrow} · {P.title}</p>
         <h1>{P.big} <span class="swipe">{P.swipe}</span></h1>
@@ -133,6 +134,7 @@ const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWit
       <footer class="p-more">
         <h2>{P.more}</h2>
         <PillsBase pillars={S.pillars} locale={locale} ids={P.pillars} bare />
+        <a class="p-back" href={playsHref(locale)}>← {t.playsAll}</a>
       </footer>
     </main>
   </div>

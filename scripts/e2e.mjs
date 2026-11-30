@@ -1246,6 +1246,36 @@ for (const P of PLAYS) task(`plays:${P.id}`, 'method', 9000, async () => {
     }
   }
 });
+// The list of plays: one card per play, in data order, each opening its play; the chips open the Guide; every
+// play and every pillar with a play links back to the list. Complete without script, no sideways scroll, axe clean.
+task('plays:index', 'method', 6000, async () => {
+  for (const [view, pre] of [['plays', ''], ['es/plays', '/es']]) {
+    const { page, log, close } = await open(view);
+    const cards = await page.locator('[data-play-card]').evaluateAll((cs) => cs.map((c) => [c.dataset.playCard, c.querySelector('h2 a').getAttribute('href')]));
+    ok(cards.map((c) => c[0]).join() === PLAYS.map((P) => P.id).join() && cards.every(([id, h]) => h === `${pre}/plays/${id}/`), `${view}: one card per play, each opening it (${cards})`);
+    ok(await page.locator('[data-play-card] a.pill').count() === PLAYS.reduce((n, P) => n + P.pillars.length, 0), `${view}: every card shows its pillars`);
+    ok((await page.locator('[data-lang]').getAttribute('href')) === (pre ? '/plays/' : '/es/plays/'), `${view}: the language switch stays on the list`);
+    await page.locator('[data-play-card] h2 a').first().click(); await page.waitForURL(`**${pre}/plays/${PLAYS[0].id}/`);
+    ok(await page.locator('a.p-back[data-plays-all]').getAttribute('href') === `${pre}/plays/`, `${view}: a play links back to the list`);
+    log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
+    const ph = await open(view, { width: 375, height: 800 });
+    { const sw = await sideways(ph.page); ok(sw.over <= 1, `${view}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
+    ph.log.forEach((l) => failures.push(`${view} (phone): ${l}`)); await ph.close();
+    for (const scheme of ['light', 'dark']) {
+      const a = await open(view, { scheme }); await a.page.click(`[data-theme-set="${scheme}"]`);
+      const res = await new AxeBuilder({ page: a.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const v = res.violations.filter((x) => ['serious', 'critical'].includes(x.impact));
+      ok(v.length === 0, `${view} ${scheme}: axe ${v.map((x) => `${x.id}(${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
+      await a.close();
+    }
+  }
+  for (const [view, pre] of [['guide', ''], ['plain', ''], ['es/guide', '/es']]) {
+    const { page, close } = await open(view);
+    const all = await page.locator('#trunk [data-plays-all]').getAttribute('href');
+    ok(all === `${pre}/plays/` && await page.locator('#gates [data-plays-all], #cleancode [data-plays-all]').count() === 1, `${view}: a pillar with a play also links to the list, one without shows nothing (${all})`);
+    await close();
+  }
+});
 // Each pillar links to exactly the plays that name it, in every view; a pillar no play names shows none.
 task('plays:links', 'method', 3000, async () => {
   const named = new Map(); for (const P of PLAYS) for (const id of P.pillars) named.set(id, [...(named.get(id) ?? []), P.id]);
@@ -1463,9 +1493,10 @@ task('overview', 'overview', 30328, async () => {
       ok(settled[0] === 'x mandatory' && settled[1] === false, `${view}: snap is back on once the track stops, so the arrows and native scroll still work (${settled.join(', ')})`);
       await track.evaluate((t) => { t.scrollLeft = 0; }); await page.waitForTimeout(200);
     }
-    const deeper = await page.locator('#deeper .links a').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), sw: a.getAttribute('data-switch') ?? '' })));
+    const deeper = await page.locator('#deeper .links a:not([data-plays-all])').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), sw: a.getAttribute('data-switch') ?? '' })));
     ok(deeper.length === 4 && deeper.every((l) => l.sw && new RegExp(`^(${view.startsWith('es') ? '/es' : ''}/(method|plain|guide|story)/)$`).test(l.href)), `${view}: the go-deeper links all land on a view (${deeper.map((l) => `${l.sw}:${l.href}`).join(', ')})`);
     ok(deeper.some((l) => l.sw === 'method'), `${view}: one go-deeper link switches to the Method view`);
+    ok((await page.locator('#deeper .links a[data-plays-all]').getAttribute('href')) === `${view.startsWith('es') ? '/es' : ''}/plays/`, `${view}: go-deeper also offers the list of plays`);
     // the swipe pair (--ov-swipe-ink on --ov-swipe-bg) dresses the result and the active sticker, and the
     // sticker's is 12px type, so it answers to 4.5:1. Measured as painted, in both themes.
     const swipe = () => page.evaluate(() => {

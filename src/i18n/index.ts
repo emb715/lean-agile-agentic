@@ -24,6 +24,7 @@ export const viewHref = (locale: Locale, view: View) => `${prefix(locale)}/${vie
 export const methodHref = (locale: Locale) => viewHref(locale, 'method');
 /** A play is not a view: it is one argument across several pillars, linked from those pillars, with no place in the view switch. */
 export const playHref = (locale: Locale, id: string) => `${prefix(locale)}/plays/${id}/`;
+export const playsHref = (locale: Locale) => `${prefix(locale)}/plays/`;
 /** The Story is one text in three looks. Each look has an address, so a look can be linked and shared; the toggle in the
  *  page swaps the look in place and rewrites the address to match, which is why the two can never disagree. */
 export type Look = 'night' | 'newspaper' | 'comic';
