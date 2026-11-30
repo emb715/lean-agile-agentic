@@ -1,6 +1,6 @@
 ---
 id: arch
-sourceHash: '9002781f7f1e'
+sourceHash: '192cd29ef201'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -69,3 +69,45 @@ static final ArchRule routesDoNotTouchRepos =
 ```
 
 <Small>Una vez que tus límites estén declarados, agrega el comando como `check:arch` y descomenta su línea en `scripts/validate.sh`. Luego elimina la línea correspondiente de AGENTS.md: una regla que una compuerta ya hace cumplir solo consume contexto de más y eventualmente contradirá a la compuerta.</Small>
+
+### Más allá: pruebas formales
+
+Un linter verifica la estructura. No ve el comportamiento. Para un núcleo chico y crítico, una prueba formal sí.
+
+| Paso | Verifica | Regla de ejemplo | Cubre |
+|---|---|---|---|
+| Texto en AGENTS.md | nada | los routes llaman a los services | lo que el agente recuerda |
+| Linter | estructura | los routes nunca importan repos | cada import |
+| Tests | comportamiento | un pedido reembolsado sigue reembolsado | los casos que escribiste |
+| Prueba en Lean 4 | comportamiento | un forbid siempre le gana a un permit | toda entrada posible |
+
+- **Las personas revisan** el teorema: unas pocas líneas de especificación.
+- **El agente escribe** la prueba, por larga que sea.
+- **Lean verifica** la prueba. Un agente puede discutir con quien revisa, no con una prueba que no verifica.
+
+```lean title="Authz.lean (sketch)" lines="20 lines"
+inductive Effect | permit | forbid
+  deriving DecidableEq
+
+structure Policy where
+  effect    : Effect
+  satisfied : Bool
+
+def isAuthorized (ps : List Policy) : Bool :=
+  ps.any (fun p => p.satisfied && p.effect == .permit) &&
+  !ps.any (fun p => p.satisfied && p.effect == .forbid)
+
+-- The spec people review. The proof below is the agent's job.
+theorem forbid_wins (ps : List Policy) (p : Policy)
+    (h : p ∈ ps) (hs : p.satisfied = true) (hf : p.effect = .forbid) :
+    isAuthorized ps = false := by
+  have hit : ps.any (fun p => p.satisfied && p.effect == .forbid) = true :=
+    List.any_eq_true.mpr ⟨p, h, by simp [hs, hf]⟩
+  unfold isAuthorized
+  rw [hit]
+  simp
+```
+
+<Small>Caso resuelto: Cedar, el lenguaje de autorización de código abierto de AWS. Su modelo y sus pruebas formales están en Lean (1,673 y 5,714 líneas); el código de producción está en Rust (24,915 líneas). Millones de entradas aleatorias pasan por ambos, y cualquier diferencia es un bug. Escribir las pruebas formales encontró 4 bugs; las pruebas aleatorias encontraron 21 más.</Small>
+
+<Small>Dónde se detiene: la prueba cubre el modelo en Lean, no tu código de producción, así que algo tiene que mantener a los dos alineados. Las pruebas formales rinden en permisos, dinero o una máquina de estados. Para los imports, el linter de arriba ya verifica cada caso, y una prueba solo sumaría una herramienta más.</Small>
