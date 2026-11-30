@@ -1,6 +1,6 @@
-sourceHash: '4fc4fb39095b'
+sourceHash: 'f51d50d0c5a0'
 eyebrow: Fundamento
-title: Diez principios
+title: Once principios
 intro: Ideas a las que el resto de la guía vuelve una y otra vez. Cada una nombra los pilares que impulsa.
 rules:
   - title: Haz cumplir las reglas por debajo del agente
@@ -73,3 +73,12 @@ rules:
     drivers:
       - id: sources
         label: fuentes
+  - title: Cada corrección se vuelve una verificación
+    text: 'Cuando una persona o un agente corrige un error, escribe la corrección como una regla de lint, un test o un hook, para que no vuelva. Las personas revisan la regla una vez. La verificación la aplica a cada cambio desde entonces.'
+    drivers:
+      - id: hooks
+        label: hooks
+      - id: cleancode
+        label: código limpio
+      - id: memory
+        label: memoria

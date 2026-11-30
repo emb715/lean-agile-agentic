@@ -1,5 +1,5 @@
 eyebrow: Foundation
-title: Ten principles
+title: Eleven principles
 intro: Ideas the rest of the guide keeps returning to. Each names the pillars it drives.
 rules:
   - title: Enforce below the agent
@@ -72,3 +72,12 @@ rules:
     drivers:
       - id: sources
         label: sources
+  - title: Every correction becomes a check
+    text: 'When a person or an agent fixes a mistake, write the fix down as a lint rule, a test or a hook, so it cannot come back. People review the rule once. The check applies it to every change after that.'
+    drivers:
+      - id: hooks
+        label: hooks
+      - id: cleancode
+        label: cleancode
+      - id: memory
+        label: memory

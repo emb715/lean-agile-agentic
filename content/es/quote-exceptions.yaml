@@ -11,3 +11,4 @@
 - Comments say why, never what, and never carry ticket IDs
 - Staging seeds break if run twice.
 - Deploy freeze until the 24th.
+- don't derive state in an effect

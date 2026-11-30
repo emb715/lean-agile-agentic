@@ -1,5 +1,5 @@
-sourceHash: 'f3e8d181a4fe'
-intro: 'Cada pilar termina con las fuentes que lo respaldan, y cada fuente de abajo enlaza de vuelta a los pilares que la citan. Cada enlace se abrió y se verificó al agregarlo: el 18 de septiembre de 2026 para el conjunto original, el 20 de septiembre para las entradas agregadas desde entonces, el 21 de septiembre para las agregadas en la revisión de comentarios, el 22 de septiembre de 2026 para las entradas agregadas en la auditoría de fuentes, el 7 de octubre de 2026 para las cuatro agregadas con la sección de velocidad de [Compuertas de validación](#gates), y el 30 de noviembre de 2026 para las dos entradas de Cedar en [La arquitectura como compuerta](#arch). La documentación de los proveedores cambia rápido, así que vuelve a verificar un detalle antes de apoyarte en él, por la misma razón por la que esta guía dice que se obtenga la documentación de las librerías por versión.'
+sourceHash: '06da7d6fc809'
+intro: 'Cada pilar termina con las fuentes que lo respaldan, y cada fuente de abajo enlaza de vuelta a los pilares que la citan. Cada enlace se abrió y se verificó al agregarlo: el 18 de septiembre de 2026 para el conjunto original, el 20 de septiembre para las entradas agregadas desde entonces, el 21 de septiembre para las agregadas en la revisión de comentarios, el 22 de septiembre de 2026 para las entradas agregadas en la auditoría de fuentes, el 7 de octubre de 2026 para las cuatro agregadas con la sección de velocidad de [Compuertas de validación](#gates), el 30 de noviembre de 2026 para las dos entradas de Cedar en [La arquitectura como compuerta](#arch), y el 30 de noviembre de 2026 para las entradas de ESLint, React y completación de código en [Hooks](#hooks) y [Código limpio](#cleancode). La documentación de los proveedores cambia rápido, así que vuelve a verificar un detalle antes de apoyarte en él, por la misma razón por la que esta guía dice que se obtenga la documentación de las librerías por versión.'
 noteTitle: 'La regla: con fuente, o se elimina.'
 note:
   - Cada afirmación de aquí es una de dos cosas, y nunca una tercera. O cita una fuente con nombre (la documentación del propio proveedor para el comportamiento y la sintaxis de las herramientas; un estándar, un hallazgo de investigación o una implementación en producción para todo lo estructural), o está señalada en el texto como una propuesta de esta guía. Una afirmación que no puede ser ninguna de las dos se elimina en lugar de afirmarse, y un valor que es una suposición y no una medición lo dice donde aparece.
@@ -87,6 +87,7 @@ groups:
       - use: Un linter de Go para las importaciones de paquetes permitidas, que se usa a través de golangci-lint.
       - use: Cómo Cedar combina un modelo y pruebas formales en Lean con el código de producción en Rust, que se mantienen alineados con pruebas diferenciales aleatorias. Muestra el teorema forbid_trumps_permit y el tamaño del modelo (1,673 líneas), de las pruebas formales (5,714) y del código en Rust (24,915).
       - use: Escribir las pruebas formales encontró 4 bugs en el validador de políticas de Cedar; las pruebas diferenciales aleatorias y las basadas en propiedades encontraron 21 más.
+      - use: Los modelos de código completan mucho peor cuando el código que reciben contiene un posible bug. El bug del contexto arrastra la completación.
       - use: Hace fallar un PR si tiene dependencias vulnerables o con licencias no permitidas.
       - use: Qué es la revisión de dependencias y qué marca, el concepto detrás de dependency-review-action.
       - use: Etiqueta los PR según las rutas modificadas; ten en cuenta la advertencia sobre pull_request_target.
@@ -114,6 +115,10 @@ groups:
       - use: --fail-fast detiene el build en cuanto falla una prueba.
       - use: Por defecto, Cargo termina después del primer ejecutable que falla; --no-fail-fast ejecuta todos.
       - use: Tiene --max-warnings y --quiet, pero ninguna opción para detenerse en el primer error.
+      - use: 'Prohíbe imports con nombre de un módulo, como useEffect de react, con un mensaje propio: el lugar para poner la razón y la alternativa.'
+      - use: '`linterOptions.noInlineConfig` hace que ESLint ignore los comentarios eslint-disable, así que una regla no se puede apagar desde dentro del archivo que revisa.'
+      - use: 'Falla con comentarios que empiezan con los términos elegidos, como HACK, TODO o "for now".'
+      - use: 'Los efectos son para sincronizar con sistemas externos. Los valores derivados van en el render y las acciones del usuario en los manejadores de eventos.'
       - use: Tags de imagen documentados (22, 24, 26) y el usuario no root predeterminado, node.
       - use: automerge, automergeType (branch, pr, pr-comment), minimumReleaseAge, groupName, schedule, dependencyDashboard y osvVulnerabilityAlerts.
       - use: Las salidas de dependabot/fetch-metadata, habilitar auto-merge con gh pr merge --auto, los secretos de Dependabot en lugar de los secretos de Actions, y el límite de la merge queue sobre GITHUB_TOKEN.

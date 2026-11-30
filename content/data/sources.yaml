@@ -1,4 +1,4 @@
-intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, 7 October 2026 for the four added with the speed section of [Validation gates](#gates), and 30 November 2026 for the two Cedar entries in [Architecture as a gate](#arch). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
+intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, 7 October 2026 for the four added with the speed section of [Validation gates](#gates), 30 November 2026 for the two Cedar entries in [Architecture as a gate](#arch), and 30 November 2026 for the ESLint, React and code-completion entries in [Hooks](#hooks) and [Clean code](#cleancode). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
 groups:
   - id: src0
     title: Claude Code documentation
@@ -518,6 +518,13 @@ groups:
         citedIn:
           - id: arch
             label: Architecture gate
+      - title: Large Language Models of Code Fail at Completing Code with Potential Bugs
+        url: https://arxiv.org/abs/2306.03438
+        publisher: arXiv (NeurIPS 2023)
+        use: Code models complete code much worse when the code they are given contains a likely bug. The bug in the context steers the completion.
+        citedIn:
+          - id: cleancode
+            label: Clean code
       - title: dependency-review-action
         url: https://github.com/actions/dependency-review-action
         publisher: GitHub
@@ -717,6 +724,34 @@ groups:
         citedIn:
           - id: gates
             label: Validation gates
+      - title: 'ESLint: no-restricted-imports'
+        url: https://eslint.org/docs/latest/rules/no-restricted-imports
+        publisher: ESLint
+        use: 'Bans named imports from a module, such as useEffect from react, with a custom message: the place to put the reason and the alternative.'
+        citedIn:
+          - id: hooks
+            label: Hooks
+      - title: 'ESLint: configuration files'
+        url: https://eslint.org/docs/latest/use/configure/configuration-files
+        publisher: ESLint
+        use: '`linterOptions.noInlineConfig` makes ESLint ignore eslint-disable comments, so a rule cannot be switched off from inside the file it checks.'
+        citedIn:
+          - id: hooks
+            label: Hooks
+      - title: 'ESLint: no-warning-comments'
+        url: https://eslint.org/docs/latest/rules/no-warning-comments
+        publisher: ESLint
+        use: Fails on comments that start with chosen terms, such as HACK, TODO or "for now".
+        citedIn:
+          - id: cleancode
+            label: Clean code
+      - title: You Might Not Need an Effect
+        url: https://react.dev/learn/you-might-not-need-an-effect
+        publisher: React
+        use: 'Effects are for syncing with outside systems. Derived values belong in render and user actions in event handlers.'
+        citedIn:
+          - id: hooks
+            label: Hooks
       - title: 'Dev container images: typescript-node'
         url: https://github.com/devcontainers/images/tree/main/src/typescript-node
         publisher: Dev Containers

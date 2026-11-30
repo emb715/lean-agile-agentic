@@ -113,7 +113,7 @@ export const en = {
   navOrientation: 'Orientation',
   navProblem: 'The problem',
   navRoute: 'Choose your route',
-  navPrinciples: 'Ten principles',
+  navPrinciples: 'Eleven principles',
   navGlance: 'At a glance',
   navAdoption: 'Adoption',
   navScorecard: 'Scorecard & rollout',

@@ -106,7 +106,7 @@ export const es: UI = {
   navOrientation: 'Orientación',
   navProblem: 'El problema',
   navRoute: 'Elige tu ruta',
-  navPrinciples: 'Diez principios',
+  navPrinciples: 'Once principios',
   navGlance: 'De un vistazo',
   navAdoption: 'Adopción',
   navScorecard: 'Tablero y despliegue',

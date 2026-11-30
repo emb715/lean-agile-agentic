@@ -1,6 +1,6 @@
 ---
 id: cleancode
-sourceHash: 'bf7be760b11a'
+sourceHash: 'e119498d89b2'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -98,5 +98,50 @@ fi
 ```
 
 <Small>El efecto de un cambio sobre el sistema lo muestra la evidencia en el PR (ver la [plantilla de PR](#skills)), no los comentarios en el código. El commit dice qué cambió; las [tres preguntas sobre cualquier fragmento de código](#where) dicen dónde vive el resto de su historia.</Small>
+
+### Los hacks se esparcen: los agentes copian lo que leen
+
+Un agente aprende cómo se hacen las cosas en este código a partir del código que rodea el cambio. Un comentario `// HACK` no se lee como una advertencia. Se lee como un ejemplo, y la siguiente sesión copia el hack, no la duda.
+
+<Columns n={2}>
+
+<Box tone="w" k="Antes: el hack se queda, con una nota">
+
+```text
+// HACK: skip the cache for now,
+// the API sends stale totals
+const total = await getTotal({ cache: false });
+```
+
+</Box>
+
+<Box tone="a" k="Después: la razón, o nada">
+
+```text
+// The API's totals lag by a minute. See
+// docs/decisions/0042-no-total-cache.md
+const total = await getTotal({ cache: false });
+```
+
+</Box>
+
+</Columns>
+
+| El comentario dice | En su lugar |
+|---|---|
+| `HACK`, `XXX` | Arréglalo ahora, o abre un issue y no dejes marca |
+| `TODO`, `FIXME` | Un issue en el tracker. El código no es un backlog |
+| "temporary", "for now" | Un issue con la verificación que prueba que ya no está |
+| Un workaround de verdad | Se queda, con la razón y su ADR |
+
+```js title="eslint.config.js (add to rules)" lines="3 lines"
+'no-warning-comments': ['error', {
+  terms: ['hack', 'todo', 'fixme', 'xxx', 'temporary', 'for now'],
+}],
+```
+
+<Small>La regla busca un término solo al inicio de un comentario, así que `// Temporary workaround` falla y "temporary files are cleaned up" en medio de una frase pasa. Agrega `noInlineConfig` del [ejemplo de hooks](#hooks), para que la marca no pueda esconderse detrás de un comentario eslint-disable. Comprobado ejecutando ESLint 10.</Small>
+
+<Small>La investigación apoya la dirección: los modelos de código completan mucho peor cuando el código que reciben contiene un posible bug ([Dinh et al., NeurIPS 2023](https://arxiv.org/abs/2306.03438)). Que un comentario de hack arrastre a un agente de la misma forma es una lectura propia de esta guía, no un resultado medido.</Small>
 
 <Small>"Los comentarios dicen por qué, nunca qué, y nunca llevan IDs de tickets" es la propuesta propia de esta guía, no una práctica citada. Compárala con tus propios comentarios de revisión antes de darla por sentada.</Small>
