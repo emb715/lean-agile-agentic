@@ -31,6 +31,12 @@ value:
   agent: 'It gets the same verdict remotely that it got locally, so there are no surprises.'
   notice: 'CI and laptops agree. A red stage stops the pipeline instead of being ignored.'
   without: 'A green badge that means less than the local run, and merges nobody verified.'
+case:
+  title: 'A PR passes locally and fails in CI'
+  rows:
+    - { k: 'Why', without: 'CI runs different commands from the laptop', with: 'CI runs the same `validate`' }
+    - { k: 'A stage goes red', without: 'Later stages run anyway; the log is noise', with: 'The pipeline stops at the first red' }
+    - { k: 'Merge', without: 'Someone merges "just this once"', with: 'Branch protection refuses it' }
 guide:
   why:
     label: cheap failure

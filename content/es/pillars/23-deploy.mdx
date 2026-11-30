@@ -1,6 +1,6 @@
 ---
 id: deploy
-sourceHash: 28588ba4ba84
+sourceHash: cb7016050f5f
 tierLabel: Entrega
 name: Aprobación de deploy y kill switches
 short: Aprobación de deploy y kill switches
@@ -16,6 +16,12 @@ value:
   agent: 'Puede preparar un release, pero no puede publicarlo solo.'
   notice: 'Los deploys esperan una aprobación. Frenar uno es un ejercicio practicado, no una improvisación.'
   without: 'Un agente haciendo deploy de noche, y nadie seguro de cómo frenarlo.'
+case:
+  title: 'Un release malo sale a las 18:00'
+  rows:
+    - { k: 'Quién lo publicó', without: 'Un agente, al fusionar', with: 'Un agente lo preparó; una persona lo aprobó' }
+    - { k: 'Frenarlo', without: 'Buscar el runbook correcto', with: 'Un kill switch practicado, un solo comando' }
+    - { k: 'Frenar al agente', without: 'No está claro', with: 'Su token se revoca de la misma forma' }
 guide:
   why:
     label: ensáyalo

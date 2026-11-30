@@ -1,0 +1,16 @@
+---
+// A pillar's worked case: one invented situation, told without the pillar and with it, as a short table in a fold.
+// Folded so the pillar stays short to scan; one click away for the reader who wants it made concrete.
+import { inlineMd } from '../lib/data';
+import { ui, type Locale } from '../i18n';
+interface Props { c: { title: string; rows: { k: string; without: string; with: string }[] }; locale?: Locale }
+const { c, locale = 'en' } = Astro.props;
+const t = ui(locale);
+---
+<details class="case" data-fold="1" data-case>
+  <summary><span class="l">{t.caseTitle}</span> <span set:html={inlineMd(c.title)} /> <span class="inv">{t.caseInvented}</span></summary>
+  <div class="tw case-tw" tabindex="0"><table>
+    <thead><tr><td></td><th scope="col" class="cw-no">{t.caseWithout}</th><th scope="col" class="cw-yes">{t.caseWith}</th></tr></thead>
+    <tbody>{c.rows.map((r) => <tr><th scope="row" set:html={inlineMd(r.k)} /><td set:html={inlineMd(r.without)} /><td set:html={inlineMd(r.with)} /></tr>)}</tbody>
+  </table></div>
+</details>

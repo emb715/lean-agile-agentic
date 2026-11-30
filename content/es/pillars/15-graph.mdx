@@ -1,6 +1,6 @@
 ---
 id: graph
-sourceHash: 95f9e2a0fd84
+sourceHash: 7aee31bbd439
 tierLabel: Contexto
 name: Grafo de código / indexador de inteligencia
 short: Grafo de código
@@ -16,6 +16,12 @@ value:
   agent: 'Pregunta quién llama a qué y recibe una respuesta corta, en vez de leer archivos enteros.'
   notice: 'Menos contexto gastado en buscar. Las respuestas apuntan al símbolo exacto.'
   without: 'Un agente leyendo archivo tras archivo para encontrar un llamador, y pagando cada línea.'
+case:
+  title: '"¿Quién llama a `applyDiscount`?" en un repo grande'
+  rows:
+    - { k: 'Cómo responde el agente', without: 'Lee 40 archivos con coincidencias de grep', with: 'Una consulta al índice' }
+    - { k: 'Contexto gastado', without: 'Casi toda la ventana', with: 'Una lista corta de llamadas' }
+    - { k: 'Precisión', without: 'Se le escapa el import dinámico', with: 'Encuentra todas las referencias que conoce el índice' }
 guide:
   why:
     label: ¿por qué no grep?

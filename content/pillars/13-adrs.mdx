@@ -23,6 +23,12 @@ value:
   agent: 'It loads only the decisions that govern the files it touches, and sees what was rejected.'
   notice: 'Fewer "why don''t we just…" threads. New joiners read the index instead of asking around.'
   without: 'A rejected idea comes back next quarter, and the team argues it again from scratch.'
+case:
+  title: 'Someone proposes replacing the queue with cron'
+  rows:
+    - { k: 'What they find', without: 'Nothing written; the debate restarts', with: 'ADR 0012, with cron listed as rejected' }
+    - { k: 'The agent''s context', without: 'Every doc in the wiki', with: 'Only the index lines for `src/jobs/**`' }
+    - { k: 'Outcome', without: 'A week of meetings', with: 'A five-minute read' }
 guide:
   why:
     label: why append-only?

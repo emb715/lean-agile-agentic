@@ -1,6 +1,6 @@
 ---
 id: devcontainer
-sourceHash: 93b0eb0b156e
+sourceHash: 0cdd31d817a0
 tierLabel: Entorno
 name: Devcontainer
 short: Devcontainer
@@ -16,6 +16,12 @@ value:
   agent: 'Una caja limpia donde trabajar, lejos de los secretos del host.'
   notice: 'Deja de aparecer el "en mi máquina funciona". Un entorno nuevo es un solo comando.'
   without: 'Un agente corriendo en una laptop con todas las credenciales de su dueño.'
+case:
+  title: 'Alguien nuevo y un agente arrancan el lunes'
+  rows:
+    - { k: 'Configuración', without: 'Un día de pasos del README, tres versiones de Node', with: 'Un comando, la misma imagen' }
+    - { k: 'Secretos', without: 'El agente ve el `~/.aws` del host', with: 'No se monta nada del host' }
+    - { k: '"A mí me funciona"', without: 'Cada semana', with: 'Desaparece' }
 guide:
   why:
     label: por qué importa aquí

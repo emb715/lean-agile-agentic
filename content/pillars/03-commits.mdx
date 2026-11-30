@@ -31,6 +31,12 @@ value:
   agent: 'It can rebuild why the code changed from `git log`, instead of guessing from the diff.'
   notice: 'Every commit says its type and scope. The changelog appears on its own when you release.'
   without: '`fix 2` and `try again`, and someone writing release notes by hand from memory.'
+case:
+  title: 'Release day for version 2.4'
+  rows:
+    - { k: 'The history', without: '`wip`, `fix 2`, `try again`', with: '`feat(invoice): …`, `fix(cart): …`' }
+    - { k: 'Release notes', without: 'Someone writes them from memory', with: 'release-please drafts them from the titles' }
+    - { k: 'A breaking change', without: 'Found by a customer', with: 'Marked with `!`, bumps the major version' }
 guide:
   why:
     label: no exceptions

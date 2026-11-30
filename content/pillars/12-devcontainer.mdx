@@ -31,6 +31,12 @@ value:
   agent: 'A clean box to work in, away from the host''s secrets.'
   notice: '"Works on my machine" stops coming up. A new setup is one command.'
   without: 'An agent running on a laptop with every credential its owner has.'
+case:
+  title: 'A new joiner and an agent both start on Monday'
+  rows:
+    - { k: 'Setup', without: 'A day of README steps, three versions of Node', with: 'One command, the same image' }
+    - { k: 'Secrets', without: 'The agent sees the host''s `~/.aws`', with: 'Nothing from the host is mounted' }
+    - { k: '"Works for me"', without: 'Weekly', with: 'Gone' }
 guide:
   why:
     label: why it matters here

@@ -1,6 +1,6 @@
 ---
 id: trunk
-sourceHash: 5c65af9597e1
+sourceHash: 2165a13c049d
 tierLabel: Entrega
 name: Desarrollo basado en trunk
 short: Desarrollo basado en trunk
@@ -16,6 +16,12 @@ value:
   agent: 'Lee el código que está en producción hoy, no un fork que se desvió la semana pasada.'
   notice: 'Los PRs se fusionan en un par de días. Lo que no está terminado queda detrás de un flag. Un release es un tag.'
   without: 'El agente edita una función que main renombró hace días, y la revisión es un diff gigante.'
+case:
+  title: 'Una funcionalidad de dos semanas, llevada de dos formas'
+  rows:
+    - { k: 'Merges', without: 'Uno, el día 14', with: 'Cinco, a medida que se termina cada parte' }
+    - { k: 'Líneas por revisión', without: 'Unas 1.800', with: 'Unas 350' }
+    - { k: 'Un renombre en main', without: 'Pasa desapercibido hasta la revisión', with: 'Se incorpora en la parte siguiente' }
 guide:
   why:
     label: ¿por qué tan corto?

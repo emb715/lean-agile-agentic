@@ -1,6 +1,6 @@
 ---
 id: memory
-sourceHash: f661284f21a4
+sourceHash: f88607e6a0c0
 tierLabel: Memoria
 name: Banco de memoria
 short: Banco de memoria
@@ -16,6 +16,12 @@ value:
   agent: 'Puede consultar lo que aprendió una sesión anterior en vez de redescubrirlo.'
   notice: 'Las notas que se repiten pasan al repo, donde corresponden.'
   without: 'La misma rareza del entorno redescubierta cada semana, a costo completo.'
+case:
+  title: 'La base de staging solo acepta conexiones por VPN'
+  rows:
+    - { k: 'Dónde vive el dato', without: 'En la cabeza de una persona', with: 'Una nota de memoria con fecha y fuente' }
+    - { k: 'Sesión siguiente', without: 'Lo redescubre después de una hora', with: 'Encuentra la nota' }
+    - { k: 'Tercera vez que aparece', without: 'Sigue siendo una nota', with: 'Pasa a la documentación del repo' }
 guide:
   why:
     label: con fecha, o inútil

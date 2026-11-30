@@ -1,6 +1,6 @@
 ---
 id: gates
-sourceHash: a27c20660517
+sourceHash: 4086c8c81196
 tierLabel: Cumplimiento
 name: Compuertas de validación
 short: Compuertas de validación
@@ -16,6 +16,12 @@ value:
   agent: 'Puede verificar su propio trabajo antes de pedirle nada a nadie, y corregir el primer rojo que ve.'
   notice: 'Menos PRs que fallan en CI después de pasar en local. Nadie discute qué checks cuentan.'
   without: 'Cada persona, y cada agente, corre un subconjunto distinto de checks, y CI encuentra el resto.'
+case:
+  title: 'Un agente dice que el cambio está listo'
+  rows:
+    - { k: 'Cómo verifica', without: 'Corre los tests que recuerda', with: 'Corre `validate`, todas las compuertas' }
+    - { k: 'Qué se le escapa', without: 'Fallan los tipos; solo CI lo nota, una hora después', with: 'El primer rojo vuelve en segundos' }
+    - { k: 'El PR', without: 'Se abre en rojo y espera que alguien lo note', with: 'Se abre en verde, o no se abre' }
 guide:
   why:
     label: ¿por qué un solo nombre?

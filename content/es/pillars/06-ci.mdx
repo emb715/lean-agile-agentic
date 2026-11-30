@@ -1,6 +1,6 @@
 ---
 id: ci
-sourceHash: b5c07fbc934b
+sourceHash: 6f9319fd38a7
 tierLabel: Entrega
 name: 'CI/CD: un pipeline que falla en cerrado'
 short: Pipeline de CI/CD
@@ -16,6 +16,12 @@ value:
   agent: 'Recibe en remoto el mismo veredicto que en local, así que no hay sorpresas.'
   notice: 'CI y las laptops coinciden. Una etapa en rojo frena el pipeline en vez de ignorarse.'
   without: 'Un badge verde que vale menos que la corrida local, y merges que nadie verificó.'
+case:
+  title: 'Un PR pasa en local y falla en CI'
+  rows:
+    - { k: 'Por qué', without: 'CI corre comandos distintos a la laptop', with: 'CI corre el mismo `validate`' }
+    - { k: 'Una etapa se pone en rojo', without: 'Las siguientes corren igual; el log es ruido', with: 'El pipeline frena en el primer rojo' }
+    - { k: 'Merge', without: 'Alguien fusiona "solo por esta vez"', with: 'La protección de rama lo rechaza' }
 guide:
   why:
     label: falla barata

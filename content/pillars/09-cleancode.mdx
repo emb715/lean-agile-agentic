@@ -20,6 +20,12 @@ value:
   agent: 'Comments it can trust, because they say why and not what.'
   notice: 'Fewer comments, and the ones left are worth reading. No ticket IDs in code.'
   without: 'Comments that restate the code and rot, and links to tickets that no longer exist.'
+case:
+  title: 'An agent fixes a rounding bug'
+  rows:
+    - { k: 'The comment it adds', without: '`// round the total`', with: '`// banks round half-even; see ADR 0011`' }
+    - { k: 'Ticket reference', without: '`// PROJ-482` in the code', with: 'In the commit footer' }
+    - { k: 'Six months on', without: 'The ticket is archived; the comment points nowhere', with: 'The reason is still right there' }
 guide:
   why:
     label: why no ticket IDs?

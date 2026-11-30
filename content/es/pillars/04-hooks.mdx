@@ -1,6 +1,6 @@
 ---
 id: hooks
-sourceHash: 96c63eb03078
+sourceHash: 7c1f1fc011a5
 tierLabel: Cumplimiento
 name: Hooks, no reglas
 short: Hooks, no reglas
@@ -16,6 +16,12 @@ value:
   agent: 'Se entera en el momento en que rompe una regla, con el motivo, y puede corregir el rumbo.'
   notice: 'El mismo comentario de revisión deja de repetirse. Las reglas salen de AGENTS.md y pasan a ser scripts.'
   without: 'Una regla escrita en el documento de steering, que se cumple casi siempre y se salta justo cuando importaba.'
+case:
+  title: '"Nunca edites archivos generados" está escrito en AGENTS.md'
+  rows:
+    - { k: 'La regla vive en', without: 'Una frase que el agente puede saltear', with: 'Un hook PreToolUse sobre `generated/**`' }
+    - { k: 'El agente edita uno', without: 'Nadie lo nota hasta que el próximo codegen lo borra', with: 'Bloqueado, con el motivo, antes de escribir' }
+    - { k: 'En la revisión', without: 'El mismo comentario, otra vez', with: 'Nada que decir' }
 guide:
   why:
     label: empieza con uno

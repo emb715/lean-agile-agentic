@@ -11,6 +11,12 @@ const valueLine = z.string().min(10).max(110);
 const value = z.object({ team: valueLine, agent: valueLine, notice: valueLine, without: valueLine });
 // Spanish runs about a quarter longer than English, so its lines get the same room the goal field gives it.
 const valueLineEs = z.string().min(10).max(140);
+// A worked case: one invented situation, told both ways in a short table, so a reader sees the pillar change
+// something concrete. Rows, not paragraphs: two to four of them, each cell short enough to read at a glance.
+const caseOf = (title: number, cell: number) => z.object({
+  title: z.string().min(10).max(title),
+  rows: z.array(z.object({ k: z.string().max(cell), without: z.string().max(cell), with: z.string().max(cell) })).min(2).max(4),
+});
 const valueEs = z.object({ team: valueLineEs, agent: valueLineEs, notice: valueLineEs, without: valueLineEs });
 
 // Per-pillar frontmatter: README fields plus a few the real content needed
@@ -34,6 +40,7 @@ const pillars = defineCollection({
     sources: z.array(link),
     detailLabel: z.string().optional(),
     value,
+    case: caseOf(90, 70),
     // Copy authored only for the Guide (its margin note, wording variants).
     guide: z.object({
       why: z.object({ label: z.string(), text: z.string() }).optional(),
@@ -69,7 +76,7 @@ const pillarsEs = defineCollection({
     tierLabel: z.string().optional(), name: z.string(), short: z.string(), blurb: z.string(), rule: z.string(),
     goal: z.string().min(20).max(200),
     why: z.object({ label: z.string(), text: z.string() }).optional(),
-    detailLabel: z.string().optional(), value: valueEs, guide: guideEs,
+    detailLabel: z.string().optional(), value: valueEs, case: caseOf(110, 90), guide: guideEs,
   }),
 });
 const detailsEs = defineCollection({

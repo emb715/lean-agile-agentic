@@ -31,6 +31,12 @@ value:
   agent: 'It learns the boundary the moment it crosses it, not in review.'
   notice: 'Layer rules live in a linter. Boundary arguments leave code review.'
   without: 'A shortcut import here and there, until the layers exist only in the diagram.'
+case:
+  title: 'The UI layer imports the database client'
+  rows:
+    - { k: 'Who notices', without: 'A reviewer, if they look', with: 'The linter, on save' }
+    - { k: 'When', without: 'Days later, in review', with: 'Before the commit' }
+    - { k: 'After a year', without: 'Layers exist only in the diagram', with: 'Layers still hold' }
 guide:
   why:
     label: gates, applied to design

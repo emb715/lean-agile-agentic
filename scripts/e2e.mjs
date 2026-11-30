@@ -209,6 +209,7 @@ task('plain', 'plain', 7630, async () => {
   // value cards: the trunk pillar carries one, four labelled lines; a pillar without one renders nothing, not an empty box
   { const v = page.locator('#trunk .value dd'); ok(await v.count() === 4 && (await v.allTextContents()).every((t) => t.length > 20), `plain: trunk shows its value card, four lines`); }
   ok(await page.locator('article .value').count() === 26, `plain: every pillar shows its value card`);
+  ok(await page.locator('article details.case').count() === 26 && await page.locator('#trunk details.case tbody tr').count() >= 2, `plain: every pillar carries a worked case, folded`);
   // long code is clamped until "Show all", and the outline lists its sections
   const perm = page.locator('#permissions');
   await perm.locator('details.detail, details.fold').first().evaluate((d) => { d.open = true; });
@@ -383,6 +384,7 @@ task('guide', 'guide', 15114, async () => {
   // value cards: the trunk pillar carries one, four labelled lines; a pillar without one renders nothing, not an empty box
   { const v = page.locator('#trunk .value dd'); ok(await v.count() === 4 && (await v.allTextContents()).every((t) => t.length > 20), `guide: trunk shows its value card, four lines`); }
   ok(await page.locator('article .value').count() === 26, `guide: every pillar shows its value card`);
+  ok(await page.locator('article details.case').count() === 26 && await page.locator('#trunk details.case tbody tr').count() >= 2, `guide: every pillar carries a worked case, folded`);
   // long code is clamped until "Show all", and the outline lists its sections
   const perm = page.locator('#permissions');
   await perm.locator('details.detail, details.fold').first().evaluate((d) => { d.open = true; });
