@@ -1273,7 +1273,10 @@ task('plays:index', 'method', 6000, async () => {
   for (const [view, pre] of [['guide', ''], ['plain', ''], ['es/guide', '/es']]) {
     const { page, close } = await open(view);
     const all = await page.locator('#trunk [data-plays-all]').getAttribute('href');
-    ok(all === `${pre}/plays/` && await page.locator('#gates [data-plays-all], #cleancode [data-plays-all]').count() === 1, `${view}: a pillar with a play also links to the list, one without shows nothing (${all})`);
+    const named = new Set(PLAYS.flatMap((P) => P.pillars));
+    const unnamed = fs.readdirSync(path.resolve(import.meta.dirname, '../content/pillars')).map((f) => f.replace(/^\d+-|\.mdx$/g, '')).filter((id) => !named.has(id));
+    const stray = unnamed.length ? await page.locator(unnamed.map((id) => `#${id} [data-plays-all]`).join(', ')).count() : 0;
+    ok(all === `${pre}/plays/` && stray === 0, `${view}: a pillar with a play also links to the list, one without shows nothing (${all}, stray ${stray} in ${unnamed})`);
     await close();
   }
 });
