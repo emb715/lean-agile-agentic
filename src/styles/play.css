@@ -81,6 +81,5 @@ html.presenting [data-slide]:not(.cur){display:none}
 html.presenting [data-slide].cur{min-height:calc(100vh - 120px);justify-content:center;margin:0;padding:24px 0 110px;border:0}
 html.presenting .p-hero h1{font-size:clamp(44px,8vw,96px)}
 html.presenting .play .m-sec h2{font-size:clamp(32px,4.6vw,56px)}
-html.presenting .p-speaker{display:block;margin-top:8px;padding-top:12px;border-top:2px dashed var(--line-2);font-size:15px;line-height:1.55;color:var(--tx2);max-width:72ch}
-html.presenting .p-speaker .l{display:block;font:500 10.5px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
-html.presenting.no-notes .p-speaker{display:none}
+html.presenting.with-notes .p-speaker{display:block;margin-top:8px;padding-top:12px;border-top:2px dashed var(--line-2);font-size:15px;line-height:1.55;color:var(--tx2);max-width:72ch}
+html.presenting.with-notes .p-speaker .l{display:block;font:500 10.5px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
