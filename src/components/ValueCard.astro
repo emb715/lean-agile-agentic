@@ -1,6 +1,6 @@
 ---
 // What a pillar brings: four short lines, rendered the same way in the Guide and in Plain. Owns no text of its own
-// beyond the four labels; the lines come from the pillar's `value` frontmatter. Renders nothing until a pillar has one.
+// beyond the four labels; the lines come from the pillar's `value` frontmatter. Every pillar has one (the schema requires it).
 import { inlineMd } from '../lib/data';
 import { ui, type Locale } from '../i18n';
 interface Props { value?: { team: string; agent: string; notice: string; without: string }; locale?: Locale }

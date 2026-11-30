@@ -1,6 +1,6 @@
 ---
 id: deploy
-sourceHash: 5c4825fe2dfd
+sourceHash: 28588ba4ba84
 tierLabel: Entrega
 name: Aprobación de deploy y kill switches
 short: Aprobación de deploy y kill switches
@@ -11,6 +11,11 @@ why:
   label: ¿por qué?
   text: 'Un kill switch que nunca usaste es una hipótesis. Ensaya el paso 1 en una cuenta de agente de prueba y descubres si funciona, y cuánto tarda, en un día tranquilo en lugar de durante el incidente. Los disparadores automáticos también ayudan: la detección de loops en las [métricas](#metrics) puede avisarle a un humano antes de que el daño se acumule.'
 detailLabel: 2 plantillas · 1 tabla
+value:
+  team: 'Producción nunca cambia sin que una persona diga que sí.'
+  agent: 'Puede preparar un release, pero no puede publicarlo solo.'
+  notice: 'Los deploys esperan una aprobación. Frenar uno es un ejercicio practicado, no una improvisación.'
+  without: 'Un agente haciendo deploy de noche, y nadie seguro de cómo frenarlo.'
 guide:
   why:
     label: ensáyalo

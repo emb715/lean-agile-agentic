@@ -5,13 +5,13 @@ import { z } from 'astro/zod';
 const link = z.object({ label: z.string(), url: z.url() });
 
 // What a pillar brings, in four short lines a reader can take to their team: what the team gets, what the agent gets,
-// what you would notice once it works, and what happens without it. Optional while it is rolled out pillar by pillar;
-// scripts/verify-content.mjs keeps each line short and free of numbers the pillar does not source.
+// what you would notice once it works, and what happens without it. Every pillar carries one, in both languages;
+// scripts/verify-content.mjs keeps each line free of numbers the pillar does not source.
 const valueLine = z.string().min(10).max(110);
-const value = z.object({ team: valueLine, agent: valueLine, notice: valueLine, without: valueLine }).optional();
+const value = z.object({ team: valueLine, agent: valueLine, notice: valueLine, without: valueLine });
 // Spanish runs about a quarter longer than English, so its lines get the same room the goal field gives it.
 const valueLineEs = z.string().min(10).max(140);
-const valueEs = z.object({ team: valueLineEs, agent: valueLineEs, notice: valueLineEs, without: valueLineEs }).optional();
+const valueEs = z.object({ team: valueLineEs, agent: valueLineEs, notice: valueLineEs, without: valueLineEs });
 
 // Per-pillar frontmatter: README fields plus a few the real content needed
 // (order, short/blurb for lists, badge for the unnumbered decision guide).

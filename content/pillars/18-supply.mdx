@@ -26,6 +26,11 @@ sources:
   - label: Configure the sandboxed Bash tool
     url: https://code.claude.com/docs/en/sandboxing
 detailLabel: 1 template · 1 table
+value:
+  team: 'Control over what enters the codebase and what leaves it.'
+  agent: 'Untrusted text stays data, so a web page cannot give it orders.'
+  notice: 'New dependencies get a check. Outbound calls go to known places.'
+  without: 'A package nobody chose, or a prompt hidden in an issue that sends data out.'
 guide:
   why:
     label: assume it works
