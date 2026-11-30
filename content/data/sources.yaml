@@ -1,4 +1,4 @@
-intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, and 7 October 2026 for the four added with the speed section of [Validation gates](#gates). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
+intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, 7 October 2026 for the four added with the speed section of [Validation gates](#gates), and 30 November 2026 for the two Cedar entries in [Architecture as a gate](#arch). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
 groups:
   - id: src0
     title: Claude Code documentation
@@ -501,6 +501,20 @@ groups:
         url: https://github.com/OpenPeeDeeP/depguard
         publisher: OpenPeeDeeP
         use: A Go linter for allowed package imports, used through golangci-lint.
+        citedIn:
+          - id: arch
+            label: Architecture gate
+      - title: Lean Into Verified Software Development
+        url: https://aws.amazon.com/blogs/opensource/lean-into-verified-software-development
+        publisher: AWS Open Source Blog
+        use: How Cedar pairs a Lean model and Lean proofs with Rust production code, kept in step by differential random testing. Gives the forbid_trumps_permit theorem and the size of the model (1,673 lines), the proofs (5,714) and the Rust code (24,915).
+        citedIn:
+          - id: arch
+            label: Architecture gate
+      - title: 'How We Built Cedar: A Verification-Guided Approach'
+        url: https://arxiv.org/abs/2407.01688
+        publisher: arXiv
+        use: Writing the proofs found 4 bugs in Cedar's policy validator; differential random testing and property-based testing found 21 more.
         citedIn:
           - id: arch
             label: Architecture gate

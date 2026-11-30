@@ -68,3 +68,45 @@ static final ArchRule routesDoNotTouchRepos =
 ```
 
 <Small>Once your boundaries are declared, add the command as `check:arch` and uncomment its line in `scripts/validate.sh`. Then remove the matching line from AGENTS.md: a rule a gate already enforces only burns context and will eventually contradict the gate.</Small>
+
+### Going further: proofs
+
+A linter checks structure. It can't see behavior. For a small, critical core, a proof can.
+
+| Step | Checks | Example rule | Covers |
+|---|---|---|---|
+| Text in AGENTS.md | nothing | routes call services | what the agent remembers |
+| Linter | structure | routes never import repos | every import |
+| Tests | behavior | a refunded order stays refunded | the cases you wrote |
+| Proof in Lean 4 | behavior | a forbid always beats a permit | every possible input |
+
+- **People review** the theorem: a few lines of spec.
+- **The agent writes** the proof, however long it gets.
+- **Lean checks** the proof. An agent can argue with a reviewer, not with a proof that fails to check.
+
+```lean title="Authz.lean (sketch)" lines="20 lines"
+inductive Effect | permit | forbid
+  deriving DecidableEq
+
+structure Policy where
+  effect    : Effect
+  satisfied : Bool
+
+def isAuthorized (ps : List Policy) : Bool :=
+  ps.any (fun p => p.satisfied && p.effect == .permit) &&
+  !ps.any (fun p => p.satisfied && p.effect == .forbid)
+
+-- The spec people review. The proof below is the agent's job.
+theorem forbid_wins (ps : List Policy) (p : Policy)
+    (h : p ∈ ps) (hs : p.satisfied = true) (hf : p.effect = .forbid) :
+    isAuthorized ps = false := by
+  have hit : ps.any (fun p => p.satisfied && p.effect == .forbid) = true :=
+    List.any_eq_true.mpr ⟨p, h, by simp [hs, hf]⟩
+  unfold isAuthorized
+  rw [hit]
+  simp
+```
+
+<Small>Worked case: Cedar, the open-source authorization language from AWS. Its model and proofs are in Lean (1,673 and 5,714 lines); the production code is Rust (24,915 lines). Millions of random inputs run through both, and any disagreement is a bug. Writing the proofs found 4 bugs; the random testing found 21 more.</Small>
+
+<Small>Where it stops: the proof covers the Lean model, not your production code, so something must keep the two in step. Proofs pay off for permissions, money or a state machine. For imports, the linter above already checks every case, and a proof would only add a toolchain.</Small>
