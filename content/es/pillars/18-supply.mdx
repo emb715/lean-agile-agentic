@@ -1,6 +1,6 @@
 ---
 id: supply
-sourceHash: 35e033932559
+sourceHash: acfc6fdf3479
 tierLabel: Frontera de confianza
 name: Cadena de suministro y entrada no confiable
 short: Cadena de suministro y entrada
@@ -11,6 +11,11 @@ why:
   label: ¿por qué?
   text: 'La inyección de prompts no se puede filtrar de forma confiable: Simon Willison escribe "we still don''t know how to 100% reliably prevent this from happening," y el riesgo LLM01 de OWASP señala que no está claro si algún método es infalible. Diseña como si a veces fuera a funcionar. La pregunta que hay que hacerle a cada configuración de agente: si esta sesión fuera secuestrada, ¿a qué podría llegar, y quién se enteraría?'
 detailLabel: 1 plantilla · 1 tabla
+value:
+  team: 'Control sobre lo que entra al código y lo que sale.'
+  agent: 'El texto no confiable sigue siendo datos, así que una página web no puede darle órdenes.'
+  notice: 'Las dependencias nuevas pasan por un check. Las llamadas salientes van a lugares conocidos.'
+  without: 'Un paquete que nadie eligió, o un prompt escondido en un issue que manda datos afuera.'
 guide:
   why:
     label: asume que funciona

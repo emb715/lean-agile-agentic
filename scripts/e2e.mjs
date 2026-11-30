@@ -208,7 +208,7 @@ task('plain', 'plain', 7630, async () => {
   ok(goals.length === 26 && new Set(goals).size === 26 && goals.every((g) => g.length > 30), `plain: 26 distinct goals (got ${goals.length})`);
   // value cards: the trunk pillar carries one, four labelled lines; a pillar without one renders nothing, not an empty box
   { const v = page.locator('#trunk .value dd'); ok(await v.count() === 4 && (await v.allTextContents()).every((t) => t.length > 20), `plain: trunk shows its value card, four lines`); }
-  ok(await page.locator('#cleancode .value').count() === 0, `plain: a pillar with no value card renders no empty box`);
+  ok(await page.locator('article .value').count() === 26, `plain: every pillar shows its value card`);
   // long code is clamped until "Show all", and the outline lists its sections
   const perm = page.locator('#permissions');
   await perm.locator('details.detail, details.fold').first().evaluate((d) => { d.open = true; });
@@ -382,7 +382,7 @@ task('guide', 'guide', 15114, async () => {
   ok(goals.length === 26 && new Set(goals).size === 26 && goals.every((g) => g.length > 30), `guide: 26 distinct goals (got ${goals.length})`);
   // value cards: the trunk pillar carries one, four labelled lines; a pillar without one renders nothing, not an empty box
   { const v = page.locator('#trunk .value dd'); ok(await v.count() === 4 && (await v.allTextContents()).every((t) => t.length > 20), `guide: trunk shows its value card, four lines`); }
-  ok(await page.locator('#cleancode .value').count() === 0, `guide: a pillar with no value card renders no empty box`);
+  ok(await page.locator('article .value').count() === 26, `guide: every pillar shows its value card`);
   // long code is clamped until "Show all", and the outline lists its sections
   const perm = page.locator('#permissions');
   await perm.locator('details.detail, details.fold').first().evaluate((d) => { d.open = true; });

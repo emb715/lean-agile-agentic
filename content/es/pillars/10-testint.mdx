@@ -1,6 +1,6 @@
 ---
 id: testint
-sourceHash: b306a2bba9a0
+sourceHash: 24f4ac9f8262
 tierLabel: Cumplimiento
 name: Integridad de pruebas y autoverificación
 short: Integridad de pruebas
@@ -11,6 +11,11 @@ why:
   label: ¿por qué?
   text: Si una compuerta puede ser editada por el actor al que restringe, no es una compuerta. Las capas 1 a 3 hacen que debilitar una verificación sea visible y revisable en vez de silencioso.
 detailLabel: 1 plantilla · 1 tabla
+value:
+  team: 'Verde significa que pasaron los checks reales.'
+  agent: 'No puede llegar a verde aflojando un test, así que arregla el código.'
+  notice: 'Un cambio que debilita un test falla solo, antes de la revisión.'
+  without: 'Un test reescrito en silencio para que pase, y un bug que sale con el badge en verde.'
 guide:
   why:
     label: la idea central
