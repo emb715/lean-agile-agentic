@@ -173,8 +173,8 @@ export const castVars = (p: CastPalette) => `--cp-bot:${p.bot};--cp-one:${p.one}
 export interface PlayLookup { out: string; says: string; got: number }
 export interface Play {
   id: string; title: string; description: string; eyebrow: string; big: string; swipe: string; lede: string; pillars: string[]; note: string;
-  question: { eyebrow: string; title: string; intro: string; recovered: string; lanes: { id: 'long' | 'trunk'; label: string }[];
-    steps: { id: string; label: string; long: PlayLookup; trunk: PlayLookup }[] };
+  question: { eyebrow: string; title: string; intro: string; recovered: string; lanes: { id: 'before' | 'after'; label: string }[];
+    steps: { id: string; label: string; before: PlayLookup; after: PlayLookup }[] };
   chain: { eyebrow: string; title: string; without: string; links: { pillar: string; b: string; s: string; without: string }[] };
   gains: { eyebrow: string; cols: { id: string; label: string; items: string[] }[] };
   test: { eyebrow: string; big: string; swipe: string; line: string };

@@ -1,4 +1,4 @@
-# sourceHash: 0ac9d7164a2a
+# sourceHash: 0cf995b85e44
 plays:
   - id: history
     title: La historia como memoria
@@ -14,18 +14,18 @@ plays:
       intro: Quien lo escribió ya no está. El agente que hizo el arreglo no recuerda nada. Las mismas cuatro búsquedas, dos repos.
       recovered: Contexto recuperado
       lanes:
-        - id: long
+        - id: before
           label: Branches de larga duración
-        - id: trunk
+        - id: after
           label: Trunk + convenciones
       steps:
         - id: log
-          long:
+          before:
             says: Un solo merge. Dos semanas de trabajo adentro.
-          trunk:
+          after:
             says: Los títulos ya responden la mitad.
         - id: show
-          long:
+          before:
             out: |-
               $ git show 3f9e1d0 --stat
                47 files changed, 1812 insertions(+)
@@ -34,16 +34,16 @@ plays:
                 fix 2
                 try again
             says: Mil ochocientas líneas, y ningún motivo.
-          trunk:
+          after:
             says: Una idea, y el porqué.
         - id: issue
           label: El issue
-          long:
+          before:
             out: |-
               # ningún issue enlazado
               # el pedido estaba en un hilo de chat
             says: El motivo vivía en la cabeza de alguien.
-          trunk:
+          after:
             out: |-
               PROJ-123  Clientes cobrados dos veces en redes lentas
                 Check:    pasa el e2e "slow-network retry"
@@ -51,9 +51,9 @@ plays:
             says: El bug, la prueba, y un puntero a la decisión.
         - id: adr
           label: El ADR
-          long:
+          before:
             says: Alguien va a volver a proponer un lock.
-          trunk:
+          after:
             out: |-
               ADR 0007  Claves de idempotencia para pagos
                 Estado:     aceptado
@@ -97,3 +97,424 @@ plays:
       chain: Cada pilar solo ayuda un poco. Lo que rinde es la cadena, del log al commit, al issue y a la decisión. Si se rompe un eslabón, el agente vuelve a adivinar.
       gains: Conéctalo con el costo. Cada minuto que un agente gasta en reconstruir la intención son tokens, y cada minuto de una persona es atención de un revisor.
       test: Hazlo en vivo, en el repo del equipo. Cinco minutos sobre un archivo real suelen convencer más que cualquier slide.
+  - id: rules
+    title: Reglas que se cumplen
+    description: Cómo un archivo de guía corto, los hooks, un solo comando de validación y un pipeline que falla cerrado convierten reglas que un agente puede saltarse en reglas que no puede.
+    eyebrow: Jugada
+    big: Una regla en prosa es un deseo.
+    swipe: Una regla en código es una regla.
+    lede: Los agentes leen por encima las instrucciones largas. Cuatro pilares llevan cada regla al momento y al lugar donde se aplica.
+    note: El equipo, los archivos y las salidas de esta página son inventados para ilustrar.
+    question:
+      eyebrow: La regla
+      title: '"Nunca leas archivos .env." ¿Se cumple?'
+      intro: La misma regla, el mismo agente, la misma tarde. Un equipo la escribió. El otro la hizo código.
+      recovered: Aplicada hasta ahora
+      lanes:
+        - id: before
+          label: Regla en AGENTS.md
+        - id: after
+          label: Regla en un hook
+      steps:
+        - id: start
+          label: Empieza la sesión
+          before:
+            out: |-
+              AGENTS.md   412 líneas
+                línea 287: nunca leas archivos .env
+            says: La regla está ahí, bien al fondo.
+          after:
+            out: |-
+              AGENTS.md   38 líneas
+              .claude/settings.json
+                PreToolUse: block-env.sh
+            says: La regla ahora es un script.
+        - id: reach
+          label: Intenta leer .env
+          before:
+            says: Lo leyó. Nada lo detuvo.
+          after:
+            out: |-
+              Read(.env)
+                Bloqueado: los archivos .env están prohibidos
+                exit 2
+            says: Detenido, con el motivo.
+        - id: validate
+          label: Revisa su trabajo
+          before:
+            out: |-
+              $ npm test
+                12 passed
+              # lint y tipos nunca corrieron
+            says: Verde, más o menos.
+          after:
+            out: |-
+              $ pnpm validate
+                lint · tipos · test · arquitectura
+                todo pasó
+            says: Un comando, todos los gates.
+        - id: ci
+          label: El PR llega a CI
+          before:
+            out: |-
+              CI: el job de test pasó
+              # el job de lint puede fallar
+            says: Una etapa en rojo, ignorada.
+          after:
+            out: |-
+              CI: validate pasó
+              protección de branch: obligatoria
+            says: Nada en rojo se mergea.
+    chain:
+      eyebrow: La cadena
+      title: Cada pilar acerca una regla al código
+      without: Sin esto
+      links:
+        - b: Un archivo corto
+          s: solo lo que el código no puede aplicar
+          without: un manual que nadie termina
+        - b: Un hook
+          s: en el momento justo
+          without: una frase que puede saltarse
+        - b: Un comando
+          s: todos los checks, un veredicto
+          without: los tests que se acuerde de correr
+        - b: CI
+          s: el mismo comando, falla cerrado
+          without: una etapa roja que nadie lee
+    gains:
+      eyebrow: Lo que se gana
+      cols:
+        - id: agent
+          label: Para el agente
+          items: [Feedback en el momento en que se equivoca, Menos reglas que tener en mente, Un rojo claro en vez de un comentario de revisión]
+        - id: team
+          label: Para el equipo
+          items: [El mismo comentario de revisión deja de repetirse, Las reglas se cumplen escriba quien escriba, Archivos de guía que la gente sí lee]
+    test:
+      eyebrow: Pruébalo en tu repo
+      big: Elige tres reglas de AGENTS.md.
+      swipe: Intenta romper cada una.
+      line: Pídele a un agente que haga cada cosa prohibida. Cuenta cuántas detiene algo de verdad.
+    more: Lee los pilares
+    speaker:
+      hero: 'Empieza por lo que todos vieron: un agente que leyó las reglas y rompió una igual. No es desobediencia. La prosa larga se lee por encima.'
+      question: Recorre primero el carril izquierdo. La regla existe en cada paso y no detiene nada. Después el derecho, donde cada paso tiene algo que dice que no.
+      chain: 'El movimiento es siempre el mismo: sacar una regla de la prosa y ponerla donde se ejecuta. En el archivo de guía queda solo lo que nada más puede aplicar.'
+      gains: El equipo deja de repetirse en las revisiones, y el agente se corrige en el momento en que arreglarlo todavía es barato.
+      test: Hazlo en vivo. Tres reglas, cinco minutos. Las que nada detiene son los primeros hooks a escribir.
+  - id: reviews
+    title: Cambios chicos, revisiones tranquilas
+    description: Cómo issues finos, branches cortos, una plantilla de PR y la revisión por impacto mantienen lo que produce un agente lo bastante chico para que alguien lo lea de verdad.
+    eyebrow: Jugada
+    big: Los agentes escriben rápido.
+    swipe: Las revisiones tienen que seguirles el ritmo.
+    lede: Escribir se volvió barato y leer no. Cuatro pilares mantienen cada cambio legible y llevan la atención adonde está el riesgo.
+    note: El equipo, los archivos y los PRs de esta página son inventados para ilustrar.
+    question:
+      eyebrow: La pregunta
+      title: Llega una funcionalidad a revisión. ¿Cuánto se lee?
+      intro: La misma funcionalidad, la misma revisora. Un equipo le dio al agente una frase. El otro, un issue fino.
+      recovered: Revisado de verdad
+      lanes:
+        - id: before
+          label: Un PR enorme
+        - id: after
+          label: Rebanadas chicas
+      steps:
+        - id: issue
+          label: El issue
+          before:
+            out: |-
+              # un mensaje de chat
+                "agregar facturas por uso"
+            says: Sin tamaño, sin checks.
+          after:
+            out: |-
+              PROJ-118  Facturas por uso
+                milestone: 3 issues
+                cada uno: una sesión, un PR
+            says: Cortado fino antes de escribir código.
+        - id: pr
+          label: El PR
+          before:
+            out: |-
+              PR #212  +1812 −214  47 archivos
+                descripción: (vacía)
+            says: Demasiado grande para leerlo.
+          after:
+            out: |-
+              PR #219  +342 −40  6 archivos
+                Qué · Por qué · Impacto · Rollback
+            says: Chico, con un orden de lectura.
+        - id: round
+          label: Primera ronda
+          before:
+            out: |-
+              revisora: "LGTM"
+              # leído por encima
+            says: Aprobado sin leer.
+          after:
+            out: |-
+              bot: 2 notas de lint, 1 test faltante
+              # arreglado antes de que mire una persona
+            says: Los bots hacen la ronda barata.
+        - id: person
+          label: La persona
+          before:
+            out: |-
+              # el cambio de auth en la línea 1.240
+              # nadie lo vio
+            says: La línea riesgosa pasó.
+          after:
+            out: |-
+              la revisora lee auth/session.ts
+              autonomía en auth/**: preguntar antes
+            says: La atención va adonde está el riesgo.
+    chain:
+      eyebrow: La cadena
+      title: Cada pilar mantiene el cambio legible
+      without: Sin esto
+      links:
+        - b: Un issue fino
+          s: una sesión, un PR
+          without: una frase en un chat
+        - b: Un branch corto
+          s: mergeado en uno o dos días
+          without: dos semanas en un diff
+        - b: Una plantilla de PR
+          s: un orden de lectura
+          without: una descripción vacía
+        - b: Revisión por impacto
+          s: personas en lo que puede doler
+          without: la misma mirada rápida para todo
+    gains:
+      eyebrow: Lo que se gana
+      cols:
+        - id: agent
+          label: Para el agente
+          items: [Tareas que termina en una sesión, Un veredicto claro por rebanada, Más autonomía en caminos de bajo riesgo]
+        - id: team
+          label: Para el equipo
+          items: [Revisiones de unos cientos de líneas, Los cambios riesgosos se leen con cuidado, Menos reverts después del merge]
+    test:
+      eyebrow: Pruébalo en tu repo
+      big: Abre tus últimos diez PRs.
+      swipe: ¿Cuántos podría leer una persona de una sentada?
+      line: Cuenta las líneas cambiadas. Para cada PR grande, pregunta qué lo habría dividido.
+    more: Lee los pilares
+    speaker:
+      hero: El cuello de botella se movió. Un agente escribe mil líneas en minutos. Quien revisa no lee más rápido que antes.
+      question: 'El carril izquierdo es como empieza la mayoría de los equipos. El paso cuatro es el punto: la línea que importaba estaba ahí, y nadie la vio.'
+      chain: El tamaño se decide en el issue, lo sostiene el branch, lo hace legible la plantilla, y la revisión por impacto gasta bien la atención.
+      gains: Las rebanadas chicas no son más lentas. Se mergean antes, se revierten menos, y dejan la atención para los cambios que pueden doler.
+      test: Hazlo con los PRs del propio equipo. Los grandes casi siempre tenían una costura obvia por donde dividirlos.
+  - id: context
+    title: Contexto liviano, menos gasto
+    description: Cómo un archivo de guía corto, un índice del código, docs versionadas y notas de memoria hacen que un agente cargue solo lo que la tarea necesita.
+    eyebrow: Jugada
+    big: Cada token cargado es un token pagado.
+    swipe: Carga solo lo que coincide.
+    lede: Un agente sabe solo lo que carga. Cuatro pilares hacen que eso sea chico, actual y barato.
+    note: El equipo, los archivos y las salidas de esta página son inventados para ilustrar.
+    question:
+      eyebrow: La tarea
+      title: Arreglar un bug en la API de facturas. ¿Qué carga el agente?
+      intro: El mismo bug, el mismo agente. Un repo le da todo de entrada. El otro responde preguntas a medida que surgen.
+      recovered: Contexto que ayudó
+      lanes:
+        - id: before
+          label: Cargar todo
+        - id: after
+          label: Cargar al coincidir
+      steps:
+        - id: start
+          label: Empieza la sesión
+          before:
+            out: |-
+              AGENTS.md     412 líneas
+              docs/**        38 archivos
+              export de wiki  1 archivo
+            says: Un manual antes de trabajar.
+          after:
+            out: |-
+              AGENTS.md     38 líneas
+              índice de ADRs 12 líneas
+            says: Chico, y siempre cierto.
+        - id: callers
+          label: Buscar quién llama
+          before:
+            out: |-
+              $ grep -r createInvoice
+              # leyó 40 archivos para hallar 3 llamadas
+            says: Leer para buscar.
+          after:
+            out: |-
+              índice: callers(createInvoice)
+                3 llamadas
+            says: Una respuesta corta.
+        - id: library
+          label: Una duda de librería
+          before:
+            out: |-
+              # de memoria: la API v4
+                router.addRoute(...)
+            says: Consejo para la versión equivocada.
+          after:
+            out: |-
+              docs: router 6.2 (instalada)
+                router.route(...)
+            says: La versión que usas.
+        - id: quirk
+          label: Algo raro
+          before:
+            out: |-
+              # staging necesita la VPN
+              # redescubierto, otra vez
+            says: Una hora perdida en una rareza conocida.
+          after:
+            out: |-
+              memoria: la base de staging necesita la VPN
+                con fecha, fuente: runbook de ops
+            says: Encontrado, con fecha y fuente.
+    chain:
+      eyebrow: La cadena
+      title: Cada pilar saca algo de la ventana
+      without: Sin esto
+      links:
+        - b: Un archivo corto
+          s: siempre cargado, siempre cierto
+          without: un manual en cada sesión
+        - b: Un índice
+          s: quién llama a qué, en una respuesta
+          without: archivos enteros leídos para buscar
+        - b: Docs versionadas
+          s: de lo que está instalado
+          without: consejos de memoria
+        - b: Notas de memoria
+          s: con fecha y fuente
+          without: la misma rareza, cada semana
+    gains:
+      eyebrow: Lo que se gana
+      cols:
+        - id: agent
+          label: Para el agente
+          items: [Más espacio para la tarea real, Respuestas en vez de archivos enteros, Datos que coinciden con la versión instalada]
+        - id: team
+          label: Para el equipo
+          items: [Menos gasto en tokens, Sesiones más rápidas, Menos bugs por consejos viejos]
+    test:
+      eyebrow: Pruébalo en tu repo
+      big: Abre la transcripción de una sesión.
+      swipe: ¿Cuánto era la tarea?
+      line: Marca lo que el agente cargó antes de empezar. Ese es tu costo fijo de contexto.
+    more: Lee los pilares
+    speaker:
+      hero: El contexto es la memoria de trabajo del agente, y se paga por token. Casi todo lo que la llena se carga antes de empezar.
+      question: El carril izquierdo no es descuido. Es lo que viene por defecto. Cada paso de la derecha cambia una carga masiva por una respuesta chica y concreta.
+      chain: 'Cada eslabón quita un desperdicio distinto: instrucciones fijas, búsquedas, datos viejos de librerías y rarezas redescubiertas.'
+      gains: 'Gastar menos es fácil de vender. La ganancia mayor es la calidad: un agente con espacio para pensar la tarea la hace mejor.'
+      test: Elige cualquier sesión reciente. La mayoría de los equipos se sorprende de cuánto se cargó antes de la primera línea útil.
+  - id: autonomy
+    title: Autonomía con evidencia
+    description: Cómo los permisos escritos, la revisión por impacto, las métricas de arreglos posteriores y los deploys aprobados por personas dejan que un agente gane autonomía camino por camino.
+    eyebrow: Jugada
+    big: La confianza no es una opción.
+    swipe: Se gana camino por camino.
+    lede: Cuánto puede hacer un agente solo debería depender de dónde, y de la evidencia. Cuatro pilares la vuelven una decisión, no un estado de ánimo.
+    note: El equipo, los caminos y las cifras de esta página son inventados para ilustrar.
+    question:
+      eyebrow: La pregunta
+      title: ¿Debería el agente mergear cambios de facturación sin revisión?
+      intro: El mismo agente, el mismo pedido. Un equipo responde por intuición. El otro, por lo que escribió y midió.
+      recovered: Fundamentos de la respuesta
+      lanes:
+        - id: before
+          label: Por intuición
+        - id: after
+          label: Con evidencia
+      steps:
+        - id: rule
+          label: La regla
+          before:
+            out: |-
+              # nadie la escribió
+              # depende a quién le preguntes
+            says: Autonomía según el ánimo.
+          after:
+            out: |-
+              PERMISSIONS.md
+                docs/**      autónomo
+                billing/**   preguntar antes
+            says: Escrita, por camino.
+        - id: who
+          label: Quién actúa
+          before:
+            out: |-
+              commits de: alice
+              # el agente usó su token
+            says: Nadie sabe quién hizo qué.
+          after:
+            out: |-
+              commits de: billing-agent[bot]
+                token acotado, sin acceso a prod
+            says: Su propia identidad.
+        - id: evidence
+          label: La evidencia
+          before:
+            out: '"parece que anda bien"'
+            says: Una sensación.
+          after:
+            out: |-
+              billing/**  últimos 90 días
+                tasa de arreglos posteriores: estable
+                casos en disputa: resueltos por personas
+            says: Un registro que el equipo acordó.
+        - id: stop
+          label: Cuando sale mal
+          before:
+            out: '# ¿rollback? quien esté despierto'
+            says: No hay forma de frenarlo.
+          after:
+            out: |-
+              deploy: requiere aprobación
+              kill switch: ensayado
+            says: Una persona aprueba. La parada está ensayada.
+    chain:
+      eyebrow: La cadena
+      title: Cada pilar vuelve la confianza algo verificable
+      without: Sin esto
+      links:
+        - b: Límites escritos
+          s: por camino, aplicados
+          without: lo que permita el token
+        - b: Revisión por impacto
+          s: autonomía según el riesgo
+          without: una regla para todo cambio
+        - b: Arreglos posteriores
+          s: contados en una ventana
+          without: anécdotas
+        - b: Aprobación humana
+          s: y una parada ensayada
+          without: un agente que publica solo
+    gains:
+      eyebrow: Lo que se gana
+      cols:
+        - id: agent
+          label: Para el agente
+          items: [Más libertad donde se la ganó, Límites que no puede ampliar, Su propia identidad en el log]
+        - id: team
+          label: Para el equipo
+          items: [Decisiones de autonomía respaldadas por datos, Una persona en cada cambio a producción, Una forma ensayada de frenar]
+    test:
+      eyebrow: Pruébalo en tu repo
+      big: Nombra un camino donde el agente trabaja solo.
+      swipe: Muestra la evidencia.
+      line: Si la respuesta es una sensación, ese camino todavía no se la ganó.
+    more: Lee los pilares
+    speaker:
+      hero: Los equipos le dan al agente o muy poco espacio y pierden la velocidad, o demasiado y pierden la confianza. Las dos cosas vienen de decidir a ojo.
+      question: Cada paso de la izquierda es una conversación real que tienen los equipos. El carril derecho convierte cada una en algo escrito, acotado o medido.
+      chain: Primero los límites, después una revisión según el riesgo, luego contar lo que hubo que arreglar, y una persona en producción todo el tiempo.
+      gains: La autonomía deja de ser un debate. Crece en los caminos donde el registro la respalda, y sigue ajustada en el resto.
+      test: Pregúntale a la sala. Si nadie puede señalar la evidencia, ese es el primer número que hay que empezar a llevar.
