@@ -1,4 +1,4 @@
-# sourceHash: 0cf995b85e44
+# sourceHash: ccf483fd568b
 plays:
   - id: history
     title: La historia como memoria
@@ -101,7 +101,7 @@ plays:
     title: Reglas que se cumplen
     description: Cómo un archivo de guía corto, los hooks, un solo comando de validación y un pipeline que falla cerrado convierten reglas que un agente puede saltarse en reglas que no puede.
     eyebrow: Jugada
-    big: Una regla en prosa es un deseo.
+    big: Una regla en texto es un deseo.
     swipe: Una regla en código es una regla.
     lede: Los agentes leen por encima las instrucciones largas. Cuatro pilares llevan cada regla al momento y al lugar donde se aplica.
     note: El equipo, los archivos y las salidas de esta página son inventados para ilustrar.
@@ -198,9 +198,9 @@ plays:
       line: Pídele a un agente que haga cada cosa prohibida. Cuenta cuántas detiene algo de verdad.
     more: Lee los pilares
     speaker:
-      hero: 'Empieza por lo que todos vieron: un agente que leyó las reglas y rompió una igual. No es desobediencia. La prosa larga se lee por encima.'
+      hero: 'Empieza por lo que todos vieron: un agente que leyó las reglas y rompió una igual. No es desobediencia. Un texto largo se lee por encima.'
       question: Recorre primero el carril izquierdo. La regla existe en cada paso y no detiene nada. Después el derecho, donde cada paso tiene algo que dice que no.
-      chain: 'El movimiento es siempre el mismo: sacar una regla de la prosa y ponerla donde se ejecuta. En el archivo de guía queda solo lo que nada más puede aplicar.'
+      chain: 'El movimiento es siempre el mismo: sacar una regla del texto y ponerla donde se ejecuta. En el archivo de guía queda solo lo que nada más puede aplicar.'
       gains: El equipo deja de repetirse en las revisiones, y el agente se corrige en el momento en que arreglarlo todavía es barato.
       test: Hazlo en vivo. Tres reglas, cinco minutos. Las que nada detiene son los primeros hooks a escribir.
   - id: reviews
