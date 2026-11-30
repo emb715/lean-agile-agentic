@@ -1216,12 +1216,13 @@ task('plays', 'method', 9000, async () => {
     // presenter mode: one section per screen, notes shown, arrows step, the last slide stops, Esc returns to the page
     ok(!(await page.locator('.p-speaker').first().isVisible()), `${view}: speaker notes stay hidden while reading`);
     await page.click('[data-present]');
-    ok(await page.locator('[data-slide]:visible').count() === 1 && await page.locator('[data-slide="hero"] .p-speaker').isVisible() && !(await page.locator('.m-top').isVisible()), `${view}: Present shows the first slide alone, with its notes`);
+    ok(await page.locator('[data-slide]:visible').count() === 1 && !(await page.locator('[data-slide="hero"] .p-speaker').isVisible()) && !(await page.locator('.m-top').isVisible()), `${view}: Present shows the first slide alone, notes off by default`);
+    await page.click('[data-deck-notes]'); ok(await page.locator('[data-slide="hero"] .p-speaker').isVisible(), `${view}: notes turn on`);
     for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
     ok(await page.locator('[data-slide="test"]').isVisible() && await page.locator('[data-deck-next]').isDisabled(), `${view}: the arrow keys step to the last slide and stop there`);
     await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
     await page.click('[data-step="1"]'); ok(await page.locator('[data-row="1"]').isVisible(), `${view}: the lookups still step inside the slide`);
-    await page.click('[data-deck-notes]'); ok(!(await page.locator('[data-slide="question"] .p-speaker').isVisible()), `${view}: notes can be turned off`);
+    await page.click('[data-deck-notes]'); ok(!(await page.locator('[data-slide="question"] .p-speaker').isVisible()), `${view}: notes turn off again`);
     await page.keyboard.press('Escape');
     ok(await page.locator('[data-slide]:visible').count() === 5 && !(await page.locator('[data-deckbar]').isVisible()) && await page.locator('.m-top').isVisible(), `${view}: Esc returns to the whole page`);
     await page.click('[data-step-all]');

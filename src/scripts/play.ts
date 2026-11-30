@@ -44,7 +44,7 @@ export function initPresent(): void {
   const enter = () => { html.classList.add('presenting'); bar.hidden = false; go(0); next.focus(); };
   const exit = () => {
     const at = slides[cur];
-    html.classList.remove('presenting'); bar.hidden = true;
+    html.classList.remove('presenting', 'with-notes'); bar.hidden = true; notes.setAttribute('aria-pressed', 'false');
     slides.forEach((s) => s.classList.remove('cur'));
     at.scrollIntoView(); button.focus({ preventScroll: true });
   };
@@ -54,8 +54,8 @@ export function initPresent(): void {
   next.addEventListener('click', () => go(cur + 1));
   q<HTMLButtonElement>('[data-deck-exit]').addEventListener('click', exit);
   notes.addEventListener('click', () => {
-    const off = html.classList.toggle('no-notes');
-    notes.setAttribute('aria-pressed', String(!off));
+    const on = html.classList.toggle('with-notes');   // off by default: the audience sees the slide, not the script
+    notes.setAttribute('aria-pressed', String(on));
   });
   document.addEventListener('keydown', (e) => {
     if (!html.classList.contains('presenting')) return;

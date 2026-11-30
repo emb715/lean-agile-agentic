@@ -142,7 +142,7 @@ const kind = (l: string) => (l.startsWith('$') ? 'cmd' : l.trimStart().startsWit
     <span class="dots" aria-hidden="true">{['hero', 'question', 'chain', 'gains', 'test'].map(() => <i />)}</span>
     <span class="count" data-deck-count aria-live="polite" data-tpl={t.playSlide}></span>
     <button type="button" data-deck-next>{t.playNext} →</button>
-    <button type="button" data-deck-notes aria-pressed="true">{t.playNotes}</button>
+    <button type="button" data-deck-notes aria-pressed="false">{t.playNotes}</button>
     <button type="button" data-deck-exit>{t.playExit} · Esc</button>
   </div>
 
