@@ -1,0 +1,66 @@
+---
+// The list of plays: one card per play, so a team lead can pick one to present. Each card shows the play's
+// headline, the question it answers and its pillars (each chip opens that pillar in the Guide). No script.
+import '../../styles/fonts';
+import '../../styles/fonts.method';
+import '../../styles/fonts.hand';
+import '../../styles/tokens.guide.css';
+import '../../styles/method.css';
+import '../../styles/play.css';
+import { themeInit } from '../../lib/theme';
+import { ui, viewHref, playHref, playsHref, VIEWS, type Locale } from '../../i18n';
+import Document from '../../layouts/Document.astro';
+import { loadAll } from '../../lib/site';
+import { isTranslated, loadPlays } from '../../lib/data';
+import PillsBase from '../method/Pills.astro';
+import PlaysNav from '../../components/PlaysNav.astro';
+
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const t = ui(locale);
+const S = await loadAll(locale);
+const plays = loadPlays(locale);
+const copyLang = isTranslated('plays.yaml', locale) ? undefined : 'en';
+const other: Locale = locale === 'en' ? 'es' : 'en';
+---
+<Document title={`${t.playsTitle} · Lean Agentic`} description={t.playsLede} view="method" locale={locale} self={playsHref(other)}>
+  <script slot="head" is:inline set:html={themeInit()} />
+  <a class="skip" href="#plays">{t.skipContent}</a>
+
+  <div class="m-wrap play">
+    <div class="m-top">
+      <span class="m-brand">{t.brand}</span>
+      <div class="m-controls">
+        <nav class="seg" aria-label={t.viewLabel}>
+          {VIEWS.map((v) => <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewPlain']}</a>)}
+        <PlaysNav locale={locale} current /></nav>
+        <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
+        <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={playsHref(l)} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
+      </div>
+    </div>
+
+    <main>
+      <header class="p-hero">
+        <p class="m-eyebrow">{t.playsEyebrow}</p>
+        <h1>{t.playsHead}</h1>
+        <p class="p-lede">{t.playsLede}</p>
+      </header>
+
+      <ul id="plays" class="p-index" lang={copyLang}>
+        {plays.map((P) => (
+          <li class="p-card" data-play-card={P.id}>
+            <p class="m-eyebrow">{P.title}</p>
+            <h2><a href={playHref(locale, P.id)}>{P.big} <span class="swipe">{P.swipe}</span></a></h2>
+            <p class="q"><span class="l">{t.playsQuestion}:</span> {P.question.title}</p>
+            <PillsBase pillars={S.pillars} locale={locale} ids={P.pillars} bare />
+            <a class="go" href={playHref(locale, P.id)} aria-hidden="true" tabindex="-1">{t.playsOpen} →</a>
+          </li>
+        ))}
+      </ul>
+    </main>
+  </div>
+  <script>
+    import { initTheme, initViewSwitch } from '../../scripts/common';
+    initTheme(); initViewSwitch();
+  </script>
+</Document>

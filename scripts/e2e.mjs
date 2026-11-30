@@ -495,7 +495,7 @@ for (const loc of ['', 'es/']) task(loc ? 'story-es' : 'story-en', 'story', 2690
   ok(await page.locator('.untr').count() === 0 && await page.locator('main [lang="en"]').count() === 0, `${tag}: the story's own prose is in the page language, with no untranslated tag`);
   const ids = await page.locator('.chapter .open[data-pillar]').evaluateAll((a) => a.map((x) => x.dataset.pillar));
   ok(ids.length === 26 && new Set(ids).size === 26, `${tag}: all 26 pillars are the subject of exactly one chapter (${ids.length})`);
-  ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.getAttribute('data-switch') ?? 'story').join(',')) === 'overview,method,guide,story,plain', `${tag}: view switch is Overview, Method, Guide, Story, Plain`);
+  ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.hasAttribute('data-nav-plays') ? 'plays' : e.getAttribute('data-switch') ?? 'story').join(',')) === 'overview,method,guide,story,plain,plays', `${tag}: view switch is Overview, Method, Guide, Story, Plain, then Plays`);
   { const x = await page.evaluate(() => ['[data-switch]', '[data-theme-set]', '[data-lang]'].map((q) => document.querySelector(q).getBoundingClientRect().left)); ok(x[0] < x[1] && x[1] < x[2], `${tag}: header controls run view, theme, language (${x.map(Math.round)})`); }
   // full is the default (with the chapters showing); short hides them; the choice survives a reload; night is the default look
   ok(await page.locator('.chapter').first().isVisible() && await page.locator('.chips').first().isHidden(), `${tag}: full is the default and shows the chapters`);
@@ -813,7 +813,7 @@ task('story-cast', 'story', 9000, async () => {
 task('story-links', 'story', 3200, async () => { // the other two views point at it, and all three switches read Plain, Guide, Story
   for (const view of ['plain', 'guide']) {
     const { page, close } = await open(view);
-    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? e.textContent.trim().toLowerCase()).join(',')) === 'overview,method,guide,story,plain', `${view}: view switch is Overview, Method, Guide, Story, Plain`);
+    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.hasAttribute('data-nav-plays') ? 'plays' : e.getAttribute('data-switch') ?? e.textContent.trim().toLowerCase()).join(',')) === 'overview,method,guide,story,plain,plays', `${view}: view switch is Overview, Method, Guide, Story, Plain, then Plays`);
     ok((await page.locator(view === 'guide' ? 'a.door[href="/story/"]' : 'a.route[href="/story/"]').count()) === 1, `${view}: has a way into the story`);
     await close();
   }
@@ -1156,7 +1156,7 @@ task('method', 'method', 21709, async () => {
     await close();
   }
   { const { page, close } = await open('method');
-    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.getAttribute('data-switch') ?? 'method').join(',')) === 'overview,method,guide,story,plain', 'method: view switch is Overview, Method, Guide, Story, Plain');
+    ok(await page.evaluate(() => [...document.querySelector('nav[aria-label="Reading view"]').children].map((e) => e.hasAttribute('data-nav-plays') ? 'plays' : e.getAttribute('data-switch') ?? 'method').join(',')) === 'overview,method,guide,story,plain,plays', 'method: view switch is Overview, Method, Guide, Story, Plain, then Plays');
     ok((await page.locator('html').getAttribute('lang')) === 'en' && await page.locator('.m-untr').count() === 0, 'method: no untranslated tag in English');
     await close(); }
   { const { page, close } = await open('es/method');
@@ -1244,6 +1244,37 @@ for (const P of PLAYS) task(`plays:${P.id}`, 'method', 9000, async () => {
       ok(v.length === 0, `${view} ${scheme}: axe ${v.map((x) => `${x.id}(${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
       await a.close();
     }
+  }
+});
+// The list of plays: one card per play, in data order, each opening its play; the chips open the Guide; every
+// play and every pillar with a play links back to the list. Complete without script, no sideways scroll, axe clean.
+task('plays:index', 'method', 6000, async () => {
+  for (const [view, pre] of [['plays', ''], ['es/plays', '/es']]) {
+    const { page, log, close } = await open(view);
+    const cards = await page.locator('[data-play-card]').evaluateAll((cs) => cs.map((c) => [c.dataset.playCard, c.querySelector('h2 a').getAttribute('href')]));
+    ok(cards.map((c) => c[0]).join() === PLAYS.map((P) => P.id).join() && cards.every(([id, h]) => h === `${pre}/plays/${id}/`), `${view}: one card per play, each opening it (${cards})`);
+    ok(await page.locator('[data-play-card] a.pill').count() === PLAYS.reduce((n, P) => n + P.pillars.length, 0), `${view}: every card shows its pillars`);
+    ok((await page.locator('[data-lang]').getAttribute('href')) === (pre ? '/plays/' : '/es/plays/'), `${view}: the language switch stays on the list`);
+    ok(await page.locator('nav.seg [aria-current="page"]').textContent() === (pre ? 'Jugadas' : 'Plays'), `${view}: Plays is the current entry in the top menu`);
+    await page.locator('[data-play-card] h2 a').first().click(); await page.waitForURL(`**${pre}/plays/${PLAYS[0].id}/`);
+    ok(await page.locator('a.p-back[data-plays-all]').getAttribute('href') === `${pre}/plays/`, `${view}: a play links back to the list`);
+    log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
+    const ph = await open(view, { width: 375, height: 800 });
+    { const sw = await sideways(ph.page); ok(sw.over <= 1, `${view}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
+    ph.log.forEach((l) => failures.push(`${view} (phone): ${l}`)); await ph.close();
+    for (const scheme of ['light', 'dark']) {
+      const a = await open(view, { scheme }); await a.page.click(`[data-theme-set="${scheme}"]`);
+      const res = await new AxeBuilder({ page: a.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const v = res.violations.filter((x) => ['serious', 'critical'].includes(x.impact));
+      ok(v.length === 0, `${view} ${scheme}: axe ${v.map((x) => `${x.id}(${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`).join('; ')}`);
+      await a.close();
+    }
+  }
+  for (const [view, pre] of [['guide', ''], ['plain', ''], ['es/guide', '/es']]) {
+    const { page, close } = await open(view);
+    const all = await page.locator('#trunk [data-plays-all]').getAttribute('href');
+    ok(all === `${pre}/plays/` && await page.locator('#gates [data-plays-all], #cleancode [data-plays-all]').count() === 1, `${view}: a pillar with a play also links to the list, one without shows nothing (${all})`);
+    await close();
   }
 });
 // Each pillar links to exactly the plays that name it, in every view; a pillar no play names shows none.
@@ -1463,9 +1494,10 @@ task('overview', 'overview', 30328, async () => {
       ok(settled[0] === 'x mandatory' && settled[1] === false, `${view}: snap is back on once the track stops, so the arrows and native scroll still work (${settled.join(', ')})`);
       await track.evaluate((t) => { t.scrollLeft = 0; }); await page.waitForTimeout(200);
     }
-    const deeper = await page.locator('#deeper .links a').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), sw: a.getAttribute('data-switch') ?? '' })));
+    const deeper = await page.locator('#deeper .links a:not([data-plays-all])').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), sw: a.getAttribute('data-switch') ?? '' })));
     ok(deeper.length === 4 && deeper.every((l) => l.sw && new RegExp(`^(${view.startsWith('es') ? '/es' : ''}/(method|plain|guide|story)/)$`).test(l.href)), `${view}: the go-deeper links all land on a view (${deeper.map((l) => `${l.sw}:${l.href}`).join(', ')})`);
     ok(deeper.some((l) => l.sw === 'method'), `${view}: one go-deeper link switches to the Method view`);
+    ok((await page.locator('#deeper .links a[data-plays-all]').getAttribute('href')) === `${view.startsWith('es') ? '/es' : ''}/plays/`, `${view}: go-deeper also offers the list of plays`);
     // the swipe pair (--ov-swipe-ink on --ov-swipe-bg) dresses the result and the active sticker, and the
     // sticker's is 12px type, so it answers to 4.5:1. Measured as painted, in both themes.
     const swipe = () => page.evaluate(() => {

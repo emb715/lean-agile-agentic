@@ -10,11 +10,12 @@ import '../../styles/fonts.hand';
 import '../../styles/tokens.guide.css';
 import '../../styles/overview.css';
 import { themeInit } from '../../lib/theme';
-import { ui, viewHref, lookHref, VIEWS, BASE, type Locale, type View } from '../../i18n';
+import { ui, viewHref, lookHref, playsHref, VIEWS, BASE, type Locale, type View } from '../../i18n';
 import Document from '../../layouts/Document.astro';
 import { loadAll } from '../../lib/site';
 import { loadOverview, inlineMd, isTranslated } from '../../lib/data';
 import Pills from '../method/Pills.astro';
+import PlaysNav from '../../components/PlaysNav.astro';
 
 interface Props { locale?: Locale }
 const { locale = 'en' } = Astro.props;
@@ -86,7 +87,7 @@ const sumLines = (() => {
           {VIEWS.map((v) => v === 'overview'
             ? <span aria-current="page">{t.viewOverview}</span>
             : <a {...sw(v)}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewOverview']}</a>)}
-        </nav>
+        <PlaysNav locale={locale} /></nav>
         <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
         <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'overview')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
       </div>
@@ -245,6 +246,7 @@ const sumLines = (() => {
           {/* the class names the view, which is what lets each card wear that view's edge on hover:
               one rule — the edge changes, the fill, type and size do not — in four costumes. */}
           {O.deeper.links.map((l) => <a class={`d-${l.view}`} {...sw(l.view)}><b>{l.t} →</b><span>{l.v}</span></a>)}
+          <a class="d-plays" href={playsHref(locale)} data-plays-all><b>{t.playsTitle} →</b><span>{t.playsCard}</span></a>
         </div>
       </section>
 

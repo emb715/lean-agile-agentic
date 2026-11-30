@@ -15,6 +15,7 @@ import { isTranslated, castVars } from '../../lib/data';
 import { castFill } from '../../lib/cast';
 import { themeInit } from '../../lib/theme';
 import { ui, fmt, viewHref, panelsHref, VIEWS, type Locale } from '../../i18n';
+import PlaysNav from '../../components/PlaysNav.astro';
 
 interface Props { locale?: Locale }
 const { locale = 'en' } = Astro.props;
@@ -44,7 +45,7 @@ const clientData = { cast: story.cast, ui: t, locale, casts: S.panels.casts };
             {/* no aria-current: the comic cut is a page under the Story, not one of the five views, so
                 every entry here is a link out of it */}
             {VIEWS.map((v) => <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewStory']}</a>)}
-          </nav>
+          <PlaysNav locale={locale} /></nav>
           <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
           <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={panelsHref(l)} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
         </div>

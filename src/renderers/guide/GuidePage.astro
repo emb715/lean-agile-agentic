@@ -16,6 +16,7 @@ import Spread from './Spread.astro';
 import Scorecard from '../../components/Scorecard.astro';
 import SourcesList from '../../components/SourcesList.astro';
 import { mdxComponents } from '../../components/content';
+import PlaysNav from '../../components/PlaysNav.astro';
 
 // The hand-drawn layer is always on. It stays a separable layer, though: if styles/flourish.css is deleted the Guide
 // builds as a standard page (see verify-flourish-removable), and the attribute below then reads 'off'.
@@ -51,7 +52,7 @@ const head = themeInit(FLOURISH);
       <div class="g-top">
         <span class="g-eyebrow">{guide.eyebrow}</span>
         <div class="g-controls">
-          <nav class="seg" aria-label={t.viewLabel}>{VIEWS.map((v) => v === 'guide' ? <span aria-current="page">{t.viewGuide}</span> : <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewGuide']}</a>)}</nav>
+          <nav class="seg" aria-label={t.viewLabel}>{VIEWS.map((v) => v === 'guide' ? <span aria-current="page">{t.viewGuide}</span> : <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewGuide']}</a>)}<PlaysNav locale={locale} /></nav>
           <div class="seg" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themePaper}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeNight}</button></div>
           <nav class="seg" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'guide')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
         </div>

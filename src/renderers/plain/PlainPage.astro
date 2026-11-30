@@ -16,6 +16,7 @@ import Pillar from './Pillar.astro';
 import Scorecard from '../../components/Scorecard.astro';
 import SourcesList from '../../components/SourcesList.astro';
 import '../../styles/widgets.css';
+import PlaysNav from '../../components/PlaysNav.astro';
 
 interface Props { locale?: Locale }
 const { locale = 'en' } = Astro.props;
@@ -96,7 +97,7 @@ const clientData = { pillars: index, pains: S.pains, tours: S.tours, checklist: 
           {VIEWS.map((v) => v === 'plain'
             ? <span aria-current="page">{t.viewPlain}</span>
             : <a href={viewHref(locale, v)} data-switch={v}>{t[`view${v[0].toUpperCase()}${v.slice(1)}` as 'viewPlain']}</a>)}
-        </nav>
+        <PlaysNav locale={locale} /></nav>
         <div class="viewswitch" role="group" aria-label={t.themeLabel}><button type="button" data-theme-set="light" aria-pressed="true">{t.themeLight}</button><button type="button" data-theme-set="dark" aria-pressed="false">{t.themeDark}</button></div>
         <nav class="viewswitch" aria-label={t.langLabel}>{(['en', 'es'] as const).map((l) => l === locale ? <span aria-current="true" lang={l}>{l === 'en' ? t.langEn : t.langEs}</span> : <a href={viewHref(l, 'plain')} data-lang={l} lang={l} hreflang={l}>{l === 'en' ? t.langEn : t.langEs}</a>)}</nav>
       </div>

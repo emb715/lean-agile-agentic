@@ -299,6 +299,7 @@ a[target="_blank"]:hover::after{opacity:1}
 .dt .playlinks{margin:0;display:flex;flex-wrap:wrap;gap:8px}
 .dt .playlinks a{font:500 12.5px/1 'Geist Mono',monospace;color:var(--acc);border:1px solid var(--acc);padding:7px 11px;border-radius:999px;text-decoration:none}
 .dt .playlinks a:hover{background:var(--acc-bg)}
+.dt .playlinks a.all{border-color:transparent;color:var(--tx2);text-decoration:underline}
 /* A pillar's worked case (components/WorkedCase.astro): a folded three-column table, without and with. */
 .dt details.case{border:1px dashed var(--line-2);max-width:68ch}
 .dt details.case>summary{cursor:pointer;padding:11px 14px;font-size:15px;line-height:1.45;color:var(--tx);display:block}
