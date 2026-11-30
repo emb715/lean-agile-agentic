@@ -5,6 +5,7 @@ import { inlineMd } from '../../lib/data';
 import { render } from 'astro:content';
 import { mdxComponents } from '../../components/content';
 import DetailOutline from '../../components/DetailOutline.astro';
+import ValueCard from '../../components/ValueCard.astro';
 import { renderDetail } from '../../lib/site';
 import { ui, fmt, type Locale } from '../../i18n';
 interface Props { pillar: Pillar; detail?: CollectionEntry<'details'>; locale?: Locale }
@@ -24,6 +25,7 @@ const d = p.data;
   </div>
   <p class="goal"><span class="l">{t.goal}</span> <span set:html={inlineMd(d.goal)} /></p>
   <p class="rule-line" set:html={inlineMd(d.rule)} />
+  <ValueCard value={d.value} locale={locale} />
   <div class="body">
     <Body components={mdxComponents} />
     {d.why && <div class="why-note"><span class="l">{d.why.label}</span><p set:html={inlineMd(d.why.text)} /></div>}

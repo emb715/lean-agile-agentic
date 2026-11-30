@@ -1,6 +1,6 @@
 ---
 id: commits
-sourceHash: b8aec807ecca
+sourceHash: c889723abf43
 tierLabel: Higiene
 name: Convenciones de Commits
 short: Convenciones de commits
@@ -11,6 +11,11 @@ why:
   label: ¿por qué?
   text: Una convención que solo sigue la mitad de los autores es una convención sobre la que no puedes construir. El hook commit-msg la hace universal en lugar de aspiracional, y esa consistencia es lo que permite que release-please convierta los títulos de los PR fusionados en un changelog y un PR de versión sin que nadie lo escriba a mano.
 detailLabel: 3 plantillas · 1 tabla
+value:
+  team: 'Un historial que cualquiera puede leer, y release notes que nadie tiene que escribir.'
+  agent: 'Puede reconstruir por qué cambió el código desde `git log`, en lugar de adivinarlo a partir del diff.'
+  notice: 'Cada commit dice su tipo y su alcance. El changelog aparece solo cuando haces un release.'
+  without: '`fix 2` y `try again`, y alguien escribiendo las release notes a mano, de memoria.'
 guide:
   why:
     label: sin excepciones

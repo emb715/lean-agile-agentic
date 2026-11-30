@@ -1,0 +1,24 @@
+---
+// What a pillar brings: four short lines, rendered the same way in the Guide and in Plain. Owns no text of its own
+// beyond the four labels; the lines come from the pillar's `value` frontmatter. Renders nothing until a pillar has one.
+import { inlineMd } from '../lib/data';
+import { ui, type Locale } from '../i18n';
+interface Props { value?: { team: string; agent: string; notice: string; without: string }; locale?: Locale }
+const { value, locale = 'en' } = Astro.props;
+const t = ui(locale);
+const rows = value ? [
+  { k: 'team', label: t.valueTeam, text: value.team },
+  { k: 'agent', label: t.valueAgent, text: value.agent },
+  { k: 'notice', label: t.valueNotice, text: value.notice },
+  { k: 'without', label: t.valueWithout, text: value.without },
+] : [];
+---
+{value && (
+  <section class="value" aria-label={t.valueTitle}>
+    <dl>
+      {rows.map((r) => (
+        <div class={`v-${r.k}`}><dt>{r.label}</dt><dd set:html={inlineMd(r.text)} /></div>
+      ))}
+    </dl>
+  </section>
+)}
