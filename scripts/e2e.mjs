@@ -1135,7 +1135,7 @@ task('method', 'method', 21709, async () => {
     const pills = await page.locator('a.pill').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     const bad = pills.filter((h) => !guideIds.has(h.split('#')[1]) || !h.includes('/guide/'));
     ok(pills.length > 40 && bad.length === 0, `${view}: every pillar chip opens its pillar in the Guide (${pills.length} chips, bad: ${bad.slice(0, 3)})`);
-    ok(await page.locator('.m-princ li').count() === 10 && await page.locator('.m-tiers li').count() === 4, `${view}: ten principles and four tiers`);
+    ok(await page.locator('.m-princ li').count() === 11 && await page.locator('.m-tiers li').count() === 4, `${view}: eleven principles and four tiers`);
     await page.click('[data-theme-set="dark"]'); ok(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', `${view}: theme switch works`);
     log.forEach((l) => failures.push(`${view}: ${l}`)); await close();
     const ph = await open(view, { width: 375, height: 800 });

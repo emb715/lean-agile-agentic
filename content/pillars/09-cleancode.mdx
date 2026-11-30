@@ -13,8 +13,12 @@ goal: Comments explain why the code is the way it is, and nothing in the code de
 why:
   label: why?
   text: A comment that explains what the code does drifts out of sync with the code; one that explains why doesn't. A ticket ID rots the moment the tracker moves it.
-sources: []
-detailLabel: 1 template
+sources:
+  - label: 'ESLint: no-warning-comments'
+    url: https://eslint.org/docs/latest/rules/no-warning-comments
+  - label: Large Language Models of Code Fail at Completing Code with Potential Bugs
+    url: https://arxiv.org/abs/2306.03438
+detailLabel: 2 templates · 1 table
 value:
   team: 'Code that explains why it is the way it is, without a trip to the tracker.'
   agent: 'Comments it can trust, because they say why and not what.'

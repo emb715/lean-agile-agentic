@@ -1,6 +1,6 @@
 ---
 id: hooks
-sourceHash: '668ad44c3cbf'
+sourceHash: '0834661bc8aa'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -126,6 +126,79 @@ if ! out=$(pnpm --silent validate 2>&1); then
 fi
 exit 0
 ```
+
+### Ejemplo práctico: una corrección se vuelve una verificación
+
+Quien revisa escribe "no derives estado en un efecto" por tercera vez. Escríbelo una sola vez, como verificación. La propia documentación de React dice que muchos efectos sobran: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect).
+
+<Flow steps={[{"label":"Comentario de revisión","sub":"la tercera vez"},{"label":"Regla de lint","sub":"razón + alternativa","kind":"g"},{"label":"Hook","sub":"lo dice al escribir","kind":"g"},{"label":"validate en CI","sub":"obligatorio para el merge","kind":"g"},{"label":"Línea borrada","sub":"de AGENTS.md"}]} arrows={["→","→","→","→"]} />
+
+| Capa | Cuándo se dispara | Quién puede saltarla |
+|---|---|---|
+| Regla de ESLint | En el editor, al guardar | Cualquiera: ahí es un consejo |
+| Hook PreToolUse | Antes de que el agente escriba el archivo | Un agente que edite el hook |
+| Pre-commit (lefthook) | En `git commit` | Cualquiera, con `--no-verify` |
+| `validate` en CI | Antes del merge | Nadie: es una verificación obligatoria |
+
+```js title="eslint.config.js" lines="27 lines"
+import tseslint from 'typescript-eslint';
+
+const why = 'Effects sync with outside systems only. Derive the value during render, ' +
+  'handle it in the event, or use a hook from src/hooks/. See docs/decisions/0014-no-raw-effects.md';
+
+export default [
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: { parser: tseslint.parser },
+    // An agent's quickest way past a rule is an eslint-disable comment. Close it.
+    linterOptions: { noInlineConfig: true },
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{ name: 'react', importNames: ['useEffect', 'useLayoutEffect'], message: why }],
+      }],
+      'no-restricted-syntax': ['error', {
+        selector: "MemberExpression[object.name='React'][property.name=/^use(Layout)?Effect$/]",
+        message: why,
+      }],
+    },
+  },
+  {
+    // The one reviewed home for effects: each hook here wraps one outside system.
+    files: ['src/hooks/**'],
+    rules: { 'no-restricted-imports': 'off', 'no-restricted-syntax': 'off' },
+  },
+];
+```
+
+<Small>El mensaje es el comentario de revisión, escrito una sola vez: la razón, la alternativa y la decisión detrás. `no-restricted-imports` atrapa `import { useEffect }`, y `no-restricted-syntax` atrapa `React.useEffect`. Pon una línea de CODEOWNERS en `src/hooks/`, para que una persona siga viendo cada efecto nuevo. Comprobado ejecutando ESLint 10 con el parser de typescript-eslint.</Small>
+
+```bash title=".claude/hooks/no-raw-effects.sh" lines="15 lines"
+#!/usr/bin/env bash
+# PreToolUse on Write|Edit|MultiEdit: stop a raw effect before it is written.
+in=$(cat)
+path=$(jq -r '.tool_input.file_path // empty' <<<"$in")
+new=$(jq -r '[.tool_input.content, .tool_input.new_string, .tool_input.edits[]?.new_string] | map(select(.)) | join("\n")' <<<"$in")
+
+[[ "$path" == *.ts || "$path" == *.tsx ]] || exit 0
+[[ "$path" == */src/hooks/* ]] && exit 0   # the reviewed home for effects
+
+if grep -qE '\buse(Layout)?Effect\b' <<<"$new"; then
+  echo "Blocked: no raw useEffect outside src/hooks/. Derive the value during render," >&2
+  echo "handle it in the event, or use a hook from src/hooks/. Why: docs/decisions/0014-no-raw-effects.md" >&2
+  exit 2
+fi
+exit 0
+```
+
+```yaml title="lefthook.yml" lines="5 lines"
+pre-commit:
+  commands:
+    lint:
+      glob: "*.{ts,tsx}"
+      run: pnpm eslint {staged_files}
+```
+
+<Small>Conecta el hook con una entrada `"matcher": "Write|Edit|MultiEdit"` bajo `PreToolUse`, como la de arriba. Solo compara texto, así que también salta con la palabra dentro de un comentario. Para un hook está bien: da la razón en el momento de escribir, y la compuerta de lint en `validate` da el veredicto. Mantén los dos mensajes iguales, para que el agente reciba una sola respuesta. El hook se comprobó con payloads de ejemplo para Write, Edit y MultiEdit.</Small>
 
 <Note>
 

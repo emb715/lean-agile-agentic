@@ -126,6 +126,79 @@ fi
 exit 0
 ```
 
+### Worked example: a correction becomes a check
+
+A reviewer writes "don't derive state in an effect" for the third time. Write it once as a check instead. React's own docs say many effects are unnecessary: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect).
+
+<Flow steps={[{"label":"Review comment","sub":"the third time"},{"label":"Lint rule","sub":"reason + alternative","kind":"g"},{"label":"Hook","sub":"says it at the write","kind":"g"},{"label":"validate in CI","sub":"required to merge","kind":"g"},{"label":"Line deleted","sub":"from AGENTS.md"}]} arrows={["→","→","→","→"]} />
+
+| Layer | When it fires | Who can skip it |
+|---|---|---|
+| ESLint rule | In the editor, on save | Anyone: there it is advice |
+| PreToolUse hook | Before the agent writes the file | An agent that edits the hook |
+| Pre-commit (lefthook) | On `git commit` | Anyone, with `--no-verify` |
+| `validate` in CI | Before merge | Nobody: it is a required check |
+
+```js title="eslint.config.js" lines="27 lines"
+import tseslint from 'typescript-eslint';
+
+const why = 'Effects sync with outside systems only. Derive the value during render, ' +
+  'handle it in the event, or use a hook from src/hooks/. See docs/decisions/0014-no-raw-effects.md';
+
+export default [
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: { parser: tseslint.parser },
+    // An agent's quickest way past a rule is an eslint-disable comment. Close it.
+    linterOptions: { noInlineConfig: true },
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{ name: 'react', importNames: ['useEffect', 'useLayoutEffect'], message: why }],
+      }],
+      'no-restricted-syntax': ['error', {
+        selector: "MemberExpression[object.name='React'][property.name=/^use(Layout)?Effect$/]",
+        message: why,
+      }],
+    },
+  },
+  {
+    // The one reviewed home for effects: each hook here wraps one outside system.
+    files: ['src/hooks/**'],
+    rules: { 'no-restricted-imports': 'off', 'no-restricted-syntax': 'off' },
+  },
+];
+```
+
+<Small>The message is the review comment, written once: the reason, the alternative and the decision behind it. `no-restricted-imports` catches `import { useEffect }`, and `no-restricted-syntax` catches `React.useEffect`. Put a CODEOWNERS line on `src/hooks/`, so a person still sees each new effect. Checked by running ESLint 10 with the typescript-eslint parser.</Small>
+
+```bash title=".claude/hooks/no-raw-effects.sh" lines="15 lines"
+#!/usr/bin/env bash
+# PreToolUse on Write|Edit|MultiEdit: stop a raw effect before it is written.
+in=$(cat)
+path=$(jq -r '.tool_input.file_path // empty' <<<"$in")
+new=$(jq -r '[.tool_input.content, .tool_input.new_string, .tool_input.edits[]?.new_string] | map(select(.)) | join("\n")' <<<"$in")
+
+[[ "$path" == *.ts || "$path" == *.tsx ]] || exit 0
+[[ "$path" == */src/hooks/* ]] && exit 0   # the reviewed home for effects
+
+if grep -qE '\buse(Layout)?Effect\b' <<<"$new"; then
+  echo "Blocked: no raw useEffect outside src/hooks/. Derive the value during render," >&2
+  echo "handle it in the event, or use a hook from src/hooks/. Why: docs/decisions/0014-no-raw-effects.md" >&2
+  exit 2
+fi
+exit 0
+```
+
+```yaml title="lefthook.yml" lines="5 lines"
+pre-commit:
+  commands:
+    lint:
+      glob: "*.{ts,tsx}"
+      run: pnpm eslint {staged_files}
+```
+
+<Small>Wire the hook with a `"matcher": "Write|Edit|MultiEdit"` entry under `PreToolUse`, like the one above. It only matches text, so it also fires on the word in a comment. That is fine for a hook: it gives the reason at the moment of writing, and the lint gate in `validate` gives the verdict. Keep the two messages the same, so the agent gets one answer. The hook was checked with sample payloads for Write, Edit and MultiEdit.</Small>
+
 <Note>
 
 **Hooks are the fast-feedback layer, not the enforcement layer.** They live in files an agent with write access can edit, and they only see the tool calls they are matched on. Keep them, and put the real enforcement below the agent: see [Permissions &amp; blast radius](#permissions). Because hooks are agent-specific, here is the portable equivalent of each:

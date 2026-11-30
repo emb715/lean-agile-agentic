@@ -1055,3 +1055,141 @@ plays:
       chain: Each link answers one question a fresh session asks. What is next? What was decided? What is odd here? Who works on what?
       gains: The visible win is speed on long tasks. The quieter one is that anyone, person or agent, can pick up the work.
       test: Pick a real task in progress. Hand it to a new session or a teammate, and watch what they have to ask.
+  - id: corrections
+    title: Corrected once
+    description: How review by impact, lint rules with hooks, one validate command and comments without hacks turn each review correction into a check, so people review a rule once and machines apply it to every PR.
+    eyebrow: Play
+    big: A review comment fixes one PR.
+    swipe: A check fixes every PR after it.
+    lede: Agents repeat what they see, and reviewers get tired. Four pillars turn each correction into something that runs.
+    pillars:
+    - bots
+    - hooks
+    - gates
+    - cleancode
+    note: The team, files and PRs on this page are invented to illustrate.
+    question:
+      eyebrow: The mistake
+      title: An agent computes a total inside a useEffect. Does it happen again?
+      intro: Same mistake, same team, same reviewer. One team fixes it in review each time. The other fixes it once, as a check.
+      recovered: Caught without a person
+      lanes:
+      - id: before
+        label: Fixed in review
+      - id: after
+        label: Fixed as a check
+      steps:
+      - id: first
+        label: Week 1
+        before:
+          out: |-
+            PR #301  src/cart/Total.tsx
+              reviewer: "derive it in render,
+                         no effect needed"
+          says: Fixed, in this PR only.
+          got: 0
+        after:
+          out: |-
+            PR #301  same comment, then
+            PR #302  eslint.config.js
+              useEffect: restricted
+              message: the reason + the fix
+          says: The comment becomes a rule, reviewed once.
+          got: 1
+      - id: again
+        label: Week 3
+        before:
+          out: |-
+            PR #318  src/orders/Count.tsx
+              useEffect(() => setCount(…))
+            reviewer: the same comment
+          says: A new session, the same mistake.
+          got: 0
+        after:
+          out: |-
+            Edit(src/orders/Count.tsx)
+              Blocked: no raw useEffect
+              outside src/hooks/. Derive it
+              during render instead.
+          says: Stopped at the write, with the fix.
+          got: 2
+      - id: hack
+        label: Week 6
+        before:
+          out: |-
+            // HACK: effect for now, fix later
+            useEffect(() => setTotal(…))
+            # three more files copy it
+          says: The hack becomes the pattern.
+          got: 0
+        after:
+          out: |-
+            $ pnpm validate
+              lint: no raw effects, no HACK
+              types · test · arch
+              all passed
+          says: The verdict is a command, not a person.
+          got: 3
+      - id: review
+        label: Month 3
+        before:
+          out: |-
+            reviewer: 40 comments this month
+              26 of them said before
+            # the auth change got a skim
+          says: Review time goes on repeats.
+          got: 0
+        after:
+          out: |-
+            reviewer reads src/auth/session.ts
+              and PR #344: one new rule
+          says: People review rules and risk.
+          got: 4
+    chain:
+      eyebrow: The chain
+      title: Each pillar turns a correction into a check
+      without: Without it
+      links:
+      - pillar: bots
+        b: Review by impact
+        s: a repeat comment is a missing check
+        without: the same comment, every week
+      - pillar: hooks
+        b: A lint rule and a hook
+        s: the reason, at the moment of writing
+        without: a review comment it never saw
+      - pillar: gates
+        b: One command
+        s: the rule runs on every PR
+        without: a reviewer who has to notice
+      - pillar: cleancode
+        b: No hack markers
+        s: nothing bad left to copy
+        without: '"HACK: for now", copied five times'
+    gains:
+      eyebrow: The gains
+      cols:
+      - id: agent
+        label: For the agent
+        items:
+        - The fix, at the moment it slips
+        - Fewer bad examples to copy
+        - A red it can fix alone, before review
+      - id: team
+        label: For the team
+        items:
+        - A correction is reviewed once, as a rule
+        - Review time goes to risk, not repeats
+        - Checks scale with the PRs, reviewers do not
+    test:
+      eyebrow: Try it on your repo
+      big: Read your last 30 review comments.
+      swipe: Which ones were said before?
+      line: Each repeat is a check waiting to be written. Count how many a lint rule, a test or a hook could make.
+    more: Read the pillars
+    speaker:
+      hero: 'Agents write more PRs than people can read line by line. Review does not scale with them. Checks do: write the rule once, and it runs on every PR.'
+      question: 'On the left, the reviewer is the check, and has to be right every time. On the right, the reviewer reviews the rule once, in PR #302, and the machine applies it after that.'
+      chain: 'The loop is always the same: notice a repeat, write the rule with its reason, run it at the write and in validate, and delete the line from AGENTS.md.'
+      gains: 'This is not "no human review". People move up a level. They review the spec, the rule and the risky paths, and checks cover the rest.'
+      test: Do it live on the team's own PRs. The repeats are usually easy to spot, and the first one becomes a rule that afternoon.

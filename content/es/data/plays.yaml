@@ -1,4 +1,4 @@
-# sourceHash: 1edd98d8ebea
+# sourceHash: cd5413830498
 plays:
   - id: history
     title: La historia como memoria
@@ -830,3 +830,118 @@ plays:
       chain: 'Cada eslabón responde una pregunta que hace una sesión nueva: ¿qué sigue?, ¿qué se decidió?, ¿qué tiene de raro esto?, ¿quién trabaja en qué?'
       gains: La ganancia visible es velocidad en tareas largas. La más silenciosa es que cualquiera, persona o agente, puede retomar el trabajo.
       test: Elige una tarea real en curso. Pásasela a una sesión nueva o a alguien del equipo, y mira qué tiene que preguntar.
+  - id: corrections
+    title: Corregido una vez
+    description: Cómo la revisión por impacto, las reglas de lint con hooks, un solo comando validate y los comentarios sin hacks convierten cada corrección de revisión en una verificación, para que las personas revisen una regla una vez y las máquinas la apliquen en cada PR.
+    eyebrow: Jugada
+    big: Un comentario de revisión arregla un PR.
+    swipe: Una verificación arregla todos los que vienen.
+    lede: Los agentes repiten lo que ven, y quienes revisan se cansan. Cuatro pilares convierten cada corrección en algo que se ejecuta.
+    note: El equipo, los archivos y los PRs de esta página son inventados para ilustrar.
+    question:
+      eyebrow: El error
+      title: Un agente calcula un total dentro de un useEffect. ¿Vuelve a pasar?
+      intro: El mismo error, el mismo equipo, la misma persona revisando. Un equipo lo arregla en la revisión cada vez. El otro lo arregla una vez, como verificación.
+      recovered: Atrapado sin una persona
+      lanes:
+        - id: before
+          label: Arreglado en la revisión
+        - id: after
+          label: Arreglado como verificación
+      steps:
+        - id: first
+          label: Semana 1
+          before:
+            out: |-
+              PR #301  src/cart/Total.tsx
+                revisión: "derívalo en el render,
+                           no hace falta un efecto"
+            says: Arreglado, solo en este PR.
+          after:
+            out: |-
+              PR #301  el mismo comentario, y luego
+              PR #302  eslint.config.js
+                useEffect: restringido
+                mensaje: la razón + el arreglo
+            says: El comentario se vuelve una regla, revisada una vez.
+        - id: again
+          label: Semana 3
+          before:
+            out: |-
+              PR #318  src/orders/Count.tsx
+                useEffect(() => setCount(…))
+              revisión: el mismo comentario
+            says: Una sesión nueva, el mismo error.
+          after:
+            out: |-
+              Edit(src/orders/Count.tsx)
+                Blocked: no raw useEffect
+                outside src/hooks/. Derive it
+                during render instead.
+            says: Detenido al escribir, con el arreglo.
+        - id: hack
+          label: Semana 6
+          before:
+            out: |-
+              // HACK: effect for now, fix later
+              useEffect(() => setTotal(…))
+              # otros tres archivos lo copian
+            says: El hack se vuelve el patrón.
+          after:
+            out: |-
+              $ pnpm validate
+                lint: sin efectos sueltos, sin HACK
+                types · test · arch
+                todo pasó
+            says: El veredicto es un comando, no una persona.
+        - id: review
+          label: Mes 3
+          before:
+            out: |-
+              revisión: 40 comentarios este mes
+                26 ya dichos antes
+              # el cambio de auth, leído por encima
+            says: El tiempo de revisión se va en repeticiones.
+          after:
+            out: |-
+              la revisión lee src/auth/session.ts
+                y el PR #344: una regla nueva
+            says: Las personas revisan reglas y riesgo.
+    chain:
+      eyebrow: La cadena
+      title: Cada pilar convierte una corrección en una verificación
+      without: Sin esto
+      links:
+        - b: Revisión por impacto
+          s: un comentario repetido es una verificación que falta
+          without: el mismo comentario, cada semana
+        - b: Una regla de lint y un hook
+          s: la razón, en el momento de escribir
+          without: un comentario de revisión que nunca vio
+        - b: Un comando
+          s: la regla corre en cada PR
+          without: alguien que tiene que darse cuenta
+        - b: Sin marcas de hack
+          s: nada malo que copiar
+          without: '"HACK: for now", copiado cinco veces'
+    gains:
+      eyebrow: Lo que se gana
+      cols:
+        - id: agent
+          label: Para el agente
+          items: [El arreglo en el momento en que se equivoca, Menos malos ejemplos que copiar, 'Un rojo que puede arreglar solo, antes de la revisión']
+        - id: team
+          label: Para el equipo
+          items: ['Una corrección se revisa una vez, como regla', 'El tiempo de revisión va al riesgo, no a las repeticiones', 'Las verificaciones crecen con los PRs, las personas no']
+    test:
+      eyebrow: Pruébalo en tu repo
+      big: Lee tus últimos 30 comentarios de revisión.
+      swipe: ¿Cuáles ya se habían dicho antes?
+      line: Cada repetición es una verificación esperando a escribirse. Cuenta cuántas podría cubrir una regla de lint, un test o un hook.
+    more: Lee los pilares
+    speaker:
+      hero: 'Los agentes escriben más PRs de los que las personas pueden leer línea por línea. La revisión no crece con ellos. Las verificaciones sí: escribe la regla una vez y corre en cada PR.'
+      question: 'A la izquierda, quien revisa es la verificación, y tiene que acertar cada vez. A la derecha, revisa la regla una vez, en el PR #302, y la máquina la aplica desde entonces.'
+      chain: 'El ciclo es siempre el mismo: notar una repetición, escribir la regla con su razón, correrla al escribir y en validate, y borrar la línea de AGENTS.md.'
+      gains: 'Esto no es "sin revisión humana". Las personas suben un nivel. Revisan la especificación, la regla y las rutas de riesgo, y las verificaciones cubren el resto.'
+      test: Hazlo en vivo con los PRs del propio equipo. Las repeticiones suelen verse fácil, y la primera se vuelve una regla esa misma tarde.

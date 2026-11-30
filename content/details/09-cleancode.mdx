@@ -98,4 +98,49 @@ fi
 
 <Small>A change's effect on the system is shown by evidence in the PR (see the [PR template](#skills)), not by comments in the code. The commit says what changed; the [three questions about any piece of code](#where) say where the rest of its story lives.</Small>
 
+### Hacks spread: agents copy what they read
+
+An agent learns how this codebase does things from the code around the change. A `// HACK` comment does not read as a warning. It reads as an example, and the next session copies the hack, not the doubt.
+
+<Columns n={2}>
+
+<Box tone="w" k="Before: the hack stays, with a note">
+
+```text
+// HACK: skip the cache for now,
+// the API sends stale totals
+const total = await getTotal({ cache: false });
+```
+
+</Box>
+
+<Box tone="a" k="After: the reason, or nothing">
+
+```text
+// The API's totals lag by a minute. See
+// docs/decisions/0042-no-total-cache.md
+const total = await getTotal({ cache: false });
+```
+
+</Box>
+
+</Columns>
+
+| The comment says | Instead |
+|---|---|
+| `HACK`, `XXX` | Fix it now, or open an issue and leave no marker |
+| `TODO`, `FIXME` | An issue in the tracker. The code is not a backlog |
+| "temporary", "for now" | An issue with the check that proves it is gone |
+| A real workaround | Keep it, with the reason and its ADR |
+
+```js title="eslint.config.js (add to rules)" lines="3 lines"
+'no-warning-comments': ['error', {
+  terms: ['hack', 'todo', 'fixme', 'xxx', 'temporary', 'for now'],
+}],
+```
+
+<Small>The rule matches a term only at the start of a comment, so `// Temporary workaround` fails and "temporary files are cleaned up" in the middle of a sentence passes. Add `noInlineConfig` from the [hooks example](#hooks), so the marker cannot hide behind an eslint-disable comment. Checked by running ESLint 10.</Small>
+
+<Small>Research backs the direction: code models complete code much worse when the code they are given contains a likely bug ([Dinh et al., NeurIPS 2023](https://arxiv.org/abs/2306.03438)). That a hack comment steers an agent the same way is this guide's own reading, not a measured result.</Small>
+
 <Small>"Comments say why, never what, and never carry ticket IDs" is this guide's own proposal, not a cited practice. Measure it against your own review comments before treating it as settled.</Small>
