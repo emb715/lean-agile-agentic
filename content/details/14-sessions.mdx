@@ -9,29 +9,29 @@ id: sessions
 - **Check:** A fresh session started from the handoff names the next step, the approach that failed and the uncommitted state.
 - **Limit:** Scripts capture git state, not intent or approval. Do not export secrets or keep transcripts without a retention policy.
 
+<Note>
+
+**The best handoff is one you never write.** When work lives in an issue (one issue, one session, one PR), plans, findings and dead ends go in issue comments as they happen, and the issue *is* the handoff. Any agent can pick it up because nothing needed lives in a context window. Use the template below for unticketed or exploratory work.
+
+</Note>
+
 <Columns n={2}>
 
-<Box tone="a" k="Option A" title="Handoff summary">
+<Box tone="a" k="Option A" title="Issue comment">
 
-Write a short structured summary. Paste it as the first message of a fresh session.
+The default. Comment the next step and dead ends on the issue. The next session starts from the issue.
 
 </Box>
 
-<Box tone="a" k="Option B" title="Export and tag">
+<Box tone="a" k="Option B" title="Handoff note">
 
-Export the session transcript to a file. Start a new session and tag that file as context.
+Only for work with no issue. Fill the template below and paste it as the first message of a fresh session.
 
 </Box>
 
 </Columns>
 
 <Small>Hand off when you switch agents, when you change domains, when the context is heavy with dead ends, or when the task changes shape.</Small>
-
-<Note>
-
-**The best handoff is one you never write.** When work lives in an issue (one issue, one session, one PR), plans, findings and dead ends go in issue comments as they happen, and the issue *is* the handoff. Any agent can pick it up because nothing needed lives in a context window. Use the template below for unticketed or exploratory work.
-
-</Note>
 
 ```md title="docs/handoff-template.md" lines="9 lines"
 # Handoff: <task> · &lt;date&gt;

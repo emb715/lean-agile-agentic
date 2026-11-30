@@ -1,6 +1,6 @@
 ---
 id: sessions
-sourceHash: 'd643b9162ca6'
+sourceHash: '43ecf4c7b22c'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -10,29 +10,29 @@ sourceHash: 'd643b9162ca6'
 - **Prueba:** Una sesión nueva que parte del traspaso nombra el paso siguiente, el enfoque que falló y el estado sin commitear.
 - **Límite:** Los scripts capturan el estado de git, no la intención ni la aprobación. No exportes secretos ni guardes transcripciones sin una política de retención.
 
+<Note>
+
+**El mejor traspaso es el que nunca escribes.** Cuando el trabajo vive en un issue (un issue, una sesión, un PR), los planes, hallazgos y callejones sin salida quedan en los comentarios del issue a medida que ocurren, y el issue *es* el traspaso. Cualquier agente puede retomarlo porque nada necesario vive en una ventana de contexto. Usa la plantilla de abajo para trabajo sin ticket o exploratorio.
+
+</Note>
+
 <Columns n={2}>
 
-<Box tone="a" k="Opción A" title="Resumen de traspaso">
+<Box tone="a" k="Opción A" title="Comentario en el issue">
 
-Escribe un resumen breve y estructurado. Pégalo como el primer mensaje de una sesión nueva.
+Lo predeterminado. Comenta el paso siguiente y los callejones sin salida en el issue. La sesión siguiente empieza desde el issue.
 
 </Box>
 
-<Box tone="a" k="Opción B" title="Exportar y etiquetar">
+<Box tone="a" k="Opción B" title="Nota de traspaso">
 
-Exporta la transcripción de la sesión a un archivo. Empieza una sesión nueva y etiqueta ese archivo como contexto.
+Solo para trabajo sin issue. Completa la plantilla de abajo y pégala como el primer mensaje de una sesión nueva.
 
 </Box>
 
 </Columns>
 
 <Small>Haz el traspaso cuando cambies de agente, cuando cambies de dominio, cuando el contexto esté cargado de callejones sin salida, o cuando la tarea cambie de forma.</Small>
-
-<Note>
-
-**El mejor traspaso es el que nunca escribes.** Cuando el trabajo vive en un issue (un issue, una sesión, un PR), los planes, hallazgos y callejones sin salida quedan en los comentarios del issue a medida que ocurren, y el issue *es* el traspaso. Cualquier agente puede retomarlo porque nada necesario vive en una ventana de contexto. Usa la plantilla de abajo para trabajo sin ticket o exploratorio.
-
-</Note>
 
 ```md title="docs/handoff-template.md" lines="9 lines"
 # Handoff: <task> · &lt;date&gt;

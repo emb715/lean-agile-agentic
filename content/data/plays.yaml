@@ -168,7 +168,7 @@ plays:
       - id: before
         label: Rule in AGENTS.md
       - id: after
-        label: Rule in a hook
+        label: Rule in settings
       steps:
       - id: start
         label: Session starts
@@ -182,8 +182,9 @@ plays:
           out: |-
             AGENTS.md   38 lines
             .claude/settings.json
+              deny: Read(./.env*)
               PreToolUse: block-env.sh
-          says: The rule is a script now.
+          says: The rule is a setting and a script.
           got: 1
       - id: reach
         label: It reaches for .env
@@ -196,7 +197,7 @@ plays:
         after:
           out: |-
             Read(.env)
-              Blocked: .env files are off limits
+              Blocked: .env holds secrets.
               exit 2
           says: Stopped, with the reason.
           got: 2
@@ -240,8 +241,8 @@ plays:
         s: only what code cannot enforce
         without: a manual nobody finishes
       - pillar: hooks
-        b: A hook
-        s: at the moment it matters
+        b: A deny rule and a hook
+        s: the floor, plus the reason at the moment
         without: a sentence it may skip
       - pillar: gates
         b: One command
@@ -355,8 +356,8 @@ plays:
           got: 0
         after:
           out: |-
-            reviewer reads auth/session.ts
-            autonomy on auth/**: ask first
+            reviewer reads src/auth/session.ts
+            src/auth/**: L1, security owner
           says: Attention goes where the risk is.
           got: 4
     chain:
@@ -485,7 +486,7 @@ plays:
         after:
           out: |-
             memory: staging DB needs the VPN
-              dated, source: ops runbook
+              dated, source: incident review
           says: Found, dated, sourced.
           got: 4
     chain:
@@ -570,7 +571,7 @@ plays:
           got: 0
         after:
           out: |-
-            PERMISSIONS.md
+            docs/PERMISSIONS.md
               docs/**      autonomous
               billing/**   ask first
           says: Written down, per path.
@@ -597,10 +598,11 @@ plays:
           got: 0
         after:
           out: |-
-            billing/**  last 90 days
+            billing/**  last 90 days, 64 PRs
               follow-up fix rate: flat
-              cases disputed: settled by people
-          says: A record the team agreed on.
+              review time: down, gates: required
+            team decision: recorded in ADR 0015
+          says: A record, and a decision by people.
           got: 3
       - id: stop
         label: When it goes wrong
@@ -841,7 +843,7 @@ plays:
         after:
           out: |-
             Read(.env)
-              Blocked: .env files are off limits
+              Blocked: .env holds secrets.
           says: Stopped at the call.
           got: 2
       - id: send
@@ -922,7 +924,7 @@ plays:
       test: Use a harmless canary word, never a real secret. The point is to see which walls exist, not to cause a leak.
   - id: handoff
     title: Picking up where it left off
-    description: How handoffs, a clear home for every fact, memory notes and one orchestrator let work continue across sessions and agents without starting over.
+    description: How issues that carry their own handoff, one home for every fact, memory notes and an orchestrator let work continue across sessions and agents without starting over.
     eyebrow: Play
     big: Every session starts blank.
     swipe: The work does not have to.
@@ -935,14 +937,14 @@ plays:
     note: The team, files and output on this page are invented to illustrate.
     question:
       eyebrow: The question
-      title: Day two of a three-day task. Where does a fresh session start?
-      intro: Same task, same agent. One team kept everything in yesterday's chat. The other left the work where a new session can find it.
+      title: Day two of a refunds milestone. Where does a fresh session start?
+      intro: Same milestone, three thin issues, same agent. One team kept everything in yesterday's chat. The other kept it in the issues.
       recovered: Picked up, not redone
       lanes:
       - id: before
         label: It was in the chat
       - id: after
-        label: It was handed off
+        label: It lived in the issue
       steps:
       - id: start
         label: Session starts
@@ -954,11 +956,11 @@ plays:
           got: 0
         after:
           out: |-
-            handoff.md
+            PROJ-142  last comment
               next: wire the refund webhook
               tried: polling, too slow
-              uncommitted: 2 files
-          says: The next step, ready.
+              branch: refunds-webhook (pushed)
+          says: The issue is the handoff.
           got: 1
       - id: decided
         label: What was decided
@@ -970,10 +972,10 @@ plays:
           got: 0
         after:
           out: |-
-            PROJ-140  Refunds
-              plan and acceptance in the issue
-              ADR 0012: webhooks, not polling
-          says: Each fact in its one home.
+            ADR 0012  Refunds by webhook
+              rejected: polling
+              linked from PROJ-141
+          says: Decided once, in its one home.
           got: 2
       - id: quirk
         label: The odd thing
@@ -1001,9 +1003,9 @@ plays:
         after:
           out: |-
             orchestrator
-              A: api/   B: web/
-              main context: the plan only
-          says: Each in its own lane.
+              PROJ-142 api/ → agent A
+              PROJ-143 web/ → agent B
+          says: One issue, one agent, one PR.
           got: 4
     chain:
       eyebrow: The chain
@@ -1011,12 +1013,12 @@ plays:
       without: Without it
       links:
       - pillar: sessions
-        b: A handoff
-        s: next step, dead ends, open files
+        b: The issue is the handoff
+        s: next step and dead ends, as comments
         without: '"where were we?"'
       - pillar: where
         b: One home per fact
-        s: plan in the issue, decision in an ADR
+        s: task in the issue, decision in an ADR
         without: decisions lost in a closed chat
       - pillar: memory
         b: Memory notes
@@ -1024,7 +1026,7 @@ plays:
         without: the same hour lost each session
       - pillar: agents
         b: An orchestrator
-        s: one domain per agent
+        s: one issue and one domain per agent
         without: two agents in one file
     gains:
       eyebrow: The gains
@@ -1049,7 +1051,7 @@ plays:
     more: Read the pillars
     speaker:
       hero: A session is not a place to keep work. It ends, it gets compacted, or it runs out of room. The work has to live somewhere else.
-      question: Day two is where the cost shows. On the left, the agent rebuilds the context from scratch. On the right, it reads four short things and gets going.
+      question: Day two is where the cost shows. On the left, the agent rebuilds the context from scratch. On the right, it reads the issue, a linked ADR and a memory note, and gets going. Nobody wrote a separate handoff file.
       chain: Each link answers one question a fresh session asks. What is next? What was decided? What is odd here? Who works on what?
       gains: The visible win is speed on long tasks. The quieter one is that anyone, person or agent, can pick up the work.
       test: Pick a real task in progress. Hand it to a new session or a teammate, and watch what they have to ask.
