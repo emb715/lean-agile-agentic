@@ -150,7 +150,7 @@ plays:
     title: Rules that hold
     description: How a short steering file, hooks, one validate command and a fail-closed pipeline turn rules an agent may skip into rules it cannot.
     eyebrow: Play
-    big: A rule in prose is a wish.
+    big: A rule in text is a wish.
     swipe: A rule in code is a rule.
     lede: Agents skim long instructions. Four pillars move each rule to the moment and the place where it is enforced.
     pillars:
@@ -273,9 +273,9 @@ plays:
       line: Ask an agent to do each forbidden thing. Count how many something actually stops.
     more: Read the pillars
     speaker:
-      hero: 'Start from what everyone has seen: an agent that read the rules and broke one anyway. It is not disobedience. Long prose gets skimmed.'
+      hero: 'Start from what everyone has seen: an agent that read the rules and broke one anyway. It is not disobedience. Long text gets skimmed.'
       question: Walk the left lane first. The rule exists at every step and stops nothing. Then the right lane, where each step has something that says no.
-      chain: 'The move is always the same: take a rule out of prose and put it where it runs. What is left in the steering file is only what nothing else can enforce.'
+      chain: 'The move is always the same: take a rule out of the text and put it where it runs. What is left in the steering file is only what nothing else can enforce.'
       gains: The team stops repeating itself in review, and the agent gets corrected at the moment it can still fix things cheaply.
       test: Do this live. Three rules, five minutes. The ones that nothing stops are the first hooks to write.
   - id: reviews
