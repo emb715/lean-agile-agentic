@@ -30,7 +30,8 @@ try {
     $('script:not([src]):not([type="application/json"])').each((_, s) => { const t = $(s).text(); if (/location\.replace/.test(t) && !t.includes(`"${BASE}"`)) fails.push(`${rel}: the redirect script does not carry the base`); });
   }
   for (const f of files.filter((x) => x.endsWith('.css'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/url\(\s*["']?([^"')]+)/g)) check(path.relative(dist, f), m[1]);
-  if (pages.length !== 19) fails.push(`expected 19 pages, found ${pages.length}`);
+  // 19 views and looks, plus one page per play in each language (content/data/plays.yaml has one play).
+  if (pages.length !== 21) fails.push(`expected 21 pages, found ${pages.length}`);
   if (!fs.existsSync(path.join(dist, '404.html'))) fails.push('no 404.html for GitHub Pages');
   const sw = cheerio.load(fs.readFileSync(path.join(dist, 'es/guide/index.html'), 'utf8'))('[data-lang="en"]').attr('href');
   if (sw !== `${BASE}/guide/`) fails.push(`the language switch should return to ${BASE}/guide/, got ${sw}`);

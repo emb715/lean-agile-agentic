@@ -168,6 +168,19 @@ export interface Panels { casts: CastPalette[]; cover: CoverCopy; chapters: Pane
  *  the element by the cast switcher, so a repaint is four property writes rather than a re-render. */
 export const castVars = (p: CastPalette) => `--cp-bot:${p.bot};--cp-one:${p.one};--cp-two:${p.two};--cp-three:${p.three}`;
 
+/** A play: several pillars, one argument (content/data/plays.yaml). The lookups compare two lanes step by step;
+ *  `got` is the illustrative count of the four links recovered so far, and the page labels the whole thing invented. */
+export interface PlayLookup { out: string; says: string; got: number }
+export interface Play {
+  id: string; title: string; description: string; eyebrow: string; big: string; swipe: string; lede: string; pillars: string[]; note: string;
+  question: { eyebrow: string; title: string; intro: string; recovered: string; lanes: { id: 'long' | 'trunk'; label: string }[];
+    steps: { id: string; label: string; long: PlayLookup; trunk: PlayLookup }[] };
+  chain: { eyebrow: string; title: string; without: string; links: { pillar: string; b: string; s: string; without: string }[] };
+  gains: { eyebrow: string; cols: { id: string; label: string; items: string[] }[] };
+  test: { eyebrow: string; big: string; swipe: string; line: string };
+  more: string;
+}
+export const loadPlays = (locale: Locale = 'en') => read<{ plays: Play[] }>('plays.yaml', locale).plays;
 export const loadPanels = (locale: Locale = 'en') => read<Panels>('panels.yaml', locale);
 export const loadOverview = (locale: Locale = 'en') => read<OverviewData>('overview.yaml', locale);
 export const loadMethod = (locale: Locale = 'en') => read<MethodData>('method.yaml', locale);

@@ -1,0 +1,93 @@
+# sourceHash: 950275983945
+plays:
+  - id: history
+    title: La historia como memoria
+    description: 'Cómo el desarrollo basado en trunk, las convenciones de commits, los issues y los ADRs convierten el historial de git en memoria de la que un agente, o alguien que recién llega, puede reconstruir el contexto.'
+    eyebrow: Jugada
+    big: Los agentes olvidan.
+    swipe: El repo no.
+    lede: Cada sesión empieza de cero, y las personas se van. Cuatro pilares hacen legible lo que queda.
+    note: El equipo, los archivos y los commits de esta página son inventados para ilustrar.
+    question:
+      eyebrow: La pregunta, tres meses después
+      title: ¿Por qué un reintento de checkout reutiliza la clave de idempotencia?
+      intro: Quien lo escribió ya no está. El agente que hizo el arreglo no recuerda nada. Las mismas cuatro búsquedas, dos repos.
+      recovered: Contexto recuperado
+      lanes:
+        - id: long
+          label: Branches de larga duración
+        - id: trunk
+          label: Trunk + convenciones
+      steps:
+        - id: log
+          long:
+            says: Un solo merge. Dos semanas de trabajo adentro.
+          trunk:
+            says: Los títulos ya responden la mitad.
+        - id: show
+          long:
+            out: |-
+              $ git show 3f9e1d0 --stat
+               47 files changed, 1812 insertions(+)
+              # mensajes dentro del branch:
+                wip
+                fix 2
+                try again
+            says: Mil ochocientas líneas, y ningún motivo.
+          trunk:
+            says: Una idea, y el porqué.
+        - id: issue
+          label: El issue
+          long:
+            out: |-
+              # ningún issue enlazado
+              # el pedido estaba en un hilo de chat
+            says: El motivo vivía en la cabeza de alguien.
+          trunk:
+            out: |-
+              PROJ-123  Clientes cobrados dos veces en redes lentas
+                Check:    pasa el e2e "slow-network retry"
+                Decisión: ADR 0007
+            says: El bug, la prueba, y un puntero a la decisión.
+        - id: adr
+          label: El ADR
+          long:
+            says: Alguien va a volver a proponer un lock.
+          trunk:
+            out: |-
+              ADR 0007  Claves de idempotencia para pagos
+                Estado:     aceptado
+                Descartado: un lock distribuido
+            says: La decisión, y la alternativa que perdió.
+    chain:
+      eyebrow: La cadena
+      title: Cada pilar agrega un eslabón
+      without: Sin esto
+      links:
+        - b: Commits pequeños
+          s: en el orden en que pasaron
+          without: un solo squash gigante
+        - b: El porqué
+          s: en el cuerpo del commit
+          without: '"fix 2"'
+        - b: El objetivo
+          s: y los checks que lo prueban
+          without: un hilo de chat perdido
+        - b: La decisión
+          s: y lo que descartó
+          without: discutido otra vez el trimestre que viene
+    gains:
+      eyebrow: Lo que se gana
+      cols:
+        - id: agent
+          label: Para el agente
+          items: ['Contexto a demanda, no cargado de entrada', Menos tokens gastados en adivinar la intención, No vuelve a proponer lo descartado]
+        - id: team
+          label: Para el equipo
+          items: [Revisiones de una idea a la vez, Release notes sin que nadie las escriba, Quien llega aprende del historial]
+    test:
+      eyebrow: Pruébalo en tu repo
+      big: Cinco archivos. Cinco minutos cada uno.
+      swipe: Cuenta los fallos.
+      line: Elige archivos al azar. Responde "¿por qué está así?" solo con git log, el issue y los ADRs.
+    more: Lee los pilares

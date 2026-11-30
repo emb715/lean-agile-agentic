@@ -295,3 +295,7 @@ a[target="_blank"]:hover::after{opacity:1}
 .dt .value dd{margin:0;font-size:15px;line-height:1.5;color:var(--tx)}
 .dt .value dd code{font-size:.86em;color:var(--acc)}
 @media (max-width:519px){.dt .value dl{grid-template-columns:minmax(0,1fr)}}
+/* The plays a pillar is part of (components/PlayLinks.astro). */
+.dt .playlinks{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.dt .playlinks a{font:500 12.5px/1 'Geist Mono',monospace;color:var(--acc);border:1px solid var(--acc);padding:7px 11px;border-radius:999px;text-decoration:none}
+.dt .playlinks a:hover{background:var(--acc-bg)}

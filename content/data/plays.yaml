@@ -1,0 +1,139 @@
+# Plays: several pillars, one argument, built to be shown to a team. A pillar page says what to do; a play shows
+# what a handful of them do TOGETHER, with the artefacts they leave behind. Rendered at /plays/<id>/ by
+# src/renderers/play/PlayPage.astro, linked from every pillar it names.
+#
+# Keep a play short on purpose. Every section is a headline and a picture (a grid, a chain, two lists), not
+# paragraphs: the pillars already carry the argument and the sources, and a play that re-argues them is a wall
+# of text. `pillars` ids link into the Guide and are checked by verify-content.
+#
+# ILLUSTRATION, NOT MEASUREMENT. The team, the files, the commits and the "context recovered" counts are
+# invented to show the shape of the argument, and the page says so in `note`.
+plays:
+  - id: history
+    title: History as memory
+    description: 'How trunk-based development, commit conventions, issues and ADRs turn the git history into memory an agent, or a new joiner, can rebuild context from.'
+    eyebrow: Play
+    big: Agents forget.
+    swipe: The repo doesn't.
+    lede: Every session starts from zero, and people move on. Four pillars make what stays behind readable.
+    pillars: [trunk, commits, tracker, adrs]
+    note: The team, files and commits on this page are invented to illustrate.
+
+    question:
+      eyebrow: The question, three months later
+      title: Why does a checkout retry reuse the idempotency key?
+      intro: The author has left. The agent that wrote the fix remembers nothing. Same four lookups, two repos.
+      recovered: Context recovered
+      lanes:
+        - id: long
+          label: Long-lived branches
+        - id: trunk
+          label: Trunk + conventions
+      steps:
+        - id: log
+          label: git log
+          long:
+            out: |-
+              $ git log --oneline -- src/cart/retry.ts
+              3f9e1d0 Merge branch 'feat/checkout'
+            says: One merge. Two weeks of work inside it.
+            got: 0
+          trunk:
+            out: |-
+              $ git log --oneline -- src/cart/retry.ts
+              a41c2e9 fix(cart): stop double-charging on retry
+              7be0f13 feat(cart): retry failed charges once
+            says: The titles already answer half of it.
+            got: 1
+        - id: show
+          label: git show
+          long:
+            out: |-
+              $ git show 3f9e1d0 --stat
+               47 files changed, 1812 insertions(+)
+              # messages inside the branch:
+                wip
+                fix 2
+                try again
+            says: Eighteen hundred lines, and no reason given.
+            got: 0
+          trunk:
+            out: |-
+              $ git show a41c2e9
+              fix(cart): stop double-charging on retry
+
+              It now reuses the original idempotency key.
+
+              Refs: PROJ-123
+            says: One idea, and why.
+            got: 2
+        - id: issue
+          label: The issue
+          long:
+            out: |-
+              # no issue linked
+              # the request was in a chat thread
+            says: The reason lived in someone's head.
+            got: 0
+          trunk:
+            out: |-
+              PROJ-123  Customers charged twice on slow networks
+                Check:    e2e "slow-network retry" passes
+                Decision: ADR 0007
+            says: The bug, the proof, and a pointer to the decision.
+            got: 3
+        - id: adr
+          label: The ADR
+          long:
+            out: |-
+              $ ls docs/decisions/
+              No such file or directory
+            says: Someone will propose a lock again.
+            got: 0
+          trunk:
+            out: |-
+              ADR 0007  Idempotency keys for payments
+                Status:   accepted
+                Rejected: a distributed lock
+            says: The decision, and the alternative that lost.
+            got: 4
+
+    chain:
+      eyebrow: The chain
+      title: Each pillar adds one link
+      without: Without it
+      links:
+        - pillar: trunk
+          b: Small commits
+          s: in the order they happened
+          without: one big squash
+        - pillar: commits
+          b: The why
+          s: in the commit body
+          without: '"fix 2"'
+        - pillar: tracker
+          b: The goal
+          s: and the checks that prove it
+          without: a lost chat thread
+        - pillar: adrs
+          b: The decision
+          s: and what it beat
+          without: argued again next quarter
+
+    gains:
+      eyebrow: The gains
+      cols:
+        - id: agent
+          label: For the agent
+          items: ['Context on demand, not loaded up front', Fewer tokens spent guessing intent, No re-proposing what was rejected]
+        - id: team
+          label: For the team
+          items: [Reviews of one idea at a time, Release notes with nobody writing them, New joiners learn from history]
+
+    test:
+      eyebrow: Try it on your repo
+      big: Five files. Five minutes each.
+      swipe: Count the misses.
+      line: Pick files at random. Answer "why is it like this?" from git log, the issue and the ADRs alone.
+
+    more: Read the pillars
