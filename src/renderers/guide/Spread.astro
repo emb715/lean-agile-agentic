@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 import { inlineMd } from '../../lib/data';
 import { mdxComponents } from '../../components/content';
 import DetailOutline from '../../components/DetailOutline.astro';
+import ValueCard from '../../components/ValueCard.astro';
 import { renderDetail } from '../../lib/site';
 import { ui, fmt, type Locale } from '../../i18n';
 interface Props { pillar: Pillar; detail?: CollectionEntry<'details'>; locale?: Locale }
@@ -31,6 +32,7 @@ const foldLabel = g.fold ?? (d.detailLabel ? fmt(t.detailWith, { label: d.detail
     <div class="kick" data-beat="1"><span class="t">{d.tierLabel}</span>{p.untranslated && <span class="untr" lang={locale}>{t.untranslated}</span>}<h2>{d.name}</h2></div>
     <p class="goal" data-beat="2"><svg data-ink class="tgt" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><circle cx="8" cy="8" r="2.5" fill="currentColor"></circle></svg><span class="l">{t.goal}</span><span set:html={inlineMd(d.goal)} /></p>
     <p class="lead" data-beat="2" set:html={lead} />
+    <ValueCard value={d.value} locale={locale} />
     <div class="gbody dt" data-beat="3"><Body components={mdxComponents} /></div>
     {Detail && (
       <div class="foldwrap" data-beat="3">

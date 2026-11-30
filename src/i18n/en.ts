@@ -28,6 +28,11 @@ export const en = {
   // pillar parts
   goal: 'Goal',
   goalIs: 'Goal: {goal}',
+  valueTitle: 'What it brings',
+  valueTeam: 'For the team',
+  valueAgent: 'For the agent',
+  valueNotice: "You'll notice",
+  valueWithout: 'Without it',
   sources: 'Sources',
   tierN: 'Tier {n}',
   detail: 'Detail',

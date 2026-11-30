@@ -1,6 +1,6 @@
 ---
 id: trunk
-sourceHash: ff4a3943006b
+sourceHash: 5c65af9597e1
 tierLabel: Entrega
 name: Desarrollo basado en trunk
 short: Desarrollo basado en trunk
@@ -11,6 +11,11 @@ why:
   label: ¿por qué?
   text: Las compuertas en cada merge mantienen trunk listo para release, que es lo que te permite eliminar el branch de estabilización (un branch que se mantiene abierto solo para preparar un release antes de las verificaciones finales). Los flags permiten que el trabajo sin terminar se envíe a oscuras — fusionado a trunk pero oculto hasta que se activa — en lugar de envejecer en un branch.
 detailLabel: 6 plantillas · 3 tablas
+value:
+  team: 'Revisiones lo bastante pequeñas para leerlas de verdad, y ningún merge de fin de sprint para desenredar.'
+  agent: 'Lee el código que está en producción hoy, no un fork que se desvió la semana pasada.'
+  notice: 'Los PRs se fusionan en un par de días. Lo que no está terminado queda detrás de un flag. Un release es un tag.'
+  without: 'El agente edita una función que main renombró hace días, y la revisión es un diff gigante.'
 guide:
   why:
     label: ¿por qué tan corto?

@@ -50,6 +50,20 @@ for (const list of [en, es]) {
     ok(fm.rule.includes(fm.guide.mark), `${f}: guide.mark ${JSON.stringify(fm.guide.mark)} is not a literal slice of this file's own rule, so nothing is highlighted`);
   }
 }
+// --- what a pillar brings (`value`, rendered by components/ValueCard.astro). Optional while it rolls out, but a
+// card is all four lines or none, and it may not carry a number: the card restates what the pillar already argues,
+// so a figure in it would be a claim with no source beside it. Digits inside `code` (a quoted `fix 2`) are examples.
+const VALUE_KEYS = ['team', 'agent', 'notice', 'without'];
+for (const list of [en, es]) {
+  for (const { f, fm } of list) {
+    if (!fm.value) continue;
+    for (const k of VALUE_KEYS) {
+      const v = fm.value[k];
+      ok(typeof v === 'string' && v.trim(), `${f}: value.${k} is missing, and a value card is all four lines or none`);
+      if (typeof v === 'string') ok(!/\d/.test(v.replace(/`[^`]*`/g, '')), `${f}: value.${k} carries a number (${JSON.stringify(v)}); a value card restates the pillar, so a figure here has no source beside it`);
+    }
+  }
+}
 ok(es.length === en.length, `content/es/pillars has ${es.length} pillars, English has ${en.length}`);
 
 // --- the two groupings must account for every pillar exactly once

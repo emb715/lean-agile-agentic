@@ -4,6 +4,15 @@ import { z } from 'astro/zod';
 
 const link = z.object({ label: z.string(), url: z.url() });
 
+// What a pillar brings, in four short lines a reader can take to their team: what the team gets, what the agent gets,
+// what you would notice once it works, and what happens without it. Optional while it is rolled out pillar by pillar;
+// scripts/verify-content.mjs keeps each line short and free of numbers the pillar does not source.
+const valueLine = z.string().min(10).max(110);
+const value = z.object({ team: valueLine, agent: valueLine, notice: valueLine, without: valueLine }).optional();
+// Spanish runs about a quarter longer than English, so its lines get the same room the goal field gives it.
+const valueLineEs = z.string().min(10).max(140);
+const valueEs = z.object({ team: valueLineEs, agent: valueLineEs, notice: valueLineEs, without: valueLineEs }).optional();
+
 // Per-pillar frontmatter: README fields plus a few the real content needed
 // (order, short/blurb for lists, badge for the unnumbered decision guide).
 const pillars = defineCollection({
@@ -24,6 +33,7 @@ const pillars = defineCollection({
     why: z.object({ label: z.string(), text: z.string() }).optional(),
     sources: z.array(link),
     detailLabel: z.string().optional(),
+    value,
     // Copy authored only for the Guide (its margin note, wording variants).
     guide: z.object({
       why: z.object({ label: z.string(), text: z.string() }).optional(),
@@ -59,7 +69,7 @@ const pillarsEs = defineCollection({
     tierLabel: z.string().optional(), name: z.string(), short: z.string(), blurb: z.string(), rule: z.string(),
     goal: z.string().min(20).max(200),
     why: z.object({ label: z.string(), text: z.string() }).optional(),
-    detailLabel: z.string().optional(), guide: guideEs,
+    detailLabel: z.string().optional(), value: valueEs, guide: guideEs,
   }),
 });
 const detailsEs = defineCollection({
