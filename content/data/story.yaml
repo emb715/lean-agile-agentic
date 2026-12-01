@@ -96,8 +96,8 @@ chapters:
     zone: deliver
     lens: agentic
     title: Production needs a person
-    scene: 'Production is where {agent} stops. A person approves the change, the feature ships behind a flag, and {team} has rehearsed how to stop both the change and the agent.'
-    pillars: [deploy]
+    scene: 'Production is where {agent} stops. A person approves the change and can defend it at a whiteboard, the feature ships behind a flag, and {team} has rehearsed how to stop both the change and the agent.'
+    pillars: [deploy, defense]
   - id: measure
     zone: learn
     lens: lean

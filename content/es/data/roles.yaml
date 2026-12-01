@@ -1,4 +1,4 @@
-# sourceHash: 1c67b883e26b
+# sourceHash: 6ed0c3aa8938
 # Solo los campos traducidos: `pains` se hereda del inglés (mergeLocale une los arreglos por `id`).
 # Los títulos de rol que la gente dice en inglés se quedan en inglés (ver docs/i18n.md).
 - id: dev

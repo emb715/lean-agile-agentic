@@ -1,0 +1,99 @@
+---
+id: defense
+---
+
+### Fit, owner & acceptance
+
+- **Fits:** Any customer-facing or internal system a person ships, more so when an agent wrote most of it.
+- **Owner:** The engineer who merged the change owns its defense. The tech lead runs the drill.
+- **Check:** Pick a shipped change at random. Its author answers the five questions below at a whiteboard in about ten minutes, with the code closed. Each gap becomes a task.
+- **Limit:** A good defense shows the design is understood, not that the code matches it. Gates and tests still prove that.
+
+### The five questions
+
+The whiteboard test: anyone can pull you aside and ask you to explain a system you shipped. Questions 3 and 5 are a short form of Shostack's "What can go wrong?"
+
+| Ask | A confident answer names | Red flag |
+|---|---|---|
+| **How does it work?** | The parts and the data flow, drawn as one diagram | Reads the code aloud |
+| **Why X and not Y?** | The alternative that lost, and the one reason it lost | "The agent picked it" |
+| **What if this actor is hostile?** | The trust boundary, what they can reach, and the check that stops them | "We validate input" (where?) |
+| **What data structure, and why?** | Its shape, how it is read and written, and what it costs at ten times the load | Cannot name it |
+| **Where does it fail?** | The failure modes, what the user sees, and the signal that tells you | "It has tests" |
+
+<Columns n={2}>
+
+<Box tone="a" k="Expected" title="The reasons">
+
+The shape on one diagram. Each decision and why it won. The trust boundaries. The failure modes and how you would notice them.
+
+</Box>
+
+<Box k="Not expected" title="Recall">
+
+Line-by-line memory of the code, function names, or every config value. Knowing the code well helps, but it is not the bar.
+
+</Box>
+
+</Columns>
+
+### A defense brief, written before merge
+
+The brief borrows the layout [Whiteboard](https://github.com/devdotfast/whiteboard) asks an agent to use when it explains a change: what and why, the requirements in the requester's own words, one design diagram, then the code from its entry point. Whiteboard also keeps a log of the decisions an agent made on its own. The brief adds two sections from threat modeling and from this guide.
+
+```md title="docs/defense/0042-webhook-replay.md (template)" lines="22 lines"
+# Webhook replay protection · PR #812
+
+## What and why
+One paragraph. The problem, and who asked for it.
+
+## Requirements
+In the requester's own words, linked to the issue.
+
+## Design
+One diagram: the parts, and the data that moves between them.
+
+## Decisions
+| Decision | Made by | Why it won | What lost |
+|---|---|---|---|
+| Idempotency key per event | me | Replays are cheap to detect | Queue (ADR 0021) |
+| Dedup table, not a cache | agent, kept | Survives restarts | Redis TTL |
+
+## Threats
+Who can send what, and the check that stops each one.
+
+## Where it fails
+Each failure mode, what the user sees, and the alert that fires.
+```
+
+<Small>"Made by" is the column that matters. A decision the agent made alone is fine, as long as a person read it, can say why it won, and is willing to own it.</Small>
+
+### The agent's part
+
+The agent can draft the brief, but it cannot do the understanding for you. In the [Anthropic study](https://www.anthropic.com/research/AI-assistance-coding-skills), the people who kept their quiz scores up used AI to ask conceptual questions or to explain the code it wrote. The low scorers delegated the work, or let the AI debug for them. The study does not claim those patterns cause the difference.
+
+<Flow steps={[{"label":"Agent drafts","sub":"the brief"},{"label":"You redraw","sub":"the diagram, from memory","kind":"g"},{"label":"Agent quizzes","sub":"one question at a time","kind":"g"},{"label":"Gaps","sub":"become tasks or ADRs"},{"label":"Merge","sub":"you can defend it","kind":"g"}]} arrows={["→","→","→","→"]} />
+
+```text title="prompt: quiz me before I merge" lines="6 lines"
+Act as a staff engineer at a whiteboard. Read this branch against main.
+Ask me one question at a time: how it works, why X and not Y,
+what a hostile actor does, which data structure and why, where it fails.
+Do not give me the answer. After I reply, say what I missed and link the file.
+Stop after five questions. List my gaps as tasks.
+Then list each decision you made that is not in the issue or an ADR.
+```
+
+### Running the drill
+
+| Habit | How |
+|---|---|
+| A PR checkbox | "I can defend this at a whiteboard," next to a link to the brief. Ticking it is a promise, not proof. |
+| A random pull-aside | At the sprint review, pick one shipped change. Ten minutes, a whiteboard, no slides. |
+| Blameless gaps | "I don't know" is a fine answer. It becomes a task, an ADR or a test, never a mark against someone. |
+| The decisions go home | A decision worth defending becomes an [ADR](#adrs). The "why" goes in the [commit body](#commits). |
+
+<Note>
+
+**This is a habit, not a gate.** No script can tell whether a person understands a change, so nothing here blocks a merge. Simon Willison's rule for AI-assisted code sets the same bar: "I won't commit any code to my repository if I couldn't explain exactly what it does to somebody else."
+
+</Note>

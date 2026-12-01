@@ -13,12 +13,12 @@ try {
   execFileSync(process.execPath, [ASTRO_BIN, 'build'], { cwd: tmp, env: copy.env, stdio: 'pipe' });
   const $ = cheerio.load(fs.readFileSync(path.join(tmp, 'dist/guide/index.html'), 'utf8'));
   const fails = [];
-  if ($('article.spread').length !== 26) fails.push(`expected 26 spreads, got ${$('article.spread').length}`);
+  if ($('article.spread').length !== 27) fails.push(`expected 27 spreads, got ${$('article.spread').length}`);
   if ($('[data-flourish-set]').length) fails.push('there should be no notes switch');
   if (!/setAttribute\('data-flourish','off'\)/.test($.html())) fails.push('without the layer the page should say data-flourish=off');
   const css = fs.readdirSync(path.join(tmp, 'dist/_astro')).filter((f) => f.endsWith('.css')).map((f) => fs.readFileSync(path.join(tmp, 'dist/_astro', f), 'utf8')).join('\n');
   if (/data-flourish=["']on["']/.test(css)) fails.push('flourish CSS is still in the bundle');
-  console.log(fails.length ? `flourish removable: ${fails.length} problems` : 'flourish removable: ok (built without flourish.css/flourish.ts; 26 spreads, standard page without the layer)');
+  console.log(fails.length ? `flourish removable: ${fails.length} problems` : 'flourish removable: ok (built without flourish.css/flourish.ts; 27 spreads, standard page without the layer)');
   fails.forEach((f) => console.log(' ✗ ' + f));
   process.exitCode = fails.length ? 1 : 0;
 } catch (e) {

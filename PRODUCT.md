@@ -7,7 +7,7 @@ brand
 Engineering teams adopting AI coding agents: engineers running them, reviewers and tech leads reading what agents produce, product & stakeholders tracking the work, and new joiners ramping up. The site itself is read by the owner's peers evaluating the method.
 
 ## Product purpose
-Lean Agentic Agile is Lean Agile for a team where agents write much of the code: the values stay the same (small batches, visible work, quality built in, fast feedback); what changes is where things are written down and what enforces them. The guide presents the method as 26 sourced pillars, one page per reading style (brief overview, whole method on one page, dense reference, guided tour, story of one change).
+Lean Agentic Agile is Lean Agile for a team where agents write much of the code: the values stay the same (small batches, visible work, quality built in, fast feedback); what changes is where things are written down and what enforces them. The guide presents the method as 27 sourced pillars, one page per reading style (brief overview, whole method on one page, dense reference, guided tour, story of one change).
 
 ## Brand personality
 Warm, precise, workshop-honest. Hand-annotated like a method written by practitioners: kraft-paper warmth, marker swipes, Caveat margin notes bossing you down the page. Never corporate, never neon-tech-cool, never templated SaaS.

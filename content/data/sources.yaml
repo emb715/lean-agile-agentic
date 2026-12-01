@@ -1,4 +1,4 @@
-intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, 7 October 2026 for the four added with the speed section of [Validation gates](#gates), 30 November 2026 for the two Cedar entries in [Architecture as a gate](#arch), and 30 November 2026 for the ESLint, React and code-completion entries in [Hooks](#hooks) and [Clean code](#cleancode). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
+intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, 7 October 2026 for the four added with the speed section of [Validation gates](#gates), 30 November 2026 for the two Cedar entries in [Architecture as a gate](#arch), and 30 November 2026 for the ESLint, React and code-completion entries in [Hooks](#hooks) and [Clean code](#cleancode), and 1 December 2026 for the six entries in [Cognitive defense](#defense). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
 groups:
   - id: src0
     title: Claude Code documentation
@@ -176,6 +176,13 @@ groups:
         citedIn:
           - id: agents
             label: Agents
+      - title: How AI assistance impacts the formation of coding skills
+        url: https://www.anthropic.com/research/AI-assistance-coding-skills
+        publisher: Anthropic, 29 January 2026
+        use: 'Randomized trial with 52 mostly junior engineers learning the Trio async library: the AI group averaged 50% on the follow-up quiz against 67% for hand coding, and the largest gap was on debugging questions. Asking conceptual questions, or asking for explanations of generated code, went with higher scores; the authors draw no causal link between those patterns and outcomes.'
+        citedIn:
+          - id: defense
+            label: Cognitive defense
   - id: src2
     title: Standards and specifications
     entries:
@@ -387,6 +394,34 @@ groups:
         citedIn:
           - id: gates
             label: Validation gates
+      - title: Programming as Theory Building
+        url: https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1
+        publisher: Peter Naur, 1985 (transcription)
+        use: '"The programmer having the theory of the program can explain why each part of the program is what it is"; rebuilding that theory from documentation alone "is strictly impossible".'
+        citedIn:
+          - id: defense
+            label: Cognitive defense
+      - title: Understanding is the new bottleneck
+        url: https://geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck
+        publisher: Geoffrey Litt, July 2026
+        use: 'Understanding the code agents write still matters, "not just to verify, but to participate"; explainer docs and quizzes as ways to keep it.'
+        citedIn:
+          - id: defense
+            label: Cognitive defense
+      - title: Not all AI-assisted programming is vibe coding (but vibe coding rocks)
+        url: https://simonwillison.net/2025/Mar/19/vibe-coding/
+        publisher: Simon Willison, 19 March 2025
+        use: 'The golden rule: "I won’t commit any code to my repository if I couldn’t explain exactly what it does to somebody else."'
+        citedIn:
+          - id: defense
+            label: Cognitive defense
+      - title: Understanding the Four-Question Framework for Threat Modeling
+        url: https://shostack.org/files/papers/The_Four_Question_Framework.pdf
+        publisher: Adam Shostack, November 2024
+        use: 'What are we working on? What can go wrong? What are we going to do about it? Did we do a good job?'
+        citedIn:
+          - id: defense
+            label: Cognitive defense
   - id: src4
     title: Tool and platform documentation
     entries:
@@ -871,6 +906,13 @@ groups:
         citedIn:
           - id: gates
             label: Validation gates
+      - title: Whiteboard
+        url: https://github.com/devdotfast/whiteboard
+        publisher: dev.fast (GitHub)
+        use: 'An open-source desktop app where an agent explains a change on a canvas: what and why, the requirements in the user''s own words, one design diagram, then the implementation from its entry point, plus a log of the decisions the agent made on its own. MIT.'
+        citedIn:
+          - id: defense
+            label: Cognitive defense
 note:
   - Every claim here is one of two things, and never a third. Either it cites a named source (the vendor's own documentation for tool behavior and syntax; a standard, a research finding or a shipped implementation for anything structural), or it is labelled in the text as this guide's own proposal. A claim that can be neither gets cut rather than asserted, and a value that is an assumption rather than a measurement says so where it appears.
   - 'Still labelled proposals, with no public source: the contents of the permission tiers, the agent-ready issue rules, the four-outcome check reporting, and the starting metric alarms. The *shape* of the permission tiers is sourced — see [Where the tiers come from](#permissions).'

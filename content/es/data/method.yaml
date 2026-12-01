@@ -1,4 +1,4 @@
-sourceHash: '37c486fb6f98'
+sourceHash: '204ff15c2811'
 title: Lean Agentic Agile, en una página
 description: 'Todo el método en una sola lectura: los valores de Lean Agile, lo que los agentes cambian de ellos, dónde vive cada documento y cómo fluye un cambio de la idea a producción sin que el equipo lo pierda de vista.'
 hero:
@@ -205,7 +205,7 @@ principles:
 adopt:
   eyebrow: 08 · Adóptalo
   title: Cuatro pasos, en el orden sugerido
-  intro: 'Evalúa objetivos, no conteos de archivos. Registra aplicabilidad separada de evidencia faltante, configurada, verificada, fallida o desconocida; nombra responsable, prerrequisitos, prueba de aceptación, costo de mantenimiento, resultado y criterios de salida. Reutiliza controles equivalentes y adopta solo lo que encaje con el problema y la autoridad del equipo, no los 26.'
+  intro: 'Evalúa objetivos, no conteos de archivos. Registra aplicabilidad separada de evidencia faltante, configurada, verificada, fallida o desconocida; nombra responsable, prerrequisitos, prueba de aceptación, costo de mantenimiento, resultado y criterios de salida. Reutiliza controles equivalentes y adopta solo lo que encaje con el problema y la autoridad del equipo, no los 27.'
 
 more:
   title: Profundiza

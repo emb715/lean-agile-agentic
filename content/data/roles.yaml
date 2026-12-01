@@ -15,7 +15,7 @@
 - id: dev
   label: Writing the code
   who: developer, engineer — you are in the repo every day
-  pains: [ignore, zero, tokens, local, history]
+  pains: [ignore, zero, tokens, local, history, understand]
 - id: lead
   label: Leading the build
   who: tech lead, staff engineer, architect — you decide what the setup enforces
@@ -27,7 +27,7 @@
 - id: team
   label: Running the team
   who: engineering manager, delivery lead — you own throughput, cost, and who is accountable
-  pains: [accountable, measure, onboard, upkeep, release]
+  pains: [accountable, understand, measure, onboard, upkeep, release]
 - id: safe
   label: Keeping it safe
   who: security, platform, compliance — you own what an agent may install, read and send

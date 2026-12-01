@@ -1,4 +1,4 @@
 eyebrow: Adoption
 title: Making it stick
 blurb: None of this is final. Models and tools will keep moving. The goal is to stop reinventing the baseline on every project.
-intro: Assess the goals that fit your repo before ticking controls. A tick is a personal note, not proof of achievement; use the rollout assessment below to record applicability, ownership and behavioral evidence separately. Equivalent controls count when they preserve the goal. The scorecard suggests an order, not an all-26 mandate; its Stop hook and CODEOWNERS gate sit in step 1 because they depend on groundwork. The state below is a sample; your ticks stay in this browser only.
+intro: Assess the goals that fit your repo before ticking controls. A tick is a personal note, not proof of achievement; use the rollout assessment below to record applicability, ownership and behavioral evidence separately. Equivalent controls count when they preserve the goal. The scorecard suggests an order, not an all-27 mandate; its Stop hook and CODEOWNERS gate sit in step 1 because they depend on groundwork. The state below is a sample; your ticks stay in this browser only.

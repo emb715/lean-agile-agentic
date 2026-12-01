@@ -1,5 +1,5 @@
-sourceHash: '4d83b0745e73'
+sourceHash: 'ec440252f66f'
 eyebrow: Adopción
 title: Hacer que se quede
 blurb: Nada de esto es definitivo. Los modelos y las herramientas seguirán cambiando. El objetivo es dejar de reinventar la línea base en cada proyecto.
-intro: Evalúa los objetivos que encajan con tu repo antes de marcar controles. Una marca es una nota personal, no prueba de logro; usa la evaluación de implementación de abajo para registrar por separado aplicabilidad, responsables y evidencia de comportamiento. Los controles equivalentes cuentan si preservan el objetivo. La tarjeta sugiere un orden, no un mandato de los 26 pilares; su hook Stop y su compuerta CODEOWNERS están en el paso 1 porque dependen de los cimientos. El estado de abajo es un ejemplo; tus marcas se quedan solo en este navegador.
+intro: Evalúa los objetivos que encajan con tu repo antes de marcar controles. Una marca es una nota personal, no prueba de logro; usa la evaluación de implementación de abajo para registrar por separado aplicabilidad, responsables y evidencia de comportamiento. Los controles equivalentes cuentan si preservan el objetivo. La tarjeta sugiere un orden, no un mandato de los 27 pilares; su hook Stop y su compuerta CODEOWNERS están en el paso 1 porque dependen de los cimientos. El estado de abajo es un ejemplo; tus marcas se quedan solo en este navegador.

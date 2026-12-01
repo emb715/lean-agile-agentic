@@ -135,3 +135,7 @@ items:
     tier: 3
     label: ONBOARDING.md and CONTRIBUTORS.md exist
     pillar: onboarding
+  - id: defense
+    tier: 3
+    label: Whoever ships a change can defend it at a whiteboard; a drill runs each sprint
+    pillar: defense

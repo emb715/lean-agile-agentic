@@ -1,12 +1,12 @@
 # Lean Agentic site
 
-A bilingual (English and Latin American Spanish) reference guide of 26 pillars for building software with AI agents. One content set, rendered three ways.
+A bilingual (English and Latin American Spanish) reference guide of 27 pillars for building software with AI agents. One content set, rendered three ways.
 
 ## The four views
 
 - **`/overview/`**: the home and the short version: what the method is, what applying the pillars yields, one highlight per seat on the team, and the ways into the guide. Its copy is `content/data/overview.yaml`.
 - **`/plain/`**: the dense reference. No decoration, a light/dark switch.
-- **`/guide/`**: an annotated reading design covering all 26 pillars. Its hand-drawn decoration is a separate, removable layer.
+- **`/guide/`**: an annotated reading design covering all 27 pillars. Its hand-drawn decoration is a separate, removable layer.
 - **`/story/`**: the life of one change, from idea to production, told as twelve chapters in five zones (Frame, Build, Deliver, Learn, Grow). A pillar opens in the Story's own reading drawer; no link leaves the page. Three interchangeable looks share the same underlying structure, and each has an address: `/story/` is the night desk, `/story/newspaper/` and `/story/comic/` are the other two. The look toggle still swaps looks in place, and rewrites the address to match. The comic look adds a drawn panel to every chapter.
   - **`/story/panels/`**: the comic cut — the cover and the twelve panels on their own, each with its chapter one link away. The drawings are CSS, not images: a panel is one 800×450 stage scaled to the width it is given, hidden from assistive technology, and every line inside one is repeated as real text underneath. Panel prose is `content/data/panels.yaml` (`content/es/data/panels.yaml` in Spanish); the drawings live in `src/renderers/story/comic/`. That file also carries one colour palette per cast member, so picking another team repaints the agent and its three teammates — four custom properties, set server-side for the first cast and rewritten by the cast switcher.
 
@@ -16,7 +16,7 @@ A bilingual (English and Latin American Spanish) reference guide of 26 pillars f
 
 `/` opens the Overview, and remembers only which language you chose. The header switch keeps your current pillar when you change view.
 
-**Spanish** (Latin American) lives under `/es/overview/`, `/es/method/`, `/es/plain/`, `/es/guide/` and `/es/story/` (with the Story's look routes and `/es/story/panels/` under it): all 26 pillars, the method page, the story, the comic panels and the site text are translated, awaiting a native review. Anything untranslated falls back to English and is tagged.
+**Spanish** (Latin American) lives under `/es/overview/`, `/es/method/`, `/es/plain/`, `/es/guide/` and `/es/story/` (with the Story's look routes and `/es/story/panels/` under it): all 27 pillars, the method page, the story, the comic panels and the site text are translated, awaiting a native review. Anything untranslated falls back to English and is tagged.
 
 **The desk** is a side panel on Plain and Guide with two tabs. **Notes**: select any passage and a small toolbar offers to highlight it, write a note on it, or ask about it; there is no "mode" to enter. Notes live in `localStorage` only, with a Markdown export as the way out. A highlight is anchored by its text (the quote, its surrounding words and the nearest id), not by the DOM, so the same note resolves in both views and a content edit that breaks the quote lists it as "not found" instead of dropping it. It is painted with the CSS Custom Highlight API, so no DOM is mutated under the Guide's sheet or the axe scans. **Ask**: search first, chat second: a lexical index of the method, built at build time as one static JSON per language and ranked in the browser with no key; with the reader's own Anthropic key, Claude answers from the passages found and nothing else, and the sources behind the cited pillars are listed, not fetched.
 
@@ -90,7 +90,7 @@ pnpm i18n         # checks the Spanish overlays against the English structure
 pnpm i18n:stamp   # records that a file has been reviewed
 ```
 
-The Spanish content is complete (all 26 pillars, their details, and the site chrome) but has not had a native review yet.
+The Spanish content is complete (all 27 pillars, their details, and the site chrome) but has not had a native review yet.
 
 ## Notes for maintainers
 

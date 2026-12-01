@@ -1,4 +1,4 @@
-# sourceHash: f668614335ab
+# sourceHash: bc39b9d7dae3
 - id: ignore
   label: Los agentes ignoran las reglas que dejamos por escrito
 - id: zero
@@ -27,6 +27,8 @@
   label: No podemos saber si esto funciona, ni cuánto cuesta
 - id: accountable
   label: Yo respondo por lo que despacha el agente
+- id: understand
+  label: Entregamos código que nadie del equipo sabe explicar
 - id: onboard
   label: Las personas nuevas no logran ser productivas
 - id: local

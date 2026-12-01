@@ -159,10 +159,10 @@ const clickFast = async (locator, msg, timeout = 8000) => {
 // ---------------------------------------------------------------- PLAIN
 task('plain', 'plain', 7630, async () => {
   const { page, log, close } = await open('plain'); await instant(page);
-  ok(await page.locator('article.pillar').count() === 26, 'plain: 26 pillars');
-  { const nums = await page.locator('article.pillar .pillar-head .num').allTextContents(); ok(nums.length === 26 && nums.every((n, i) => n === String(i + 1).padStart(2, '0')), `plain: pillar numerals run 01 to 26 in order (${nums.slice(17, 21)})`); }
+  ok(await page.locator('article.pillar').count() === 27, 'plain: 27 pillars');
+  { const nums = await page.locator('article.pillar .pillar-head .num').allTextContents(); ok(nums.length === 27 && nums.every((n, i) => n === String(i + 1).padStart(2, '0')), `plain: pillar numerals run 01 to 27 in order (${nums.slice(17, 21)})`); }
   { const x = await page.evaluate(() => ['[data-switch]', '[data-theme-set]', '[data-lang]'].map((q) => document.querySelector(q).getBoundingClientRect().left)); ok(x[0] < x[1] && x[1] < x[2], `plain: header controls run view, theme, language (same order in both views) ${x.map(Math.round)}`); }
-  ok(await page.locator('[data-nav]').count() === 32, 'plain: rail has 4 orientation + 26 pillar + 2 adoption links');
+  ok(await page.locator('[data-nav]').count() === 33, 'plain: rail has 4 orientation + 27 pillar + 2 adoption links');
   // routes
   await page.click('[data-route="pillar"]'); ok(await page.locator('[data-panel="pillar"]').isVisible(), 'plain: browse route opens');
   await page.click('[data-route="time"]'); ok(await page.locator('[data-panel="time"]').isVisible(), 'plain: time route opens');
@@ -205,11 +205,11 @@ task('plain', 'plain', 7630, async () => {
   await page.click('[data-score-reset]'); ok(Number(await page.locator('[data-score-done]').textContent()) === 0, 'plain: scorecard clears');
   // goals: one per pillar, all different, and the peek shows the goal
   const goals = await page.locator('article .goal').allTextContents();
-  ok(goals.length === 26 && new Set(goals).size === 26 && goals.every((g) => g.length > 30), `plain: 26 distinct goals (got ${goals.length})`);
+  ok(goals.length === 27 && new Set(goals).size === 27 && goals.every((g) => g.length > 30), `plain: 27 distinct goals (got ${goals.length})`);
   // value cards: the trunk pillar carries one, four labelled lines; a pillar without one renders nothing, not an empty box
   { const v = page.locator('#trunk .value dd'); ok(await v.count() === 4 && (await v.allTextContents()).every((t) => t.length > 20), `plain: trunk shows its value card, four lines`); }
-  ok(await page.locator('article .value').count() === 26, `plain: every pillar shows its value card`);
-  ok(await page.locator('article details.case').count() === 26 && await page.locator('#trunk details.case tbody tr').count() >= 2, `plain: every pillar carries a worked case, folded`);
+  ok(await page.locator('article .value').count() === 27, `plain: every pillar shows its value card`);
+  ok(await page.locator('article details.case').count() === 27 && await page.locator('#trunk details.case tbody tr').count() >= 2, `plain: every pillar carries a worked case, folded`);
   // long code is clamped until "Show all", and the outline lists its sections
   const perm = page.locator('#permissions');
   await perm.locator('details.detail, details.fold').first().evaluate((d) => { d.open = true; });
@@ -248,7 +248,7 @@ task('plain', 'plain', 7630, async () => {
     const oldPrefix = /Tier\s+\d+\s*·/i;
     const bare = (s) => s.trim().length > 0 && !oldWrapper.test(s) && !oldPrefix.test(s);
     const badges = await page.locator('article.pillar .tierbadge').allTextContents();
-    ok(badges.length === 26 && badges.every(bare), `plain: all 26 pillar-head badges render bare, with no "category:" wrapper and no reverted "Tier n ·" prefix (${badges.filter((b) => !bare(b)).slice(0, 3)})`);
+    ok(badges.length === 27 && badges.every(bare), `plain: all 27 pillar-head badges render bare, with no "category:" wrapper and no reverted "Tier n ·" prefix (${badges.filter((b) => !bare(b)).slice(0, 3)})`);
     ok(badges.includes('Enforcement'), `plain: the pillar-head badge shows the bare category label (got ${JSON.stringify(badges.slice(0, 3))})`);
     const badgeOver = await page.locator('#gates .tierbadge').evaluate((e) => e.scrollWidth - e.clientWidth);
     ok(badgeOver <= 1, `plain: the pillar-head badge does not overflow (${badgeOver}px)`);
@@ -268,8 +268,8 @@ task('plain', 'plain', 7630, async () => {
 // ---------------------------------------------------------------- GUIDE
 task('guide', 'guide', 15114, async () => {
   const { page, log, close } = await open('guide'); await instant(page);
-  ok(await page.locator('article.spread').count() === 26, 'guide: 26 spreads');
-  { const nums = await page.locator('article.spread .gnum').allTextContents(); ok(nums.length === 26 && nums.every((n, i) => n === String(i + 1).padStart(2, '0')), `guide: pillar numerals run 01 to 26 in order (${nums.slice(17, 21)})`); }
+  ok(await page.locator('article.spread').count() === 27, 'guide: 27 spreads');
+  { const nums = await page.locator('article.spread .gnum').allTextContents(); ok(nums.length === 27 && nums.every((n, i) => n === String(i + 1).padStart(2, '0')), `guide: pillar numerals run 01 to 27 in order (${nums.slice(17, 21)})`); }
   { const x = await page.evaluate(() => ['[data-switch]', '[data-theme-set]', '[data-lang]'].map((q) => document.querySelector(q).getBoundingClientRect().left)); ok(x[0] < x[1] && x[1] < x[2], `guide: header controls run view, theme, language (same order in both views) ${x.map(Math.round)}`); }
   ok(await page.locator('.band').count() === 4, 'guide: 4 tier bands');
   // a tier break is a real section break: big title, and room before it that is larger than the gap between two pillars
@@ -297,7 +297,7 @@ task('guide', 'guide', 15114, async () => {
   // doors + filter
   await page.click('[data-door="pain"]'); await page.check('[data-pain="broken"]');
   ok(await page.evaluate(() => [...document.querySelectorAll('[data-spread]')].filter((e) => !e.hidden).map((e) => e.id).join(',')) === 'gates,hooks,ci,testint', 'guide: pain filter narrows spreads');
-  await page.click('[data-clear-pains]'); ok(await page.locator('[data-spread]:not([hidden])').count() === 26, 'guide: filter clears');
+  await page.click('[data-clear-pains]'); ok(await page.locator('[data-spread]:not([hidden])').count() === 27, 'guide: filter clears');
   await page.check('[data-pain="bigprs"]');
   ok(await page.evaluate(() => [...document.querySelectorAll('[data-spread]')].filter((e) => !e.hidden).map((e) => e.id).join(',')) === 'trunk,skills,bots,tracker', 'guide: the big-PR pain narrows to trunk, skills, bots and tracker');
   await page.click('[data-clear-pains]');
@@ -305,17 +305,17 @@ task('guide', 'guide', 15114, async () => {
   // invariant is the whole safety of the feature -- a role must never be able to hide a pillar from a reader.
   await page.click('[data-role="product"]');
   ok(await page.locator('.pain:not([hidden])').count() === 6 && (await page.locator('[data-who]').textContent()).startsWith('product owner'), 'guide: a role narrows the questions to the six that reader asks, and names who that is');
-  ok(await page.locator('[data-spread]:not([hidden])').count() === 26, 'guide: picking a role hides no pillar — only a ticked question does');
+  ok(await page.locator('[data-spread]:not([hidden])').count() === 27, 'guide: picking a role hides no pillar — only a ticked question does');
   await page.check('[data-pain="scope"]');
   ok(await page.evaluate(() => [...document.querySelectorAll('[data-spread]')].filter((e) => !e.hidden).map((e) => e.id).join(',')) === 'trunk,tracker', 'guide: a question asked in product voice narrows the spine');
   await page.click('[data-role="lead"]');
-  ok(!(await page.locator('[data-pain="scope"]').isChecked()) && await page.locator('[data-spread]:not([hidden])').count() === 26, 'guide: switching role unticks a question it hides, so no filter stays in force out of sight');
+  ok(!(await page.locator('[data-pain="scope"]').isChecked()) && await page.locator('[data-spread]:not([hidden])').count() === 27, 'guide: switching role unticks a question it hides, so no filter stays in force out of sight');
   await page.evaluate(() => { location.hash = '#who-safe'; }); await page.waitForTimeout(150);
   ok(await page.locator('[data-dpanel="pain"]').isVisible() && await page.locator('[data-role="safe"]').getAttribute('aria-pressed') === 'true' && await page.locator('.pain:not([hidden])').count() === 3, 'guide: #who-safe is a shareable way in, opening the door with that reader already picked');
   await page.click('[data-role=""]');
-  ok(await page.locator('.pain:not([hidden])').count() === 19 && await page.locator('[data-who]').isHidden(), 'guide: everyone is one click away, with every question showing');
+  ok(await page.locator('.pain:not([hidden])').count() === 20 && await page.locator('[data-who]').isHidden(), 'guide: everyone is one click away, with every question showing');
   await page.click('[data-door="browse"]');
-  ok(await page.locator('.theme').count() === 5 && await page.locator('[data-card]').count() === 26, 'guide: browse door groups all 26 pillars under 5 themes');
+  ok(await page.locator('.theme').count() === 5 && await page.locator('[data-card]').count() === 27, 'guide: browse door groups all 27 pillars under 5 themes');
   await page.locator('[data-card="graph"]').click();
   ok(await page.locator('[data-peekbox]').isVisible() && (await page.locator('[data-pk-name]').textContent()).startsWith('Code Graph'), 'guide: card opens peek');
   await page.keyboard.press('Escape'); ok(!(await page.locator('[data-peekbox]').isVisible()), 'guide: Esc closes peek');
@@ -370,8 +370,8 @@ task('guide', 'guide', 15114, async () => {
   await page.locator('[data-map-groups] button').nth(4).click(); await page.waitForTimeout(800);
   // tour
   await page.click('[data-door="guided"]'); await page.click('[data-tour-start]');
-  ok((await page.locator('[data-tour-count]').textContent()) === 'stop 1 / 26', 'guide: tour starts over 26');
-  await page.click('[data-tour-next]'); ok((await page.locator('[data-tour-count]').textContent()) === 'stop 2 / 26', 'guide: tour advances');
+  ok((await page.locator('[data-tour-count]').textContent()) === 'stop 1 / 27', 'guide: tour starts over 27');
+  await page.click('[data-tour-next]'); ok((await page.locator('[data-tour-count]').textContent()) === 'stop 2 / 27', 'guide: tour advances');
   await page.click('[data-tour-exit]');
   // copy button + walkthrough exist in the folded detail
   ok(await page.locator('#hooks [data-walk]').count() === 1, 'guide: hook walkthrough present');
@@ -380,11 +380,11 @@ task('guide', 'guide', 15114, async () => {
   await page.evaluate(() => document.querySelectorAll('details[data-fold]').forEach((d) => { d.open = true; }));
   // goals: one per pillar, all different, and the peek shows the goal
   const goals = await page.locator('article .goal').allTextContents();
-  ok(goals.length === 26 && new Set(goals).size === 26 && goals.every((g) => g.length > 30), `guide: 26 distinct goals (got ${goals.length})`);
+  ok(goals.length === 27 && new Set(goals).size === 27 && goals.every((g) => g.length > 30), `guide: 27 distinct goals (got ${goals.length})`);
   // value cards: the trunk pillar carries one, four labelled lines; a pillar without one renders nothing, not an empty box
   { const v = page.locator('#trunk .value dd'); ok(await v.count() === 4 && (await v.allTextContents()).every((t) => t.length > 20), `guide: trunk shows its value card, four lines`); }
-  ok(await page.locator('article .value').count() === 26, `guide: every pillar shows its value card`);
-  ok(await page.locator('article details.case').count() === 26 && await page.locator('#trunk details.case tbody tr').count() >= 2, `guide: every pillar carries a worked case, folded`);
+  ok(await page.locator('article .value').count() === 27, `guide: every pillar shows its value card`);
+  ok(await page.locator('article details.case').count() === 27 && await page.locator('#trunk details.case tbody tr').count() >= 2, `guide: every pillar carries a worked case, folded`);
   // long code is clamped until "Show all", and the outline lists its sections
   const perm = page.locator('#permissions');
   await perm.locator('details.detail, details.fold').first().evaluate((d) => { d.open = true; });
@@ -411,13 +411,13 @@ task('guide', 'guide', 15114, async () => {
     const oldPrefix = /Tier\s+\d+\s*·/i;
     const bare = (s) => s.trim().length > 0 && !oldWrapper.test(s) && !oldPrefix.test(s);
     const kicks = await page.locator('.spread .kick .t').allTextContents();
-    ok(kicks.length === 26 && kicks.every(bare), `guide: all 26 pillar categories render bare, with no "category:" wrapper and no reverted "Tier n ·" prefix (${kicks.filter((k) => !bare(k)).slice(0, 3)})`);
+    ok(kicks.length === 27 && kicks.every(bare), `guide: all 27 pillar categories render bare, with no "category:" wrapper and no reverted "Tier n ·" prefix (${kicks.filter((k) => !bare(k)).slice(0, 3)})`);
     ok(kicks.includes('Enforcement'), `guide: the spread kicker shows the bare category label (got ${JSON.stringify(kicks.slice(0, 3))})`);
     const kickOver = await page.locator('#gates .kick .t').evaluate((e) => e.scrollWidth - e.clientWidth);
     ok(kickOver <= 1, `guide: the pillar category does not overflow its heading (${kickOver}px)`);
     await page.click('[data-door="browse"]');
     const cards = await page.locator('[data-card] .t').allTextContents();
-    ok(cards.length === 26 && cards.every(bare), `guide: all 26 browse cards show the bare category label, not "category:" or the "Tier n ·" prefix (${cards.filter((c) => !bare(c)).slice(0, 3)})`);
+    ok(cards.length === 27 && cards.every(bare), `guide: all 27 browse cards show the bare category label, not "category:" or the "Tier n ·" prefix (${cards.filter((c) => !bare(c)).slice(0, 3)})`);
     const cardOver = await page.locator('[data-card="gates"] .t').evaluate((e) => e.scrollWidth - e.clientWidth);
     ok(cardOver <= 1, `guide: the browse card category does not overflow the card (${cardOver}px)`);
     await page.locator('[data-card="gates"]').click();
@@ -494,7 +494,7 @@ for (const loc of ['', 'es/']) task(loc ? 'story-es' : 'story-en', 'story', 2690
   ok(await page.locator('.zone').count() === 5 && await page.locator('.chapter').count() === 12, `${tag}: 5 zones and 12 chapters`);
   ok(await page.locator('.untr').count() === 0 && await page.locator('main [lang="en"]').count() === 0, `${tag}: the story's own prose is in the page language, with no untranslated tag`);
   const ids = await page.locator('.chapter .open[data-pillar]').evaluateAll((a) => a.map((x) => x.dataset.pillar));
-  ok(ids.length === 26 && new Set(ids).size === 26, `${tag}: all 26 pillars are the subject of exactly one chapter (${ids.length})`);
+  ok(ids.length === 27 && new Set(ids).size === 27, `${tag}: all 27 pillars are the subject of exactly one chapter (${ids.length})`);
   ok(await page.evaluate(() => [...document.querySelector('nav.seg').children].map((e) => e.hasAttribute('data-nav-plays') ? 'plays' : e.getAttribute('data-switch') ?? 'story').join(',')) === 'overview,method,guide,story,plain,plays', `${tag}: view switch is Overview, Method, Guide, Story, Plain, then Plays`);
   { const x = await page.evaluate(() => ['[data-switch]', '[data-theme-set]', '[data-lang]'].map((q) => document.querySelector(q).getBoundingClientRect().left)); ok(x[0] < x[1] && x[1] < x[2], `${tag}: header controls run view, theme, language (${x.map(Math.round)})`); }
   // full is the default (with the chapters showing); short hides them; the choice survives a reload; night is the default look
@@ -536,7 +536,7 @@ for (const loc of ['', 'es/']) task(loc ? 'story-es' : 'story-en', 'story', 2690
   await dlg.locator('[data-r-next]').click(); await page.waitForTimeout(150);
   ok((await dlg.locator('[data-r-name]').textContent()).trim() !== n1, `${tag}: next moves to the following pillar in story order`);
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-  ok(!(await dlg.isVisible()) && new URL(page.url()).hash === '' && await page.locator('.appendix [data-pv]').count() === 26, `${tag}: Esc closes the reader, the pillars return to the page, the address is clean (${page.url()})`);
+  ok(!(await dlg.isVisible()) && new URL(page.url()).hash === '' && await page.locator('.appendix [data-pv]').count() === 27, `${tag}: Esc closes the reader, the pillars return to the page, the address is clean (${page.url()})`);
   ok(await page.evaluate(() => document.activeElement?.closest('.open, .chips, .ledger, .also') !== null), `${tag}: focus returns to where the reader was opened`);
   await page.locator('#chapter-green .open[data-pillar="gates"]').click(); await dlg.waitFor(); await page.goBack(); await page.waitForTimeout(300);
   ok(!(await dlg.isVisible()) && new URL(page.url()).pathname === path, `${tag}: the Back button closes the reader and stays in the story`);
@@ -560,7 +560,7 @@ for (const loc of ['', 'es/']) task(loc ? 'story-es' : 'story-en', 'story', 2690
     const bare = (s) => s.trim().length > 0 && !oldWrapper.test(s) && !oldPrefix.test(s);
     const want = loc ? 'Cumplimiento' : 'Enforcement';
     const metas = await page.locator('.chapter .meta span:not(.go)').allTextContents();
-    ok(metas.length === 26 && metas.every(bare), `${tag}: all 26 chapter stops show the bare category label, not "category:"/"categoría:" or the "Tier n ·"/"Nivel n ·" prefix (${metas.filter((m) => !bare(m)).slice(0, 3)})`);
+    ok(metas.length === 27 && metas.every(bare), `${tag}: all 27 chapter stops show the bare category label, not "category:"/"categoría:" or the "Tier n ·"/"Nivel n ·" prefix (${metas.filter((m) => !bare(m)).slice(0, 3)})`);
     ok(metas.includes(want), `${tag}: a chapter stop shows the bare category label (got ${JSON.stringify(metas.slice(0, 3))})`);
     const metaOver = await page.locator('.chapter .meta span:not(.go)').first().evaluate((e) => e.scrollWidth - e.clientWidth);
     ok(metaOver <= 1, `${tag}: the chapter stop category does not overflow (${metaOver}px)`);
@@ -576,7 +576,7 @@ for (const loc of ['', 'es/']) task(loc ? 'story-es' : 'story-en', 'story', 2690
   // without JavaScript the pillars are an appendix, and every #pillar link lands on one
   { const ctx = await browser.newContext({ javaScriptEnabled: false }); const np = await ctx.newPage(); await np.goto(`${base}${path}`);
     const r = await np.evaluate(() => ({ pv: document.querySelectorAll('.appendix .pv').length, vis: getComputedStyle(document.querySelector('.appendix')).display !== 'none', dead: [...document.querySelectorAll('a[data-pillar], .ledger a')].filter((a) => !document.getElementById(a.getAttribute('href').slice(1))).length, chapters: [...document.querySelectorAll('.chapter')].every((c) => getComputedStyle(c).display !== 'none') }));
-    ok(r.pv === 26 && r.vis && r.dead === 0 && r.chapters, `${tag}: without JavaScript every chapter shows and every pillar link lands on its appendix entry (${JSON.stringify(r)})`); await ctx.close(); }
+    ok(r.pv === 27 && r.vis && r.dead === 0 && r.chapters, `${tag}: without JavaScript every chapter shows and every pillar link lands on its appendix entry (${JSON.stringify(r)})`); await ctx.close(); }
   const ph = await open(`${loc}story`, { width: 375, height: 800 }); await ph.page.click('[data-mode="full"]');
   { const sw = await sideways(ph.page); ok(sw.over <= 1, `${tag}: no sideways scroll at 375px (${sw.over}px${sw.who ? ': ' + sw.who : ''})`); }
   await ph.page.locator('#chapter-green .open[data-pillar="gates"]').click(); await ph.page.locator('[data-reader]').waitFor(); await ph.page.waitForTimeout(300);
@@ -825,7 +825,7 @@ for (const view of ['plain', 'guide']) task(`${view}-es`, view, 11220, async () 
   const sel = view === 'plain' ? 'article.pillar' : 'article.spread';
   const { page, log, close } = await open(`es/${view}`); await instant(page);
   ok(await page.evaluate(() => document.documentElement.lang) === 'es', `es ${view}: <html lang="es">`);
-  ok(await page.locator(sel).count() === 26, `es ${view}: all 26 pillars are there`);
+  ok(await page.locator(sel).count() === 27, `es ${view}: all 27 pillars are there`);
   const state = await page.evaluate((s) => Object.fromEntries([...document.querySelectorAll(s)].map((a) => [a.id, { lang: a.getAttribute('lang'), tag: !!a.querySelector('.untr'), h: a.querySelector('h2,h3').textContent }])), sel);
   const flagged = Object.keys(state).filter((id) => state[id].lang !== null || state[id].tag);
   ok(flagged.length === 0, `es ${view}: every pillar is translated, none carries the English tag (${flagged})`);
@@ -867,7 +867,7 @@ for (const view of ['plain', 'guide']) task(`${view}-es`, view, 11220, async () 
     if (view === 'plain') {
       await page.click('[data-route="pillar"]');
       const badges = await page.locator('article.pillar .tierbadge').allTextContents();
-      ok(badges.length === 26 && badges.every(bare), `es plain: all 26 pillar-head badges render bare, with no "categoría:" wrapper and no reverted "Nivel n ·" prefix (${badges.filter((b) => !bare(b)).slice(0, 3)})`);
+      ok(badges.length === 27 && badges.every(bare), `es plain: all 27 pillar-head badges render bare, with no "categoría:" wrapper and no reverted "Nivel n ·" prefix (${badges.filter((b) => !bare(b)).slice(0, 3)})`);
       ok(badges.includes('Cumplimiento'), `es plain: the pillar-head badge shows the bare Spanish category label (got ${JSON.stringify(badges.slice(0, 3))})`);
       const badgeOver = await page.locator('#gates .tierbadge').evaluate((e) => e.scrollWidth - e.clientWidth);
       ok(badgeOver <= 1, `es plain: the pillar-head badge does not overflow (${badgeOver}px)`);
@@ -875,13 +875,13 @@ for (const view of ['plain', 'guide']) task(`${view}-es`, view, 11220, async () 
       ok(band.t === 'Nivel 0' && band.h.length > 0 && !oldWrapper.test(band.h), `es plain: the real tier-band heading still reads "Nivel 0" + its band title and is not affected by the category fix (${JSON.stringify(band)})`);
     } else {
       const kicks = await page.locator('.spread .kick .t').allTextContents();
-      ok(kicks.length === 26 && kicks.every(bare), `es guide: all 26 pillar categories render bare, with no "categoría:" wrapper and no reverted "Nivel n ·" prefix (${kicks.filter((k) => !bare(k)).slice(0, 3)})`);
+      ok(kicks.length === 27 && kicks.every(bare), `es guide: all 27 pillar categories render bare, with no "categoría:" wrapper and no reverted "Nivel n ·" prefix (${kicks.filter((k) => !bare(k)).slice(0, 3)})`);
       ok(kicks.includes('Cumplimiento'), `es guide: the spread kicker shows the bare Spanish category label (got ${JSON.stringify(kicks.slice(0, 3))})`);
       const kickOver = await page.locator('#gates .kick .t').evaluate((e) => e.scrollWidth - e.clientWidth);
       ok(kickOver <= 1, `es guide: the pillar category does not overflow its heading (${kickOver}px)`);
       await page.click('[data-door="browse"]');
       const cards = await page.locator('[data-card] .t').allTextContents();
-      ok(cards.length === 26 && cards.every(bare), `es guide: all 26 browse cards show the bare Spanish category label, not "categoría:" or the "Nivel n ·" prefix (${cards.filter((c) => !bare(c)).slice(0, 3)})`);
+      ok(cards.length === 27 && cards.every(bare), `es guide: all 27 browse cards show the bare Spanish category label, not "categoría:" or the "Nivel n ·" prefix (${cards.filter((c) => !bare(c)).slice(0, 3)})`);
       const cardOver = await page.locator('[data-card="gates"] .t').evaluate((e) => e.scrollWidth - e.clientWidth);
       ok(cardOver <= 1, `es guide: the browse card category does not overflow the card (${cardOver}px)`);
       await page.locator('[data-card="gates"]').click();
@@ -1018,7 +1018,7 @@ for (const view of ['plain', 'guide']) task(`desk-${view}`, 'desk', 9000, async 
     const res = await indexRes;
     ok(res !== null && res.status() === 200 && res.url().endsWith(`/${loc}ask/index.json`), `${tag}: opening Ask fetches this language's index with a 200 (${res ? `${res.status()} ${res.url()}` : 'no request'})`);
     const idx = res ? await res.json().catch(() => null) : null;
-    ok(idx?.locale === locale && idx.pillars?.length === 26 && idx.chunks?.length >= 100 && idx.chunks.every((c) => ['id', 'pillar', 'anchor', 'text'].every((k) => typeof c[k] === 'string' && c[k].length > 0)), `${tag}: the index holds 26 pillars and 100+ chunks, each with id, pillar, anchor and text (${idx ? `${idx.pillars?.length} pillars, ${idx.chunks?.length} chunks` : 'no json'})`);
+    ok(idx?.locale === locale && idx.pillars?.length === 27 && idx.chunks?.length >= 100 && idx.chunks.every((c) => ['id', 'pillar', 'anchor', 'text'].every((k) => typeof c[k] === 'string' && c[k].length > 0)), `${tag}: the index holds 27 pillars and 100+ chunks, each with id, pillar, anchor and text (${idx ? `${idx.pillars?.length} pillars, ${idx.chunks?.length} chunks` : 'no json'})`);
     ok((await page.locator('[data-ask-mode]').textContent()).trim() === ui.askSearchOnly, `${tag}: with no key the pane says it is search only`);
     await page.locator('[data-ask-q]').fill('validate');
     await page.locator('[data-ask-form]').evaluate((f) => f.requestSubmit());   // input or textarea, Enter would mean different things
@@ -1701,7 +1701,7 @@ task('analytics', 'overview', 9000, async () => {
     const tour = e.filter(([n]) => n === 'tour_progress').map(([, p]) => `${p.stop}/${p.of}:${p.pillar}`);
     const open = e.find(([n]) => n === 'pillar_open');
     const copy = e.find(([n]) => n === 'template_copy');
-    ok(tour.length === 2 && tour[0].startsWith('1/26:') && tour[1].startsWith('2/26:'), `analytics: the tour reports the stop it reached, not the button that was pressed (${JSON.stringify(tour)})`);
+    ok(tour.length === 2 && tour[0].startsWith('1/27:') && tour[1].startsWith('2/27:'), `analytics: the tour reports the stop it reached, not the button that was pressed (${JSON.stringify(tour)})`);
     ok(open && open[1].id === 'gates' && copy && copy[1].id.startsWith('gates'), `analytics: opening a pillar and copying a template both name the pillar they are about (${JSON.stringify([open, copy])})`);
     await ctx.close();
   }

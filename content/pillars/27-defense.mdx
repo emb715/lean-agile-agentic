@@ -1,0 +1,50 @@
+---
+id: defense
+'n': 27
+order: 27
+tier: 3
+tierLabel: People
+name: Cognitive Defense
+short: Cognitive defense
+blurb: Whoever ships it can defend it at a whiteboard
+rule: Whoever ships a change can explain it at a whiteboard and defend its decisions, with the code closed.
+goal: Every shipped system has a person who can explain how it works, why it is built that way, and where it breaks.
+why:
+  label: why?
+  text: 'An agent can write the code, but the reasons behind it still have to live in someone. In a controlled study, engineers who learned a library with AI help scored 50% on a quiz afterwards, against 67% for those who coded by hand, and the widest gap was on debugging. Without the reasons, nobody can change the code safely or say where it fails.'
+sources:
+  - label: Programming as Theory Building (Naur, 1985)
+    url: https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1
+  - label: How AI assistance impacts the formation of coding skills
+    url: https://www.anthropic.com/research/AI-assistance-coding-skills
+  - label: Understanding is the new bottleneck
+    url: https://geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck
+  - label: Not all AI-assisted programming is vibe coding
+    url: https://simonwillison.net/2025/Mar/19/vibe-coding/
+  - label: The Four-Question Framework for threat modeling
+    url: https://shostack.org/files/papers/The_Four_Question_Framework.pdf
+  - label: Whiteboard, a canvas where agents explain their changes
+    url: https://github.com/devdotfast/whiteboard
+detailLabel: 5 questions · 1 brief · 1 prompt
+value:
+  team: 'Every shipped system has someone who can explain it, defend it and change it safely.'
+  agent: 'The choices it made alone get named and owned by a person, not buried in a diff.'
+  notice: 'Shorter incident calls. "Why is it built like this?" gets an answer other than "the agent did it".'
+  without: 'Code nobody understands ships green, and the first incident is where the team learns how it works.'
+case:
+  title: 'A lead asks: "What happens if a customer replays a webhook?"'
+  rows:
+    - { k: 'First answer', without: '"Let me check what the agent wrote"', with: '"An idempotency key and a dedup table"' }
+    - { k: '"Why not a queue?"', without: 'Silence, then a guess', with: '"Ordering. It is ADR 0021"' }
+    - { k: '"Where does it fail?"', without: 'Found in production', with: 'Named in the brief: a replay after the key expires' }
+    - { k: 'Outcome', without: 'An incident, then a week of archaeology', with: 'A five-minute talk, and one new test' }
+guide:
+  why:
+    label: not a memory test
+    text: 'Nobody is asked to recite functions or line numbers. The bar is the questions a staff engineer asks at a whiteboard: why X and not Y, what a hostile actor does, why this data structure, where it fails.'
+  pointer: the five questions
+  mark: defend its decisions
+  fold: The drill · five questions, a defense brief, and the agent's part
+---
+
+This guide's own proposal, built on [Naur's](https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1) idea that a program's real asset is the theory in its builders' heads. A benchmark for responsible AI use: anyone can pull you aside and ask you to explain a system you shipped.
