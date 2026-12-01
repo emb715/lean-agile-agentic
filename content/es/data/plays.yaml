@@ -1,4 +1,4 @@
-# sourceHash: cd5413830498
+# sourceHash: c26ee0786f8c
 plays:
   - id: history
     title: La historia como memoria
@@ -945,3 +945,112 @@ plays:
       chain: 'El ciclo es siempre el mismo: notar una repetición, escribir la regla con su razón, correrla al escribir y en validate, y borrar la línea de AGENTS.md.'
       gains: 'Esto no es "sin revisión humana". Las personas suben un nivel. Revisan la especificación, la regla y las rutas de riesgo, y las verificaciones cubren el resto.'
       test: Hazlo en vivo con los PRs del propio equipo. Las repeticiones suelen verse fácil, y la primera se vuelve una regla esa misma tarde.
+  - id: defense
+    title: Llevado a un lado
+    description: Cómo la defensa cognitiva, los issues, los ADRs y el cuerpo de los commits permiten que quien entregó un cambio lo explique frente a una pizarra y defienda sus decisiones, con el código cerrado.
+    eyebrow: Jugada
+    big: Un agente puede escribirlo.
+    swipe: Tú tienes que defenderlo.
+    lede: Cualquiera puede llevarte a un lado y preguntarte por un sistema que entregaste. Cuatro pilares aseguran que las respuestas existan, y que las conozcas.
+    note: El equipo, los issues, los archivos y las respuestas de esta página son inventados para ilustrar.
+    question:
+      eyebrow: La consulta
+      title: '"Explícame el webhook de reembolsos que entregaste la semana pasada."'
+      intro: La misma funcionalidad, el mismo agente, la misma líder frente a la pizarra. Una persona hizo merge de lo que escribió el agente. La otra puede defenderlo.
+      recovered: Respondido, con el código cerrado
+      lanes:
+        - id: before
+          label: Lo escribió el agente
+        - id: after
+          label: Puedes defenderlo
+      steps:
+        - id: how
+          label: ¿Cómo funciona?
+          before:
+            out: |-
+              "déjame abrir el código"
+              # recorre api/refunds.ts
+            says: Lee el código en voz alta.
+          after:
+            out: |-
+              PROJ-141  Reembolsos por webhook
+                proveedor → /webhooks/refunds
+                → verificar firma → libro contable
+            says: Un diagrama, desde el issue.
+        - id: why
+          label: ¿Por qué no una cola?
+          before:
+            out: |-
+              "lo eligió el agente"
+              # nadie sabe qué más se probó
+            says: Una decisión de la que nadie se hace cargo.
+          after:
+            out: |-
+              ADR 0012  Reembolsos por webhook
+                descartado: cola (orden)
+                descartado: polling (muy lento)
+            says: La alternativa, y por qué perdió.
+        - id: replay
+          label: ¿Y si lo reenvían?
+          before:
+            out: |-
+              "validamos la entrada"
+              # ¿dónde? ¿qué verificación?
+            says: Una suposición sobre un actor hostil.
+          after:
+            out: |-
+              fix(webhooks): idempotency key per event
+                Providers retry. A replay must
+                not refund twice.
+            says: El porqué, junto al cambio.
+        - id: fail
+          label: ¿Dónde falla?
+          before:
+            out: |-
+              "tiene tests"
+              # se descubre en producción, un mes después
+            says: Se aprende del incidente.
+          after:
+            out: |-
+              un reenvío después de que vence la clave
+                sin cubrir → PROJ-210
+                test + alerta, este sprint
+            says: Nombrado, con responsable, y ahora una tarea.
+    chain:
+      eyebrow: La cadena
+      title: Cada pilar mantiene una respuesta al alcance
+      without: Sin esto
+      links:
+        - b: Cinco preguntas
+          s: para cada cambio entregado
+          without: '"déjame ver qué escribió el agente"'
+        - b: El issue
+          s: qué hace, y cuándo está terminado
+          without: una especificación en un chat cerrado
+        - b: Un ADR
+          s: qué perdió, y la única razón
+          without: '"¿por qué no una cola?", discutido otra vez'
+        - b: El cuerpo del commit
+          s: el porqué, junto al cambio
+          without: un diff sin razón
+    gains:
+      eyebrow: Lo que se gana
+      cols:
+        - id: agent
+          label: Para el agente
+          items: ['Sus decisiones se leen, y una persona se hace cargo', 'Su próxima sesión encuentra las razones por escrito', 'Los huecos vuelven como tareas, no como culpas']
+        - id: team
+          label: Para el equipo
+          items: [Cada sistema tiene a alguien que puede explicarlo, 'Los incidentes empiezan con una respuesta, no con arqueología', Una vara clara para el uso responsable de la IA]
+    test:
+      eyebrow: Pruébalo en tu repo
+      big: Elige un PR que se fusionó la semana pasada.
+      swipe: Hazle a su autor las cinco preguntas.
+      line: Con el código cerrado, frente a una pizarra. Cada "no sé" apunta a un issue, un ADR o un cuerpo de commit que falta, no a una persona.
+    more: Lee los pilares
+    speaker:
+      hero: Escribir código se volvió barato. Entenderlo, no. Quien entrega un cambio debería poder explicarlo, y esa es la vara que muestra esta jugada.
+      question: 'A la izquierda, la persona tiene que abrir el código para responder. A la derecha, cada respuesta ya vive donde el equipo escribe las cosas: el issue, un ADR, el cuerpo del commit. La persona los leyó, así que puede decirlo con el código cerrado.'
+      chain: 'Las cinco preguntas son: cómo funciona, por qué X y no Y, qué hace un actor hostil, qué estructura de datos y por qué, y dónde falla. La respuesta sobre la estructura de datos suele vivir en el mismo ADR que las alternativas descartadas.'
+      gains: Esto no es un examen de memoria. Nadie recita funciones ni números de línea. Comprueba que las razones existan y que una persona se haga cargo de ellas.
+      test: Hazlo en vivo con una persona voluntaria. Sin culpas. Un hueco es un documento o un test que falta, y se vuelve una tarea esa misma tarde.
