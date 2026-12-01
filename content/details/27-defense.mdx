@@ -37,37 +37,6 @@ Line-by-line memory of the code, function names, or every config value. Knowing 
 
 </Columns>
 
-### A defense brief, written before merge
-
-The brief borrows the layout [Whiteboard](https://github.com/devdotfast/whiteboard) asks an agent to use when it explains a change: what and why, the requirements in the requester's own words, one design diagram, then the code from its entry point. Whiteboard also keeps a log of the decisions an agent made on its own. The brief adds two sections from threat modeling and from this guide.
-
-```md title="docs/defense/0042-webhook-replay.md (template)" lines="22 lines"
-# Webhook replay protection · PR #812
-
-## What and why
-One paragraph. The problem, and who asked for it.
-
-## Requirements
-In the requester's own words, linked to the issue.
-
-## Design
-One diagram: the parts, and the data that moves between them.
-
-## Decisions
-| Decision | Made by | Why it won | What lost |
-|---|---|---|---|
-| Idempotency key per event | me | Replays are cheap to detect | Queue (ADR 0021) |
-| Dedup table, not a cache | agent, kept | Survives restarts | Redis TTL |
-
-## Threats
-Who can send what, and the check that stops each one.
-
-## Where it fails
-Each failure mode, what the user sees, and the alert that fires.
-```
-
-<Small>"Made by" is the column that matters. A decision the agent made alone is fine, as long as a person read it, can say why it won, and is willing to own it.</Small>
-
 ### The agent's part
 
 The agent can draft the brief, but it cannot do the understanding for you. In the [Anthropic study](https://www.anthropic.com/research/AI-assistance-coding-skills), the people who kept their quiz scores up used AI to ask conceptual questions or to explain the code it wrote. The low scorers delegated the work, or let the AI debug for them. The study does not claim those patterns cause the difference.
@@ -94,6 +63,6 @@ Then list each decision you made that is not in the issue or an ADR.
 
 <Note>
 
-**This is a habit, not a gate.** No script can tell whether a person understands a change, so nothing here blocks a merge. Simon Willison's rule for AI-assisted code sets the same bar: "I won't commit any code to my repository if I couldn't explain exactly what it does to somebody else."
+**This is a habit, not a gate.** No script can tell whether a person understands a change, so nothing here blocks a merge. [Simon Willison's rule](https://simonwillison.net/2025/Mar/19/vibe-coding/) for AI-assisted code sets the same bar: "I won't commit any code to my repository if I couldn't explain exactly what it does to somebody else." [Margaret-Anne Storey](https://margaretstorey.com/blog/2026/02/09/cognitive-debt/) asks teams to "require that at least one human on the team fully understands each AI-generated change before it ships."
 
 </Note>

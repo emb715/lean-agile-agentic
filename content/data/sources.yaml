@@ -1,4 +1,4 @@
-intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, 7 October 2026 for the four added with the speed section of [Validation gates](#gates), 30 November 2026 for the two Cedar entries in [Architecture as a gate](#arch), and 30 November 2026 for the ESLint, React and code-completion entries in [Hooks](#hooks) and [Clean code](#cleancode), and 1 December 2026 for the six entries in [Cognitive defense](#defense). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
+intro: 'Every pillar ends with the sources behind it, and every source below links back to the pillars that cite it. Each link was opened and checked when it was added: 18 September 2026 for the original set, 20 September for the entries added since, 21 September for those added in the comment review, 22 September 2026 for the entries added in the sourcing audit, 7 October 2026 for the four added with the speed section of [Validation gates](#gates), 30 November 2026 for the two Cedar entries in [Architecture as a gate](#arch), and 30 November 2026 for the ESLint, React and code-completion entries in [Hooks](#hooks) and [Clean code](#cleancode), and 1 December 2026 for the seven entries in [Cognitive defense](#defense). Vendor documentation changes quickly, so re-check a detail before you rely on it, for the same reason this guide says to fetch library docs by version.'
 groups:
   - id: src0
     title: Claude Code documentation
@@ -405,6 +405,13 @@ groups:
         url: https://geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck
         publisher: Geoffrey Litt, July 2026
         use: 'Understanding the code agents write still matters, "not just to verify, but to participate"; explainer docs and quizzes as ways to keep it.'
+        citedIn:
+          - id: defense
+            label: Cognitive defense
+      - title: How Generative and Agentic AI Shift Concern from Technical Debt to Cognitive Debt
+        url: https://margaretstorey.com/blog/2026/02/09/cognitive-debt/
+        publisher: Margaret-Anne Storey, 9 February 2026
+        use: 'Essay, not a study. Building on Naur, the debt from going fast "lives in the brains of the developers"; teams should "require that at least one human on the team fully understands each AI-generated change before it ships".'
         citedIn:
           - id: defense
             label: Cognitive defense
