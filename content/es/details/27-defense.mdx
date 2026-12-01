@@ -1,25 +1,27 @@
 ---
 id: defense
-sourceHash: 'f4e2957e04ad'
+sourceHash: 'd5d06733955a'
 ---
+
+Todo lo de esta página es propuesta propia de esta guía, salvo donde hay una fuente enlazada.
 
 ### Aplicabilidad, responsable y aceptación
 
 - **Cuándo:** Cualquier sistema, de cara al cliente o interno, que entrega una persona; más aún si un agente escribió la mayor parte.
 - **Responsable:** Quien hizo merge del cambio es responsable de defenderlo. El tech lead conduce el simulacro.
-- **Comprobación:** Elige al azar un cambio ya entregado. Su autor responde las cinco preguntas de abajo frente a una pizarra en unos diez minutos, con el código cerrado. Cada hueco se vuelve una tarea.
+- **Comprobación:** Elige al azar un cambio ya entregado. Su autor responde las cinco preguntas de abajo frente a una pizarra, con el código cerrado. Cada hueco se vuelve una tarea.
 - **Límite:** Una buena defensa muestra que se entiende el diseño, no que el código coincida con él. Eso lo siguen probando las compuertas y los tests.
 
 ### Las cinco preguntas
 
-La prueba de la pizarra: cualquiera puede llevarte a un lado y pedirte que expliques un sistema que entregaste. Las preguntas 3 y 5 son una forma corta del "What can go wrong?" de Shostack.
+La prueba de la pizarra: cualquiera puede llevarte a un lado y pedirte que expliques un sistema que entregaste. Para la pregunta del actor hostil, la pregunta estándar del modelado de amenazas es el "What can go wrong?" de [Shostack](https://shostack.org/files/papers/The_Four_Question_Framework.pdf).
 
 | Pregunta | Una respuesta segura nombra | Señal de alarma |
 |---|---|---|
 | **¿Cómo funciona?** | Las partes y el flujo de datos, en un solo diagrama | Lee el código en voz alta |
 | **¿Por qué X y no Y?** | La alternativa que perdió, y la única razón por la que perdió | "Lo eligió el agente" |
 | **¿Y si este actor es hostil?** | El límite de confianza, a qué llega, y la comprobación que lo frena | "Validamos la entrada" (¿dónde?) |
-| **¿Qué estructura de datos, y por qué?** | Su forma, cómo se lee y se escribe, y cuánto cuesta con diez veces la carga | No puede nombrarla |
+| **¿Qué estructura de datos, y por qué?** | Su forma, cómo se lee y se escribe, y cuánto cuesta a medida que crece la carga | No puede nombrarla |
 | **¿Dónde falla?** | Los modos de falla, qué ve el usuario, y la señal que te avisa | "Tiene tests" |
 
 <Columns n={2}>
@@ -38,11 +40,23 @@ Recordar el código línea por línea, los nombres de las funciones o cada valor
 
 </Columns>
 
+### Dónde viven las respuestas
+
+Ningún documento nuevo. Las respuestas van donde el equipo ya escribe las cosas. Si nadie encuentra una ahí, a esos lugares les falta algo.
+
+| Pregunta | Dónde debería estar escrita |
+|---|---|
+| **¿Cómo funciona?** | El issue y la descripción del PR |
+| **¿Por qué X y no Y?** | Un [ADR](#adrs), o el [cuerpo del commit](#commits) |
+| **¿Y si este actor es hostil?** | El issue, o un ADR cuando el límite fue una decisión |
+| **¿Qué estructura de datos, y por qué?** | Un ADR o la descripción del PR |
+| **¿Dónde falla?** | Los criterios de aceptación del issue, y los tests |
+
 ### La parte del agente
 
-El agente puede redactar el informe, pero no puede entender por ti. En el [estudio de Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills), quienes mantuvieron alto su puntaje usaron la IA para hacer preguntas conceptuales o para que explicara el código que escribía. Los puntajes más bajos fueron de quienes delegaron el trabajo, o dejaron que la IA depurara por ellos. El estudio no afirma que esos patrones causen la diferencia.
+El agente puede explicar un cambio, pero no puede entenderlo por ti. [Whiteboard](https://github.com/devdotfast/whiteboard) es una herramienta para la primera parte: el agente explica un cambio sobre un lienzo y guarda un registro de las decisiones que tomó por su cuenta. En el [estudio de Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills), quienes mantuvieron alto su puntaje usaron la IA para hacer preguntas conceptuales o para que explicara el código que escribía. Los puntajes más bajos fueron de quienes delegaron el trabajo, o dejaron que la IA depurara por ellos. El estudio no afirma que esos patrones causen la diferencia.
 
-<Flow steps={[{"label":"El agente redacta","sub":"el informe"},{"label":"Tú redibujas","sub":"el diagrama, de memoria","kind":"g"},{"label":"El agente pregunta","sub":"una pregunta a la vez","kind":"g"},{"label":"Los huecos","sub":"se vuelven tareas o ADR"},{"label":"Merge","sub":"puedes defenderlo","kind":"g"}]} arrows={["→","→","→","→"]} />
+<Flow steps={[{"label":"El agente explica","sub":"el cambio, en el PR"},{"label":"Tú redibujas","sub":"el diagrama, de memoria","kind":"g"},{"label":"El agente pregunta","sub":"una pregunta a la vez","kind":"g"},{"label":"Los huecos","sub":"se vuelven tareas o ADR"},{"label":"Merge","sub":"puedes defenderlo","kind":"g"}]} arrows={["→","→","→","→"]} />
 
 ```text title="prompt: quiz me before I merge" lines="6 lines"
 Act as a staff engineer at a whiteboard. Read this branch against main.
@@ -57,8 +71,8 @@ Then list each decision you made that is not in the issue or an ADR.
 
 | Hábito | Cómo |
 |---|---|
-| Una casilla en el PR | "Puedo defender esto frente a una pizarra", junto a un enlace al informe. Marcarla es una promesa, no una prueba. |
-| Llevar a alguien a un lado, al azar | En la sprint review, elige un cambio entregado. Diez minutos, una pizarra, sin diapositivas. |
+| Una casilla en el PR | "Puedo defender esto frente a una pizarra", en la plantilla del PR. Marcarla es una promesa, no una prueba. |
+| Llevar a alguien a un lado, al azar | De vez en cuando, elige al azar un cambio entregado. Una pizarra, sin diapositivas. |
 | Huecos sin culpas | "No sé" es una buena respuesta. Se vuelve una tarea, un ADR o un test, nunca una marca contra alguien. |
 | Las decisiones van a su lugar | Una decisión que vale la pena defender se vuelve un [ADR](#adrs). El "por qué" va en el [cuerpo del commit](#commits). |
 

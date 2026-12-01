@@ -107,7 +107,7 @@ rows:
     enforced: New-joiner feedback
     prevents: Slow ramp-up
   - id: defense
-    lives: Defense brief beside the PR
+    lives: Issues, ADRs, PR descriptions
     enforced: A random pull-aside at the whiteboard
     prevents: Shipped code nobody can explain
 footnote: 'Tier order is a suggestion, not a rule: pick the pillars that fit your team''s actual pain, not all of them at once.'

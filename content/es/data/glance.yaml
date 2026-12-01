@@ -1,4 +1,4 @@
-sourceHash: 'ade9c8185c64'
+sourceHash: '27337e0f4650'
 eyebrow: Resumen
 title: La línea base de un vistazo
 intro: Cada pilar, agrupado en cuatro niveles según el orden de adopción sugerido. Cada uno tiene un lugar en el repo, algo que lo hace cumplir y una falla que evita.
@@ -108,7 +108,7 @@ rows:
     enforced: Retroalimentación de quienes se incorporan
     prevents: Puesta al día lenta
   - id: defense
-    lives: Informe de defensa junto al PR
+    lives: Issues, ADR, descripciones de PR
     enforced: Una consulta al azar frente a la pizarra
     prevents: Código entregado que nadie sabe explicar
 footnote: 'El orden de los niveles es una sugerencia, no una regla: elige los pilares que atiendan el problema real de tu equipo, no todos a la vez.'

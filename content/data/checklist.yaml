@@ -137,5 +137,5 @@ items:
     pillar: onboarding
   - id: defense
     tier: 3
-    label: Whoever ships a change can defend it at a whiteboard; a drill runs each sprint
+    label: Whoever ships a change can defend it at a whiteboard, with the code closed
     pillar: defense

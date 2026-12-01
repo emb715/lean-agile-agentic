@@ -27,7 +27,7 @@ sources:
     url: https://shostack.org/files/papers/The_Four_Question_Framework.pdf
   - label: Whiteboard, a canvas where agents explain their changes
     url: https://github.com/devdotfast/whiteboard
-detailLabel: 5 questions · 1 brief · 1 prompt
+detailLabel: 5 questions · 2 tables · 1 prompt
 value:
   team: 'Every shipped system has someone who can explain it, defend it and change it safely.'
   agent: 'The choices it made alone get named and owned by a person, not buried in a diff.'
@@ -38,7 +38,7 @@ case:
   rows:
     - { k: 'First answer', without: '"Let me check what the agent wrote"', with: '"An idempotency key and a dedup table"' }
     - { k: '"Why not a queue?"', without: 'Silence, then a guess', with: '"Ordering. It is ADR 0021"' }
-    - { k: '"Where does it fail?"', without: 'Found in production', with: 'Named in the brief: a replay after the key expires' }
+    - { k: '"Where does it fail?"', without: 'Found in production', with: 'Written in the issue: a replay after the key expires' }
     - { k: 'Outcome', without: 'An incident, then a week of archaeology', with: 'A five-minute talk, and one new test' }
 guide:
   why:
@@ -46,7 +46,7 @@ guide:
     text: 'Nobody is asked to recite functions or line numbers. The bar is the questions a staff engineer asks at a whiteboard: why X and not Y, what a hostile actor does, why this data structure, where it fails.'
   pointer: the five questions
   mark: defend its decisions
-  fold: The drill · five questions, a defense brief, and the agent's part
+  fold: The drill · five questions, where the answers live, and the agent's part
 ---
 
 This guide's own proposal. It rests on [Naur's](https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1) idea that a program's real asset is the theory in its builders' heads. [Margaret-Anne Storey](https://margaretstorey.com/blog/2026/02/09/cognitive-debt/) calls the loss of that theory *cognitive debt*, and [Geoffrey Litt](https://geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck) argues we should understand agents' code "not just to verify, but to participate." A benchmark for responsible AI use: anyone can pull you aside and ask you to explain a system you shipped.

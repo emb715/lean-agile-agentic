@@ -1,6 +1,6 @@
 ---
 id: defense
-sourceHash: '0c7669a29672'
+sourceHash: 'db57de3574ef'
 tierLabel: Personas
 name: Defensa cognitiva
 short: Defensa cognitiva
@@ -10,7 +10,7 @@ goal: Cada sistema entregado tiene una persona que puede explicar cómo funciona
 why:
   label: ¿por qué?
   text: 'Un agente puede escribir el código, pero las razones detrás tienen que vivir en alguien. En un estudio controlado, quienes aprendieron una librería con ayuda de IA sacaron un 50% en un cuestionario posterior, contra un 67% de quienes programaron a mano, y la mayor diferencia estuvo en depuración. Sin las razones, nadie puede cambiar el código con seguridad ni decir dónde falla.'
-detailLabel: 5 preguntas · 1 informe · 1 prompt
+detailLabel: 5 preguntas · 2 tablas · 1 prompt
 value:
   team: 'Cada sistema entregado tiene a alguien que puede explicarlo, defenderlo y cambiarlo con seguridad.'
   agent: 'Las decisiones que tomó por su cuenta quedan nombradas y una persona se hace cargo, en vez de perderse en un diff.'
@@ -21,7 +21,7 @@ case:
   rows:
     - { k: 'Primera respuesta', without: '"Déjame ver qué escribió el agente"', with: '"Una clave de idempotencia y una tabla de duplicados"' }
     - { k: '"¿Por qué no una cola?"', without: 'Silencio, y después una suposición', with: '"Por el orden. Es el ADR 0021"' }
-    - { k: '"¿Dónde falla?"', without: 'Se descubre en producción', with: 'Está en el informe: un reenvío después de que vence la clave' }
+    - { k: '"¿Dónde falla?"', without: 'Se descubre en producción', with: 'Está escrito en el issue: un reenvío después de que vence la clave' }
     - { k: 'Resultado', without: 'Un incidente, y una semana de arqueología', with: 'Una charla de cinco minutos, y un test nuevo' }
 guide:
   why:
@@ -29,7 +29,7 @@ guide:
     text: 'Nadie tiene que recitar funciones ni números de línea. La vara son las preguntas que hace una staff engineer frente a una pizarra: por qué X y no Y, qué hace un actor hostil, por qué esta estructura de datos, dónde falla.'
   pointer: las cinco preguntas
   mark: defender sus decisiones
-  fold: El simulacro · cinco preguntas, un informe de defensa y la parte del agente
+  fold: El simulacro · cinco preguntas, dónde viven las respuestas y la parte del agente
 ---
 
 Propuesta propia de esta guía. Se apoya en la idea de [Naur](https://gist.github.com/onlurking/fc5c81d18cfce9ff81bc968a7f342fb1): el activo real de un programa es la teoría que tienen en la cabeza quienes lo construyeron. [Margaret-Anne Storey](https://margaretstorey.com/blog/2026/02/09/cognitive-debt/) llama *deuda cognitiva* a la pérdida de esa teoría, y [Geoffrey Litt](https://geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck) sostiene que hay que entender el código de los agentes "not just to verify, but to participate." Una vara para el uso responsable de la IA: cualquiera puede llevarte a un lado y pedirte que expliques un sistema que entregaste.

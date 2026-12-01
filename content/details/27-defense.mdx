@@ -2,23 +2,25 @@
 id: defense
 ---
 
+Everything on this page is this guide's own proposal, except where a source is linked.
+
 ### Fit, owner & acceptance
 
 - **Fits:** Any customer-facing or internal system a person ships, more so when an agent wrote most of it.
 - **Owner:** The engineer who merged the change owns its defense. The tech lead runs the drill.
-- **Check:** Pick a shipped change at random. Its author answers the five questions below at a whiteboard in about ten minutes, with the code closed. Each gap becomes a task.
+- **Check:** Pick a shipped change at random. Its author answers the five questions below at a whiteboard, with the code closed. Each gap becomes a task.
 - **Limit:** A good defense shows the design is understood, not that the code matches it. Gates and tests still prove that.
 
 ### The five questions
 
-The whiteboard test: anyone can pull you aside and ask you to explain a system you shipped. Questions 3 and 5 are a short form of Shostack's "What can go wrong?"
+The whiteboard test: anyone can pull you aside and ask you to explain a system you shipped. For the hostile-actor question, threat modeling's standard prompt is [Shostack's](https://shostack.org/files/papers/The_Four_Question_Framework.pdf) "What can go wrong?"
 
 | Ask | A confident answer names | Red flag |
 |---|---|---|
 | **How does it work?** | The parts and the data flow, drawn as one diagram | Reads the code aloud |
 | **Why X and not Y?** | The alternative that lost, and the one reason it lost | "The agent picked it" |
 | **What if this actor is hostile?** | The trust boundary, what they can reach, and the check that stops them | "We validate input" (where?) |
-| **What data structure, and why?** | Its shape, how it is read and written, and what it costs at ten times the load | Cannot name it |
+| **What data structure, and why?** | Its shape, how it is read and written, and what it costs as the load grows | Cannot name it |
 | **Where does it fail?** | The failure modes, what the user sees, and the signal that tells you | "It has tests" |
 
 <Columns n={2}>
@@ -37,11 +39,23 @@ Line-by-line memory of the code, function names, or every config value. Knowing 
 
 </Columns>
 
+### Where the answers live
+
+No new document. The answers belong where the team already writes things down. If nobody can find one there, those homes have a gap.
+
+| Question | Where it should already be written |
+|---|---|
+| **How does it work?** | The issue and the PR description |
+| **Why X and not Y?** | An [ADR](#adrs), or the [commit body](#commits) |
+| **What if this actor is hostile?** | The issue, or an ADR when the boundary was a decision |
+| **What data structure, and why?** | An ADR or the PR description |
+| **Where does it fail?** | The issue's acceptance criteria, and the tests |
+
 ### The agent's part
 
-The agent can draft the brief, but it cannot do the understanding for you. In the [Anthropic study](https://www.anthropic.com/research/AI-assistance-coding-skills), the people who kept their quiz scores up used AI to ask conceptual questions or to explain the code it wrote. The low scorers delegated the work, or let the AI debug for them. The study does not claim those patterns cause the difference.
+The agent can explain a change, but it cannot understand it for you. [Whiteboard](https://github.com/devdotfast/whiteboard) is one tool for the first half: the agent explains a change on a canvas and keeps a log of the decisions it made on its own. In the [Anthropic study](https://www.anthropic.com/research/AI-assistance-coding-skills), the people who kept their quiz scores up used AI to ask conceptual questions or to explain the code it wrote. The low scorers delegated the work, or let the AI debug for them. The study does not claim those patterns cause the difference.
 
-<Flow steps={[{"label":"Agent drafts","sub":"the brief"},{"label":"You redraw","sub":"the diagram, from memory","kind":"g"},{"label":"Agent quizzes","sub":"one question at a time","kind":"g"},{"label":"Gaps","sub":"become tasks or ADRs"},{"label":"Merge","sub":"you can defend it","kind":"g"}]} arrows={["→","→","→","→"]} />
+<Flow steps={[{"label":"Agent explains","sub":"the change, in the PR"},{"label":"You redraw","sub":"the diagram, from memory","kind":"g"},{"label":"Agent quizzes","sub":"one question at a time","kind":"g"},{"label":"Gaps","sub":"become tasks or ADRs"},{"label":"Merge","sub":"you can defend it","kind":"g"}]} arrows={["→","→","→","→"]} />
 
 ```text title="prompt: quiz me before I merge" lines="6 lines"
 Act as a staff engineer at a whiteboard. Read this branch against main.
@@ -56,8 +70,8 @@ Then list each decision you made that is not in the issue or an ADR.
 
 | Habit | How |
 |---|---|
-| A PR checkbox | "I can defend this at a whiteboard," next to a link to the brief. Ticking it is a promise, not proof. |
-| A random pull-aside | At the sprint review, pick one shipped change. Ten minutes, a whiteboard, no slides. |
+| A PR checkbox | "I can defend this at a whiteboard," in the PR template. Ticking it is a promise, not proof. |
+| A random pull-aside | Now and then, pick one shipped change at random. A whiteboard, no slides. |
 | Blameless gaps | "I don't know" is a fine answer. It becomes a task, an ADR or a test, never a mark against someone. |
 | The decisions go home | A decision worth defending becomes an [ADR](#adrs). The "why" goes in the [commit body](#commits). |
 
