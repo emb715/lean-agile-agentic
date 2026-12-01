@@ -1,4 +1,4 @@
-# sourceHash: c26ee0786f8c
+# sourceHash: adf22b8f1eda
 plays:
   - id: history
     title: La historia como memoria
@@ -968,54 +968,64 @@ plays:
           label: ¿Cómo funciona?
           before:
             out: |-
-              "déjame abrir el código"
-              # recorre api/refunds.ts
-            says: Lee el código en voz alta.
+              "déjame abrir el código…"
+                api/refunds.ts · 412 líneas
+              # cuatro minutos de scroll
+              # todavía sin una idea del flujo
+            says: Lee el código en voz alta, y la líder pierde el hilo.
           after:
             out: |-
-              PROJ-141  Reembolsos por webhook
-                proveedor → /webhooks/refunds
-                → verificar firma → libro contable
-            says: Un diagrama, desde el issue.
+              "El proveedor llama a /webhooks/refunds.
+               Verificamos la firma y escribimos
+               un asiento contable por reembolso."
+                ← PROJ-141, el issue
+            says: Tres oraciones, y un diagrama en la pizarra.
         - id: why
           label: ¿Por qué no una cola?
           before:
             out: |-
-              "lo eligió el agente"
-              # nadie sabe qué más se probó
-            says: Una decisión de la que nadie se hace cargo.
+              "el agente eligió un webhook"
+              # ¿se pensó en una cola?
+              # nadie sabe, nada por escrito
+            says: Nadie se hace cargo de la decisión, así que se discute otra vez.
           after:
             out: |-
-              ADR 0012  Reembolsos por webhook
-                descartado: cola (orden)
-                descartado: polling (muy lento)
-            says: La alternativa, y por qué perdió.
+              "La cola perdió por el orden: los
+               reembolsos tienen que llegar en el
+               orden en que ocurren. El polling
+               perdió por velocidad."
+                ← ADR 0012
+            says: La alternativa que perdió, y la única razón.
         - id: replay
           label: ¿Y si lo reenvían?
           before:
             out: |-
               "validamos la entrada"
-              # ¿dónde? ¿qué verificación?
-            says: Una suposición sobre un actor hostil.
+              # ¿dónde? ¿contra qué?
+              # un evento reenviado paga dos veces
+            says: Una suposición, y un agujero que nadie vio.
           after:
             out: |-
-              fix(webhooks): idempotency key per event
-                Providers retry. A replay must
-                not refund twice.
-            says: El porqué, junto al cambio.
+              "Cada id de evento va a una tabla
+               de duplicados. Una segunda copia se
+               ignora, así que nunca se reembolsa dos veces."
+                ← cuerpo del commit fix(webhooks)
+            says: La verificación que lo frena, y por qué existe.
         - id: fail
           label: ¿Dónde falla?
           before:
             out: |-
               "tiene tests"
+              # ¿qué fallas cubren?
               # se descubre en producción, un mes después
-            says: Se aprende del incidente.
+            says: El equipo aprende la falla con un incidente.
           after:
             out: |-
-              un reenvío después de que vence la clave
-                sin cubrir → PROJ-210
-                test + alerta, este sprint
-            says: Nombrado, con responsable, y ahora una tarea.
+              "Los ids se guardan 24 horas. Un reenvío
+               después de eso reembolsaría dos veces.
+               Todavía no está cubierto."
+                → PROJ-210: un test y una alerta
+            says: Nombrado antes de que pase, y ahora una tarea.
     chain:
       eyebrow: La cadena
       title: Cada pilar mantiene una respuesta al alcance
