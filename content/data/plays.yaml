@@ -1194,7 +1194,7 @@ plays:
       gains: 'This is not "no human review". People move up a level. They review the spec, the rule and the risky paths, and checks cover the rest.'
       test: Do it live on the team's own PRs. The repeats are usually easy to spot, and the first one becomes a rule that afternoon.
   - id: defense
-    title: Pulled aside
+    title: Defend it
     description: How cognitive defense, issues, ADRs and commit bodies let the person who shipped a change explain it at a whiteboard and defend its decisions, with the code closed.
     eyebrow: Play
     big: An agent can write it.

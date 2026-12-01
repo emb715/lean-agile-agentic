@@ -1,4 +1,4 @@
-# sourceHash: adf22b8f1eda
+# sourceHash: 0f37e236976d
 plays:
   - id: history
     title: La historia como memoria
@@ -946,7 +946,7 @@ plays:
       gains: 'Esto no es "sin revisión humana". Las personas suben un nivel. Revisan la especificación, la regla y las rutas de riesgo, y las verificaciones cubren el resto.'
       test: Hazlo en vivo con los PRs del propio equipo. Las repeticiones suelen verse fácil, y la primera se vuelve una regla esa misma tarde.
   - id: defense
-    title: Llevado a un lado
+    title: Defiéndelo
     description: Cómo la defensa cognitiva, los issues, los ADRs y el cuerpo de los commits permiten que quien entregó un cambio lo explique frente a una pizarra y defienda sus decisiones, con el código cerrado.
     eyebrow: Jugada
     big: Un agente puede escribirlo.
