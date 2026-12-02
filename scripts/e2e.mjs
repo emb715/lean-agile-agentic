@@ -1428,7 +1428,7 @@ task('overview', 'overview', 30328, async () => {
     ok(slides.length === 5 && slides.every((s) => s.loaded && s.alt > 20 && s.rawCap.length > 20 && !/\*\*/.test(s.rawCap) && ['guide', 'story', 'plain'].includes(s.cta)), `${view}: the five slides show a loaded screenshot or a live view, a description, an inline-markdown caption and a CTA (${JSON.stringify(slides.map((s) => [s.live ? 'live' : 'png', s.loaded, s.alt, s.rawCap.slice(0, 20)]))})`);
     // The live frames are a picture, not a place to work: pointer events off (a live document inside the drag
     // track would swallow the gesture), and their own document inert, which is what keeps a reader tabbing the
-    // carousel out of the embedded Guide's header, doors and twenty-six pillars.
+    // carousel out of the embedded Guide's header, doors and twenty-seven pillars.
     const live = await page.locator('#how .sl-frame').evaluateAll((fs) => fs.map((f) => ({
       pe: getComputedStyle(f).pointerEvents, inert: (() => { try { return f.contentDocument.documentElement.inert; } catch { return 'unreachable'; } })(),
       theme: (() => { try { return f.contentDocument.documentElement.dataset.theme; } catch { return 'unreachable'; } })(),
@@ -1707,7 +1707,7 @@ task('analytics', 'overview', 9000, async () => {
   }
   // 4. The Plain view raises the same two events from its own machinery -- and Expand all raises NONE. That
   //    guard is the reason pillar_open is bound to the summary's click and not to the details' toggle: with
-  //    twenty-six folds, one button would otherwise report twenty-six reads nobody had.
+  //    twenty-seven folds, one button would otherwise report twenty-seven reads nobody had.
   {
     const { ctx, page, ev } = await fresh('plain');
     await page.locator('details.detail > summary').first().click(); await page.waitForTimeout(150);
@@ -1716,7 +1716,7 @@ task('analytics', 'overview', 9000, async () => {
     await page.click('[data-toggle-all]'); await page.waitForTimeout(300);
     const e = await ev();
     ok(e.filter(([n]) => n === 'pillar_open').length === 1 && e.some(([n, p]) => n === 'tour_progress' && p.tour && p.stop === 1), `analytics: the Plain view names which tour a stop belongs to, and one fold opened by hand is one read (${JSON.stringify(e.map(([n, p]) => [n, p.id ?? p.tour]))})`);
-    ok(e.length === before, `analytics: Expand all is not twenty-six reads -- it raises nothing (${e.length - before} events)`);
+    ok(e.length === before, `analytics: Expand all is not twenty-seven reads -- it raises nothing (${e.length - before} events)`);
     await ctx.close();
   }
 });

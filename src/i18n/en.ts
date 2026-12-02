@@ -4,7 +4,7 @@ export const en = {
   // document
   lang: 'en',
   plainTitle: 'The Minimum Viable Agentic Engineering Setup · Lean Agentic',
-  guideTitle: 'Twenty-six pillars · Lean Agentic Guide',
+  guideTitle: 'Twenty-seven pillars · Lean Agentic Guide',
   brand: 'Lean · Agile · Agentic',
   // shared chrome
   skipContent: 'Skip to content',
@@ -177,7 +177,7 @@ export const en = {
   tourLeave: 'leave ✕',
   tourPrevAria: 'Previous stop',
   tourNext: 'Next →',
-  tourName: 'walking the twenty-six',
+  tourName: 'walking the twenty-seven',
   bookmarkStill: 'your bookmark is still there',
   // story view
   storyTitle: 'The life of one change · Lean Agentic',

@@ -1,5 +1,5 @@
 eyebrow: Lean · Agile · Agentic way of working
-title: Twenty-six pillars, read at walking pace
+title: Twenty-seven pillars, read at walking pace
 lede: 'The minimum viable agentic engineering setup: the baseline every AI-assisted project needs, what each piece is, why it earns its place, and copy-ready templates your team can adapt.'
 pencilDoors: choose your own way in →
 doors:
@@ -9,12 +9,12 @@ doors:
     hint: Match it to a pillar
   - id: browse
     kind: I am curious
-    label: Show me all twenty-six
+    label: Show me all twenty-seven
     hint: Peek at any of them
   - id: guided
     kind: Walk me through
     label: Take me stop by stop
-    hint: Twenty-six stops, about an hour
+    hint: Twenty-seven stops, about an hour
   - id: story
     kind: Tell me a story
     label: Follow one change
@@ -22,7 +22,7 @@ doors:
 panels:
   pain: Tick what your team actually feels. The spreads below narrow to the pillars that answer it — the rest stay one click away.
   browse: "No order, no tiers: the pillars sit under what they do. Click one for a peek where you stand; open it fully only if it earns the trip."
-  guided: Twenty-six stops, about an hour. A marker follows you down the page and keeps your place; leave it at any point.
+  guided: Twenty-seven stops, about an hour. A marker follows you down the page and keeps your place; leave it at any point.
 bands:
   - title: Groundwork
     blurb: Day one. Five small pieces that make every later piece cheaper.

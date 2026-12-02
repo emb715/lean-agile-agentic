@@ -2,7 +2,7 @@
 # tier spine -- so a reader who is not an engineer has to translate before they can look anything up.
 #
 # A role is a shortlist of PAIN IDS, never of pillars. Pillars arrive transitively through pains.yaml, which
-# means a new pillar never needs a role assignment: it needs pain membership, which it needs anyway. A 26-row
+# means a new pillar never needs a role assignment: it needs pain membership, which it needs anyway. A 27-row
 # role table would have to be re-argued every time a pillar lands; this stays five entries.
 #
 # The chips narrow the QUESTION LIST, not the page. Only a ticked question filters the spine, and that path is

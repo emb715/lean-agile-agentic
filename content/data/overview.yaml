@@ -9,7 +9,7 @@ description: 'The short home version of the Lean Agentic guide: what the method 
 hero:
   eyebrow: Start here
   title: Lean Agile, with an opinion about agents.
-  lede: 'Twenty-six pillars, and this guide''s one-line version of them: agents that move fast because the setup makes it safe to be fast.'
+  lede: 'Twenty-seven pillars, and this guide''s one-line version of them: agents that move fast because the setup makes it safe to be fast.'
   # `id` is the merge key, not rendered copy, for the same reason the slides below carry one: mergeLocale
   # matches object arrays by `id` when one is present, and BY POSITION when none is. Without these the
   # Spanish overlay is pinned to the English equation's length — shorten the English list and the overlay's
@@ -74,24 +74,24 @@ how:
       img: doors.png
       # the live Guide, in the mat the screenshot used to sit in. `img` stays as the fallback.
       embed: { view: guide }
-      alt: 'The Guide as it opens: the headline "Twenty-six pillars, read at walking pace" above a row of four bordered cards, one per way in.'
-      caption: '**The guide opens with four doors:** match a pain, browse all twenty-six, take the guided tour, or follow one change as a story.'
+      alt: 'The Guide as it opens: the headline "Twenty-seven pillars, read at walking pace" above a row of four bordered cards, one per way in.'
+      caption: '**The guide opens with four doors:** match a pain, browse all twenty-seven, take the guided tour, or follow one change as a story.'
       cta: { t: Open the guide, view: guide }
     - id: pains
       img: pains.png
       # #panel-pain is what opens the pain door; guide.ts resolves it on load. The ticks the screenshot
       # showed are a reader's own state and have no URL, so the live frame shows the door open and empty.
       embed: { view: guide, at: panel-pain }
-      alt: 'The Guide with its pain door open: a grid of pains to tick, and a note reading "Nothing ticked -- all 26 spreads showing".'
+      alt: 'The Guide with its pain door open: a grid of pains to tick, and a note reading "Nothing ticked -- all 27 spreads showing".'
       caption: '**Tick the pains your team actually feels** and the spreads narrow to the pillars that answer them; the rest stay one click away.'
       cta: { t: Find your pain, view: guide }
     - id: tour
       img: tour.png
       # #panel-guided opens the guided door AND starts the tour, so the frame shows the marker counting
-      # stop one of twenty-six -- the thing the caption promises, running.
+      # stop one of twenty-seven -- the thing the caption promises, running.
       embed: { view: guide, at: panel-guided }
-      alt: 'The Guide with the guided tour running: a card naming the stop, a Next button, and a marker counting stop 1 of 26.'
-      caption: '**Take me stop by stop:** twenty-six stops, about an hour. A marker keeps your place; leave it at any point.'
+      alt: 'The Guide with the guided tour running: a card naming the stop, a Next button, and a marker counting stop 1 of 27.'
+      caption: '**Take me stop by stop:** twenty-seven stops, about an hour. A marker keeps your place; leave it at any point.'
       cta: { t: Take the tour, view: guide }
     - id: story
       img: story.png
@@ -106,8 +106,8 @@ how:
     - id: plain
       img: plain.png
       embed: { view: plain }
-      alt: 'The Plain view: the same twenty-six pillars as a dense reference, with a side rail of contents on the left.'
-      caption: '**The dense reference:** the same twenty-six pillars, with their sources and copy-ready templates.'
+      alt: 'The Plain view: the same twenty-seven pillars as a dense reference, with a side rail of contents on the left.'
+      caption: '**The dense reference:** the same twenty-seven pillars, with their sources and copy-ready templates.'
       cta: { t: Open the Plain view, view: plain }
 
 seats:
@@ -129,10 +129,10 @@ seats:
 # No eyebrow key: the band's title is "Go deeper", and the eyebrow above it said the same two words.
 # The sentence that used to be the title ("The same pillars, four ways to read them") is not restored
 # below because `text` already carries it: the whole argument on one page, plus three reading views of
-# the same 26 pillars, is the four ways, named one by one in the links.
+# the same 27 pillars, is the four ways, named one by one in the links.
 deeper:
   title: Go deeper
-  text: 'This page is the short version. The whole argument is on one page; the same twenty-six pillars, with their sources and copy-ready templates, are in three reading views.'
+  text: 'This page is the short version. The whole argument is on one page; the same twenty-seven pillars, with their sources and copy-ready templates, are in three reading views.'
   links:
     - view: method
       t: Method

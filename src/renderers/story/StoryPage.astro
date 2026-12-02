@@ -34,7 +34,7 @@ const zoneOf = (id: string) => story.zones.findIndex((z) => z.id === id);
 const chapters = story.chapters.map((c, i) => ({ ...c, i, z: zoneOf(c.zone) }));
 const lensName = Object.fromEntries(story.intro.lenses.map((l) => [l.id, l.name]));
 const chapterOf = new Map(chapters.flatMap((c) => c.pillars.map((id) => [id, c] as const)));
-const order = chapters.flatMap((c) => c.pillars);                          // the story's reading order of the 26 pillars
+const order = chapters.flatMap((c) => c.pillars);                          // the story's reading order of the 27 pillars
 
 // scenes hold {team} {Team} {agent}; the first cast member is the server-rendered default, story.ts picks another at random
 const first = story.cast[0];

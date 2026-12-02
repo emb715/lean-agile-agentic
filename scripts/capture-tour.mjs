@@ -66,7 +66,7 @@ try {
     console.log(`  ${name}.png  ${Math.round(fs.statSync(file).size / 1024)} KB`);
   }
 
-  const dropMap = (page) => page.evaluate(() => document.querySelector('[data-map]')?.remove()); // the 1/26 you-are-here box contradicts nothing here, but overlaps type; gone from the frame
+  const dropMap = (page) => page.evaluate(() => document.querySelector('[data-map]')?.remove()); // the 1/27 you-are-here box contradicts nothing here, but overlaps type; gone from the frame
 
   await shot('doors', 'guide', async () => { /* the guide as it opens: title, lede, the four doors */ });
   // the two door shots keep the landing the deep link gives them: "choose your own way in" and the four

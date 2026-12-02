@@ -4,7 +4,7 @@ import type { UI } from './en';
 export const es: UI = {
   lang: 'es',
   plainTitle: 'La configuración mínima viable de ingeniería con agentes · Lean Agentic',
-  guideTitle: 'Veintiséis pilares · Guía Lean Agentic',
+  guideTitle: 'Veintisiete pilares · Guía Lean Agentic',
   brand: 'Lean · Agile · Agentic',
   skipContent: 'Saltar al contenido',
   skipFirst: 'Saltar al primer pilar',
@@ -169,7 +169,7 @@ export const es: UI = {
   tourLeave: 'salir ✕',
   tourPrevAria: 'Parada anterior',
   tourNext: 'Siguiente →',
-  tourName: 'recorriendo los veintiséis',
+  tourName: 'recorriendo los veintisiete',
   bookmarkStill: 'tu marcador sigue ahí',
   storyTitle: 'La vida de un cambio · Lean Agentic',
   storyLength: 'Extensión',

@@ -24,7 +24,7 @@ mountDesk(initDesk(), D.desk, { pillarName: (id) => D.pillars[id]?.name ?? id, s
 })();
 initSpy((id) => { $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === id)); });
 // "a pillar was opened" in this view is its detail fold being opened BY HAND. On the summary's click, not
-// on the details' toggle: Expand all flips all twenty-six at once, and twenty-six opens that nobody read
+// on the details' toggle: Expand all flips all twenty-seven at once, and twenty-seven opens that nobody read
 // would drown the ones somebody did. Only the opening direction counts -- closing is not a second read.
 document.addEventListener('click', (e) => {
   const s = (e.target as Element).closest('details.detail > summary');
