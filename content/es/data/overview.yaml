@@ -12,13 +12,13 @@
 # hidden description beside the frame, since the frame itself is hidden from assistive technology -- describes
 # a Spanish screen and quotes the Spanish text a reader can see in it. It used to do the opposite, and had to:
 # the PNGs it described were captured from the English pages only.
-sourceHash: '27c6c970a80a'
+sourceHash: 'f68d15d81fd3'
 title: Lean Agentic Agile, en resumen
 description: 'La versión corta de la guía Lean Agentic: qué es el método, qué se gana al aplicar sus pilares y cómo leerla completa.'
 hero:
   eyebrow: Empieza aquí
   title: Lean Agile, con una opinión sobre los agentes.
-  lede: 'Veintiséis pilares, y la versión de una línea que esta guía hace de ellos: agentes que avanzan rápido porque la configuración hace que sea seguro ir rápido.'
+  lede: 'Veintisiete pilares, y la versión de una línea que esta guía hace de ellos: agentes que avanzan rápido porque la configuración hace que sea seguro ir rápido.'
   # keyed by `id`, never by position: the English equation must stay free to gain or lose a row without this
   # overlay pairing a Spanish `k` with an English `break` (see the note on the English file)
   equation:
@@ -51,24 +51,24 @@ how:
   title: Cómo leer la guía
   slides:
     - id: doors
-      alt: 'La Guía al abrirse: el título "Veintiséis pilares, leídos a paso tranquilo" sobre una fila de cuatro tarjetas con borde, una por cada forma de entrar.'
-      caption: '**La guía abre con cuatro puertas:** relaciona un problema, hojea los veintiséis, haz el recorrido guiado o sigue un cambio como historia.'
+      alt: 'La Guía al abrirse: el título "Veintisiete pilares, leídos a paso tranquilo" sobre una fila de cuatro tarjetas con borde, una por cada forma de entrar.'
+      caption: '**La guía abre con cuatro puertas:** relaciona un problema, hojea los veintisiete, haz el recorrido guiado o sigue un cambio como historia.'
       cta: { t: Abre la guía }
     - id: pains
-      alt: 'La Guía con la puerta de problemas abierta: una grilla de problemas para marcar y una nota que dice "Nada marcado: se muestran las 26 páginas".'
+      alt: 'La Guía con la puerta de problemas abierta: una grilla de problemas para marcar y una nota que dice "Nada marcado: se muestran las 27 páginas".'
       caption: '**Marca los problemas que tu equipo siente de verdad** y las páginas se reducen a los pilares que los atienden; el resto queda a un clic.'
       cta: { t: Encuentra tu problema }
     - id: tour
-      alt: 'La Guía con el recorrido guiado en marcha: una tarjeta que nombra la parada, un botón Siguiente y un marcador contando la parada 1 de 26.'
-      caption: '**Llévame parada por parada:** veintiséis paradas, cerca de una hora. Un marcador guarda tu lugar; déjalo donde quieras.'
+      alt: 'La Guía con el recorrido guiado en marcha: una tarjeta que nombra la parada, un botón Siguiente y un marcador contando la parada 1 de 27.'
+      caption: '**Llévame parada por parada:** veintisiete paradas, cerca de una hora. Un marcador guarda tu lugar; déjalo donde quieras.'
       cta: { t: Haz el recorrido }
     - id: story
       alt: 'La Historia en su estilo cómic: una portada dibujada que dice "La vida de un cambio", con el selector de estilo y el de extensión debajo.'
       caption: '**Sigue un cambio:** la vida de un cambio, en doce capítulos. De la idea a producción, un resguardo a la vez.'
       cta: { t: Lee la historia }
     - id: plain
-      alt: 'La vista Simple: los mismos veintiséis pilares como referencia densa, con un riel de contenidos a la izquierda.'
-      caption: '**La referencia densa:** los mismos veintiséis pilares, con sus fuentes y plantillas listas para copiar.'
+      alt: 'La vista Simple: los mismos veintisiete pilares como referencia densa, con un riel de contenidos a la izquierda.'
+      caption: '**La referencia densa:** los mismos veintisiete pilares, con sus fuentes y plantillas listas para copiar.'
       cta: { t: Abre la vista Simple }
 seats:
   label: Escrita para cada puesto del equipo
@@ -84,7 +84,7 @@ seats:
       v: heredas el razonamiento, no solo el código.
 deeper:
   title: Profundiza
-  text: 'Esta página es la versión corta. Todo el argumento está en una sola página; los mismos veintiséis pilares, con sus fuentes y plantillas listas para copiar, están en tres vistas de lectura.'
+  text: 'Esta página es la versión corta. Todo el argumento está en una sola página; los mismos veintisiete pilares, con sus fuentes y plantillas listas para copiar, están en tres vistas de lectura.'
   links:
     - t: Método
       v: Todo el argumento en una página.

@@ -1,6 +1,6 @@
-sourceHash: '0efd7c58dacb'
+sourceHash: '19fb2198e2c3'
 eyebrow: Una forma de trabajo Lean · Agile · Agentic
-title: Veintiséis pilares, leídos a paso tranquilo
+title: Veintisiete pilares, leídos a paso tranquilo
 lede: 'La configuración mínima viable de ingeniería agéntica: la línea base que todo proyecto asistido por IA necesita, qué es cada pieza, por qué se gana su lugar y plantillas listas para copiar que tu equipo puede adaptar.'
 pencilDoors: elige tu propio camino →
 doors:
@@ -10,12 +10,12 @@ doors:
     hint: Relaciónalo con un pilar
   - id: browse
     kind: Tengo curiosidad
-    label: Muéstrame los veintiséis
+    label: Muéstrame los veintisiete
     hint: Échale un vistazo a cualquiera
   - id: guided
     kind: Guíame
     label: Llévame parada por parada
-    hint: Veintiséis paradas, cerca de una hora
+    hint: Veintisiete paradas, cerca de una hora
   - id: story
     kind: Cuéntame una historia
     label: Sigue un cambio
@@ -23,7 +23,7 @@ doors:
 panels:
   pain: Marca lo que tu equipo siente de verdad. Las páginas de abajo se reducen a los pilares que lo atienden; el resto queda a un clic de distancia.
   browse: "Sin orden, sin niveles: los pilares se agrupan según lo que hacen. Haz clic en uno para echarle un vistazo sin moverte de donde estás; ábrelo completo solo si vale el viaje."
-  guided: Veintiséis paradas, cerca de una hora. Un marcador te sigue por la página y guarda tu lugar; puedes dejarlo cuando quieras.
+  guided: Veintisiete paradas, cerca de una hora. Un marcador te sigue por la página y guarda tu lugar; puedes dejarlo cuando quieras.
 bands:
   - title: Cimientos
     blurb: Día uno. Cinco piezas pequeñas que abaratan todas las siguientes.

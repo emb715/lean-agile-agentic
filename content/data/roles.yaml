@@ -2,7 +2,7 @@
 # tier spine -- so a reader who is not an engineer has to translate before they can look anything up.
 #
 # A role is a shortlist of PAIN IDS, never of pillars. Pillars arrive transitively through pains.yaml, which
-# means a new pillar never needs a role assignment: it needs pain membership, which it needs anyway. A 26-row
+# means a new pillar never needs a role assignment: it needs pain membership, which it needs anyway. A 27-row
 # role table would have to be re-argued every time a pillar lands; this stays five entries.
 #
 # The chips narrow the QUESTION LIST, not the page. Only a ticked question filters the spine, and that path is
@@ -15,7 +15,7 @@
 - id: dev
   label: Writing the code
   who: developer, engineer — you are in the repo every day
-  pains: [ignore, zero, tokens, local, history]
+  pains: [ignore, zero, tokens, local, history, understand]
 - id: lead
   label: Leading the build
   who: tech lead, staff engineer, architect — you decide what the setup enforces
@@ -27,7 +27,7 @@
 - id: team
   label: Running the team
   who: engineering manager, delivery lead — you own throughput, cost, and who is accountable
-  pains: [accountable, measure, onboard, upkeep, release]
+  pains: [accountable, understand, measure, onboard, upkeep, release]
 - id: safe
   label: Keeping it safe
   who: security, platform, compliance — you own what an agent may install, read and send

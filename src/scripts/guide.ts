@@ -173,7 +173,7 @@ function startTour(walk = true) { tour = true; tourAt = 0; renderPill(); renderM
 $1('[data-tour-start]')!.addEventListener('click', () => startTour());
 $1('[data-tour-prev]')!.addEventListener('click', () => tourGo(tourAt - 1));
 // finishing is its own fact, and the only one that cannot be read off the stop numbers: a reader who stops
-// at 26 and a reader who presses Finish at 26 look identical in the progress curve.
+// at 27 and a reader who presses Finish at 27 look identical in the progress curve.
 $1('[data-tour-next]')!.addEventListener('click', () => { const l = tourList(); if (tourAt >= l.length - 1) { tour = false; tourAt = 0; renderPill(); renderMap(); track('tour_progress', { stop: l.length, of: l.length, pillar: 'finished' }); } else tourGo(tourAt + 1); });
 $1('[data-tour-exit]')!.addEventListener('click', () => { tour = false; tourAt = 0; renderPill(); renderMap(); });
 bm.addEventListener('click', back);

@@ -46,7 +46,7 @@ export function initTheme() {
 //                 different event: one is "that offer worked", the other is "I am browsing the shelf".
 //                 Mutually exclusive by construction, so one click is never counted twice.
 //   tour_progress the guided tour reached a stop. The drop-off curve is the whole point of it.
-//   pillar_open   a pillar's detail was opened -- which of the twenty-six are actually read.
+//   pillar_open   a pillar's detail was opened -- which of the twenty-seven are actually read.
 //   template_copy a copy button was pressed. The strongest intent signal the site has: somebody took
 //                 something away to use.
 // `view` and `locale` ride on every event, because every question above is asked per view.

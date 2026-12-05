@@ -99,10 +99,18 @@
 - id: accountable
   label: I'm accountable for what the agent ships
   pillars:
+    - defense
     - bots
     - permissions
     - deploy
     - metrics
+- id: understand
+  label: We ship code nobody on the team can explain
+  pillars:
+    - defense
+    - adrs
+    - commits
+    - trunk
 - id: onboard
   label: New people can't get productive
   pillars:

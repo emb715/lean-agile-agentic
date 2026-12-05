@@ -1,0 +1,83 @@
+---
+id: defense
+sourceHash: 'a448ebda1897'
+---
+
+Todo lo de esta página es propuesta propia de esta guía, salvo donde hay una fuente enlazada.
+
+### Aplicabilidad, responsable y aceptación
+
+- **Cuándo:** Cualquier sistema, de cara al cliente o interno, que entrega una persona; más aún si un agente escribió la mayor parte.
+- **Responsable:** Quien hizo merge del cambio es responsable de defenderlo. El tech lead conduce el simulacro.
+- **Comprobación:** Elige al azar un cambio ya entregado. Su autor responde las cinco preguntas de abajo frente a una pizarra, con el código cerrado. Cada hueco se vuelve una tarea.
+- **Límite:** Una buena defensa muestra que se entiende el diseño, no que el código coincida con él. Eso lo siguen probando las compuertas y los tests.
+
+### Las cinco preguntas
+
+La prueba de la pizarra: cualquiera puede llevarte a un lado y pedirte que expliques un sistema que entregaste.
+
+| Pregunta | Una respuesta segura nombra | Señal de alarma |
+|---|---|---|
+| **¿Cómo funciona?** | Las partes y el flujo de datos, en un solo diagrama | Lee el código en voz alta |
+| **¿Por qué X y no Y?** | La alternativa que perdió, y la única razón por la que perdió | "Lo eligió el agente" |
+| **¿Y si este actor es hostil?** | El límite de confianza, a qué llega, y la comprobación que lo frena | "Validamos la entrada" (¿dónde?) |
+| **¿Qué estructura de datos, y por qué?** | Su forma, cómo se lee y se escribe, y cuánto cuesta a medida que crece la carga | No puede nombrarla |
+| **¿Dónde falla?** | Los modos de falla, qué ve el usuario, y la señal que te avisa | "Tiene tests" |
+
+<Columns n={2}>
+
+<Box tone="a" k="Se espera" title="Las razones">
+
+La forma en un diagrama. Cada decisión y por qué ganó. Los límites de confianza. Los modos de falla y cómo te enterarías.
+
+</Box>
+
+<Box k="No se espera" title="Memoria">
+
+Recordar el código línea por línea, los nombres de las funciones o cada valor de configuración. Conocer bien el código ayuda, pero no es la vara.
+
+</Box>
+
+</Columns>
+
+### Dónde viven las respuestas
+
+Ningún documento nuevo. Las respuestas van donde el equipo ya escribe las cosas. Si nadie encuentra una ahí, a esos lugares les falta algo.
+
+| Pregunta | Dónde debería estar escrita |
+|---|---|
+| **¿Cómo funciona?** | El issue y la descripción del PR |
+| **¿Por qué X y no Y?** | Un [ADR](#adrs), o el [cuerpo del commit](#commits) |
+| **¿Y si este actor es hostil?** | El issue, o un ADR cuando el límite fue una decisión |
+| **¿Qué estructura de datos, y por qué?** | Un ADR o la descripción del PR |
+| **¿Dónde falla?** | Los criterios de aceptación del issue, y los tests |
+
+### La parte del agente
+
+El agente puede explicar un cambio, pero no puede entenderlo por ti. [Whiteboard](https://github.com/devdotfast/whiteboard) es una herramienta para la primera parte: el agente explica un cambio sobre un lienzo y guarda un registro de las decisiones que tomó por su cuenta. En el [estudio de Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills), quienes mantuvieron alto su puntaje usaron la IA para hacer preguntas conceptuales o para que explicara el código que escribía. Los puntajes más bajos fueron de quienes delegaron el trabajo, o dejaron que la IA depurara por ellos. El estudio no afirma que esos patrones causen la diferencia.
+
+<Flow steps={[{"label":"El agente explica","sub":"el cambio, en el PR"},{"label":"Tú redibujas","sub":"el diagrama, de memoria","kind":"g"},{"label":"El agente pregunta","sub":"una pregunta a la vez","kind":"g"},{"label":"Los huecos","sub":"se vuelven tareas o ADR"},{"label":"Merge","sub":"puedes defenderlo","kind":"g"}]} arrows={["→","→","→","→"]} />
+
+```text title="prompt: quiz me before I merge" lines="6 lines"
+Act as a staff engineer at a whiteboard. Read this branch against main.
+Ask me one question at a time: how it works, why X and not Y,
+what a hostile actor does, which data structure and why, where it fails.
+Do not give me the answer. After I reply, say what I missed and link the file.
+Stop after five questions. List my gaps as tasks.
+Then list each decision you made that is not in the issue or an ADR.
+```
+
+### Cómo correr el simulacro
+
+| Hábito | Cómo |
+|---|---|
+| Una casilla en el PR | "Puedo defender esto frente a una pizarra", en la plantilla del PR. Marcarla es una promesa, no una prueba. |
+| Llevar a alguien a un lado, al azar | De vez en cuando, elige al azar un cambio entregado. Una pizarra, sin diapositivas. |
+| Huecos sin culpas | "No sé" es una buena respuesta. Se vuelve una tarea, un ADR o un test, nunca una marca contra alguien. |
+| Las decisiones van a su lugar | Una decisión que vale la pena defender se vuelve un [ADR](#adrs). El "por qué" va en el [cuerpo del commit](#commits). |
+
+<Note>
+
+**Es un hábito, no una compuerta.** Ningún script puede saber si una persona entiende un cambio, así que nada de esto bloquea un merge. La [regla de Simon Willison](https://simonwillison.net/2025/Mar/19/vibe-coding/) para el código escrito con IA pone la misma vara: "I won't commit any code to my repository if I couldn't explain exactly what it does to somebody else." [Margaret-Anne Storey](https://margaretstorey.com/blog/2026/02/09/cognitive-debt/) pide a los equipos "require that at least one human on the team fully understands each AI-generated change before it ships."
+
+</Note>

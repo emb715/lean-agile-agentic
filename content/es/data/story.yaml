@@ -1,4 +1,4 @@
-sourceHash: '2f688ba7a7aa'
+sourceHash: '1130dae43c61'
 intro:
   eyebrow: Historia
   title: La vida de un cambio
@@ -66,7 +66,7 @@ chapters:
     scene: 'A nadie se le pide leer lo que una ronda barata puede filtrar. Las rondas de revisión corren primero, y cuánto puede hacer {agent} por su cuenta depende del impacto del cambio. Cada agente es dueño de un dominio, así que ninguna ventana de contexto carga más de lo que su trabajo necesita.'
   - id: production
     title: Producción necesita a una persona
-    scene: 'Producción es donde {agent} se detiene. Una persona aprueba el cambio, la funcionalidad sale detrás de un flag, y {team} ya ensayó cómo detener tanto el cambio como al agente.'
+    scene: 'Producción es donde {agent} se detiene. Una persona aprueba el cambio y puede defenderlo frente a una pizarra, la funcionalidad sale detrás de un flag, y {team} ya ensayó cómo detener tanto el cambio como al agente.'
   - id: measure
     title: ¿Funcionó?
     scene: 'El cambio está en vivo. {Team} se pregunta si la configuración valió lo que cuesta, empezando por cuánto trabajo hubo que rehacer.'

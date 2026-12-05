@@ -1,4 +1,4 @@
-sourceHash: '3ead463fe38c'
+sourceHash: '6b2ab09ace82'
 tiers:
   - Nivel 0 · Cimientos
   - Nivel 1 · Barreras de protección
@@ -67,3 +67,5 @@ items:
     label: Bot de dependencias con horario programado y una banda explícita de auto-merge
   - id: onboard
     label: ONBOARDING.md y CONTRIBUTORS.md existen
+  - id: defense
+    label: Quien entrega un cambio puede defenderlo frente a una pizarra, con el código cerrado

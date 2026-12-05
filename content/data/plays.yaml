@@ -1193,3 +1193,144 @@ plays:
       chain: 'The loop is always the same: notice a repeat, write the rule with its reason, run it at the write and in validate, and delete the line from AGENTS.md.'
       gains: 'This is not "no human review". People move up a level. They review the spec, the rule and the risky paths, and checks cover the rest.'
       test: Do it live on the team's own PRs. The repeats are usually easy to spot, and the first one becomes a rule that afternoon.
+  - id: defense
+    title: Defend it
+    description: How cognitive defense, issues, ADRs and commit bodies let the person who shipped a change explain it at a whiteboard and defend its decisions, with the code closed.
+    eyebrow: Play
+    big: An agent can write it.
+    swipe: You have to defend it.
+    lede: Anyone can pull you aside and ask about a system you shipped. Four pillars make sure the answers exist, and that you know them.
+    pillars:
+    - defense
+    - tracker
+    - adrs
+    - commits
+    note: The team, issues, files and answers on this page are invented to illustrate.
+    question:
+      eyebrow: The pull-aside
+      title: '"Walk me through the refunds webhook you shipped last week."'
+      intro: Same feature, same agent, same lead at the whiteboard. One engineer merged what the agent wrote. The other can defend it.
+      recovered: Answered, code closed
+      lanes:
+      - id: before
+        label: The agent wrote it
+      - id: after
+        label: You can defend it
+      steps:
+      - id: how
+        label: How does it work?
+        before:
+          out: |-
+            "let me open the code…"
+              api/refunds.ts · 412 lines
+            # four minutes of scrolling
+            # still no picture of the flow
+          says: Reads the code aloud, and the lead loses the thread.
+          got: 0
+        after:
+          out: |-
+            "The provider posts to /webhooks/refunds.
+             We check the signature, then write
+             one ledger entry per refund."
+              ← PROJ-141, the issue
+          says: Three sentences, and a diagram on the board.
+          got: 1
+      - id: why
+        label: Why not a queue?
+        before:
+          out: |-
+            "the agent picked a webhook"
+            # was a queue considered?
+            # nobody knows, nothing written down
+          says: Nobody owns the decision, so it gets argued again.
+          got: 0
+        after:
+          out: |-
+            "A queue lost on ordering: refunds
+             must land in the order they happen.
+             Polling lost on speed."
+              ← ADR 0012
+          says: The alternative that lost, and the one reason.
+          got: 2
+      - id: replay
+        label: What if it is replayed?
+        before:
+          out: |-
+            "we validate input"
+            # where? against what?
+            # a replayed event pays out twice
+          says: A guess, and a hole nobody has seen.
+          got: 0
+        after:
+          out: |-
+            "Each event id goes in a dedup table.
+             A second copy is ignored, so a
+             replay never refunds twice."
+              ← fix(webhooks) commit body
+          says: The check that stops it, and why it exists.
+          got: 3
+      - id: fail
+        label: Where does it fail?
+        before:
+          out: |-
+            "it has tests"
+            # which failures do they cover?
+            # found in production, a month later
+          says: The team learns the failure from an incident.
+          got: 0
+        after:
+          out: |-
+            "Ids are kept for 24 hours. A replay
+             after that would refund twice.
+             It is not covered yet."
+              → PROJ-210: a test and an alert
+          says: Named before it happens, and now a task.
+          got: 4
+    chain:
+      eyebrow: The chain
+      title: Each pillar keeps one answer within reach
+      without: Without it
+      links:
+      - pillar: defense
+        b: Five questions
+        s: asked of every shipped change
+        without: '"let me check what the agent wrote"'
+      - pillar: tracker
+        b: The issue
+        s: what it does, and when it is done
+        without: a spec in a closed chat
+      - pillar: adrs
+        b: An ADR
+        s: what lost, and the one reason
+        without: '"why not a queue?" argued again'
+      - pillar: commits
+        b: The commit body
+        s: the why, next to the change
+        without: a diff with no reason
+    gains:
+      eyebrow: The gains
+      cols:
+      - id: agent
+        label: For the agent
+        items:
+        - Its choices get read, and a person owns them
+        - Its next session finds the reasons written down
+        - Gaps come back as tasks, not blame
+      - id: team
+        label: For the team
+        items:
+        - Every system has someone who can explain it
+        - Incidents start with an answer, not archaeology
+        - A clear bar for responsible AI use
+    test:
+      eyebrow: Try it on your repo
+      big: Pick a PR merged last week.
+      swipe: Ask its author the five questions.
+      line: Code closed, at a whiteboard. Each "I don't know" points at a missing issue, ADR or commit body, not at a person.
+    more: Read the pillars
+    speaker:
+      hero: Writing code got cheap. Understanding it did not. Whoever ships a change should be able to explain it, and that is the bar this play shows.
+      question: 'On the left, the engineer has to open the code to answer. On the right, every answer already lives somewhere the team writes things down: the issue, an ADR, the commit body. The engineer read them, so they can say it with the code closed.'
+      chain: 'The five questions are: how it works, why X and not Y, what a hostile actor does, which data structure and why, and where it fails. The data-structure answer usually lives in the same ADR as the rejected alternatives.'
+      gains: This is not a memory test. Nobody recites functions or line numbers. It checks that the reasons exist and that a person owns them.
+      test: Do it live with a volunteer. Keep it blameless. A gap is a missing doc or test, and it becomes a task that afternoon.

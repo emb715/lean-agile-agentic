@@ -171,7 +171,7 @@ const sumLines = (() => {
                         It is a RENDER, not an embed to work in: pointer-events are off (a live page inside a
                         drag track would swallow the gesture and scroll itself), and the script below marks
                         the frame's document inert on load so its links and buttons leave the page's tab
-                        order — a reader tabbing the carousel must not fall into twenty-six pillars of
+                        order — a reader tabbing the carousel must not fall into twenty-seven pillars of
                         someone else's document. aria-hidden for the same reason; the caption beside it, and
                         the visually hidden line below, are what describe the slide.
                         Fixed 1280px wide and scaled to the mat, so the live slides render the desktop
@@ -274,7 +274,7 @@ const sumLines = (() => {
     // the 860px one the mat's own width would produce, and is scaled to the mat. The factor is a ratio of
     // two lengths, which calc() cannot produce, so it is written as a custom property here and on resize.
     // INERT: same-origin, so the parent can reach in. Without this a reader tabbing through the carousel
-    // falls into the embedded Guide's own header, doors and twenty-six pillars — a tab trap in all but
+    // falls into the embedded Guide's own header, doors and twenty-seven pillars — a tab trap in all but
     // name, inside a decoration. aria-hidden on the element hides it from assistive tech; inert on its
     // document is what takes its contents out of the tab order, and only the second one is reachable from
     // the markup's side. Reapplied on every load: a frame that navigates itself (it will not, with pointer
@@ -329,7 +329,7 @@ const sumLines = (() => {
             // the thing the button does. So the panel's own start control is pressed too, where it has one
             // — which is the guided panel and nothing else. The tour then walks the frame to its first stop
             // (30ms later, by its own timer) and the marker rides along, which is the frame this slide
-            // wants: the caption says "twenty-six stops" and the picture counts one of them.
+            // wants: the caption says "twenty-seven stops" and the picture counts one of them.
             w.document.getElementById(at)?.querySelector<HTMLElement>('[data-tour-start]')?.click();
           }
           d.inert = true;

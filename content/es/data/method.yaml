@@ -1,4 +1,4 @@
-sourceHash: '37c486fb6f98'
+sourceHash: 'e494e02fb85c'
 title: Lean Agentic Agile, en una página
 description: 'Todo el método en una sola lectura: los valores de Lean Agile, lo que los agentes cambian de ellos, dónde vive cada documento y cómo fluye un cambio de la idea a producción sin que el equipo lo pierda de vista.'
 hero:
@@ -205,11 +205,11 @@ principles:
 adopt:
   eyebrow: 08 · Adóptalo
   title: Cuatro pasos, en el orden sugerido
-  intro: 'Evalúa objetivos, no conteos de archivos. Registra aplicabilidad separada de evidencia faltante, configurada, verificada, fallida o desconocida; nombra responsable, prerrequisitos, prueba de aceptación, costo de mantenimiento, resultado y criterios de salida. Reutiliza controles equivalentes y adopta solo lo que encaje con el problema y la autoridad del equipo, no los 26.'
+  intro: 'Evalúa objetivos, no conteos de archivos. Registra aplicabilidad separada de evidencia faltante, configurada, verificada, fallida o desconocida; nombra responsable, prerrequisitos, prueba de aceptación, costo de mantenimiento, resultado y criterios de salida. Reutiliza controles equivalentes y adopta solo lo que encaje con el problema y la autoridad del equipo, no los 27.'
 
 more:
   title: Profundiza
-  text: 'Esta página es el mapa. Los mismos veintiséis pilares, con sus fuentes y plantillas listas para copiar, están en tres vistas de lectura.'
+  text: 'Esta página es el mapa. Los mismos veintisiete pilares, con sus fuentes y plantillas listas para copiar, están en tres vistas de lectura.'
   links:
     - t: Guía
       v: Lectura anotada, pilar por pilar.
