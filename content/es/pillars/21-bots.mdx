@@ -1,6 +1,6 @@
 ---
 id: bots
-sourceHash: '2873b6ee1bc5'
+sourceHash: '7e9d48bb307d'
 tierLabel: Revisión
 name: Revisión de PR y Autonomía del Agente, por Impacto
 short: Revisión de PR y autonomía
@@ -22,6 +22,14 @@ case:
     - { k: 'Esfuerzo de revisión', without: 'La misma mirada rápida para los dos', with: 'Los bots despachan el tipeo; una persona lee auth' }
     - { k: 'Autonomía del agente', without: 'La misma para los dos', with: 'Alta en docs, pedir permiso en auth' }
     - { k: 'A dónde va la atención', without: 'Repartida de más', with: 'Al cambio que puede hacer daño' }
+check:
+  signals:
+    - "Rondas de revisión elegidas por el impacto del cambio (rutas, tamaño)"
+    - "Un nivel máximo de autonomía por impacto"
+    - "Una ronda obligatoria que falla bloquea el merge"
+  negative: "Abre PR de fixture en una ruta de docs y una sensible en un branch de prueba, con una ronda que falla."
+  done: "Cada PR de fixture elige sus rondas previstas, y la ronda obligatoria que falla bloquea el merge."
+  owner: "El responsable de riesgo aprueba los niveles de autonomía. Un agente puede configurar rondas pero no subir su propio nivel."
 guide:
   why:
     label: primero las rondas baratas

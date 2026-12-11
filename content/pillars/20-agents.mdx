@@ -31,6 +31,14 @@ case:
     - { k: 'Who holds it', without: 'One session with all three in context', with: 'An orchestrator and three domain agents' }
     - { k: 'Main context', without: 'Fills up halfway through', with: 'Holds summaries only' }
     - { k: 'Result', without: 'The docs step gets rushed', with: 'Each part done by an agent that knows it' }
+check:
+  signals:
+    - "Each agent has a named domain"
+    - "An orchestrator delegates and keeps the main context small"
+    - "Shared files are serialized or escalated"
+  negative: "Give two disposable, non-overlapping tasks to two agents, then one task that touches a shared file."
+  done: "The two tasks are done apart, then integrated and validated together, and the shared-file conflict is serialized or escalated."
+  owner: "The task owner approves delegation and scope. An agent can split work only within that scope."
 guide:
   why:
     label: noise stays inside

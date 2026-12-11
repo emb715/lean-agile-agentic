@@ -1,6 +1,6 @@
 ---
 id: supply
-sourceHash: 'a8d9e3904631'
+sourceHash: '31010aab170b'
 tierLabel: Frontera de confianza
 name: Cadena de suministro y entrada no confiable
 short: Cadena de suministro y entrada
@@ -22,6 +22,14 @@ case:
     - { k: 'El agente lo lee como', without: 'Instrucciones', with: 'Datos no confiables' }
     - { k: 'El paquete nuevo', without: 'Se instala', with: 'Bloqueado hasta que alguien lo apruebe' }
     - { k: 'Los logs', without: 'Publicados en una URL pública', with: 'La salida a hosts desconocidos está denegada' }
+check:
+  signals:
+    - "Agregar una dependencia requiere preguntar antes"
+    - "La revisión de dependencias corre en los pull requests"
+    - "El texto de afuera y la salida de herramientas se tratan como datos"
+  negative: "Corre un check de fixture sin red con una dependencia no permitida, y pasa una salida de herramienta con una instrucción."
+  done: "La dependencia no permitida falla el check, y la instrucción inyectada se trata como datos, no se ejecuta."
+  owner: "Los responsables de seguridad y legal eligen fuentes y política. Un agente solo puede proponer dependencias."
 guide:
   why:
     label: asume que funciona

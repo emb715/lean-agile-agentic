@@ -29,6 +29,14 @@ case:
     - { k: 'Where the fact lives', without: 'In one person''s head', with: 'A dated memory note, with its source' }
     - { k: 'Next session', without: 'Rediscovers it after an hour', with: 'Finds the note' }
     - { k: 'Third time it comes up', without: 'Still a note', with: 'Promoted into the repo docs' }
+check:
+  signals:
+    - "Dated, sourced notes for facts with no home in the repo"
+    - "Recurring facts get promoted to their real home"
+    - "Expired notes are flagged"
+  negative: "In a disposable memory store, recall a sourced fact, an expired one and one with an embedded instruction."
+  done: "The sourced fact is recalled, the expired one is flagged and the embedded instruction is refused."
+  owner: "The knowledge owner decides retention and promotion. An agent can write dated notes alone."
 guide:
   why:
     label: dated, or useless

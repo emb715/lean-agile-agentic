@@ -35,6 +35,14 @@ case:
     - { k: 'Who notices', without: 'An agent, by failing', with: 'The weekly drift check' }
     - { k: 'When', without: 'Weeks later', with: 'Within a week' }
     - { k: 'The fix', without: 'Whoever trips on it', with: 'A PR the check opens' }
+check:
+  signals:
+    - "A scheduled drift check"
+    - "It checks the steering doc's paths, ADR globs and that validate matches CI"
+    - "A skipped check reports unknown, never green"
+  negative: "Seed a stale path and a missing prerequisite in a fixture, then run the drift check."
+  done: "Each seeded problem gives a failure or an unknown, never a green from a skipped check."
+  owner: "The maintainer owns the schedule and the fixes. An agent can run the check and propose fixes."
 guide:
   why:
     label: or it describes a ghost

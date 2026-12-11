@@ -1,6 +1,6 @@
 ---
 id: metrics
-sourceHash: 'e8f471261ab0'
+sourceHash: '70c3dbc2f382'
 tierLabel: Medición
 name: Métricas y evals
 short: Métricas y evals
@@ -22,6 +22,14 @@ case:
     - { k: 'La respuesta', without: 'Anécdotas', with: 'Tasa de arreglos posteriores en una ventana fija' }
     - { k: 'Decisiones de autonomía', without: 'Intuición', with: 'Ganadas por ruta, con registro' }
     - { k: 'El trimestre siguiente', without: 'El mismo debate', with: 'Una tendencia con la que comparar' }
+check:
+  signals:
+    - "Tasa de arreglos posteriores medida en una ventana fija"
+    - "Se lee junto al esfuerzo de revisión y los resultados de entrega"
+    - "Los cambios se asocian a la identidad del agente"
+  negative: "Puntúa un fixture con un defecto atribuible, una edición no relacionada y un PR inmaduro."
+  done: "Solo cuenta el defecto atribuible."
+  owner: "El responsable del equipo elige cohortes, ventanas y atribución. Un agente puede calcular los números solo."
 guide:
   why:
     label: combina la evidencia

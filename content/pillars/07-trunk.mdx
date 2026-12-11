@@ -39,6 +39,14 @@ case:
     - { k: 'Merges', without: 'One, on day 14', with: 'Five, as each slice is done' }
     - { k: 'Lines per review', without: 'About 1,800', with: 'About 350' }
     - { k: 'A rename on main', without: 'Missed until review', with: 'Picked up in the next slice' }
+check:
+  signals:
+    - "Branches live a couple of days, not weeks"
+    - "Unfinished work ships behind a feature flag"
+    - "A size gate flags large changes"
+  negative: "On a disposable branch, open an oversized diff and toggle a fixture flag off and on."
+  done: "The oversized diff is flagged, and the unfinished feature is unreachable with its flag off and reachable with it on."
+  owner: "The release owner chooses the limits and exceptions. An agent can add the size check alone."
 guide:
   why:
     label: why so short?

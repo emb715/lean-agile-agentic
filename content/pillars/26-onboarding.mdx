@@ -27,6 +27,14 @@ case:
     - { k: 'How they start', without: 'Ask around for a day', with: 'Read CONTRIBUTING and ONBOARDING' }
     - { k: 'Their PR', without: 'Wrong branch, wrong format', with: 'Right shape on the first try' }
     - { k: 'Their agent', without: 'Has no idea where to begin', with: 'Reads the same two files' }
+check:
+  signals:
+    - "ONBOARDING.md with steps to a running app"
+    - "CONTRIBUTORS.md naming owners"
+    - "No step needs shared personal credentials"
+  negative: "In a clean, disposable workspace, follow ONBOARDING.md step by step."
+  done: "The steps reach a running app and a passing validation with no undocumented command."
+  owner: "The maintainer owns onboarding. An agent can draft and test the steps alone."
 guide:
   why:
     label: a test, too

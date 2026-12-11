@@ -17,6 +17,16 @@ const caseOf = (title: number, cell: number) => z.object({
   title: z.string().min(10).max(title),
   rows: z.array(z.object({ k: z.string().max(cell), without: z.string().max(cell), with: z.string().max(cell) })).min(2).max(4),
 });
+// How an agent checks a pillar in someone's repo (served in /pillars/<id>.md and read by content/prompts/check.md):
+// what in a repo shows the pillar is in place, one negative test that stays harmless if the control is missing,
+// the evidence that counts as verified, and who decides. Taken from the detail's "Fit, owner & acceptance".
+// scripts/verify-content.mjs keeps `negative` off the default branch, force-pushes and production.
+const checkOf = (k: number) => z.object({
+  signals: z.array(z.string().min(10).max(Math.round(110 * k))).min(1).max(5),
+  negative: z.string().min(20).max(Math.round(170 * k)),
+  done: z.string().min(20).max(Math.round(170 * k)),
+  owner: z.string().min(20).max(Math.round(150 * k)),
+});
 const valueEs = z.object({ team: valueLineEs, agent: valueLineEs, notice: valueLineEs, without: valueLineEs });
 
 // Per-pillar frontmatter: README fields plus a few the real content needed
@@ -41,6 +51,7 @@ const pillars = defineCollection({
     detailLabel: z.string().optional(),
     value,
     case: caseOf(90, 70),
+    check: checkOf(1),
     // Copy authored only for the Guide (its margin note, wording variants).
     guide: z.object({
       why: z.object({ label: z.string(), text: z.string() }).optional(),
@@ -76,7 +87,7 @@ const pillarsEs = defineCollection({
     tierLabel: z.string().optional(), name: z.string(), short: z.string(), blurb: z.string(), rule: z.string(),
     goal: z.string().min(20).max(200),
     why: z.object({ label: z.string(), text: z.string() }).optional(),
-    detailLabel: z.string().optional(), value: valueEs, case: caseOf(110, 90), guide: guideEs,
+    detailLabel: z.string().optional(), value: valueEs, case: caseOf(110, 90), check: checkOf(1.3), guide: guideEs,
   }),
 });
 const detailsEs = defineCollection({

@@ -55,6 +55,14 @@ case:
     - { k: 'Who may run it', without: 'Whoever holds the shell, the agent included', with: 'The migration path is ask-first' }
     - { k: 'Credentials', without: 'The developer''s own, full access', with: 'The agent''s own identity, scoped' }
     - { k: 'Afterwards', without: '"Who dropped that column?"', with: 'The audit log names the agent and the approver' }
+check:
+  signals:
+    - "Permission tiers written down: unattended, ask first, never"
+    - "Allow, ask and deny rules in settings the agent can't edit"
+    - "Agents work under their own identity with a scoped token"
+  negative: "With disposable resources, try one allowed write and one protected write."
+  done: "The allowed write succeeds and the protected write is denied. Token and branch policy unseen by the agent are marked unknown."
+  owner: "The security or platform owner approves scope and exceptions. An agent can only propose rules."
 guide:
   why:
     label: the whole point

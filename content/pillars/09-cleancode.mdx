@@ -30,6 +30,14 @@ case:
     - { k: 'The comment it adds', without: '`// round the total`', with: '`// banks round half-even; see ADR 0011`' }
     - { k: 'Ticket reference', without: '`// PROJ-482` in the code', with: 'In the commit footer' }
     - { k: 'Six months on', without: 'The ticket is archived; the comment points nowhere', with: 'The reason is still right there' }
+check:
+  signals:
+    - "Comments explain why, not what"
+    - "No ticket IDs in code comments"
+    - "A diff check flags ticket IDs or hack comments"
+  negative: "On a disposable branch, add a comment with a ticket ID and run the diff check."
+  done: "Behavior tests still pass after a sample cleanup, and the diff check flags the ticket ID."
+  owner: "The code owner judges clarity. An agent can clean comments and run tests alone."
 guide:
   why:
     label: why no ticket IDs?

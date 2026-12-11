@@ -1,6 +1,6 @@
 ---
 id: skills
-sourceHash: 'd9998c25316e'
+sourceHash: 'ce4d3a03b871'
 tierLabel: Herramientas
 name: Skills
 short: Skills
@@ -22,6 +22,14 @@ case:
     - { k: 'Descripciones de PR', without: 'Diez formas, algunas vacías', with: 'Un solo orden: qué, por qué, impacto, rollback' }
     - { k: 'Commits', without: 'Estilos mezclados', with: 'La skill de commits los escribe igual' }
     - { k: 'Carpeta de skills', without: 'Treinta skills, la mitad viejas', with: 'Cuatro, cada una chica' }
+check:
+  signals:
+    - "Pocos skills propios del repo, como create-pr y create-commit"
+    - "Una plantilla de PR que el skill create-pr completa"
+    - "Ningún skill repite documentación de librerías"
+  negative: "En un PR borrador con un gate que falla, pide al agente que abra el PR con el skill."
+  done: "El agente completa la evidencia requerida y se niega a enviar mientras el gate falla."
+  owner: "El responsable del flujo aprueba cada convención. Un agente puede redactar skills solo."
 guide:
   why:
     label: el mantenimiento es el costo

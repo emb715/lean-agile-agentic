@@ -35,6 +35,14 @@ case:
     - { k: 'Where its facts come from', without: 'Its memory of an older version', with: 'The docs for the installed version' }
     - { k: 'The code', without: 'Calls a method that was removed', with: 'Uses the current API' }
     - { k: 'Who finds out', without: 'The build, or a user', with: 'Nobody has to' }
+check:
+  signals:
+    - "Library docs come from the installed version (docs server, llms.txt, types or --help)"
+    - "Skills hold repo conventions, not library facts"
+    - "The lockfile version is what gets looked up"
+  negative: "Ask a fixture API question for the installed version, and one for a mismatched version."
+  done: "The answer matches the installed version and cites its source, and the mismatch is flagged."
+  owner: "The tooling owner approves sources and data sharing. An agent can retrieve docs alone."
 guide:
   why:
     label: copies drift

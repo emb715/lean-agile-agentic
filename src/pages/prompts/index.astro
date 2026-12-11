@@ -1,0 +1,33 @@
+---
+// /prompts/ -- the three agent prompts, readable in a browser. The same files are served raw at /prompts/<name>.md,
+// which is what a pasted prompt points an agent at. A plain page on purpose, like 404.astro: it is reference text.
+import fs from 'node:fs';
+import path from 'node:path';
+import { marked } from 'marked';
+import { PROMPTS, digestVersion, promptPath, llmsPath } from '../../lib/digest';
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const docs = PROMPTS.map((name) => ({ name, html: marked.parse(fs.readFileSync(path.join(process.cwd(), 'content/prompts', `${name}.md`), 'utf8')) as string }));
+const { version } = digestVersion();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent prompts · Lean Agentic</title>
+    <meta name="description" content="The prompts an agent follows to check or set up a Lean Agentic Agile pillar in a repo." />
+    <style>body{font:17px/1.6 system-ui,sans-serif;max-width:46rem;margin:6vh auto;padding:0 1.25rem;color:#2a2420;background:#fbfaf7}a{color:#12766b}code{font-size:.92em}table{border-collapse:collapse}td,th{border:1px solid #d8d2c8;padding:.25rem .5rem;text-align:left}section{border-top:1px solid #d8d2c8;margin-top:2rem}@media (prefers-color-scheme:dark){body{color:#f3efe8;background:#191714}a{color:#62c9b8}td,th,section{border-color:#4a443d}}</style>
+  </head>
+  <body>
+    <main>
+      <h1>Agent prompts</h1>
+      <p>Paste a pillar's "check with your agent" text from <a href={`${BASE}/guide/`}>the Guide</a> or <a href={`${BASE}/plain/`}>the Plain view</a>. It points your agent at these files and at the <a href={`${BASE}${llmsPath('en')}`}>guide digest</a> (version <code>{version}</code>).</p>
+      {docs.map((d) => (
+        <section id={d.name}>
+          <p><a href={`${BASE}${promptPath(d.name)}`}>{d.name}.md</a></p>
+          <Fragment set:html={d.html} />
+        </section>
+      ))}
+    </main>
+  </body>
+</html>

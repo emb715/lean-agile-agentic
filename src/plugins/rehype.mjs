@@ -5,6 +5,7 @@
 //  - rehypeExternalLinks: http(s) links open in a new tab.
 //  - Audit prompts (code titled `prompt: …`) write PAGE_URL for their own pillar's page; rehypeCodeFolds fills it in.
 import GithubSlugger from 'github-slugger';
+import { publicUrl } from '../lib/public-url.mjs';
 
 const LONG = 26; // code longer than this many lines is clamped until "Show all"
 // The two strings this plugin writes into the page. The locale comes from where the file lives (content/es/... is Spanish).
@@ -12,11 +13,8 @@ const STR = {
   en: { copy: 'Copy', more: (n) => `Show all ${n} lines` },
   es: { copy: 'Copiar', more: (n) => `Mostrar las ${n} líneas` },
 };
-// Where the live guide is. CI builds the Pages copy with PAGES_SITE and PAGES_BASE set (.github/workflows/pages.yml);
-// a local build falls back to the public site, so a copied prompt always carries a link that works.
-const SITE = (process.env.PAGES_SITE ?? 'https://emb715.github.io').replace(/\/$/, '');
-const BASE = (process.env.PAGES_BASE ?? '/lean-agile-agentic').replace(/\/$/, '');
-const pageUrl = (file, pid) => `${SITE}${BASE}${isEs(file) ? '/es' : ''}/guide/#${pid}`;
+// a copied prompt leaves the site, so its link is absolute (src/lib/public-url.mjs)
+const pageUrl = (file, pid) => publicUrl(`${isEs(file) ? '/es' : ''}/guide/#${pid}`);
 const isEs = (file) => /\/content\/es\//.test(file?.path ?? '');
 const strOf = (file) => (/\/content\/es\//.test(file?.path ?? '') ? STR.es : STR.en);
 

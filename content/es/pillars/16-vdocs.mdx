@@ -1,6 +1,6 @@
 ---
 id: vdocs
-sourceHash: '3cef9e4ef2a3'
+sourceHash: '2057ef6d7e16'
 tierLabel: Contexto
 name: Documentación versionada, no skills de stack
 short: Documentación versionada
@@ -22,6 +22,14 @@ case:
     - { k: 'De dónde saca los datos', without: 'Su memoria de una versión vieja', with: 'La documentación de la versión instalada' }
     - { k: 'El código', without: 'Llama a un método que se eliminó', with: 'Usa la API actual' }
     - { k: 'Quién se entera', without: 'El build, o un usuario', with: 'Nadie tiene que enterarse' }
+check:
+  signals:
+    - "La documentación de librerías sale de la versión instalada (servidor de docs, llms.txt, tipos o --help)"
+    - "Los skills guardan convenciones del repo, no datos de librerías"
+    - "Se consulta la versión del lockfile"
+  negative: "Haz una pregunta de API de fixture para la versión instalada y otra para una versión que no coincide."
+  done: "La respuesta coincide con la versión instalada y cita su fuente, y la diferencia de versión queda marcada."
+  owner: "El responsable de herramientas aprueba las fuentes y qué datos se comparten. Un agente puede consultar docs solo."
 guide:
   why:
     label: las copias derivan

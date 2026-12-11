@@ -41,6 +41,14 @@ case:
     - { k: 'Who notices', without: 'A reviewer, if they look', with: 'The linter, on save' }
     - { k: 'When', without: 'Days later, in review', with: 'Before the commit' }
     - { k: 'After a year', without: 'Layers exist only in the diagram', with: 'Layers still hold' }
+check:
+  signals:
+    - "A boundary linter config (dependency-cruiser, import-linter, ArchUnit, depguard or an equivalent)"
+    - "validate or CI runs it"
+    - "Existing violations start from a named baseline"
+  negative: "In a fixture, add one forbidden import and one allowed import, then run the linter."
+  done: "The forbidden import is rejected and the allowed one passes."
+  owner: "The architecture owner defines the allowed dependencies. An agent can encode and run them alone."
 guide:
   why:
     label: gates, applied to design

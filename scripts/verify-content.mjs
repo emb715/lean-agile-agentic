@@ -166,6 +166,29 @@ for (const f of fs.readdirSync(detailsDir).filter((x) => x.endsWith('.mdx')).sor
 }
 ok(prompts === AUDIT.length, `expected ${AUDIT.length} audit prompts, found ${prompts}`);
 
+// --- the `check` block (src/content.config.ts): how an agent checks a pillar in someone's repo. It is served in
+// /pillars/<id>.md, so it must exist in both languages (a missing Spanish one would fall back to English silently),
+// and its negative test must stay harmless when the control it tests is missing: never the default branch, a
+// force-push or production. The lengths repeat the schema's, so this fails before a build does.
+const UNSAFE = /\b(main|master|default branch|force[- ]?push(?:es|ed|ing)?|production|prod)\b|rama (?:principal|por defecto)|producci[oó]n/i;
+const unsafeNegative = (s) => UNSAFE.test(s);
+// prove the rule fails: if these stop matching, the gate is passing for the wrong reason
+for (const bad of ['Push the broken commit to main and watch CI.', 'Force-push a fixture branch.', 'Deploy to production with the flag off.', 'Haz push a la rama principal.'])
+  ok(unsafeNegative(bad), `the unsafe-negative rule no longer catches ${JSON.stringify(bad)}`);
+ok(!unsafeNegative('On a disposable branch, break one check on purpose and run validate.'), 'the unsafe-negative rule flags a safe negative test');
+const LIMITS = { signal: 110, negative: 170, done: 170, owner: 150 };
+for (const [list, k, dir] of [[en, 1, 'pillars'], [es, 1.3, 'es/pillars']]) {
+  for (const { f, fm } of list) {
+    const c = fm.check; const at = `${dir}/${f}`;
+    ok(c && typeof c === 'object', `${at}: no check block; every pillar says how an agent checks it, in both languages`);
+    if (!c) continue;
+    ok(Array.isArray(c.signals) && c.signals.length >= 1 && c.signals.length <= 5, `${at}: check.signals needs 1 to 5 entries`);
+    for (const sig of c.signals ?? []) ok(typeof sig === 'string' && sig.length <= Math.round(LIMITS.signal * k), `${at}: a check signal is over ${Math.round(LIMITS.signal * k)} characters: ${JSON.stringify(sig).slice(0, 60)}`);
+    for (const key of ['negative', 'done', 'owner']) ok(typeof c[key] === 'string' && c[key].length >= 20 && c[key].length <= Math.round(LIMITS[key] * k), `${at}: check.${key} must be 20 to ${Math.round(LIMITS[key] * k)} characters`);
+    ok(!unsafeNegative(c.negative ?? ''), `${at}: check.negative names the default branch, a force-push or production; keep it to a fixture or a disposable repo`);
+  }
+}
+
 console.log(`content: ${ids.length} pillars, ${themes.length} themes, ${roles.length} roles, ${painIds.length} questions, ${principles.rules.length} principles, ${prompts} prompts, ${checks} checks, ${fails.length} problems`);
 fails.slice(0, 30).forEach((f) => console.log(' ✗ ' + f));
 process.exit(fails.length ? 1 : 0);

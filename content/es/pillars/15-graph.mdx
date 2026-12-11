@@ -1,6 +1,6 @@
 ---
 id: graph
-sourceHash: '7aee31bbd439'
+sourceHash: '6f50e021e3ee'
 tierLabel: Contexto
 name: Grafo de código / indexador de inteligencia
 short: Grafo de código
@@ -22,6 +22,14 @@ case:
     - { k: 'Cómo responde el agente', without: 'Lee 40 archivos con coincidencias de grep', with: 'Una consulta al índice' }
     - { k: 'Contexto gastado', without: 'Casi toda la ventana', with: 'Una lista corta de llamadas' }
     - { k: 'Precisión', without: 'Se le escapa el import dinámico', with: 'Encuentra todas las referencias que conoce el índice' }
+check:
+  signals:
+    - "Un grafo de código, indexador o language server configurado para el repo"
+    - "El agente puede consultar quién llama y dónde se define"
+    - "El índice se actualiza tras las ediciones"
+  negative: "Consulta un llamador conocido, luego edita un fixture y vuelve a consultar."
+  done: "El llamador conocido aparece, y tras editar el fixture el resultado se actualiza y coincide con el código."
+  owner: "El responsable de herramientas decide licencias y mantenimiento. Un agente puede consultar y reportar solo."
 guide:
   why:
     label: ¿por qué no grep?

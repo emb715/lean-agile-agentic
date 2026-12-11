@@ -1,6 +1,6 @@
 ---
 id: cleancode
-sourceHash: '4ac5b1952e1d'
+sourceHash: '5cba355789d7'
 tierLabel: Higiene
 name: Código limpio y comentarios
 short: Código limpio y comentarios
@@ -22,6 +22,14 @@ case:
     - { k: 'El comentario que agrega', without: '`// round the total`', with: '`// banks round half-even; see ADR 0011`' }
     - { k: 'Referencia al ticket', without: '`// PROJ-482` en el código', with: 'En el pie del commit' }
     - { k: 'Seis meses después', without: 'El ticket está archivado; el comentario no apunta a nada', with: 'El motivo sigue ahí' }
+check:
+  signals:
+    - "Los comentarios explican por qué, no qué"
+    - "Sin IDs de tickets en los comentarios del código"
+    - "Un check sobre el diff marca IDs de tickets o comentarios de parche"
+  negative: "En un branch desechable, agrega un comentario con un ID de ticket y corre el check del diff."
+  done: "Los tests de comportamiento siguen pasando tras una limpieza de muestra, y el check marca el ID de ticket."
+  owner: "El dueño del código juzga la claridad. Un agente puede limpiar comentarios y correr tests solo."
 guide:
   why:
     label: ¿por qué sin IDs de tickets?

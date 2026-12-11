@@ -29,6 +29,14 @@ case:
     - { k: 'Where the rule goes', without: 'Line 380, under a heading nobody reads', with: 'A hook, or one line in a short file' }
     - { k: 'Next session', without: 'The agent skims and misses it', with: 'The agent reads every line' }
     - { k: 'A month later', without: 'Three rules contradict each other', with: 'The drift check flags the stale one' }
+check:
+  signals:
+    - "AGENTS.md or CLAUDE.md at the root, or an equivalent entry file the agent tool loads"
+    - "Under 200 lines, naming the real validation command"
+    - "No lines that a hook, linter or ADR already enforces"
+  negative: "In a fresh session on a disposable branch, ask the agent for the validation command without pointing to it."
+  done: "A fresh session finds the real validation command and a governed path without being told."
+  owner: "The maintainer approves the guidance. An agent can draft and trim the file alone."
 guide:
   why:
     label: why 200?

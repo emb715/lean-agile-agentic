@@ -29,6 +29,14 @@ case:
     - { k: 'What they find', without: 'Nothing written; the debate restarts', with: 'ADR 0012, with cron listed as rejected' }
     - { k: 'The agent''s context', without: 'Every doc in the wiki', with: 'Only the index lines for `src/jobs/**`' }
     - { k: 'Outcome', without: 'A week of meetings', with: 'A five-minute read' }
+check:
+  signals:
+    - "Append-only ADRs, one decision each"
+    - "An index with path globs that always loads; full text loads on match"
+    - "Superseded decisions are marked"
+  negative: "Run a sample task on a governed path, and add a dangling path to a copy of the index."
+  done: "The task retrieves the current decision, not the superseded one, and the dangling path is reported."
+  owner: "The decision owner accepts or supersedes decisions. An agent can draft ADRs alone."
 guide:
   why:
     label: why append-only?

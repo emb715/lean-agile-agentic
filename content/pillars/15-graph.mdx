@@ -47,6 +47,14 @@ case:
     - { k: 'How the agent answers', without: 'Reads 40 files with grep hits', with: 'One query to the index' }
     - { k: 'Context spent', without: 'Most of the window', with: 'A short list of call sites' }
     - { k: 'Accuracy', without: 'Misses the dynamic import', with: 'Finds every reference the index knows' }
+check:
+  signals:
+    - "A code graph, indexer or language server configured for the repo"
+    - "The agent can query callers and definitions"
+    - "The index refreshes after edits"
+  negative: "Query a known caller, then edit a fixture and query again."
+  done: "The known caller is found, and after the fixture edit the result refreshes and matches the source."
+  owner: "The tooling owner decides licensing and upkeep. An agent can query and report alone."
 guide:
   why:
     label: why not grep?

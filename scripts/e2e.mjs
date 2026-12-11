@@ -46,7 +46,7 @@ const failures = []; let checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) failures.push(msg); };
 // .png is in here for the tour screenshots: without it they were served as application/octet-stream and only
 // decoded because Chrome sniffs content, so "the five slides show a loaded screenshot" passed for the wrong reason.
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8' };
 let base, browser, server, SERVE_ROOT, ownRoot = false;
 
 // serve from a private snapshot, not the live dist/ directory: a concurrent `astro build` (another `pnpm validate`
@@ -1291,6 +1291,41 @@ task('plays:links', 'method', 3000, async () => {
       const have = await page.locator(`#${id} [data-play-link]`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       ok(have.length === want.length && want.every((w) => have.some((h) => h.endsWith(w))), `${view}: #${id} links to exactly its plays (want ${want}, have ${have})`);
     }
+    await close();
+  }
+});
+
+// The LLM digest (src/lib/digest.ts) and the agent prompts. Served over HTTP like the site, so a 404 or a wrong
+// type shows up here; checked against the pillars on disk, so a pillar added without its digest entry fails.
+task('digest', 'method', 4000, async () => {
+  const ALL = fs.readdirSync(path.resolve(import.meta.dirname, '../content/pillars')).map((f) => f.replace(/^\d+-|\.mdx$/g, ''));
+  const get = async (u) => { const r = await fetch(base + u); return { status: r.status, type: r.headers.get('content-type') ?? '', text: await r.text() }; };
+  for (const pre of ['', '/es']) {
+    const llms = await get(`${pre}/llms.txt`);
+    ok(llms.status === 200 && llms.type.startsWith('text/plain'), `${pre}/llms.txt is served as text (status ${llms.status}, ${llms.type})`);
+    const version = /^guide: .*· version: (\S+) ·/m.exec(llms.text)?.[1];
+    ok(version, `${pre}/llms.txt names a version in its header`);
+    for (const id of ALL) {
+      const n = llms.text.split('\n').filter((l) => l.startsWith('- [') && l.includes(`${pre}/pillars/${id}.md)`)).length;
+      ok(n === 1, `${pre}/llms.txt lists ${id} exactly once (found ${n})`);
+      const md = await get(`${pre}/pillars/${id}.md`);
+      ok(md.status === 200, `${pre}/pillars/${id}.md is served (status ${md.status})`);
+      ok(md.text.includes(`· version: ${version} ·`), `${pre}/pillars/${id}.md carries the same version as ${pre}/llms.txt`);
+      ok(/\n## (Check|Verificación)\n/.test(md.text) && /(Negative test|Prueba negativa): /.test(md.text), `${pre}/pillars/${id}.md has its check block`);
+    }
+  }
+  for (const n of ['base', 'check', 'setup']) { const r = await get(`/prompts/${n}.md`); ok(r.status === 200 && r.text.startsWith('# '), `/prompts/${n}.md is served`); }
+  // the copyable invocation sits in Plain and Guide, once per pillar, and points at files that exist; the Story has none
+  for (const [view, pre] of [['guide', ''], ['plain', ''], ['es/guide', '/es'], ['es/plain', '/es']]) {
+    const { page, close } = await open(view);
+    const codes = await page.locator('[data-agent-check] code').allTextContents();
+    ok(codes.length === ALL.length, `${view}: one agent check per pillar (found ${codes.length})`);
+    ok(codes.every((c) => c.includes(`${pre}/llms.txt`) && c.includes('/prompts/check.md') && /\ncheck [\w-]+$/.test(c)), `${view}: every agent check points at ${pre}/llms.txt and check.md and ends with "check <id>"`);
+    await close();
+  }
+  for (const view of ['story', 'es/story']) {
+    const { page, close } = await open(view);
+    ok(await page.locator('[data-agent-check]').count() === 0, `${view}: no agent check in the Story`);
     await close();
   }
 });

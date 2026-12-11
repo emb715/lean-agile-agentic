@@ -1,6 +1,6 @@
 ---
 id: ci
-sourceHash: '6f9319fd38a7'
+sourceHash: '68087a1e7ffa'
 tierLabel: Entrega
 name: 'CI/CD: un pipeline que falla en cerrado'
 short: Pipeline de CI/CD
@@ -22,6 +22,14 @@ case:
     - { k: 'Por qué', without: 'CI corre comandos distintos a la laptop', with: 'CI corre el mismo `validate`' }
     - { k: 'Una etapa se pone en rojo', without: 'Las siguientes corren igual; el log es ruido', with: 'El pipeline frena en el primer rojo' }
     - { k: 'Merge', without: 'Alguien fusiona "solo por esta vez"', with: 'La protección de rama lo rechaza' }
+check:
+  signals:
+    - "Un workflow de CI corre en los pull requests"
+    - "La CI llama al mismo comando validate que se corre en local"
+    - "Nada deja pasar un rojo (sin continue-on-error, sin || true)"
+  negative: "Abre un PR de fixture que falla en un branch de prueba aprobado, y ciérralo después."
+  done: "El PR de fixture falla en la CI y no se puede mergear, y los checks locales y de CI coinciden."
+  owner: "El admin del repositorio es dueño de los checks obligatorios. Un agente puede editar workflows; solo el admin ve la protección de branches."
 guide:
   why:
     label: falla barata

@@ -39,6 +39,14 @@ case:
     - { k: 'Where the spec is', without: 'A chat message and a local notes file', with: 'One issue, linked from every PR' }
     - { k: 'Acceptance', without: '"Looks right"', with: 'Checks an agent can run' }
     - { k: 'Size', without: 'One huge PR', with: 'Three issues under a milestone' }
+check:
+  signals:
+    - "Specs have one shared canonical home (a tracker or a versioned repo spec)"
+    - "Acceptance criteria are mechanical"
+    - "One session per task"
+  negative: "Map a sample task's acceptance criteria to evidence, including one ambiguous criterion."
+  done: "Each criterion maps to evidence, the ambiguous one waits for a person, and a second reader finds the same revision."
+  owner: "The product or task owner approves outcomes and scope. An agent changes status only within granted authority."
 guide:
   why:
     label: invisible otherwise

@@ -26,6 +26,14 @@ case:
     - { k: 'Where it is written', without: 'AGENTS.md, a wiki page and a Slack thread', with: 'One ADR, linked from the index' }
     - { k: 'Which one is right', without: 'They disagree', with: 'There is only one' }
     - { k: 'Cost to every session', without: 'Loaded whether needed or not', with: 'Loaded only when `src/cart/**` is touched' }
+check:
+  signals:
+    - "Each fact has one home (steering, hook, ADR, issue, memory, skill)"
+    - "Copies link to the home instead of restating it"
+    - "A contradicting copy gets flagged"
+  negative: "Follow one sample requirement from spec to code, and plant a contradicting copy in a fixture."
+  done: "The requirement is traced from spec to decision, code and PR, and the contradicting copy is flagged, not silently chosen."
+  owner: "The knowledge owner names the canonical source. An agent can move facts and fix links alone."
 guide:
   why:
     label: filing, not forgetting

@@ -31,6 +31,14 @@ case:
     - { k: 'The answer', without: 'Anecdotes', with: 'Follow-up fix rate over a fixed window' }
     - { k: 'Autonomy decisions', without: 'Gut feeling', with: 'Earned per path, on the record' }
     - { k: 'Next quarter', without: 'The same debate', with: 'A trend to compare against' }
+check:
+  signals:
+    - "Follow-up fix rate tracked in a fixed window"
+    - "Read beside review effort and delivery outcomes"
+    - "Changes keyed to the agent identity"
+  negative: "Score a fixture with an attributable defect, an unrelated edit and an immature PR."
+  done: "Only the attributable defect counts."
+  owner: "The team owner chooses cohorts, windows and attribution. An agent can compute the numbers alone."
 guide:
   why:
     label: pair the evidence

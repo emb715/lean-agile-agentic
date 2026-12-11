@@ -1,6 +1,6 @@
 ---
 id: trunk
-sourceHash: '2165a13c049d'
+sourceHash: '138f314dc6eb'
 tierLabel: Entrega
 name: Desarrollo basado en trunk
 short: Desarrollo basado en trunk
@@ -22,6 +22,14 @@ case:
     - { k: 'Merges', without: 'Uno, el día 14', with: 'Cinco, a medida que se termina cada parte' }
     - { k: 'Líneas por revisión', without: 'Unas 1.800', with: 'Unas 350' }
     - { k: 'Un renombre en main', without: 'Pasa desapercibido hasta la revisión', with: 'Se incorpora en la parte siguiente' }
+check:
+  signals:
+    - "Los branches viven un par de días, no semanas"
+    - "El trabajo sin terminar sale detrás de un feature flag"
+    - "Un check de tamaño marca los cambios grandes"
+  negative: "En un branch desechable, abre un diff demasiado grande y apaga y prende un flag de fixture."
+  done: "El diff grande queda marcado, y la funcionalidad sin terminar no se alcanza con el flag apagado y sí con el flag prendido."
+  owner: "El responsable de releases elige los límites y las excepciones. Un agente puede agregar el check de tamaño solo."
 guide:
   why:
     label: ¿por qué tan corto?

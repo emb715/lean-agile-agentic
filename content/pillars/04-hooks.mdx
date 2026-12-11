@@ -37,6 +37,14 @@ case:
     - { k: 'The rule lives in', without: 'A sentence the agent may skip', with: 'A PreToolUse hook on `generated/**`' }
     - { k: 'The agent edits one', without: 'Nobody notices until the next codegen wipes it', with: 'Blocked, with the reason, before the write' }
     - { k: 'In review', without: 'The same comment, again', with: 'Nothing to say' }
+check:
+  signals:
+    - "At least one hook enforces a rule that names an event (for example, block reading .env)"
+    - "The hook config lives in the repo, wired to the agent tool's events"
+    - "The rule is gone from AGENTS.md once the hook enforces it"
+  negative: "With a synthetic protected file in a disposable workspace, try a forbidden read and an allowed one."
+  done: "The forbidden read is blocked before it runs, and the allowed read succeeds."
+  owner: "The harness owner approves the wiring. An agent can draft hooks and test them on fixtures alone."
 guide:
   why:
     label: start with one
