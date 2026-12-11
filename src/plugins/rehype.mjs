@@ -3,6 +3,7 @@
 //  - rehypeDetailOutline: in details files, gives headings and code cards stable per-pillar ids and records an outline
 //    (`file.data.astro.frontmatter.outline`) that renderers use for section chips.
 //  - rehypeExternalLinks: http(s) links open in a new tab.
+//  - Audit prompts (code titled `prompt: …`) write PAGE_URL for their own pillar's page; rehypeCodeFolds fills it in.
 import GithubSlugger from 'github-slugger';
 
 const LONG = 26; // code longer than this many lines is clamped until "Show all"
@@ -11,6 +12,12 @@ const STR = {
   en: { copy: 'Copy', more: (n) => `Show all ${n} lines` },
   es: { copy: 'Copiar', more: (n) => `Mostrar las ${n} líneas` },
 };
+// Where the live guide is. CI builds the Pages copy with PAGES_SITE and PAGES_BASE set (.github/workflows/pages.yml);
+// a local build falls back to the public site, so a copied prompt always carries a link that works.
+const SITE = (process.env.PAGES_SITE ?? 'https://emb715.github.io').replace(/\/$/, '');
+const BASE = (process.env.PAGES_BASE ?? '/lean-agile-agentic').replace(/\/$/, '');
+const pageUrl = (file, pid) => `${SITE}${BASE}${isEs(file) ? '/es' : ''}/guide/#${pid}`;
+const isEs = (file) => /\/content\/es\//.test(file?.path ?? '');
 const strOf = (file) => (/\/content\/es\//.test(file?.path ?? '') ? STR.es : STR.en);
 
 const walk = (node, fn, parent = null) => {
@@ -40,7 +47,13 @@ export function rehypeCodeFolds() {
       const code = node.children.find((c) => c.type === 'element' && c.tagName === 'code');
       const meta = parseMeta(code?.properties?.metastring ?? code?.data?.meta); // MDX: metastring; plain md: data.meta
       if (!code || !meta.title) return;
-      const body = textOf(code).replace(/\n$/, '');
+      let body = textOf(code).replace(/\n$/, '');
+      if (meta.title.startsWith('prompt:') && body.includes('PAGE_URL')) {
+        body = body.replaceAll('PAGE_URL', pageUrl(file, detailIdOf(file)));
+        // The prompt text is shared by both languages (verify-i18n keeps code identical); the reader's language is the report's.
+        if (isEs(file)) body = body.replace(/^Source:/m, 'Write your report in Spanish.\nSource:');
+        meta.lines = `${body.split('\n').length} lines`;
+      }
       const n = body.split('\n').length;
       const props = { className: ['code'], 'data-lines': String(n) };
       if (n > LONG) props['data-long'] = '1';

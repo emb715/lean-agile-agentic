@@ -1,6 +1,6 @@
 ---
 id: commits
-sourceHash: 'a1ee0c8567d6'
+sourceHash: '611008f789be'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -123,3 +123,19 @@ jobs:
 ```
 
 <Small>El hook `commit-msg` que ejecuta commitlint está en la [configuración de lefthook](#gates) de arriba. Envuelve el estándar en un [skill de create-commit](#skills) para que los agentes lo sigan sin que se les recuerde.</Small>
+
+### Revisa tu repo
+
+Pégalo en tu agente en modo plan o de [solo lectura](#permissions). Reporta huecos y propone arreglos, sin cambiar nada. Toma el reporte como una pista, no como una prueba.
+
+```text title="prompt: check this repo" lines="9 lines"
+Check this repo against "Commit Conventions": Conventional Commits, enforced by a hook.
+Read only.
+1. Look for a commitlint (or similar) config, a commit-msg hook (husky, lefthook, .git/hooks) and a PR-title check.
+2. Read the last 30 commits, leaving out merges. Count how many follow the convention. Show 3 that don't.
+3. Are the changelog or release notes generated from history, or written by hand?
+4. Verdict: enforced, partial or absent. A PR-title check alone is partial.
+5. At most 3 fixes, smallest first, each naming the file to change.
+Write "not found" instead of guessing, and skip the steps that depend on it.
+Source: Lean Agentic Agile, pillar 03 "Commit Conventions": PAGE_URL. If you can open it, use its templates for your fixes.
+```

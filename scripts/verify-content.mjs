@@ -138,6 +138,34 @@ for (const f of fs.readdirSync(path.join(ROOT, 'content/data')).filter((x) => x.
     `content/es/data/${f} is missing, so every key in it falls back to English on the Spanish site. Translate it, or add it to ENGLISH_ONLY in this script with a reason.`);
 }
 
-console.log(`content: ${ids.length} pillars, ${themes.length} themes, ${roles.length} roles, ${painIds.length} questions, ${principles.rules.length} principles, ${checks} checks, ${fails.length} problems`);
+// --- audit prompts ("prompt: check this repo" in a details file). A reader pastes one into their own agent, so the
+// lines that keep that safe and honest are a contract, not a style: it stays read only, ends with a verdict the
+// scorecard can use, says "not found" instead of guessing, and names its pillar (by its current name) and page.
+// PAGE_URL is filled in at build by src/plugins/rehype.mjs. Short enough to read before pasting.
+const AUDIT = ['steering', 'gates', 'commits', 'ci', 'arch'];   // the pillars that ship one; add an id when you add a prompt
+const PROMPT_MAX = 12;
+const byId = new Map(en.map((p) => [p.fm.id, p.fm]));
+const detailsDir = path.join(ROOT, 'content/details');
+let prompts = 0;
+for (const f of fs.readdirSync(detailsDir).filter((x) => x.endsWith('.mdx')).sort()) {
+  const id = /^(?:\d+-)?([\w-]+)\.mdx$/.exec(f)[1];
+  const raw = fs.readFileSync(path.join(detailsDir, f), 'utf8');
+  const blocks = [...raw.matchAll(/^```\w* title="prompt: check this repo"[^\n]*\n([\s\S]*?)\n```$/gm)].map((m) => m[1]);
+  ok(blocks.length === (AUDIT.includes(id) ? 1 : 0), `details/${f}: expected ${AUDIT.includes(id) ? 'one' : 'no'} audit prompt, found ${blocks.length}`);
+  for (const b of blocks) {
+    prompts++;
+    const lines = b.split('\n'); const fm = byId.get(id) ?? {};
+    const n = String(fm.n ?? '').padStart(2, '0');
+    ok(lines.length <= PROMPT_MAX, `details/${f}: the audit prompt is ${lines.length} lines; keep it to ${PROMPT_MAX} so a reader reads it before pasting`);
+    ok(lines.some((l) => l.startsWith('Read only.')), `details/${f}: the audit prompt needs a "Read only." line`);
+    ok(lines.includes('Write "not found" instead of guessing, and skip the steps that depend on it.'), `details/${f}: the audit prompt needs the "not found" line`);
+    ok(lines.some((l) => /^\d+\. Verdict: enforced, partial or absent\./.test(l)), `details/${f}: the audit prompt needs a numbered "Verdict: enforced, partial or absent." step`);
+    ok(lines.at(-1).startsWith(`Source: Lean Agentic Agile, pillar ${n} "${fm.name}": PAGE_URL.`),
+      `details/${f}: the audit prompt's last line must be its source: pillar ${n} "${fm.name}" (the current name) and PAGE_URL`);
+  }
+}
+ok(prompts === AUDIT.length, `expected ${AUDIT.length} audit prompts, found ${prompts}`);
+
+console.log(`content: ${ids.length} pillars, ${themes.length} themes, ${roles.length} roles, ${painIds.length} questions, ${principles.rules.length} principles, ${prompts} prompts, ${checks} checks, ${fails.length} problems`);
 fails.slice(0, 30).forEach((f) => console.log(' ✗ ' + f));
 process.exit(fails.length ? 1 : 0);

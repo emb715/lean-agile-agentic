@@ -1,6 +1,6 @@
 ---
 id: gates
-sourceHash: '93582ebc92b2'
+sourceHash: '5483b2dcc590'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -180,4 +180,20 @@ pre-push:
   commands:
     validate:
       run: pnpm validate
+```
+
+### Revisa tu repo
+
+Pégalo en tu agente en modo plan o de [solo lectura](#permissions). Reporta huecos y propone arreglos, sin cambiar nada. Toma el reporte como una pista, no como una prueba.
+
+```text title="prompt: check this repo" lines="9 lines"
+Check this repo against "Validation Gates": one command, validate, runs every gate.
+Read only. Don't run anything that installs, deploys or writes outside the repo.
+1. Find the entry point: a validate script, Makefile target or task. One under another name (check, ci) counts: name it.
+2. List each check it runs (lint, types, tests, build). Note any check that exists but the entry point skips.
+3. Run it once and report the time taken and whether a failure exits nonzero. If dependencies aren't installed, say so and don't run it.
+4. Verdict: enforced, partial or absent.
+5. At most 3 fixes, smallest first, each naming the file to change.
+Write "not found" instead of guessing, and skip the steps that depend on it.
+Source: Lean Agentic Agile, pillar 02 "Validation Gates": PAGE_URL. If you can open it, use its templates for your fixes.
 ```
