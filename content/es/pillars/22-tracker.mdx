@@ -1,6 +1,6 @@
 ---
 id: tracker
-sourceHash: '9d7abc1a7b81'
+sourceHash: '047d4137445c'
 tierLabel: Planificación
 name: 'Flujo Lean: de issues a hoja de ruta'
 short: De issues a hoja de ruta
@@ -22,6 +22,14 @@ case:
     - { k: 'Dónde está la spec', without: 'Un mensaje de chat y un archivo de notas local', with: 'Un issue, enlazado desde cada PR' }
     - { k: 'Aceptación', without: '"Se ve bien"', with: 'Checks que un agente puede correr' }
     - { k: 'Tamaño', without: 'Un PR enorme', with: 'Tres issues bajo un milestone' }
+check:
+  signals:
+    - "Las specs tienen un lugar canónico compartido (un tracker o una spec versionada en el repo)"
+    - "Los criterios de aceptación son mecánicos"
+    - "Una sesión por tarea"
+  negative: "Mapea los criterios de aceptación de una tarea de muestra a evidencia, incluido uno ambiguo."
+  done: "Cada criterio se mapea a evidencia, el ambiguo espera a una persona, y un segundo lector encuentra la misma revisión."
+  owner: "El responsable de producto o de la tarea aprueba resultados y alcance. Un agente cambia estados solo dentro de la autoridad dada."
 guide:
   why:
     label: invisible de otro modo

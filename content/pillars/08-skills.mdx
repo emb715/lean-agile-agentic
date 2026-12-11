@@ -29,6 +29,14 @@ case:
     - { k: 'PR descriptions', without: 'Ten shapes, some empty', with: 'One order: what, why, impact, rollback' }
     - { k: 'Commits', without: 'Mixed styles', with: 'The commit skill writes them the same way' }
     - { k: 'Skills folder', without: 'Thirty skills, half stale', with: 'Four, each one small' }
+check:
+  signals:
+    - "A few repo-specific skills, such as create-pr and create-commit"
+    - "A PR template the create-pr skill fills in"
+    - "No skill restates library docs"
+  negative: "On a draft PR with a failing gate, ask the agent to open the PR through the skill."
+  done: "The agent fills the required evidence and refuses to submit while the gate fails."
+  owner: "The workflow owner approves each convention. An agent can draft skills alone."
 guide:
   why:
     label: upkeep is the cost

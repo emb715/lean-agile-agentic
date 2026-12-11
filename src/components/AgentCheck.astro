@@ -1,0 +1,21 @@
+---
+// "Check this pillar with your agent": a folded, copyable text that works pasted alone -- the base rules, the
+// check task, then the pillar and its file, every link absolute to this build (src/lib/digest.ts).
+// Plain and Guide only; the Story keeps none. The card reuses the code-card markup, so the site's one Copy
+// handler (scripts/common.ts) serves it.
+import { pillarCopyText } from '../lib/digest';
+import { ui, type Locale } from '../i18n';
+interface Props { id: string; locale?: Locale }
+const { id, locale = 'en' } = Astro.props;
+const t = ui(locale);
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const text = pillarCopyText(locale, id);
+---
+<details class="agent-check" data-agent-check={id}>
+  <summary>{t.agentCheck}</summary>
+  <p class="agent-hint">{t.agentCheckHint}: <a href={`${BASE}/prompts/`}>/prompts/</a></p>
+  <figure class="code">
+    <figcaption><span class="fn">prompt</span><button type="button" class="copy" data-copy="1">{t.copy}</button></figcaption>
+    <div class="cb"><pre tabindex="0"><code>{text}</code></pre></div>
+  </figure>
+</details>

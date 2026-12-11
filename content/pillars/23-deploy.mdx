@@ -37,6 +37,15 @@ case:
     - { k: 'Who shipped it', without: 'An agent, on merge', with: 'An agent prepared it; a person approved it' }
     - { k: 'Stopping it', without: 'Search for the right runbook', with: 'A rehearsed kill switch, one command' }
     - { k: 'Stopping the agent', without: 'Unclear', with: 'Its token is revoked the same way' }
+check:
+  signals:
+    - "A human approves production deploys"
+    - "A rehearsed way to stop the change (rollback or flag)"
+    - "A rehearsed way to stop the agent"
+  negative: "In staging with disposable data, try an unapproved deploy, then approve one and roll it back."
+  done: "The unapproved deploy is blocked, and approval and rollback both work."
+  owner: "The release or on-call owner authorizes deploys and rollbacks. An agent can never approve its own deploy."
+  agent: ask
 guide:
   why:
     label: rehearse it

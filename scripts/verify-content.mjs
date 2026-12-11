@@ -138,6 +138,70 @@ for (const f of fs.readdirSync(path.join(ROOT, 'content/data')).filter((x) => x.
     `content/es/data/${f} is missing, so every key in it falls back to English on the Spanish site. Translate it, or add it to ENGLISH_ONLY in this script with a reason.`);
 }
 
-console.log(`content: ${ids.length} pillars, ${themes.length} themes, ${roles.length} roles, ${painIds.length} questions, ${principles.rules.length} principles, ${checks} checks, ${fails.length} problems`);
+// --- audit prompts ("prompt: check this repo" in a details file). A reader pastes one into their own agent, so the
+// lines that keep that safe and honest are a contract, not a style: it stays read only, ends with a verdict the
+// scorecard can use, says "not found" instead of guessing, and names its pillar (by its current name) and page.
+// PAGE_URL is filled in at build by src/plugins/rehype.mjs. Short enough to read before pasting.
+const AUDIT = ['steering', 'gates', 'commits', 'ci', 'arch'];   // the pillars that ship one; add an id when you add a prompt
+const PROMPT_MAX = 12;
+const byId = new Map(en.map((p) => [p.fm.id, p.fm]));
+const detailsDir = path.join(ROOT, 'content/details');
+let prompts = 0;
+for (const f of fs.readdirSync(detailsDir).filter((x) => x.endsWith('.mdx')).sort()) {
+  const id = /^(?:\d+-)?([\w-]+)\.mdx$/.exec(f)[1];
+  const raw = fs.readFileSync(path.join(detailsDir, f), 'utf8');
+  const blocks = [...raw.matchAll(/^```\w* title="prompt: check this repo"[^\n]*\n([\s\S]*?)\n```$/gm)].map((m) => m[1]);
+  ok(blocks.length === (AUDIT.includes(id) ? 1 : 0), `details/${f}: expected ${AUDIT.includes(id) ? 'one' : 'no'} audit prompt, found ${blocks.length}`);
+  for (const b of blocks) {
+    prompts++;
+    const lines = b.split('\n'); const fm = byId.get(id) ?? {};
+    const n = String(fm.n ?? '').padStart(2, '0');
+    ok(lines.length <= PROMPT_MAX, `details/${f}: the audit prompt is ${lines.length} lines; keep it to ${PROMPT_MAX} so a reader reads it before pasting`);
+    ok(lines.some((l) => l.startsWith('Read only.')), `details/${f}: the audit prompt needs a "Read only." line`);
+    ok(lines.includes('Write "not found" instead of guessing, and skip the steps that depend on it.'), `details/${f}: the audit prompt needs the "not found" line`);
+    ok(lines.some((l) => /^\d+\. Verdict: enforced, partial or absent\./.test(l)), `details/${f}: the audit prompt needs a numbered "Verdict: enforced, partial or absent." step`);
+    ok(lines.at(-1).startsWith(`Source: Lean Agentic Agile, pillar ${n} "${fm.name}": PAGE_URL.`),
+      `details/${f}: the audit prompt's last line must be its source: pillar ${n} "${fm.name}" (the current name) and PAGE_URL`);
+  }
+}
+ok(prompts === AUDIT.length, `expected ${AUDIT.length} audit prompts, found ${prompts}`);
+
+// --- the `check` block (src/content.config.ts): how an agent checks a pillar in someone's repo. It is served in
+// /pillars/<id>.md, so it must exist in both languages (a missing Spanish one would fall back to English silently),
+// and its negative test must stay harmless when the control it tests is missing: never the default branch, a
+// force-push or production. The lengths repeat the schema's, so this fails before a build does.
+const UNSAFE = /\b(main|master|default branch|force[- ]?push(?:es|ed|ing)?|production|prod)\b|rama (?:principal|por defecto)|producci[oó]n/i;
+const unsafeNegative = (s) => UNSAFE.test(s);
+// prove the rule fails: if these stop matching, the gate is passing for the wrong reason
+for (const bad of ['Push the broken commit to main and watch CI.', 'Force-push a fixture branch.', 'Deploy to production with the flag off.', 'Haz push a la rama principal.'])
+  ok(unsafeNegative(bad), `the unsafe-negative rule no longer catches ${JSON.stringify(bad)}`);
+ok(!unsafeNegative('On a disposable branch, break one check on purpose and run validate.'), 'the unsafe-negative rule flags a safe negative test');
+const LIMITS = { signal: 110, negative: 170, done: 170, owner: 150 };
+for (const [list, k, dir] of [[en, 1, 'pillars'], [es, 1.3, 'es/pillars']]) {
+  for (const { f, fm } of list) {
+    const c = fm.check; const at = `${dir}/${f}`;
+    ok(c && typeof c === 'object', `${at}: no check block; every pillar says how an agent checks it, in both languages`);
+    if (!c) continue;
+    ok(Array.isArray(c.signals) && c.signals.length >= 1 && c.signals.length <= 5, `${at}: check.signals needs 1 to 5 entries`);
+    for (const sig of c.signals ?? []) ok(typeof sig === 'string' && sig.length <= Math.round(LIMITS.signal * k), `${at}: a check signal is over ${Math.round(LIMITS.signal * k)} characters: ${JSON.stringify(sig).slice(0, 60)}`);
+    for (const key of ['negative', 'done', 'owner']) ok(typeof c[key] === 'string' && c[key].length >= 20 && c[key].length <= Math.round(LIMITS[key] * k), `${at}: check.${key} must be 20 to ${Math.round(LIMITS[key] * k)} characters`);
+    ok(!unsafeNegative(c.negative ?? ''), `${at}: check.negative names the default branch, a force-push or production; keep it to a fixture or a disposable repo`);
+    // who runs the test; a person-run check carries what that person needs, quoted from the pillar's own detail file
+    const agent = c.agent ?? (list === es ? en.find((e) => e.fm.id === fm.id)?.fm.check?.agent : undefined) ?? 'observe';
+    ok(['observe', 'ask', 'human'].includes(agent), `${at}: check.agent must be observe, ask or human`);
+    if (list === es) ok(c.agent === undefined, `${at}: check.agent is not text; set it in the English file only`);
+    if (agent === 'human') {
+      const steps = c.steps ?? [];
+      ok(steps.length > 0, `${at}: a check a person runs needs steps, so they don't need the full page`);
+      const detail = fs.readFileSync(path.join(ROOT, 'content', dir.replace('pillars', 'details'), f), 'utf8');
+      for (const st of steps) {
+        const m = /^(.+?\?) (.+)$/.exec(st);
+        ok(m && detail.includes(`**${m[1]}**`) && detail.includes(m[2]), `${at}: check step ${JSON.stringify(st.slice(0, 50))} is not "Question? Answer" quoted from ${dir.replace('pillars', 'details')}/${f}`);
+      }
+    } else ok(c.steps === undefined, `${at}: check.steps is only for a check a person runs (agent: human)`);
+  }
+}
+
+console.log(`content: ${ids.length} pillars, ${themes.length} themes, ${roles.length} roles, ${painIds.length} questions, ${principles.rules.length} principles, ${prompts} prompts, ${checks} checks, ${fails.length} problems`);
 fails.slice(0, 30).forEach((f) => console.log(' ✗ ' + f));
 process.exit(fails.length ? 1 : 0);

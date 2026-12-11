@@ -1,6 +1,6 @@
 ---
 id: devcontainer
-sourceHash: '0cdd31d817a0'
+sourceHash: '6e81e9fb697b'
 tierLabel: Entorno
 name: Devcontainer
 short: Devcontainer
@@ -22,6 +22,14 @@ case:
     - { k: 'Configuración', without: 'Un día de pasos del README, tres versiones de Node', with: 'Un comando, la misma imagen' }
     - { k: 'Secretos', without: 'El agente ve el `~/.aws` del host', with: 'No se monta nada del host' }
     - { k: '"A mí me funciona"', without: 'Cada semana', with: 'Desaparece' }
+check:
+  signals:
+    - "Una configuración de devcontainer, o una VM, espacio remoto o sandbox aprobado"
+    - "Egress denegado por defecto, con lista de permitidos"
+    - "Sin secretos del host montados"
+  negative: "En un entorno de prueba aprobado, escribe en un montaje de solo lectura y llama a un endpoint no permitido."
+  done: "Una reconstrucción limpia pasa la validación, y el montaje de solo lectura y el endpoint no permitido se rechazan."
+  owner: "El responsable de plataforma aprueba montajes, política de red y credenciales. Un agente solo puede proponerlos."
 guide:
   why:
     label: por qué importa aquí

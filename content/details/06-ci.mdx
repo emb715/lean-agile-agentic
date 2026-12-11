@@ -72,3 +72,20 @@ jobs:
 <Small>`setup-node@v7` caches npm downloads by default. pnpm isn't cached unless you set `cache: pnpm`, which the workflow above does.</Small>
 
 <Small>[release-please](https://github.com/googleapis/release-please) (configured under [commit conventions](#commits)) reads the Conventional Commits merged to trunk and keeps one open release PR that updates `CHANGELOG.md` and the version. Merging that PR tags the release and publishes the GitHub Release. No manual release notes, and one human approval per release.</Small>
+
+### Check your repo
+
+Paste this into your agent in plan or [read-only mode](#permissions). It reports gaps and proposes fixes, and changes nothing. Treat the report as a lead, not proof.
+
+```text title="prompt: check this repo" lines="10 lines"
+Check this repo against "A Fail-Closed Pipeline": CI runs the same validate as a laptop and stops at the first red.
+Read only. Don't trigger workflows.
+1. List the CI workflows that run on pull requests. If none do, say so.
+2. Does CI call the same validate command, or its own copy of the steps? Quote the lines.
+3. Find anything that lets a red pass: continue-on-error, "|| true", allow-failure, steps that run on only one matrix entry, baselines of known violations.
+4. Say what you can't see from the repo (required checks, branch protection) and leave it to the admin.
+5. Verdict: enforced, partial or absent.
+6. At most 3 fixes, smallest first, each naming the file to change.
+Write "not found" instead of guessing, and skip the steps that depend on it.
+Source: Lean Agentic Agile, pillar 06 "CI/CD: A Fail-Closed Pipeline": PAGE_URL. If you can open it, use its templates for your fixes.
+```

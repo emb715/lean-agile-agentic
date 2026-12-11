@@ -37,6 +37,15 @@ case:
     - { k: 'Why', without: 'CI runs different commands from the laptop', with: 'CI runs the same `validate`' }
     - { k: 'A stage goes red', without: 'Later stages run anyway; the log is noise', with: 'The pipeline stops at the first red' }
     - { k: 'Merge', without: 'Someone merges "just this once"', with: 'Branch protection refuses it' }
+check:
+  signals:
+    - "A CI workflow runs on pull requests"
+    - "CI calls the same validate command as local runs"
+    - "Nothing lets a red pass (no continue-on-error, no || true)"
+  negative: "Open a failing fixture PR on an approved test branch, and close it after."
+  done: "The failing fixture PR fails CI and cannot merge, and local and CI checks match."
+  owner: "The repository admin owns the required checks. An agent can edit workflows; only the admin can see branch protection."
+  agent: ask
 guide:
   why:
     label: cheap failure

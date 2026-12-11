@@ -1,6 +1,6 @@
 ---
 id: sessions
-sourceHash: 'c31f3e4dcbe9'
+sourceHash: '4265ad3a75ab'
 tierLabel: Higiene de sesión
 name: Sesiones y traspasos
 short: Sesiones y traspasos
@@ -22,6 +22,14 @@ case:
     - { k: 'Qué sobrevive', without: 'Una transcripción larga que nadie lee', with: 'El plan y los motivos en el issue' }
     - { k: 'La sesión siguiente', without: 'Reproduce la conversación', with: 'Lee el issue y sigue' }
     - { k: 'Decisiones', without: 'Se pierden con la ventana', with: 'Quedan registradas donde vive el trabajo' }
+check:
+  signals:
+    - "El trabajo vive en issues, no en el historial del chat"
+    - "Una plantilla de traspaso para lo que un issue no puede contener"
+    - "Un agente por conversación"
+  negative: "Inicia una sesión nueva desde un traspaso de muestra, sin otro contexto."
+  done: "La sesión nueva nombra el siguiente paso, el enfoque que falló y el estado sin commitear."
+  owner: "El dueño de la tarea aprueba las decisiones abiertas. Un agente puede escribir el traspaso solo."
 guide:
   why:
     label: la función forzante

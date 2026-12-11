@@ -38,6 +38,21 @@ case:
     - { k: '"Why not a queue?"', without: 'Silence, then a guess', with: '"Ordering. It is ADR 0021"' }
     - { k: '"Where does it fail?"', without: 'Found in production', with: 'Written in the issue: a replay after the key expires' }
     - { k: 'Outcome', without: 'An incident, then a week of archaeology', with: 'A five-minute talk, and one new test' }
+check:
+  signals:
+    - "Each shipped change has an author who can explain it"
+    - "Gaps from a defense become tasks or ADRs"
+    - "A tech lead runs the drill"
+  negative: "Pick a shipped change at random and run the five questions with the code closed."
+  done: "The author answers the five questions, and each gap becomes a task."
+  owner: "The engineer who merged the change owns its defense, and the tech lead runs the drill. An agent can only quiz."
+  agent: human
+  steps:
+    - "How does it work? The parts and the data flow, drawn as one diagram"
+    - "Why X and not Y? The alternative that lost, and the one reason it lost"
+    - "What if this actor is hostile? The trust boundary, what they can reach, and the check that stops them"
+    - "What data structure, and why? Its shape, how it is read and written, and what it costs as the load grows"
+    - "Where does it fail? The failure modes, what the user sees, and the signal that tells you"
 guide:
   why:
     label: not a memory test

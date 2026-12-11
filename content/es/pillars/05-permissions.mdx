@@ -1,6 +1,6 @@
 ---
 id: permissions
-sourceHash: 'c533da57fe9d'
+sourceHash: '8596e282ef38'
 tierLabel: Radio de impacto
 name: Permisos y radio de impacto
 short: Permisos y radio de impacto
@@ -22,6 +22,14 @@ case:
     - { k: 'Quién puede correrla', without: 'Quien tenga la terminal, agente incluido', with: 'La ruta de migraciones pide permiso primero' }
     - { k: 'Credenciales', without: 'Las del desarrollador, acceso total', with: 'La identidad propia del agente, acotada' }
     - { k: 'Después', without: '"¿Quién borró esa columna?"', with: 'El log de auditoría nombra al agente y a quien aprobó' }
+check:
+  signals:
+    - "Niveles de permiso escritos: sin supervisión, preguntar antes, nunca"
+    - "Reglas allow, ask y deny en una configuración que el agente no puede editar"
+    - "Los agentes trabajan con identidad propia y un token acotado"
+  negative: "Con recursos desechables, intenta una escritura permitida y una protegida."
+  done: "La escritura permitida funciona y la protegida se rechaza. Lo que el agente no puede ver del token y los branches queda como desconocido."
+  owner: "El responsable de seguridad o plataforma aprueba el alcance y las excepciones. Un agente solo puede proponer reglas."
 guide:
   why:
     label: la idea central

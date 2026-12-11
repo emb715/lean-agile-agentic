@@ -310,3 +310,8 @@ a[target="_blank"]:hover::after{opacity:1}
 .dt details.case tbody th{font:600 14px/1.45 var(--font-sans,'Geist Sans',system-ui,sans-serif);letter-spacing:0;text-transform:none;color:var(--tx2);white-space:normal;width:30%;border-top:1px solid var(--line);border-bottom:0;vertical-align:top;padding:11px 14px 11px 0}
 .dt details.case .cw-no{color:var(--amb)}
 .dt details.case .cw-yes{color:var(--acc)}
+/* "Check this pillar with your agent" (components/AgentCheck.astro): one folded line until opened */
+.dt .agent-check{margin:10px 0 0}
+.dt .agent-check>summary{cursor:pointer;font:500 12.5px/1.4 'Geist Mono',monospace;color:var(--acc);width:max-content;max-width:100%}
+.dt .agent-check .agent-hint{font-size:13px;margin:6px 0 0}
+.dt .agent-check .cb pre{max-height:18rem;overflow:auto}

@@ -1,6 +1,6 @@
 ---
 id: deploy
-sourceHash: 'cb7016050f5f'
+sourceHash: '5282782c0222'
 tierLabel: Entrega
 name: Aprobación de deploy y kill switches
 short: Aprobación de deploy y kill switches
@@ -22,6 +22,14 @@ case:
     - { k: 'Quién lo publicó', without: 'Un agente, al fusionar', with: 'Un agente lo preparó; una persona lo aprobó' }
     - { k: 'Frenarlo', without: 'Buscar el runbook correcto', with: 'Un kill switch practicado, un solo comando' }
     - { k: 'Frenar al agente', without: 'No está claro', with: 'Su token se revoca de la misma forma' }
+check:
+  signals:
+    - "Una persona aprueba los deploys a producción"
+    - "Una forma ensayada de detener el cambio (rollback o flag)"
+    - "Una forma ensayada de detener al agente"
+  negative: "En staging con datos desechables, intenta un deploy sin aprobar, luego aprueba uno y haz rollback."
+  done: "El deploy sin aprobar se bloquea, y la aprobación y el rollback funcionan."
+  owner: "El responsable de releases o de guardia autoriza deploys y rollbacks. Un agente nunca aprueba su propio deploy."
 guide:
   why:
     label: ensáyalo

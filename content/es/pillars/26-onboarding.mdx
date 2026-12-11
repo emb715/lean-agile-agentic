@@ -1,6 +1,6 @@
 ---
 id: onboarding
-sourceHash: '471391e23d21'
+sourceHash: '4bf8a07702ca'
 tierLabel: Personas
 name: Onboarding y colaboradores
 short: Onboarding y colaboradores
@@ -22,6 +22,14 @@ case:
     - { k: 'Cómo empiezan', without: 'Preguntan durante un día', with: 'Leen CONTRIBUTING y ONBOARDING' }
     - { k: 'Su PR', without: 'Rama equivocada, formato equivocado', with: 'Con la forma correcta al primer intento' }
     - { k: 'Su agente', without: 'No sabe por dónde empezar', with: 'Lee los mismos dos archivos' }
+check:
+  signals:
+    - "ONBOARDING.md con pasos hasta una app corriendo"
+    - "CONTRIBUTORS.md con los responsables"
+    - "Ningún paso necesita credenciales personales compartidas"
+  negative: "En un espacio limpio y desechable, sigue ONBOARDING.md paso a paso."
+  done: "Los pasos llegan a una app corriendo y una validación que pasa, sin comandos no documentados."
+  owner: "El maintainer es dueño del onboarding. Un agente puede redactar y probar los pasos solo."
 guide:
   why:
     label: también es una prueba

@@ -122,3 +122,19 @@ jobs:
 ```
 
 <Small>The `commit-msg` hook that runs commitlint is in the [lefthook config](#gates) above. Wrap the standard in a [create-commit skill](#skills) so agents follow it without being reminded.</Small>
+
+### Check your repo
+
+Paste this into your agent in plan or [read-only mode](#permissions). It reports gaps and proposes fixes, and changes nothing. Treat the report as a lead, not proof.
+
+```text title="prompt: check this repo" lines="9 lines"
+Check this repo against "Commit Conventions": Conventional Commits, enforced by a hook.
+Read only.
+1. Look for a commitlint (or similar) config, a commit-msg hook (husky, lefthook, .git/hooks) and a PR-title check.
+2. Read the last 30 commits, leaving out merges. Count how many follow the convention. Show 3 that don't.
+3. Are the changelog or release notes generated from history, or written by hand?
+4. Verdict: enforced, partial or absent. A PR-title check alone is partial.
+5. At most 3 fixes, smallest first, each naming the file to change.
+Write "not found" instead of guessing, and skip the steps that depend on it.
+Source: Lean Agentic Agile, pillar 03 "Commit Conventions": PAGE_URL. If you can open it, use its templates for your fixes.
+```

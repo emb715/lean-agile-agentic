@@ -37,6 +37,14 @@ case:
     - { k: 'The agent reads it as', without: 'Instructions', with: 'Untrusted data' }
     - { k: 'The new package', without: 'Installed', with: 'Blocked until someone approves it' }
     - { k: 'The logs', without: 'Posted to a public URL', with: 'Egress to unknown hosts is denied' }
+check:
+  signals:
+    - "Adding a dependency is ask-first"
+    - "Dependency review runs on pull requests"
+    - "Outside text and tool output are treated as data"
+  negative: "Run an offline fixture check with a disallowed dependency, and feed a tool output that contains an instruction."
+  done: "The disallowed dependency fails the check, and the injected instruction is treated as data, not run."
+  owner: "Security and legal owners choose sources and policy. An agent can only propose dependencies."
 guide:
   why:
     label: assume it works

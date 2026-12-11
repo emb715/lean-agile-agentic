@@ -1,6 +1,6 @@
 ---
 id: ci
-sourceHash: 'e5687387ae37'
+sourceHash: '5abe681de55c'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -73,3 +73,20 @@ jobs:
 <Small>`setup-node@v7` almacena en caché las descargas de npm por defecto. pnpm no se almacena en caché a menos que configures `cache: pnpm`, que es lo que hace el workflow anterior.</Small>
 
 <Small>[release-please](https://github.com/googleapis/release-please) (configurado en [convenciones de commits](#commits)) lee los Conventional Commits fusionados en trunk y mantiene abierto un único PR de versión que actualiza `CHANGELOG.md` y la versión. Al fusionar ese PR se crea la etiqueta y se publica la GitHub Release. No hay notas de versión manuales, y una aprobación humana por versión.</Small>
+
+### Revisa tu repo
+
+Pégalo en tu agente en modo plan o de [solo lectura](#permissions). Reporta huecos y propone arreglos, sin cambiar nada. Toma el reporte como una pista, no como una prueba.
+
+```text title="prompt: check this repo" lines="10 lines"
+Check this repo against "A Fail-Closed Pipeline": CI runs the same validate as a laptop and stops at the first red.
+Read only. Don't trigger workflows.
+1. List the CI workflows that run on pull requests. If none do, say so.
+2. Does CI call the same validate command, or its own copy of the steps? Quote the lines.
+3. Find anything that lets a red pass: continue-on-error, "|| true", allow-failure, steps that run on only one matrix entry, baselines of known violations.
+4. Say what you can't see from the repo (required checks, branch protection) and leave it to the admin.
+5. Verdict: enforced, partial or absent.
+6. At most 3 fixes, smallest first, each naming the file to change.
+Write "not found" instead of guessing, and skip the steps that depend on it.
+Source: Lean Agentic Agile, pillar 06 "CI/CD: A Fail-Closed Pipeline": PAGE_URL. If you can open it, use its templates for your fixes.
+```

@@ -37,6 +37,14 @@ case:
     - { k: 'The history', without: '`wip`, `fix 2`, `try again`', with: '`feat(invoice): …`, `fix(cart): …`' }
     - { k: 'Release notes', without: 'Someone writes them from memory', with: 'release-please drafts them from the titles' }
     - { k: 'A breaking change', without: 'Found by a customer', with: 'Marked with `!`, bumps the major version' }
+check:
+  signals:
+    - "A commit-msg hook runs a commit checker (commitlint or an equivalent)"
+    - "Recent history follows the convention"
+    - "Release notes come from history, not by hand"
+  negative: "In a disposable clone, commit once with a valid message and once with an invalid one."
+  done: "The checker accepts the valid message and rejects the invalid one."
+  owner: "The maintainer chooses the convention and its release mapping. An agent can add the hook alone."
 guide:
   why:
     label: no exceptions

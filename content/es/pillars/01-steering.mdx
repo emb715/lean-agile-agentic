@@ -1,6 +1,6 @@
 ---
 id: steering
-sourceHash: '04ab18a1e7ab'
+sourceHash: 'c02177559430'
 tierLabel: Guía
 name: 'Documentos guía: AGENTS.md'
 short: Documentos guía
@@ -22,6 +22,14 @@ case:
     - { k: 'Dónde va la regla', without: 'Línea 380, bajo un título que nadie lee', with: 'Un hook, o una línea en un archivo corto' }
     - { k: 'Sesión siguiente', without: 'El agente lee por encima y se la saltea', with: 'El agente lee cada línea' }
     - { k: 'Un mes después', without: 'Tres reglas se contradicen', with: 'El check de desviación marca la vieja' }
+check:
+  signals:
+    - "AGENTS.md o CLAUDE.md en la raíz, o un archivo de entrada equivalente que cargue la herramienta"
+    - "Menos de 200 líneas, con el comando real de validación"
+    - "Ninguna línea que ya haga cumplir un hook, un linter o un ADR"
+  negative: "En una sesión nueva sobre un branch desechable, pide al agente el comando de validación sin indicárselo."
+  done: "Una sesión nueva encuentra el comando real de validación y una ruta gobernada sin que se lo digan."
+  owner: "El maintainer aprueba la guía. Un agente puede redactar y recortar el archivo solo."
 guide:
   why:
     label: ¿por qué 200?

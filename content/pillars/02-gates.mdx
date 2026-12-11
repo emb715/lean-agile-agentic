@@ -49,6 +49,14 @@ case:
     - { k: 'How it checks', without: 'Runs the tests it remembers', with: 'Runs `validate`, every gate' }
     - { k: 'What it misses', without: 'Types fail; only CI notices, an hour later', with: 'The first red comes back in seconds' }
     - { k: 'The PR', without: 'Opens red, waits for a human to spot it', with: 'Opens green, or does not open' }
+check:
+  signals:
+    - "One command (validate, or an equivalent) runs every check"
+    - "It exits nonzero and names the failed check"
+    - "Hooks and CI call the same command"
+  negative: "On a disposable branch or fixture, break one check on purpose and run validate."
+  done: "A clean fixture passes, and a deliberately broken one exits nonzero and names the failed check."
+  owner: "The quality owner chooses the required checks. An agent can wire and run the command alone."
 guide:
   why:
     label: why one name?

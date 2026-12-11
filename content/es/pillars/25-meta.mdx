@@ -1,6 +1,6 @@
 ---
 id: meta
-sourceHash: '56c856c89131'
+sourceHash: 'c15b68e0194e'
 tierLabel: Mantenimiento
 name: Metaframework y verificaciones de desviación
 short: Metaframework y desviación
@@ -22,6 +22,14 @@ case:
     - { k: 'Quién lo nota', without: 'Un agente, al fallar', with: 'El check semanal de desviación' }
     - { k: 'Cuándo', without: 'Semanas después', with: 'Dentro de la semana' }
     - { k: 'El arreglo', without: 'Quien tropiece con él', with: 'Un PR que abre el check' }
+check:
+  signals:
+    - "Un check de deriva programado"
+    - "Revisa las rutas del steering doc, los globs de ADR y que validate coincida con la CI"
+    - "Un check saltado reporta desconocido, nunca verde"
+  negative: "Siembra una ruta vencida y un prerrequisito faltante en un fixture, y corre el check de deriva."
+  done: "Cada problema sembrado da un fallo o un desconocido, nunca un verde por un check saltado."
+  owner: "El maintainer es dueño del calendario y de los arreglos. Un agente puede correr el check y proponer arreglos."
 guide:
   why:
     label: o describe un fantasma

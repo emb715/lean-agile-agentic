@@ -29,6 +29,14 @@ case:
     - { k: 'What survives', without: 'A long transcript nobody reads', with: 'The plan and the reasons on the issue' }
     - { k: 'The next session', without: 'Replays the conversation', with: 'Reads the issue and continues' }
     - { k: 'Decisions', without: 'Lost with the window', with: 'Recorded where the work lives' }
+check:
+  signals:
+    - "Work lives in issues, not in chat history"
+    - "A handoff template for what an issue can't hold"
+    - "One agent per conversation"
+  negative: "Start a fresh session from a sample handoff, with no other context."
+  done: "The fresh session names the next step, the approach that failed and the uncommitted state."
+  owner: "The task owner approves open decisions. An agent can write the handoff alone."
 guide:
   why:
     label: the forcing function

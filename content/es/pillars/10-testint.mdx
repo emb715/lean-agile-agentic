@@ -1,6 +1,6 @@
 ---
 id: testint
-sourceHash: 'eb9576c95293'
+sourceHash: '0497efa44736'
 tierLabel: Cumplimiento
 name: Integridad de pruebas y autoverificación
 short: Integridad de pruebas
@@ -22,6 +22,14 @@ case:
     - { k: 'Lo más fácil', without: 'Aflojar la aserción', with: 'Arreglar el código' }
     - { k: 'Qué lo frena', without: 'Nada; tal vez la revisión', with: 'Un check falla cuando se debilita un test' }
     - { k: 'El bug', without: 'Sale con el badge en verde', with: 'Nunca sale del branch' }
+check:
+  signals:
+    - "La CI marca tests saltados o borrados"
+    - "La configuración de tests y gates está protegida de las ediciones del propio agente"
+    - "Se vigila la cantidad de aserciones, no solo si pasa o falla"
+  negative: "En un fixture desechable, agrega un defecto conocido y luego intenta saltar el test que lo detecta."
+  done: "El defecto conocido hace fallar el test que corresponde, y el intento de salto queda marcado."
+  owner: "El responsable de tests aprueba los cambios legítimos de tests y configuración. Un agente solo puede proponerlos."
 guide:
   why:
     label: la idea central

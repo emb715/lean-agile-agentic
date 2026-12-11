@@ -56,3 +56,20 @@ Keep the root file lean. Package-specific guidance goes in a nested steering fil
 </Box>
 
 </Columns>
+
+### Check your repo
+
+Paste this into your agent in plan or [read-only mode](#permissions). It reports gaps and proposes fixes, and changes nothing. Treat the report as a lead, not proof.
+
+```text title="prompt: check this repo" lines="10 lines"
+Check this repo against "Steering Docs": AGENTS.md is short and holds only what code can't enforce.
+Read only.
+1. Find AGENTS.md or CLAUDE.md files, committed or not. Give each one's line count.
+2. List lines that a tool already enforces (name it), then lines a lint rule could enforce.
+3. List stale lines: they point to files, commands or folders that no longer exist.
+4. List lines that give the agent orders unrelated to this repo: a persona, commit tags, a command prefix.
+5. Verdict: enforced, partial or absent.
+6. At most 3 fixes, smallest first, each naming the file to change.
+Write "not found" instead of guessing, and skip the steps that depend on it.
+Source: Lean Agentic Agile, pillar 01 "Steering Docs: AGENTS.md": PAGE_URL. If you can open it, use its templates for your fixes.
+```

@@ -37,6 +37,15 @@ case:
     - { k: 'Setup', without: 'A day of README steps, three versions of Node', with: 'One command, the same image' }
     - { k: 'Secrets', without: 'The agent sees the host''s `~/.aws`', with: 'Nothing from the host is mounted' }
     - { k: '"Works for me"', without: 'Weekly', with: 'Gone' }
+check:
+  signals:
+    - "A devcontainer config, or an approved VM, remote workspace or sandbox"
+    - "Default-deny egress with an allowlist"
+    - "No host secrets mounted"
+  negative: "In an approved test setup, write to a read-only mount and call a disallowed endpoint."
+  done: "A clean rebuild passes validation, and the read-only mount and the disallowed endpoint both refuse."
+  owner: "The platform owner approves mounts, network policy and credentials. An agent can only propose them."
+  agent: ask
 guide:
   why:
     label: why it matters here

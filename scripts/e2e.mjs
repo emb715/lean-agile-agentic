@@ -46,7 +46,7 @@ const failures = []; let checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) failures.push(msg); };
 // .png is in here for the tour screenshots: without it they were served as application/octet-stream and only
 // decoded because Chrome sniffs content, so "the five slides show a loaded screenshot" passed for the wrong reason.
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8' };
 let base, browser, server, SERVE_ROOT, ownRoot = false;
 
 // serve from a private snapshot, not the live dist/ directory: a concurrent `astro build` (another `pnpm validate`
@@ -1291,6 +1291,62 @@ task('plays:links', 'method', 3000, async () => {
       const have = await page.locator(`#${id} [data-play-link]`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       ok(have.length === want.length && want.every((w) => have.some((h) => h.endsWith(w))), `${view}: #${id} links to exactly its plays (want ${want}, have ${have})`);
     }
+    await close();
+  }
+});
+
+// The LLM digest (src/lib/digest.ts) and the agent prompts. Served over HTTP like the site, so a 404 or a wrong
+// type shows up here; checked against the pillars on disk, so a pillar added without its digest entry fails.
+task('digest', 'method', 4000, async () => {
+  const ALL = fs.readdirSync(path.resolve(import.meta.dirname, '../content/pillars')).map((f) => f.replace(/^\d+-|\.mdx$/g, ''));
+  const get = async (u) => { const r = await fetch(base + u); return { status: r.status, type: r.headers.get('content-type') ?? '', text: await r.text() }; };
+  const versionOf = (t) => /^guide: .*· version: (\S+) ·/m.exec(t)?.[1];
+  // One build, one version: the digest, every pillar file, the checks file and every prompt, in both languages.
+  // A file from another build would let an agent mix two versions of the guide without noticing.
+  const versions = new Map();
+  const seen = (u, t) => versions.set(u, versionOf(t));
+  for (const pre of ['', '/es']) {
+    const llms = await get(`${pre}/llms.txt`);
+    ok(llms.status === 200 && llms.type.startsWith('text/plain'), `${pre}/llms.txt is served as text (status ${llms.status}, ${llms.type})`);
+    seen(`${pre}/llms.txt`, llms.text);
+    for (const id of ALL) {
+      const n = llms.text.split('\n').filter((l) => l.startsWith('- [') && l.includes(`${pre}/pillars/${id}.md)`)).length;
+      ok(n === 1, `${pre}/llms.txt lists ${id} exactly once (found ${n})`);
+      const md = await get(`${pre}/pillars/${id}.md`);
+      ok(md.status === 200, `${pre}/pillars/${id}.md is served (status ${md.status})`);
+      seen(`${pre}/pillars/${id}.md`, md.text);
+      ok(/\n## (Check|Verificación)\n/.test(md.text) && /(Negative test|Prueba negativa): /.test(md.text), `${pre}/pillars/${id}.md has its check block`);
+      const srcs = md.text.split(/\n## (?:Sources|Fuentes)\n/)[1]?.trim().split('\n') ?? [];
+      ok(srcs.filter((l) => l.startsWith('- [')).length <= 3, `${pre}/pillars/${id}.md lists at most 3 sources`);
+    }
+    const checks = await get(`${pre}/checks.md`);
+    ok(checks.status === 200, `${pre}/checks.md is served`); seen(`${pre}/checks.md`, checks.text);
+    for (const id of ALL) ok(checks.text.includes(` · ${id} · `), `${pre}/checks.md has ${id}`);
+    ok(/(Run by: a person|Lo corre: una persona)/.test(checks.text) && /\n1\. (How does it work|¿Cómo funciona)\?/.test(checks.text), `${pre}/checks.md marks the person-run check and carries its steps`);
+    for (const n of ['base', 'check', 'setup']) {
+      const r = await get(`${pre}/prompts/${n}.md`);
+      ok(r.status === 200 && r.text.startsWith('# ') && !r.text.includes('{{'), `${pre}/prompts/${n}.md is served, every placeholder filled`);
+      seen(`${pre}/prompts/${n}.md`, r.text);
+    }
+  }
+  const vs = new Set(versions.values());
+  ok(vs.size === 1 && !vs.has(undefined), `every digest file carries one version (found ${[...vs]} across ${versions.size} files)`);
+  // The copy text works pasted alone: rules, task, pillar, all absolute. A bare "base.md" or "llms.txt" in it
+  // would send an agent looking for a file it was never given.
+  const bare = (c) => c.replace(/https?:\/\/\S+/g, '').match(/\b[\w-]+\.(?:md|txt)\b/g) ?? [];
+  for (const [view, pre] of [['guide', ''], ['plain', ''], ['es/guide', '/es'], ['es/plain', '/es']]) {
+    const { page, close } = await open(view);
+    const codes = await page.locator('[data-agent-check] code').allTextContents();
+    ok(codes.length === ALL.length, `${view}: one agent check per pillar (found ${codes.length})`);
+    ok(codes.every((c) => c.includes(`${pre}/llms.txt`) && c.includes(`${pre}/prompts/base.md`) && /\npillar: [\w-]+\n\S+\/pillars\/[\w-]+\.md$/.test(c)), `${view}: every agent check holds the base rules' links and ends with its pillar and file`);
+    const rel = codes.flatMap(bare);
+    ok(rel.length === 0, `${view}: the agent check text has no relative file reference (${[...new Set(rel)].slice(0, 5)})`);
+    ok(codes.every((c) => versionOf(c) === [...vs][0]), `${view}: the agent check carries the same version as the digest`);
+    await close();
+  }
+  for (const view of ['story', 'es/story']) {
+    const { page, close } = await open(view);
+    ok(await page.locator('[data-agent-check]').count() === 0, `${view}: no agent check in the Story`);
     await close();
   }
 });

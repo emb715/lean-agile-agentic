@@ -1,6 +1,6 @@
 ---
 id: commits
-sourceHash: 'cd7b9869c1a5'
+sourceHash: '031833dcaace'
 tierLabel: Higiene
 name: Convenciones de Commits
 short: Convenciones de commits
@@ -22,6 +22,14 @@ case:
     - { k: 'El historial', without: '`wip`, `fix 2`, `try again`', with: '`feat(invoice): …`, `fix(cart): …`' }
     - { k: 'Release notes', without: 'Alguien las escribe de memoria', with: 'release-please las arma a partir de los títulos' }
     - { k: 'Un cambio incompatible', without: 'Lo encuentra un cliente', with: 'Marcado con `!`, sube la versión mayor' }
+check:
+  signals:
+    - "Un hook commit-msg corre un verificador (commitlint o uno equivalente)"
+    - "El historial reciente sigue la convención"
+    - "Las notas de versión salen del historial, no a mano"
+  negative: "En un clon desechable, haz un commit con un mensaje válido y otro con uno inválido."
+  done: "El verificador acepta el mensaje válido y rechaza el inválido."
+  owner: "El maintainer elige la convención y cómo se mapea a las versiones. Un agente puede agregar el hook solo."
 guide:
   why:
     label: sin excepciones

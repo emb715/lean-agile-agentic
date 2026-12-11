@@ -1,6 +1,6 @@
 ---
 id: arch
-sourceHash: '23acfc323e4c'
+sourceHash: '45ceac9d2aff'
 tierLabel: Cumplimiento
 name: La arquitectura como compuerta
 short: La arquitectura como compuerta
@@ -22,6 +22,14 @@ case:
     - { k: 'Quién lo nota', without: 'Quien revisa, si mira', with: 'El linter, al guardar' }
     - { k: 'Cuándo', without: 'Días después, en la revisión', with: 'Antes del commit' }
     - { k: 'Al cabo de un año', without: 'Las capas existen solo en el diagrama', with: 'Las capas se sostienen' }
+check:
+  signals:
+    - "Una configuración de linter de límites (dependency-cruiser, import-linter, ArchUnit, depguard o uno equivalente)"
+    - "validate o la CI lo corren"
+    - "Las violaciones existentes parten de una línea base con nombre"
+  negative: "En un fixture, agrega un import prohibido y uno permitido, y corre el linter."
+  done: "El import prohibido se rechaza y el permitido pasa."
+  owner: "El responsable de arquitectura define las dependencias permitidas. Un agente puede codificarlas y correrlas solo."
 guide:
   why:
     label: compuertas, aplicadas al diseño

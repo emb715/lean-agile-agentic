@@ -1,6 +1,6 @@
 ---
 id: agents
-sourceHash: '6b39a39622b4'
+sourceHash: '0ac32dc8f92c'
 tierLabel: Agentes
 name: Agentes Dedicados y un Orquestador
 short: Agentes y orquestación
@@ -22,6 +22,14 @@ case:
     - { k: 'Quién lo lleva', without: 'Una sesión con las tres cosas en contexto', with: 'Un orquestador y tres agentes por dominio' }
     - { k: 'Contexto principal', without: 'Se llena a la mitad', with: 'Solo guarda resúmenes' }
     - { k: 'Resultado', without: 'La parte de documentación sale apurada', with: 'Cada parte la hace un agente que la conoce' }
+check:
+  signals:
+    - "Cada agente tiene un dominio con nombre"
+    - "Un orquestador delega y mantiene chico el contexto principal"
+    - "Los archivos compartidos se serializan o se escalan"
+  negative: "Da dos tareas desechables que no se superponen a dos agentes, y luego una que toca un archivo compartido."
+  done: "Las dos tareas se hacen por separado, luego se integran y validan juntas, y el conflicto en el archivo compartido se serializa o se escala."
+  owner: "El dueño de la tarea aprueba la delegación y el alcance. Un agente puede repartir trabajo solo dentro de ese alcance."
 guide:
   why:
     label: el ruido se queda dentro

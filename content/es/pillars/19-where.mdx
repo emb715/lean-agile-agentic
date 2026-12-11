@@ -1,6 +1,6 @@
 ---
 id: where
-sourceHash: 'cb0d7f333ff4'
+sourceHash: '968888186e6d'
 tierLabel: Guía de decisión
 name: ¿Dónde vive este hecho?
 short: ¿Dónde vive un hecho?
@@ -22,6 +22,14 @@ case:
     - { k: 'Dónde está escrita', without: 'AGENTS.md, una página de la wiki y un hilo de Slack', with: 'Un ADR, enlazado desde el índice' }
     - { k: 'Cuál es la correcta', without: 'No coinciden', with: 'Hay una sola' }
     - { k: 'Costo para cada sesión', without: 'Se carga se necesite o no', with: 'Se carga solo cuando se toca `src/cart/**`' }
+check:
+  signals:
+    - "Cada dato tiene un lugar (steering, hook, ADR, issue, memoria, skill)"
+    - "Las copias enlazan al lugar en vez de repetirlo"
+    - "Una copia que contradice queda marcada"
+  negative: "Sigue un requisito de muestra desde la spec hasta el código, y planta una copia que contradice en un fixture."
+  done: "El requisito se sigue de la spec a la decisión, el código y el PR, y la copia que contradice queda marcada, no elegida en silencio."
+  owner: "El responsable del conocimiento nombra la fuente canónica. Un agente puede mover datos y arreglar enlaces solo."
 guide:
   why:
     label: archivar, no olvidar

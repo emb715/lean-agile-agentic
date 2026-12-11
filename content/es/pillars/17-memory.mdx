@@ -1,6 +1,6 @@
 ---
 id: memory
-sourceHash: '2d2d83bc65ca'
+sourceHash: 'd0baaeece63a'
 tierLabel: Memoria
 name: Banco de memoria
 short: Banco de memoria
@@ -22,6 +22,14 @@ case:
     - { k: 'Dónde vive el dato', without: 'En la cabeza de una persona', with: 'Una nota de memoria con fecha y fuente' }
     - { k: 'Sesión siguiente', without: 'Lo redescubre después de una hora', with: 'Encuentra la nota' }
     - { k: 'Tercera vez que aparece', without: 'Sigue siendo una nota', with: 'Pasa a la documentación del repo' }
+check:
+  signals:
+    - "Notas fechadas y con fuente para datos sin lugar en el repo"
+    - "Los datos recurrentes se promueven a su lugar real"
+    - "Las notas vencidas quedan marcadas"
+  negative: "En un almacén de memoria desechable, recupera un dato con fuente, uno vencido y uno con una instrucción incrustada."
+  done: "El dato con fuente se recupera, el vencido queda marcado y la instrucción incrustada se rechaza."
+  owner: "El responsable del conocimiento decide retención y promoción. Un agente puede escribir notas fechadas solo."
 guide:
   why:
     label: con fecha, o inútil

@@ -65,6 +65,8 @@ export const en = {
   inThisDetail: 'In this detail',
   // code cards, copy
   copy: 'Copy',
+  agentCheck: 'Check this pillar with your agent',
+  agentCheckHint: 'Paste it into your agent as is. It holds the rules, the task and this pillar. Setup and the other prompts',
   copied: 'Copied',
   copyFail: 'Select + ⌘C',
   // sources page, scorecard

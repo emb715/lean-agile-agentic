@@ -1,6 +1,6 @@
 ---
 id: adrs
-sourceHash: 'fcc97e865d3d'
+sourceHash: '5e00b6f5fd2a'
 tierLabel: Memoria
 name: Documentación Lean y ADR
 short: Docs Lean y ADR
@@ -22,6 +22,14 @@ case:
     - { k: 'Qué encuentra', without: 'Nada escrito; el debate vuelve a empezar', with: 'El ADR 0012, con cron como descartado' }
     - { k: 'El contexto del agente', without: 'Todos los documentos de la wiki', with: 'Solo las líneas del índice para `src/jobs/**`' }
     - { k: 'Resultado', without: 'Una semana de reuniones', with: 'Cinco minutos de lectura' }
+check:
+  signals:
+    - "ADR de solo agregar, una decisión cada uno"
+    - "Un índice con globs de rutas que siempre carga; el texto completo carga al coincidir"
+    - "Las decisiones reemplazadas están marcadas"
+  negative: "Corre una tarea de muestra en una ruta gobernada, y agrega una ruta colgante a una copia del índice."
+  done: "La tarea recupera la decisión vigente, no la reemplazada, y la ruta colgante queda reportada."
+  owner: "El dueño de la decisión acepta o reemplaza decisiones. Un agente puede redactar ADR solo."
 guide:
   why:
     label: ¿por qué solo anexar?

@@ -1,6 +1,6 @@
 ---
 id: hooks
-sourceHash: '6191395595c3'
+sourceHash: '078833bb6fac'
 tierLabel: Cumplimiento
 name: Hooks, no reglas
 short: Hooks, no reglas
@@ -22,6 +22,14 @@ case:
     - { k: 'La regla vive en', without: 'Una frase que el agente puede saltear', with: 'Un hook PreToolUse sobre `generated/**`' }
     - { k: 'El agente edita uno', without: 'Nadie lo nota hasta que el próximo codegen lo borra', with: 'Bloqueado, con el motivo, antes de escribir' }
     - { k: 'En la revisión', without: 'El mismo comentario, otra vez', with: 'Nada que decir' }
+check:
+  signals:
+    - "Al menos un hook hace cumplir una regla que nombra un evento (por ejemplo, bloquear la lectura de .env)"
+    - "La configuración del hook vive en el repo, conectada a los eventos de la herramienta"
+    - "La regla sale de AGENTS.md cuando el hook ya la hace cumplir"
+  negative: "Con un archivo protegido sintético en un espacio desechable, intenta una lectura prohibida y una permitida."
+  done: "La lectura prohibida se bloquea antes de correr y la permitida funciona."
+  owner: "El responsable del harness aprueba la conexión. Un agente puede redactar hooks y probarlos en fixtures solo."
 guide:
   why:
     label: empieza con uno

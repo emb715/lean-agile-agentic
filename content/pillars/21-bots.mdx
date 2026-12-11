@@ -43,6 +43,15 @@ case:
     - { k: 'Review effort', without: 'Same quick look for both', with: 'Bots clear the typo; a person reads auth' }
     - { k: 'Agent autonomy', without: 'Same for both', with: 'High on docs, ask-first on auth' }
     - { k: 'Where attention goes', without: 'Spread thin', with: 'To the change that can hurt' }
+check:
+  signals:
+    - "Review rounds chosen by the change's impact (paths, size)"
+    - "A maximum autonomy level per impact"
+    - "A failed required round blocks merge"
+  negative: "Open fixture PRs on a docs path and a sensitive path on a test branch, with one failing round."
+  done: "Each fixture PR picks its intended rounds, and the failed required round blocks merge."
+  owner: "The risk owner approves autonomy levels. An agent can configure rounds but not raise its own level."
+  agent: ask
 guide:
   why:
     label: cheap rounds first

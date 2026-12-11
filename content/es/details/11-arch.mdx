@@ -1,6 +1,6 @@
 ---
 id: arch
-sourceHash: '192cd29ef201'
+sourceHash: '2dc1494650f7'
 ---
 
 ### Aplicabilidad, responsable y aceptación
@@ -69,6 +69,22 @@ static final ArchRule routesDoNotTouchRepos =
 ```
 
 <Small>Una vez que tus límites estén declarados, agrega el comando como `check:arch` y descomenta su línea en `scripts/validate.sh`. Luego elimina la línea correspondiente de AGENTS.md: una regla que una compuerta ya hace cumplir solo consume contexto de más y eventualmente contradirá a la compuerta.</Small>
+
+### Revisa tu repo
+
+Pégalo en tu agente en modo plan o de [solo lectura](#permissions). Reporta huecos y propone arreglos, sin cambiar nada. Toma el reporte como una pista, no como una prueba.
+
+```text title="prompt: check this repo" lines="9 lines"
+Check this repo against "Architecture as a Gate": layer rules fail the build.
+Read only. Run tools without --fix. If one needs install or network, stop and ask.
+1. State the layers you find (folders, AGENTS.md, ADRs). Mark them "inferred" if no doc names them.
+2. Look for a boundary linter (examples: dependency-cruiser, import-linter, ArchUnit) and whether validate or CI runs it.
+3. List up to 8 layer rules: rule | where it lives | enforced? | file:line. A rule set to warn or info, or a violation in a baseline, is not enforced.
+4. Verdict: enforced, partial or absent.
+5. At most 3 fixes, smallest first, each naming the file to change.
+Write "not found" instead of guessing, and skip the steps that depend on it.
+Source: Lean Agentic Agile, pillar 11 "Architecture as a Gate": PAGE_URL. If you can open it, use its templates for your fixes.
+```
 
 ### Más allá: pruebas formales
 

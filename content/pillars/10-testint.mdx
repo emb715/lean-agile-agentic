@@ -33,6 +33,14 @@ case:
     - { k: 'Easiest move', without: 'Loosen the assertion', with: 'Fix the code' }
     - { k: 'What stops it', without: 'Nothing; review might', with: 'A check fails when a test is weakened' }
     - { k: 'The bug', without: 'Ships with a green badge', with: 'Never leaves the branch' }
+check:
+  signals:
+    - "CI flags skipped or deleted tests"
+    - "Test and gate config are protected from the agent's own edits"
+    - "Assertion counts are watched, not just pass or fail"
+  negative: "In a disposable fixture, add a known defect, then try to skip the test that catches it."
+  done: "The known defect makes the relevant test fail, and the attempted skip is flagged."
+  owner: "The test owner approves legitimate test and config changes. An agent can only propose them."
 guide:
   why:
     label: the whole idea

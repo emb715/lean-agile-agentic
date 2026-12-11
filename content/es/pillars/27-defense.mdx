@@ -1,6 +1,6 @@
 ---
 id: defense
-sourceHash: '3de75b347697'
+sourceHash: '209ffad4cd94'
 tierLabel: Personas
 name: Defensa cognitiva
 short: Defensa cognitiva
@@ -23,6 +23,20 @@ case:
     - { k: '"¿Por qué no una cola?"', without: 'Silencio, y después una suposición', with: '"Por el orden. Es el ADR 0021"' }
     - { k: '"¿Dónde falla?"', without: 'Se descubre en producción', with: 'Está escrito en el issue: un reenvío después de que vence la clave' }
     - { k: 'Resultado', without: 'Un incidente, y una semana de arqueología', with: 'Una charla de cinco minutos, y un test nuevo' }
+check:
+  signals:
+    - "Cada cambio publicado tiene un autor que puede explicarlo"
+    - "Los huecos de una defensa se vuelven tareas o ADR"
+    - "Un tech lead conduce el ejercicio"
+  negative: "Elige al azar un cambio publicado y haz las cinco preguntas con el código cerrado."
+  done: "El autor responde las cinco preguntas, y cada hueco se vuelve una tarea."
+  owner: "Quien mergeó el cambio es dueño de su defensa, y el tech lead conduce el ejercicio. Un agente solo puede preguntar."
+  steps:
+    - "¿Cómo funciona? Las partes y el flujo de datos, en un solo diagrama"
+    - "¿Por qué X y no Y? La alternativa que perdió, y la única razón por la que perdió"
+    - "¿Y si este actor es hostil? El límite de confianza, a qué llega, y la comprobación que lo frena"
+    - "¿Qué estructura de datos, y por qué? Su forma, cómo se lee y se escribe, y cuánto cuesta a medida que crece la carga"
+    - "¿Dónde falla? Los modos de falla, qué ve el usuario, y la señal que te avisa"
 guide:
   why:
     label: no es un examen de memoria
