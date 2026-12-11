@@ -63,7 +63,7 @@ export const es: UI = {
   inThisDetail: 'En este detalle',
   copy: 'Copiar',
   agentCheck: 'Verifica este pilar con tu agente',
-  agentCheckHint: 'Pégalo en tu agente. Cambia check por setup para que proponga el cambio. Todos los prompts',
+  agentCheckHint: 'Pégalo en tu agente tal cual. Trae las reglas, la tarea y este pilar. Setup y los demás prompts',
   copied: 'Copiado',
   copyFail: 'Selecciona + ⌘C',
   references: 'Referencias',

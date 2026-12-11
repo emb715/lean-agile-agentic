@@ -26,6 +26,12 @@ const checkOf = (k: number) => z.object({
   negative: z.string().min(20).max(Math.round(170 * k)),
   done: z.string().min(20).max(Math.round(170 * k)),
   owner: z.string().min(20).max(Math.round(150 * k)),
+  // Who runs the negative test: the agent alone (`observe`, the default), the agent once the owner approves the
+  // test setup (`ask`), or a person (`human`), where an agent only reports UNKNOWN and names the owner.
+  agent: z.enum(['observe', 'ask', 'human']).optional(),
+  // For a `human` check: what the person running it needs, so they don't need the full page. Each step quotes the
+  // pillar's detail file (scripts/verify-content.mjs checks that it still does).
+  steps: z.array(z.string().min(10).max(Math.round(140 * k))).max(8).optional(),
 });
 const valueEs = z.object({ team: valueLineEs, agent: valueLineEs, notice: valueLineEs, without: valueLineEs });
 

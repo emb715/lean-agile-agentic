@@ -66,7 +66,7 @@ export const en = {
   // code cards, copy
   copy: 'Copy',
   agentCheck: 'Check this pillar with your agent',
-  agentCheckHint: 'Paste this into your agent. Change check to setup to have it propose the change. All prompts',
+  agentCheckHint: 'Paste it into your agent as is. It holds the rules, the task and this pillar. Setup and the other prompts',
   copied: 'Copied',
   copyFail: 'Select + ⌘C',
   // sources page, scorecard

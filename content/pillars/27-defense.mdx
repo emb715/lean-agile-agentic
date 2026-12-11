@@ -46,6 +46,13 @@ check:
   negative: "Pick a shipped change at random and run the five questions with the code closed."
   done: "The author answers the five questions, and each gap becomes a task."
   owner: "The engineer who merged the change owns its defense, and the tech lead runs the drill. An agent can only quiz."
+  agent: human
+  steps:
+    - "How does it work? The parts and the data flow, drawn as one diagram"
+    - "Why X and not Y? The alternative that lost, and the one reason it lost"
+    - "What if this actor is hostile? The trust boundary, what they can reach, and the check that stops them"
+    - "What data structure, and why? Its shape, how it is read and written, and what it costs as the load grows"
+    - "Where does it fail? The failure modes, what the user sees, and the signal that tells you"
 guide:
   why:
     label: not a memory test

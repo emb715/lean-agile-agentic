@@ -186,6 +186,19 @@ for (const [list, k, dir] of [[en, 1, 'pillars'], [es, 1.3, 'es/pillars']]) {
     for (const sig of c.signals ?? []) ok(typeof sig === 'string' && sig.length <= Math.round(LIMITS.signal * k), `${at}: a check signal is over ${Math.round(LIMITS.signal * k)} characters: ${JSON.stringify(sig).slice(0, 60)}`);
     for (const key of ['negative', 'done', 'owner']) ok(typeof c[key] === 'string' && c[key].length >= 20 && c[key].length <= Math.round(LIMITS[key] * k), `${at}: check.${key} must be 20 to ${Math.round(LIMITS[key] * k)} characters`);
     ok(!unsafeNegative(c.negative ?? ''), `${at}: check.negative names the default branch, a force-push or production; keep it to a fixture or a disposable repo`);
+    // who runs the test; a person-run check carries what that person needs, quoted from the pillar's own detail file
+    const agent = c.agent ?? (list === es ? en.find((e) => e.fm.id === fm.id)?.fm.check?.agent : undefined) ?? 'observe';
+    ok(['observe', 'ask', 'human'].includes(agent), `${at}: check.agent must be observe, ask or human`);
+    if (list === es) ok(c.agent === undefined, `${at}: check.agent is not text; set it in the English file only`);
+    if (agent === 'human') {
+      const steps = c.steps ?? [];
+      ok(steps.length > 0, `${at}: a check a person runs needs steps, so they don't need the full page`);
+      const detail = fs.readFileSync(path.join(ROOT, 'content', dir.replace('pillars', 'details'), f), 'utf8');
+      for (const st of steps) {
+        const m = /^(.+?\?) (.+)$/.exec(st);
+        ok(m && detail.includes(`**${m[1]}**`) && detail.includes(m[2]), `${at}: check step ${JSON.stringify(st.slice(0, 50))} is not "Question? Answer" quoted from ${dir.replace('pillars', 'details')}/${f}`);
+      }
+    } else ok(c.steps === undefined, `${at}: check.steps is only for a check a person runs (agent: human)`);
   }
 }
 

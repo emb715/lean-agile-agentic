@@ -1,12 +1,10 @@
 ---
 // /prompts/ -- the three agent prompts, readable in a browser. The same files are served raw at /prompts/<name>.md,
 // which is what a pasted prompt points an agent at. A plain page on purpose, like 404.astro: it is reference text.
-import fs from 'node:fs';
-import path from 'node:path';
 import { marked } from 'marked';
-import { PROMPTS, digestVersion, promptPath, llmsPath } from '../../lib/digest';
+import { PROMPTS, digestVersion, promptPath, llmsPath, promptMd } from '../../lib/digest';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-const docs = PROMPTS.map((name) => ({ name, html: marked.parse(fs.readFileSync(path.join(process.cwd(), 'content/prompts', `${name}.md`), 'utf8')) as string }));
+const docs = PROMPTS.map((name) => ({ name, html: marked.parse(promptMd('en', name)) as string }));
 const { version } = digestVersion();
 ---
 <!doctype html>
@@ -24,7 +22,7 @@ const { version } = digestVersion();
       <p>Paste a pillar's "check with your agent" text from <a href={`${BASE}/guide/`}>the Guide</a> or <a href={`${BASE}/plain/`}>the Plain view</a>. It points your agent at these files and at the <a href={`${BASE}${llmsPath('en')}`}>guide digest</a> (version <code>{version}</code>).</p>
       {docs.map((d) => (
         <section id={d.name}>
-          <p><a href={`${BASE}${promptPath(d.name)}`}>{d.name}.md</a></p>
+          <p><a href={`${BASE}${promptPath('en', d.name)}`}>{d.name}.md</a></p>
           <Fragment set:html={d.html} />
         </section>
       ))}

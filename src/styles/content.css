@@ -314,3 +314,4 @@ a[target="_blank"]:hover::after{opacity:1}
 .dt .agent-check{margin:10px 0 0}
 .dt .agent-check>summary{cursor:pointer;font:500 12.5px/1.4 'Geist Mono',monospace;color:var(--acc);width:max-content;max-width:100%}
 .dt .agent-check .agent-hint{font-size:13px;margin:6px 0 0}
+.dt .agent-check .cb pre{max-height:18rem;overflow:auto}
