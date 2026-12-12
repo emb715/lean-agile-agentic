@@ -47,5 +47,5 @@ One decision card, under 250 words unless the user asks for more:
 - **Impact**: from the pillar's value and pains only.
 - **Next**: at most 3 steps, smallest first, each naming the file to change.
 - **Acceptance**: the pillar's "Verified when".
-- **Owner**: who decides, from the pillar's "Owner".
+- **Owner**: who decides, from the pillar's "Owner". Map that role to a person or team the repo names (CODEOWNERS, README, git history). If the repo has one maintainer, that person holds every role: say so once instead of repeating generic roles. If no one is named, say "not named in the repo".
 - **Approval**: what needs a human yes before anything is written.
