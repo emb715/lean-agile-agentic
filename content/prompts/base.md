@@ -44,8 +44,10 @@ One decision card, under 250 words unless the user asks for more:
 
 - **Decision**: what to do about this pillar, in one line.
 - **Evidence**: each signal with its state and a file:line or command.
-- **Impact**: from the pillar's value and pains only.
+- **Impact**: System impact first: what behavior, files or settings change, what stays, what gets blocked or disrupted (for example, merges blocked while a gate is red), and remaining bypasses. Then the gain, from "What it brings" only.
 - **Next**: at most 3 steps, smallest first, each naming the file to change.
 - **Acceptance**: the pillar's "Verified when".
 - **Owner**: who decides, from the pillar's "Owner". Map that role to a person or team the repo names (CODEOWNERS, README, git history). If the repo has one maintainer, that person holds every role: say so once instead of repeating generic roles. If no one is named, say "not named in the repo".
-- **Approval**: what needs a human yes before anything is written.
+- **Approval**: One yes/no question naming the action and its target; at most two blocking questions.
+
+When you reject an unsafe test, say what it would damage if the control were broken. Don't assign roles, permissions or effort the user didn't supply.
